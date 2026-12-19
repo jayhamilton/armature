@@ -24,8 +24,9 @@ import com.addf.backend.armature.patterns.SolidPrinciple;
  * visible, testable, and (from INC-02) the source of the links a client sees.
  *
  * <h2>How to extend</h2>
- * Add a record implementing this interface, add it to {@code permits}, override the operations it
- * allows, and list them in {@link #allowedEvents()}. {@code BoardLifecycleTest} checks that the
+ * Add a record implementing this interface, add it to {@code permits} and to
+ * {@code BoardLifecycle.STATES}, override the operations it allows, and list them in
+ * {@link #allowedEvents()}. {@code BoardLifecycleTest} checks that the
  * two agree. The exercise in {@code docs/patterns/state.md} adds a {@code RESTORED} state.
  *
  * <h2>See also</h2>

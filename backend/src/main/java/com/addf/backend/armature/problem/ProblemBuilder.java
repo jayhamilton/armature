@@ -46,6 +46,7 @@ public final class ProblemBuilder {
     private URI instance;
     private String traceId;
     private final List<FieldProblem> errors = new ArrayList<>();
+    private final Map<String, String> links = new LinkedHashMap<>();
 
     private ProblemBuilder(ProblemType type) {
         this.type = type;
@@ -87,6 +88,17 @@ public final class ProblemBuilder {
         return this;
     }
 
+    /** A link that helps the client recover (for example {@code current}); {@code help} is always added. */
+    public ProblemBuilder link(String relation, String href) {
+        links.put(relation, href);
+        return this;
+    }
+
+    public ProblemBuilder links(Map<String, String> links) {
+        this.links.putAll(links);
+        return this;
+    }
+
     public ProblemDetail build() {
         ProblemDetail problem = ProblemDetail.forStatus(status);
         problem.setType(URI.create(type.typeUri()));
@@ -100,9 +112,10 @@ public final class ProblemBuilder {
         problem.setProperty("errors", errors.stream()
                 .map(error -> Map.of("pointer", error.pointer(), "detail", error.detail()))
                 .toList());
-        Map<String, Object> links = new LinkedHashMap<>();
-        links.put("help", Map.of("href", type.helpHref()));
-        problem.setProperty("_links", links);
+        Map<String, Object> hal = new LinkedHashMap<>();
+        hal.put("help", Map.of("href", type.helpHref()));
+        links.forEach((relation, href) -> hal.put(relation, Map.of("href", href)));
+        problem.setProperty("_links", hal);
         return problem;
     }
 }

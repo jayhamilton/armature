@@ -72,16 +72,19 @@ class RowAndGadgetInstanceApiTest extends ApiTest {
         JsonNode gadget = place("BarChartGadget", "Usage", 0, null);
         JsonNode moved = body(client.patch().uri(gadget.get("href").asString())
                 .contentType(MediaType.parseMediaType(PatchStrategy.MERGE_PATCH_JSON))
+                .header("If-Match", eTag(gadget.get("href").asString()))
                 .body("{\"column\": 1, \"properties\": {\"showLegend\": true}}").exchange());
         assertThat(moved.get("column").asInt()).isEqualTo(1);
         assertThat(moved.get("properties").get("showLegend").asBoolean()).isTrue();
 
         expectProblem(client.patch().uri(gadget.get("href").asString())
                 .contentType(MediaType.parseMediaType(PatchStrategy.MERGE_PATCH_JSON))
+                .header("If-Match", eTag(gadget.get("href").asString()))
                 .body("{\"column\": 5}").exchange(), ProblemType.INVALID_REQUEST)
                 .jsonPath("$.errors[0].pointer").isEqualTo("/column");
         expectProblem(client.patch().uri(gadget.get("href").asString())
                 .contentType(MediaType.parseMediaType(PatchStrategy.JSON_PATCH_JSON))
+                .header("If-Match", eTag(gadget.get("href").asString()))
                 .body("[{\"op\": \"replace\", \"path\": \"/@type\", \"value\": \"TableGadget\"}]").exchange(),
                 ProblemType.INVALID_PATCH);
     }
@@ -92,6 +95,7 @@ class RowAndGadgetInstanceApiTest extends ApiTest {
         place("TableGadget", "Right", 1, null);
         JsonNode row = body(client.patch().uri("/board/{b}/row/{r}", boardId, rowId)
                 .contentType(MediaType.parseMediaType(PatchStrategy.MERGE_PATCH_JSON))
+                .header("If-Match", eTag("/board/" + boardId))
                 .body("{\"structure\": \"one_col\"}").exchange());
         assertThat(row.get("columns")).hasSize(1);
         assertThat(row.get("columns").get(0).get("gadgetInstance")).hasSize(2);
@@ -133,5 +137,10 @@ class RowAndGadgetInstanceApiTest extends ApiTest {
                 .exchange();
         response.expectStatus().isCreated();
         return body(response);
+    }
+
+    /** The ETag a client would have kept from its last read (rows and gadgets share their board's). */
+    private String eTag(String uri) {
+        return client.get().uri(uri).exchange().returnResult().getResponseHeaders().getETag();
     }
 }

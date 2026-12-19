@@ -1,0 +1,39 @@
+@startuml board-version-conflict
+' Two clients edit the same board (INC-01b). Both read version 4; the first change is saved as
+' version 5; the second, made from version 4, is refused as board-version-conflict (412) and the
+' client follows _links.current, reapplies its change, and succeeds. Participant names match the
+' classes in backend/.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Board version conflict: two clients, one board, no lost update
+
+actor "Laptop" as A
+actor "Phone" as B
+participant "BoardController" as Api
+participant "BoardService" as Service
+participant "BoardRepository\n(PostgreSQL adapter)" as Repo
+participant "ProblemAdvice\n(problem)" as Advice
+
+A -> Api : GET /board/{id}
+Api --> A : 200, ETag: "4"
+B -> Api : GET /board/{id}
+Api --> B : 200, ETag: "4"
+
+A -> Api : PATCH /board/{id}\nIf-Match: "4" {title: "Billing, March"}
+Api -> Service : describe(id, details, expected 4)
+Service -> Repo : save(board at version 5)
+note right of Repo : UPDATE board ... SET version = 5\nWHERE id = ? AND version = 4\n(1 row)
+Api --> A : 200, ETag: "5"
+
+B -> Api : PATCH /board/{id}\nIf-Match: "4" {icon: "receipt"}
+Api -> Api : expected 4, board is at 5
+Api -> Advice : BoardVersionConflictException
+Advice --> B : 412 application/problem+json\n{type: .../board-version-conflict, detail: "... is at version 5 ...",\n_links: {help, current: /board/{id}}}
+
+B -> Api : GET /board/{id} (_links.current)
+Api --> B : 200, ETag: "5"
+B -> Api : PATCH /board/{id}\nIf-Match: "5" {icon: "receipt"}
+Api --> B : 200, ETag: "6"
+@enduml

@@ -8,6 +8,7 @@ import com.addf.backend.armature.board.BoardRepresentations.GadgetInstanceResour
 import com.addf.backend.armature.board.BoardRepresentations.GadgetInstanceWrite;
 import com.addf.backend.armature.problem.FieldProblem;
 import com.addf.backend.armature.problem.InvalidRequestException;
+import com.addf.backend.armature.tmf.IfMatch;
 import com.addf.backend.armature.tmf.PatchStrategies;
 import com.addf.backend.armature.tmf.PatchStrategy;
 import com.addf.backend.armature.tmf.QueryEngine;
@@ -74,7 +75,8 @@ public class GadgetInstanceController {
     @Operation(summary = "Place a gadget on a board", description = "Names the board, row, and column; "
             + "order is the position in the column, last when omitted.")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<GadgetInstanceResource> create(@RequestBody GadgetInstanceWrite request) {
+    public ResponseEntity<GadgetInstanceResource> create(@RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
+            @RequestBody GadgetInstanceWrite request) {
         List<FieldProblem> problems = new ArrayList<>();
         if (request.type() == null || request.type().isBlank()) {
             problems.add(new FieldProblem("/@type", "a gadget instance needs the gadget's @type."));
@@ -91,23 +93,32 @@ public class GadgetInstanceController {
         GadgetInstance gadget = new GadgetInstance(null, request.type(), request.title(), request.row().id(),
                 request.column() == null ? 0 : request.column(),
                 request.order() == null ? Integer.MAX_VALUE : request.order(), request.properties());
-        GadgetInstanceResource created = representations.gadget(boards.addGadgetInstance(request.board().id(), gadget));
-        return ResponseEntity.created(URI.create(created.href())).body(created);
+        BoardService.PlacedGadget placed = boards.addGadgetInstance(request.board().id(), gadget,
+                ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        GadgetInstanceResource created = representations.gadget(placed);
+        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(placed.board().version()))
+                .body(created);
     }
 
-    @Operation(summary = "Read a gadget instance", description = "Supports fields.")
+    @Operation(summary = "Read a gadget instance", description = "Supports fields. The ETag is its board's version.")
     @GetMapping("/{id}")
-    public JsonNode read(@PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
-        return queries.select(representations.gadget(boards.gadgetInstance(id)), QueryParameters.fieldsOnly(query),
-                BoardRepresentations.GADGET_ATTRIBUTES);
+    public ResponseEntity<JsonNode> read(@PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
+        BoardService.PlacedGadget placed = boards.gadgetInstance(id);
+        return ResponseEntity.ok().eTag(IfMatch.etag(placed.board().version()))
+                .body(queries.select(representations.gadget(placed), QueryParameters.fieldsOnly(query),
+                        BoardRepresentations.GADGET_ATTRIBUTES));
     }
 
     @Operation(summary = "Change a gadget instance's title, properties, or position",
-            description = "Move it by changing row.id, column, or order; the row must be on the same board.")
+            description = "Move it by changing row.id, column, or order; the row must be on the same board. "
+                    + "Needs If-Match with its board's ETag.")
     @PatchMapping(path = "/{id}", consumes = { PatchStrategy.MERGE_PATCH_JSON, PatchStrategy.JSON_PATCH_JSON })
-    public GadgetInstanceResource patch(@PathVariable String id,
-            @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestBody JsonNode patch) {
+    public ResponseEntity<GadgetInstanceResource> patch(@PathVariable String id,
+            @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
+            @RequestBody JsonNode patch) {
+        ExpectedVersion expected = ExpectedVersion.from(IfMatch.required(ifMatch, "gadget instance"));
         BoardService.PlacedGadget current = boards.gadgetInstance(id);
+        expected.check(current.board());
         JsonNode patched = patches.apply(MediaType.parseMediaType(contentType),
                 representations.tree(representations.gadget(current)), patch, BoardRepresentations.GADGET_EDITABLE);
         GadgetInstanceWrite edit = representations.readPatched(patched, GadgetInstanceWrite.class);
@@ -117,13 +128,15 @@ public class GadgetInstanceController {
         }
         GadgetInstance changed = new GadgetInstance(id, current.gadget().type(), edit.title(), edit.row().id(),
                 edit.column(), edit.order(), edit.properties());
-        return representations.gadget(boards.updateGadgetInstance(changed));
+        BoardService.PlacedGadget updated = boards.updateGadgetInstance(changed,
+                ExpectedVersion.of(current.board().version()));
+        return ResponseEntity.ok().eTag(IfMatch.etag(updated.board().version())).body(representations.gadget(updated));
     }
 
-    @Operation(summary = "Remove a gadget instance from its board")
+    @Operation(summary = "Remove a gadget instance from its board", description = "Honors If-Match when sent.")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        boards.removeGadgetInstance(id);
+    public ResponseEntity<Void> delete(@PathVariable String id, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
+        boards.removeGadgetInstance(id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
         return ResponseEntity.noContent().build();
     }
 }

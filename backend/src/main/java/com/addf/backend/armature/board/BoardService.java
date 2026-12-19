@@ -1,6 +1,7 @@
 package com.addf.backend.armature.board;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
@@ -22,7 +23,8 @@ public class BoardService {
 
     @Autowired
     public BoardService(BoardRepository repository, BoardLifecycle lifecycle) {
-        this(repository, lifecycle, Clock.systemUTC());
+        // Ticks in microseconds, the precision PostgreSQL keeps, so a board reads back exactly as saved.
+        this(repository, lifecycle, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
     }
 
     BoardService(BoardRepository repository, BoardLifecycle lifecycle, Clock clock) {
@@ -45,27 +47,29 @@ public class BoardService {
         return repository.save(Board.create(newId(), details.validated(), lifecycle.initialState(), rows, clock.instant()));
     }
 
-    public Board describe(String id, BoardDetails details) {
+    public Board describe(String id, BoardDetails details, ExpectedVersion expected) {
         BoardDetails valid = details.validated();
-        return change(id, board -> board.withDetails(valid, clock.instant()));
+        return change(id, expected, board -> board.withDetails(valid, clock.instant()));
     }
 
-    public void delete(String id) {
+    public void delete(String id, ExpectedVersion expected) {
+        expected.check(board(id));
         if (!repository.deleteById(id)) {
             throw new ResourceNotFoundException("board", id);
         }
     }
 
-    public Board addRow(String boardId, RowLayout layout) {
-        return change(boardId, board -> board.withRowAdded(new BoardRow(newId(), layout), clock.instant()));
+    public Board addRow(String boardId, RowLayout layout, ExpectedVersion expected) {
+        return change(boardId, expected,
+                board -> board.withRowAdded(new BoardRow(newId(), layout), clock.instant()));
     }
 
-    public Board changeRowLayout(String boardId, String rowId, RowLayout layout) {
-        return change(boardId, board -> board.withRowLayout(rowId, layout, clock.instant()));
+    public Board changeRowLayout(String boardId, String rowId, RowLayout layout, ExpectedVersion expected) {
+        return change(boardId, expected, board -> board.withRowLayout(rowId, layout, clock.instant()));
     }
 
-    public Board removeRow(String boardId, String rowId) {
-        return change(boardId, board -> board.withoutRow(rowId, clock.instant()));
+    public Board removeRow(String boardId, String rowId, ExpectedVersion expected) {
+        return change(boardId, expected, board -> board.withoutRow(rowId, clock.instant()));
     }
 
     /** Every gadget instance on every board, with the board that holds it. */
@@ -85,23 +89,23 @@ public class BoardService {
      *
      * @param gadget the instance; its id is ignored and a new one assigned
      */
-    public PlacedGadget addGadgetInstance(String boardId, GadgetInstance gadget) {
+    public PlacedGadget addGadgetInstance(String boardId, GadgetInstance gadget, ExpectedVersion expected) {
         GadgetInstance placed = new GadgetInstance(newId(), gadget.type(), gadget.title(), gadget.rowId(),
                 gadget.column(), gadget.order(), gadget.properties());
-        Board board = change(boardId, current -> current.withGadgetPlaced(placed, clock.instant()));
+        Board board = change(boardId, expected, current -> current.withGadgetPlaced(placed, clock.instant()));
         return new PlacedGadget(board, board.gadget(placed.id()).orElseThrow());
     }
 
     /** Replaces a gadget instance's title, properties, or position. Its id and type never change. */
-    public PlacedGadget updateGadgetInstance(GadgetInstance gadget) {
+    public PlacedGadget updateGadgetInstance(GadgetInstance gadget, ExpectedVersion expected) {
         Board holder = boardHolding(gadget.id());
-        Board board = change(holder.id(), current -> current.withGadgetPlaced(gadget, clock.instant()));
+        Board board = change(holder.id(), expected, current -> current.withGadgetPlaced(gadget, clock.instant()));
         return new PlacedGadget(board, board.gadget(gadget.id()).orElseThrow());
     }
 
-    public void removeGadgetInstance(String id) {
+    public void removeGadgetInstance(String id, ExpectedVersion expected) {
         Board holder = boardHolding(id);
-        change(holder.id(), board -> board.withoutGadget(id, clock.instant()));
+        change(holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
     }
 
     private Board boardHolding(String gadgetInstanceId) {
@@ -109,8 +113,15 @@ public class BoardService {
                 .orElseThrow(() -> new ResourceNotFoundException("gadget instance", gadgetInstanceId));
     }
 
-    private Board change(String boardId, UnaryOperator<Board> change) {
-        return repository.save(change.apply(board(boardId)));
+    /**
+     * Loads the board, checks it is at a version the caller expects, applies the change, and saves.
+     * The repository saves only over the version loaded here, so a change that raced this one
+     * makes this save fail with {@link BoardVersionConflictException} instead of being lost.
+     */
+    private Board change(String boardId, ExpectedVersion expected, UnaryOperator<Board> change) {
+        Board current = board(boardId);
+        expected.check(current);
+        return repository.save(change.apply(current));
     }
 
     private static String newId() {

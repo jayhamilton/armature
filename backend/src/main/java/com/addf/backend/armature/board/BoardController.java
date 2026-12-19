@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 
 import com.addf.backend.armature.board.BoardRepresentations.BoardCreate;
 import com.addf.backend.armature.board.BoardRepresentations.BoardResource;
+import com.addf.backend.armature.tmf.IfMatch;
 import com.addf.backend.armature.tmf.PatchStrategies;
 import com.addf.backend.armature.tmf.PatchStrategy;
 import com.addf.backend.armature.tmf.QueryEngine;
@@ -77,33 +78,43 @@ public class BoardController {
                         .toList();
         BoardDetails details = new BoardDetails(request.title(), request.description(), request.icon(),
                 request.contentWidth());
-        BoardResource created = representations.board(boards.create(details, layouts));
-        return ResponseEntity.created(URI.create(created.href())).body(created);
+        Board board = boards.create(details, layouts);
+        BoardResource created = representations.board(board);
+        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(board.version())).body(created);
     }
 
-    @Operation(summary = "Read a board", description = "Supports fields.")
+    @Operation(summary = "Read a board", description = "Supports fields. The ETag is the board's version; "
+            + "send it back in If-Match to change the board.")
     @GetMapping("/{id}")
-    public JsonNode read(@PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
-        return queries.select(representations.board(boards.board(id)), QueryParameters.fieldsOnly(query),
-                BoardRepresentations.BOARD_ATTRIBUTES);
+    public ResponseEntity<JsonNode> read(@PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
+        Board board = boards.board(id);
+        return ResponseEntity.ok().eTag(IfMatch.etag(board.version()))
+                .body(queries.select(representations.board(board), QueryParameters.fieldsOnly(query),
+                        BoardRepresentations.BOARD_ATTRIBUTES));
     }
 
     @Operation(summary = "Change a board's title, description, icon, or content width",
-            description = "application/merge-patch+json or application/json-patch+json. Rows change through "
-                    + "their own resource.")
+            description = "application/merge-patch+json or application/json-patch+json, with If-Match "
+                    + "(required). Rows change through their own resource.")
     @PatchMapping(path = "/{id}", consumes = { PatchStrategy.MERGE_PATCH_JSON, PatchStrategy.JSON_PATCH_JSON })
-    public BoardResource patch(@PathVariable String id, @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType,
+    public ResponseEntity<BoardResource> patch(@PathVariable String id,
+            @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
             @RequestBody JsonNode patch) {
-        JsonNode current = representations.tree(representations.board(boards.board(id)));
-        JsonNode patched = patches.apply(MediaType.parseMediaType(contentType), current, patch,
-                BoardRepresentations.BOARD_EDITABLE);
-        return representations.board(boards.describe(id, representations.readPatched(patched, BoardDetails.class)));
+        ExpectedVersion expected = ExpectedVersion.from(IfMatch.required(ifMatch, "board"));
+        Board current = boards.board(id);
+        expected.check(current);
+        JsonNode patched = patches.apply(MediaType.parseMediaType(contentType),
+                representations.tree(representations.board(current)), patch, BoardRepresentations.BOARD_EDITABLE);
+        // Save only over the version the patch was applied to.
+        Board changed = boards.describe(id, representations.readPatched(patched, BoardDetails.class),
+                ExpectedVersion.of(current.version()));
+        return ResponseEntity.ok().eTag(IfMatch.etag(changed.version())).body(representations.board(changed));
     }
 
-    @Operation(summary = "Delete a board")
+    @Operation(summary = "Delete a board", description = "Honors If-Match when sent.")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id) {
-        boards.delete(id);
+    public ResponseEntity<Void> delete(@PathVariable String id, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
+        boards.delete(id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
         return ResponseEntity.noContent().build();
     }
 }

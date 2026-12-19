@@ -5,7 +5,7 @@ capability is: consolidation without a new monolith fails if the platform itself
 abandoned code. This page gives every **direct** dependency a verdict against the dependency
 policy ([ADR-0005](../adr/0005-dependency-policy.md)) and is re-checked in each increment report.
 
-Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated in INC-00c.
+Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated in INC-00c and INC-01b.
 
 ## Method
 
@@ -34,7 +34,9 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | jMolecules BOM: `jmolecules-hexagonal-architecture`, `jmolecules-ddd`, `jmolecules-archunit` (test) | 2025.0.2 | Keep | Listed Keep in the policy table; added in INC-00c. Brings ArchUnit 1.4.1 (test) |
 | `jackson-databind` (`com.fasterxml`) | Boot managed | Watch | Jackson 2 declared explicitly while Boot 4 defaults to Jackson 3 (`tools.jackson`); 9 main classes import Jackson 2 annotations. Decided in INC-01a: new code uses Jackson 3 (`tools.jackson`, the one Spring MVC uses for the board resources and problems); annotations stay `com.fasterxml.jackson.annotation`, which Jackson 3 shares. The agent module's Jackson 2 `ObjectMapper` use moves to Jackson 3 in INC-03, when its tools move onto `BoardService`; then this dependency is removed |
 | `json-path` | 2.4.0 | **Removed in INC-00c** | Released 2017 and unused in `src/`; `spring-boot-starter-test` brings a managed version |
-| `springdoc-openapi-starter-webmvc-ui` | 2.8.6 | Watch | Community project, active, but 2.x targets Boot 3; the Boot 4 line is 3.x (3.1.1). Re-checked in INC-01a: `/v3/api-docs` and Swagger UI still serve the new resources under Boot 4.1. The upgrade was not in the INC-01a spec, so it moves to INC-01b |
+| `springdoc-openapi-starter-webmvc-ui` | 3.1.1 | Keep | Community project, active (releases monthly in 2026); the 3.1 line is built on Spring Boot 4.1, the version this service uses. Upgraded in INC-01b, which also moved the OpenAPI description to `/openapi` (ADR-0020) |
+| `spring-boot-starter-data-jdbc`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, `postgresql` | Boot managed (Flyway 12.4, driver 42.7.11) | Keep | Listed Keep in the policy table (ADR-0003); added in INC-01b. The driver is compile scope because `JsonbConverters` writes its `PGobject` |
+| `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (test) | Boot managed (Testcontainers 2.0.5) | Keep | Listed Keep in the policy table; added in INC-01b |
 | `spring-restdocs-mockmvc` (test) | Boot managed | **Removed in INC-00c** | Unused |
 | `spring-boot-maven-plugin`, `maven-surefire-plugin` | Boot managed | Keep | Vendor, foundation (Apache) |
 | Maven wrapper | 3.3.2, Maven 3.9.9 | Keep | Apache Software Foundation |
@@ -132,7 +134,7 @@ Added in INC-00d. Playwright moved here from the React host's dev dependencies.
 | INC-00d | Done: moved Playwright from the React host to `web/conformance` (as `@playwright/test`); added `actions/upload-artifact` for failed conformance reports |
 | INC-00e | Done: added the MCP SDKs to `@armature/core` (peer) and the React host at the Angular host's ranges; no new dependency outside the policy table |
 | INC-01a | Done: no dependency added (TMF 630 querying, both PATCH formats, and the problem factory are written in house); Jackson 3 chosen for new code |
-| INC-01b | Upgrade springdoc to the Boot 4 line (3.x); PostgreSQL, Spring Data JDBC, Flyway, Testcontainers (all Keep) |
+| INC-01b | Done: springdoc upgraded to 3.1.1; PostgreSQL driver, Spring Data JDBC, Flyway, and Testcontainers added (all Keep) |
 | INC-03 | Move the agent module off Jackson 2 and remove `com.fasterxml.jackson.core:jackson-databind` |
 | INC-04 | Replace Karma (needs a runner added to the policy table); retire ngx-charts, `@types/d3`, and Recharts; decide on MUI majors, `@dnd-kit`, `react-ace`, and zone.js as hosts move onto `@armature/elements`; restore the Angular `initial` budget to 2 MB |
 | INC-07 | Evaluate `@modelcontextprotocol/ext-apps` 2.x |

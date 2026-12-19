@@ -1,6 +1,9 @@
 package com.addf.backend.armature.problem;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * The base of every exception that reaches a client. It names its {@link ProblemType}, so the
@@ -11,15 +14,25 @@ public class ProblemException extends RuntimeException {
 
     private final ProblemType type;
     private final List<FieldProblem> errors;
+    private final Map<String, String> links;
 
     public ProblemException(ProblemType type, String detail) {
         this(type, detail, List.of());
     }
 
     public ProblemException(ProblemType type, String detail, List<FieldProblem> errors) {
+        this(type, detail, errors, Map.of());
+    }
+
+    /**
+     * @param links remediation links by relation name (for example {@code current}), added to the
+     *        problem's {@code _links} beside {@code help}
+     */
+    public ProblemException(ProblemType type, String detail, List<FieldProblem> errors, Map<String, String> links) {
         super(detail);
         this.type = type;
         this.errors = List.copyOf(errors);
+        this.links = Collections.unmodifiableMap(new LinkedHashMap<>(links));
     }
 
     public ProblemType type() {
@@ -33,5 +46,10 @@ public class ProblemException extends RuntimeException {
 
     public List<FieldProblem> errors() {
         return errors;
+    }
+
+    /** Links that help the client recover, by relation name; empty for most problems. */
+    public Map<String, String> links() {
+        return links;
     }
 }

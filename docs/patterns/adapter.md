@@ -22,7 +22,8 @@ declares `BoardRepository`, and each storage technology adapts to it.
 | --- | --- | --- |
 | Target (port) | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Whole boards in, whole boards out |
 | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) | Boards in a map; the demo default |
-| Adapter (INC-01b) | PostgreSQL adapter over Spring Data JDBC | Boards as rows plus JSONB |
+| Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) | Boards in PostgreSQL through Spring Data JDBC, on the `postgres` profile (INC-01b) |
+| Adapter (inside it) | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) | Gadget property values to and from a JSONB column |
 | Client | [`BoardService`](../../backend/src/main/java/com/addf/backend/armature/board/BoardService.java) | Depends only on the port |
 
 Later adapters follow the same shape: channels (Email, Teams, Slack) behind `OutboundChannel` in
@@ -45,7 +46,17 @@ module, the adapter in its `internal` package depends on the port, and jMolecule
 ## Tests that prove it
 
 [`InMemoryBoardRepositoryTest`](../../backend/src/test/java/com/addf/backend/armature/board/InMemoryBoardRepositoryTest.java)
-runs the contract against the in memory adapter; INC-01b adds the PostgreSQL run of the same suite.
+runs the contract against the in memory adapter, and
+[`JdbcBoardRepositoryTest`](../../backend/src/test/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepositoryTest.java)
+runs the same suite against PostgreSQL in a container (skipped where no Docker is available).
+
+## Two adapters, two mappings
+
+The PostgreSQL adapter shows the pattern at two sizes. `JdbcBoardRepository` adapts the whole
+port: it maps the domain's immutable `Board` to a `BoardRecord` (the storage shape Spring Data
+JDBC understands) and back, so the domain carries no persistence annotation. Inside it,
+`JsonbConverters` adapts one value: Spring Data JDBC expects a column value, the domain has a map
+of property values, and two small converters translate in each direction.
 
 ## Exercise
 

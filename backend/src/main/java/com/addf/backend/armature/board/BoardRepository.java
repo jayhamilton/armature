@@ -20,8 +20,8 @@ import org.jmolecules.architecture.hexagonal.SecondaryPort;
  * so {@link BoardService} cannot tell which one it has.
  *
  * <h2>Why here</h2>
- * Two adapters are in the plan (ADR-0003): in memory, the zero setup demo default, here; and
- * PostgreSQL through Spring Data JDBC in INC-01b.
+ * Two adapters (ADR-0003): in memory, the zero setup demo default; and PostgreSQL through Spring
+ * Data JDBC on the {@code postgres} profile (INC-01b).
  *
  * <h2>How to extend</h2>
  * Implement this interface as a {@code @SecondaryAdapter} and extend {@code BoardRepositoryContract}
@@ -43,7 +43,15 @@ public interface BoardRepository {
     /** The board that holds the given gadget instance. */
     Optional<Board> findByGadgetInstanceId(String gadgetInstanceId);
 
-    /** Inserts the board, or replaces the board with the same id. */
+    /**
+     * Saves a board as a compare and set on its {@code version}: a board at version 1 is inserted
+     * when no board has its id; any other board replaces the stored one only when the stored
+     * version is exactly one lower. So a change computed from an old copy can never overwrite a
+     * newer one, whichever adapter is in use.
+     *
+     * @throws BoardVersionConflictException when the stored board is not the one this change was
+     *         made from (or a board with this id already exists, for version 1)
+     */
     Board save(Board board);
 
     /** @return whether a board was removed */

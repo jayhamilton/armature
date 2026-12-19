@@ -12,6 +12,7 @@
 _Secondary adapters_
 
 * `c.a.b.a.b.BoardRepository` (via `c.a.b.a.b.internal.InMemoryBoardRepository`)
+* `c.a.b.a.b.BoardRepository` (via `c.a.b.a.b.internal.jdbc.JdbcBoardRepository`)
 
 _Services_
 
