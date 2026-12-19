@@ -1,0 +1,24 @@
+# PostgreSQL for the postgres profile (ADR-0003). Start it, then run the backend on that profile:
+#   docker compose up -d
+#   ./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+# The credentials match src/main/resources/application-postgres.properties; they are for local
+# development only. Tests do not use this file: they start their own container (Testcontainers).
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: armature
+      POSTGRES_USER: armature
+      POSTGRES_PASSWORD: armature
+    ports:
+      - "5432:5432"
+    volumes:
+      - armature-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U armature -d armature"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  armature-postgres:
