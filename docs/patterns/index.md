@@ -27,6 +27,8 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Pattern | Role | Type | Principle |
 | --- | --- | --- | --- |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
+| Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
+| Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
