@@ -9,6 +9,7 @@ import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardDetails;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.RowLayout;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.context.ConfigurableApplicationContext;
@@ -20,6 +21,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  * The INC-01b demo as a test: a board saved by one run of the application is there, unchanged,
  * when the application starts again against the same database.
  */
+@Tag("postgres")
 @Testcontainers(disabledWithoutDocker = true)
 class BoardsSurviveARestartTest {
 

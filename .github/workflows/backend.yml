@@ -38,8 +38,9 @@ jobs:
         if: runner.os != 'Windows'
         run: ./mvnw -q test
 
-      # The Windows wrapper, as a Windows developer would run it.
+      # The Windows wrapper, as a Windows developer would run it. The runner's Docker has only
+      # Windows containers, so the PostgreSQL tests (tag postgres) run on Linux only.
       - name: Test (Windows)
         if: runner.os == 'Windows'
         shell: cmd
-        run: mvnw.cmd -q test
+        run: mvnw.cmd -q test -DexcludedGroups=live-model,postgres

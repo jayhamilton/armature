@@ -53,6 +53,25 @@ The API will be available at:
 
 - `http://localhost:8080`
 
+### Board storage
+
+Boards are kept in memory by default, so the service runs with no setup and a restart starts
+empty. To keep boards in PostgreSQL (ADR-0003), start the database in `compose.yaml` and run on
+the `postgres` profile:
+
+```bash
+docker compose up -d
+./mvnw spring-boot:run -Dspring-boot.run.profiles=postgres
+```
+
+Flyway creates the schema from `src/main/resources/db/migration` on start. The connection settings
+are in `application-postgres.properties`; override them with `SPRING_DATASOURCE_URL`,
+`SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD`. The tests start their own
+PostgreSQL with Testcontainers when Docker is available and skip those tests when it is not.
+
+Changing a board, row, or gadget instance with `PATCH` needs `If-Match` with the `ETag` from your
+last read (ADR-0021); `backend/http/board-resources.http` shows each step.
+
 ### Model provider
 
 The assistant defaults to a local [Ollama](https://ollama.com) model (`qwen3.5:4b`, see `spring.ai.ollama.chat.model` in `application.properties`), so it runs with no API key or account. An Anthropic-backed alternative is available for comparison, toggled via environment variables:
@@ -68,7 +87,7 @@ Only one provider is ever active at a time — Spring AI's autoconfiguration for
 ## API documentation
 
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
-- OpenAPI spec (JSON): `http://localhost:8080/v3/api-docs`
+- OpenAPI spec (JSON): `http://localhost:8080/openapi` (YAML at `/openapi.yaml`; no version in the path, ADR-0020)
 - Basic service info: `http://localhost:8080/actuator/info`
 - Health check: `http://localhost:8080/actuator/health`
 
@@ -81,8 +100,8 @@ Everything below is live on `http://localhost:8080` today (confirmed against `/a
 | GET | `/hello` | Sanity-check endpoint |
 | POST | `/api/agent/chat` | Chat with the dashboard assistant — streams a hand-rolled AG-UI event sequence over SSE (see [Model provider](#model-provider)) rather than returning one JSON response; see [Swagger UI](#api-documentation) for the request/event shape |
 | GET | `/swagger-ui.html` | Redirects to the Swagger UI |
-| GET | `/v3/api-docs` | OpenAPI spec, JSON |
-| GET | `/v3/api-docs.yaml` | OpenAPI spec, YAML |
+| GET | `/openapi` | OpenAPI spec, JSON |
+| GET | `/openapi.yaml` | OpenAPI spec, YAML |
 | GET | `/actuator` | Actuator index |
 | GET | `/actuator/health` | Liveness/readiness check |
 | GET | `/actuator/info` | App name, description, version |

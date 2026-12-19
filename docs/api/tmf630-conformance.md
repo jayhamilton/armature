@@ -5,7 +5,7 @@ Armature UI, an MCP client, a peer agent) can read and change any resource. This
 rule, how Armature implements it, the tests that prove it, and the two places Armature deviates on
 purpose.
 
-Resources so far (INC-01a): `/board`, `/board/{id}/row`, `/gadgetInstance`. Every request in
+Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`. Every request in
 [`backend/http/board-resources.http`](../../backend/http/board-resources.http) runs one of these rules
 against a local backend.
 
@@ -23,6 +23,9 @@ against a local backend.
 | Unknown attributes | A `fields`, `sort`, or filter attribute the resource does not have is the `invalid-query` problem, listing the known attributes | `QueryEngine` | `BoardApiTest.aBadQueryParameterIsInvalidQuery` |
 | Partial update | `PATCH` with `application/merge-patch+json` (RFC 7386) or `application/json-patch+json` (RFC 6902); any other type is `415`. A patch is applied to the representation the client reads; only the resource's editable attributes may change, anything else is `invalid-patch` naming each attribute | `PatchStrategies`, `MergePatch`, `JsonPatch` | `BoardApiTest`, `PatchTest` |
 | Deletion | `DELETE` returns `204 No Content`; deleting a row removes its gadget instances | the controllers | `BoardApiTest.deleteRemovesTheBoard`, `RowAndGadgetInstanceApiTest` |
+| Entity tags | Every single board, row, and gadget instance response (`GET`, `POST`, `PATCH`) carries `ETag: "<version>"`, a strong tag. Rows and gadget instances carry their board's version, because the board is the unit that saves and conflicts | `IfMatch.etag`, the controllers | `BoardConcurrencyApiTest.readsCarryTheBoardVersionAsAStrongETag` |
+| Conditional change | `PATCH` requires `If-Match` (missing: `428 precondition-required`). A tag that does not match the board's current version is `412 board-version-conflict` with `_links.current`, and nothing changes. `If-Match: *` matches any version; a weak tag never matches. `DELETE` and the `POST`s that change a board honor `If-Match` when sent and work without it | `IfMatch`, `ExpectedVersion`, `BoardService` | `BoardConcurrencyApiTest`, `IfMatchTest` |
+| Lost updates | Every save is a compare and set on the version, in both storage adapters, so two changes racing from the same version cannot both be applied | `BoardRepository.save` and its adapters | `BoardRepositoryContract` (in memory and PostgreSQL) |
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 
 Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a row's
@@ -38,7 +41,7 @@ Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a
 
 ## Not yet
 
-- `ETag`, `If-Match`, and `412` on stale writes: INC-01b.
+- `If-None-Match` and `304 Not Modified` on reads: when the local first UI needs it (INC-01d).
 - HAL links (`application/hal+json`) and lifecycle transitions: INC-02.
 - Task resources for long operations (`/boardComposition`): INC-03.
 - The `/hub` event subscription resource: INC-09.
