@@ -1,6 +1,8 @@
 # SPEC-INC-01c: Board resources, part 3 (identity, tenants, roles, sharing)
 
-Status: **draft, waiting for the owner's approval** of the scope and the decisions at the end.
+Status: **approved by the owner on 2026-12-19** with the eight recommended decisions ("Build part
+A"). Part A (INC-01c) was built on the same day; the amendments made during the build are listed at
+the end. Part B (INC-01c2) waits for its own short spec and approval.
 Branch for the build: `inc/01c-identity`, from `main` at `9066f42` (INC-01b merged, PR #11).
 
 ## Goal
@@ -302,3 +304,35 @@ stop and propose moving the device authorization grant (and its ADR) into 01c2.
    into Spring Security's authorization server, needs no shortcut that could leak into production,
    and is the same flow a command line MCP client will use in INC-07. `HttpFileTest` approves the
    code itself through a signed in test session.
+
+## Amendments made during the build of part A (2026-12-19, for review)
+
+Recorded here so the spec matches what was built; each is in the INC-01c report.
+
+1. **Demo users by property, not by profile.** `armature.identity.demo-users.enabled` (on by
+   default) switches the `DemoUsers` seeder, because a `demo` profile on by default would be
+   switched off by `-Dspring-boot.run.profiles=postgres`. Same intent as decision 3.
+2. **Alice and Bob are in the Default organization** (not "Acme"), so the boards migration V2
+   gives to Default stay reachable in 01c; Carol is in Globex.
+3. **`CurrentActor` is internal.** It is an argument resolver in `identity.internal`; controllers
+   just declare an `Actor` parameter, and the module's public API is `Actor` and `ActorResolver`.
+   springdoc is told to leave `Actor` out of the API description.
+4. **References use `@type`,** like the existing gadget and row references, not `@referredType`.
+   The organization reference has no `href`, because no `/organization` resource is planned.
+5. **Device flow details.** Spring Security authenticates public clients only through PKCE, so
+   `DeviceClientAuthentication` identifies `armature-cli` by `client_id` on the device endpoints
+   (after the Spring Authorization Server device grant sample). The consent page stays on, and the
+   device flow asks for scope `profile` (the issuer does not allow `openid` there).
+6. **Firewall refusals are problems.** Addresses Spring Security's firewall refuses (an encoded
+   slash) are now `400 invalid-request`; `HelpApiTest`'s path traversal case expected `404` before
+   and now expects that.
+7. **CSRF only where a cookie could be used:** changes on signed in paths (and `/logout`) that
+   carry a session and no bearer token. A CSRF refusal is still Spring Security's plain `403` until
+   `not-permitted` arrives in 01c2.
+8. **`CorsConfig` unchanged.** The hosts do not call the board resources until 01d, which is
+   when credentials and explicit origins matter.
+9. **`IdentityStore`'s PostgreSQL adapter uses `JdbcClient`,** plain SQL over two small tables,
+   rather than Spring Data JDBC records.
+10. **Access tokens** name both the client and `armature` as audience and carry an `org` claim;
+    `LocalActorResolver` still takes the organization from the store, so moving a user is
+    immediate.
