@@ -59,6 +59,7 @@ public class ProblemAdvice extends ResponseEntityExceptionHandler {
         ProblemDetail problem = start(exception.type(), request)
                 .detail(exception.detail())
                 .errors(exception.errors())
+                .links(exception.links())
                 .build();
         return respond(problem, new HttpHeaders());
     }
