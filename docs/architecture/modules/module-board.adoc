@@ -27,4 +27,6 @@ _Others_
 * `c.a.b.a.t.PatchStrategies` (in TMF 630)
 |Aggregate roots
 |* `c.a.b.a.b.Board`
+|Value types
+|* `c.a.b.a.b.Ownership`
 |===

@@ -27,9 +27,14 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Pattern | Role | Type | Principle |
 | --- | --- | --- | --- |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
+| Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
+| Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
 | Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
+| Adapter | Adapter | [`LocalActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/LocalActorResolver.java) |  |
+| Adapter | Target | [`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java) | Dependency inversion: Callers never see the provider's principal types. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
+| Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | NonterminalExpression | [`AllOf`](../../backend/src/main/java/com/addf/backend/armature/tmf/AllOf.java) |  |

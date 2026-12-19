@@ -5,13 +5,42 @@
 # sends If-Match with the ETag of the response before it, as a client that keeps its copy would.
 # `# @expect <status>` is the status each request must return. HttpFileTest replays this file
 # against the application in every build, so the file and the API cannot drift apart.
+#
+# Board resources need a signed in user (INC-01c). The first two requests sign in with the OAuth
+# device authorization flow, as any terminal or agent would: send the first, open the
+# verification_uri_complete it returns in a browser, sign in as alice@example.com (demo password
+# armature-demo), confirm, then send the second. Every later request carries the token.
+# (`# @approve-device` is for HttpFileTest, which does the browser part itself.)
 
 @baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### Without signing in, a board resource is authentication-required (401)
+# @expect 401
+GET {{baseUrl}}/board
+
+### Sign in, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser, exchange the device code for a token
+# @approve-device device alice@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
 
 ### Create a board: 201, Location, id, href, @type, state DRAFT
 # @name board
 # @expect 201
 POST {{baseUrl}}/board
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -24,6 +53,7 @@ Content-Type: application/json
 # @name second
 # @expect 201
 POST {{baseUrl}}/board
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "Billing", "description": "http-file" }
@@ -31,39 +61,48 @@ Content-Type: application/json
 ### Read a board
 # @expect 200
 GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Attribute selection: only title and state (plus id, href, @type)
 # @expect 200
 GET {{baseUrl}}/board/{{board.response.body.$.id}}?fields=title,state
+Authorization: Bearer {{token}}
 
 ### Attribute selection: fields=none
 # @expect 200
 GET {{baseUrl}}/board/{{board.response.body.$.id}}?fields=none
+Authorization: Bearer {{token}}
 
 ### Filtering: equality
 # @expect 200
 GET {{baseUrl}}/board?description=http-file&title=Billing
+Authorization: Bearer {{token}}
 
 ### Filtering: any of
 # @expect 200
 GET {{baseUrl}}/board?description=http-file&title=Billing,Network%20overview
+Authorization: Bearer {{token}}
 
 ### Filtering: operator form
 # @expect 200
 GET {{baseUrl}}/board?description=http-file&lastUpdate.gte=2026-01-01
+Authorization: Bearer {{token}}
 
 ### Sorting: descending, then a second key
 # @expect 200
 GET {{baseUrl}}/board?description=http-file&sort=-lastUpdate,title
+Authorization: Bearer {{token}}
 
 ### Pagination: a partial page is 206 with X-Total-Count and X-Result-Count
 # @expect 206
 GET {{baseUrl}}/board?description=http-file&sort=title&offset=0&limit=1
+Authorization: Bearer {{token}}
 
 ### Merge patch (RFC 7386), made from the copy the create returned (its ETag)
 # @name merged
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 If-Match: {{board.response.headers.ETag}}
 
@@ -72,6 +111,7 @@ If-Match: {{board.response.headers.ETag}}
 ### JSON Patch (RFC 6902), guarded by a test operation
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json-patch+json
 If-Match: {{merged.response.headers.ETag}}
 
@@ -84,6 +124,7 @@ If-Match: {{merged.response.headers.ETag}}
 # @name row
 # @expect 201
 POST {{baseUrl}}/board/{{board.response.body.$.id}}/row
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "structure": "three_col_equal" }
@@ -91,11 +132,13 @@ Content-Type: application/json
 ### List a board's rows, filtered by layout
 # @expect 200
 GET {{baseUrl}}/board/{{board.response.body.$.id}}/row?structure=three_col_equal
+Authorization: Bearer {{token}}
 
 ### Place a gadget instance
 # @name gadget
 # @expect 201
 POST {{baseUrl}}/gadgetInstance
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
@@ -110,11 +153,13 @@ Content-Type: application/json
 ### List the gadget instances on one board (nested filter)
 # @expect 200
 GET {{baseUrl}}/gadgetInstance?board.id={{board.response.body.$.id}}&fields=title,column
+Authorization: Bearer {{token}}
 
 ### Move the gadget instance to the first column (its ETag is its board's version)
 # @name moved
 # @expect 200
 PATCH {{baseUrl}}/gadgetInstance/{{gadget.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 If-Match: {{gadget.response.headers.ETag}}
 
@@ -124,6 +169,7 @@ If-Match: {{gadget.response.headers.ETag}}
 # @name narrowed
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}/row/{{row.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 If-Match: {{moved.response.headers.ETag}}
 
@@ -132,6 +178,7 @@ If-Match: {{moved.response.headers.ETag}}
 ### Problem: a stale JSON Patch test is invalid-patch (422), and nothing changes
 # @expect 422
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json-patch+json
 If-Match: {{narrowed.response.headers.ETag}}
 
@@ -140,6 +187,7 @@ If-Match: {{narrowed.response.headers.ETag}}
 ### Problem: read only attributes cannot be patched (422)
 # @expect 422
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 If-Match: {{narrowed.response.headers.ETag}}
 
@@ -148,6 +196,7 @@ If-Match: {{narrowed.response.headers.ETag}}
 ### Problem: a change made from an older copy is board-version-conflict (412); _links.current is the board now
 # @expect 412
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 If-Match: {{board.response.headers.ETag}}
 
@@ -156,6 +205,7 @@ If-Match: {{board.response.headers.ETag}}
 ### Problem: a PATCH without If-Match is precondition-required (428)
 # @expect 428
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 
 { "icon": "star" }
@@ -163,6 +213,7 @@ Content-Type: application/merge-patch+json
 ### Problem: plain JSON is not a patch format (415)
 # @expect 415
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "title": "x" }
@@ -170,14 +221,17 @@ Content-Type: application/json
 ### Problem: an unknown attribute in sort is invalid-query (400)
 # @expect 400
 GET {{baseUrl}}/board?sort=titel
+Authorization: Bearer {{token}}
 
 ### Problem: limit over 100 is invalid-query (400)
 # @expect 400
 GET {{baseUrl}}/board?limit=500
+Authorization: Bearer {{token}}
 
 ### Problem: a board needs a title (400, errors[] with JSON Pointers)
 # @expect 400
 POST {{baseUrl}}/board
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 { "contentWidth": "huge" }
@@ -185,6 +239,7 @@ Content-Type: application/json
 ### Problem: PUT is not offered (405, Allow header)
 # @expect 405
 PUT {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {}
@@ -192,19 +247,45 @@ Content-Type: application/json
 ### Problem: an unknown id is resource-not-found (404)
 # @expect 404
 GET {{baseUrl}}/board/no-such-board
+Authorization: Bearer {{token}}
 
 ### Every problem's help link resolves
 # @expect 200
 GET {{baseUrl}}/help/problems/resource-not-found
 
+### Another organization: sign in as carol@globex.example (step 1)
+# @name carolDevice
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Another organization (step 2): confirm in the browser as Carol, then get her token
+# @approve-device carolDevice carol@globex.example
+# @name carolToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{carolDevice.response.body.$.device_code}}
+
+### Problem: Alice's board does not exist for Carol's organization (404, the same as no board at all)
+# @expect 404
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{carolToken.response.body.$.access_token}}
+
 ### Remove the gadget instance
 # @expect 204
 DELETE {{baseUrl}}/gadgetInstance/{{gadget.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ### Delete the boards
 # @expect 204
 DELETE {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
 
 ###
 # @expect 204
 DELETE {{baseUrl}}/board/{{second.response.body.$.id}}
+Authorization: Bearer {{token}}

@@ -1,0 +1,11 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.identity`
+|Spring components
+|_Secondary adapters_
+
+* `c.a.b.a.i.ActorResolver` (via `c.a.b.a.i.internal.LocalActorResolver`)
+|Value types
+|* `c.a.b.a.i.Actor`
+|===

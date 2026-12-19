@@ -22,7 +22,7 @@ import org.jmolecules.ddd.annotation.Identity;
  * runs 0, 1, 2 with no gaps.
  */
 @AggregateRoot
-public record Board(@Identity String id, BoardDetails details, BoardState state, long version, Instant creationDate,
+public record Board(@Identity String id, Ownership ownership, BoardDetails details, BoardState state, long version, Instant creationDate,
         Instant lastUpdate, List<BoardRow> rows, List<GadgetInstance> gadgets) {
 
     public Board {
@@ -30,8 +30,9 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
         gadgets = List.copyOf(gadgets);
     }
 
-    static Board create(String id, BoardDetails details, BoardState initialState, List<BoardRow> rows, Instant now) {
-        return new Board(id, details, initialState, 1, now, now, rows, List.of());
+    static Board create(String id, Ownership ownership, BoardDetails details, BoardState initialState,
+            List<BoardRow> rows, Instant now) {
+        return new Board(id, ownership, details, initialState, 1, now, now, rows, List.of());
     }
 
     public Optional<BoardRow> row(String rowId) {
@@ -51,13 +52,13 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
     }
 
     Board withDetails(BoardDetails newDetails, Instant now) {
-        return new Board(id, newDetails, state, version + 1, creationDate, now, rows, gadgets);
+        return new Board(id, ownership, newDetails, state, version + 1, creationDate, now, rows, gadgets);
     }
 
     Board withRowAdded(BoardRow row, Instant now) {
         List<BoardRow> newRows = new ArrayList<>(rows);
         newRows.add(row);
-        return new Board(id, details, state, version + 1, creationDate, now, newRows, gadgets);
+        return new Board(id, ownership, details, state, version + 1, creationDate, now, newRows, gadgets);
     }
 
     /**
@@ -80,13 +81,13 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
         for (GadgetInstance gadget : moved) {
             newGadgets.add(gadget.placedAt(rowId, lastColumn, next++));
         }
-        return new Board(id, details, state, version + 1, creationDate, now, newRows, newGadgets);
+        return new Board(id, ownership, details, state, version + 1, creationDate, now, newRows, newGadgets);
     }
 
     /** Removes a row and every gadget instance in it. */
     Board withoutRow(String rowId, Instant now) {
         requireRow(rowId);
-        return new Board(id, details, state, version + 1, creationDate, now,
+        return new Board(id, ownership, details, state, version + 1, creationDate, now,
                 rows.stream().filter(row -> !row.id().equals(rowId)).toList(),
                 gadgets.stream().filter(gadget -> !gadget.rowId().equals(rowId)).toList());
     }
@@ -102,7 +103,7 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
         if (gadget.column() < 0 || gadget.column() >= row.layout().columnCount()) {
             throw invalid("/column", "row '" + row.id() + "' has columns 0 to " + (row.layout().columnCount() - 1) + ".");
         }
-        Board without = new Board(id, details, state, version, creationDate, lastUpdate, rows,
+        Board without = new Board(id, ownership, details, state, version, creationDate, lastUpdate, rows,
                 gadgets.stream().filter(existing -> !existing.id().equals(gadget.id())).toList()).tidied();
         List<GadgetInstance> columnGadgets = new ArrayList<>(without.column(gadget.rowId(), gadget.column()));
         columnGadgets.add(Math.clamp(gadget.order(), 0, columnGadgets.size()), gadget);
@@ -111,14 +112,14 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
         for (int position = 0; position < columnGadgets.size(); position++) {
             newGadgets.add(columnGadgets.get(position).placedAt(gadget.rowId(), gadget.column(), position));
         }
-        return new Board(id, details, state, version + 1, creationDate, now, rows, newGadgets);
+        return new Board(id, ownership, details, state, version + 1, creationDate, now, rows, newGadgets);
     }
 
     Board withoutGadget(String gadgetId, Instant now) {
         if (gadget(gadgetId).isEmpty()) {
             throw new ResourceNotFoundException("gadget instance", gadgetId);
         }
-        return new Board(id, details, state, version + 1, creationDate, now, rows,
+        return new Board(id, ownership, details, state, version + 1, creationDate, now, rows,
                 gadgets.stream().filter(gadget -> !gadget.id().equals(gadgetId)).toList()).tidied();
     }
 
@@ -133,7 +134,7 @@ public record Board(@Identity String id, BoardDetails details, BoardState state,
                 }
             }
         }
-        return new Board(id, details, state, version, creationDate, lastUpdate, rows, tidy);
+        return new Board(id, ownership, details, state, version, creationDate, lastUpdate, rows, tidy);
     }
 
     private void requireRow(String rowId) {

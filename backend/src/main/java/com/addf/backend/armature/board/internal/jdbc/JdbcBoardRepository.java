@@ -10,6 +10,7 @@ import com.addf.backend.armature.board.BoardRepository;
 import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.BoardVersionConflictException;
 import com.addf.backend.armature.board.GadgetInstance;
+import com.addf.backend.armature.board.Ownership;
 import com.addf.backend.armature.board.RowLayout;
 import com.addf.backend.armature.patterns.DesignPattern;
 import com.addf.backend.armature.patterns.Pattern;
@@ -61,6 +62,11 @@ public class JdbcBoardRepository implements BoardRepository {
     }
 
     @Override
+    public List<Board> findAllInOrganization(String organizationId) {
+        return records.findAllInOrganizationOldestFirst(organizationId).stream().map(this::toBoard).toList();
+    }
+
+    @Override
     public Optional<Board> findById(String id) {
         return records.findById(id).map(this::toBoard);
     }
@@ -109,7 +115,8 @@ public class JdbcBoardRepository implements BoardRepository {
     private static BoardRecord toRecord(Board board) {
         BoardDetails details = board.details();
         long madeFrom = board.version() - 1;
-        return new BoardRecord(board.id(), details.title(), details.description(), details.icon(),
+        return new BoardRecord(board.id(), board.ownership().organizationId(), board.ownership().ownerId(),
+                details.title(), details.description(), details.icon(),
                 details.contentWidth(), board.state().name(), madeFrom, board.creationDate(), board.lastUpdate(),
                 board.rows().stream().map(row -> new BoardRowRecord(row.id(), row.layout().value())).toList(),
                 board.gadgets().stream()
@@ -120,7 +127,7 @@ public class JdbcBoardRepository implements BoardRepository {
     }
 
     private Board toBoard(BoardRecord record) {
-        return new Board(record.id(),
+        return new Board(record.id(), new Ownership(record.organizationId(), record.ownerId()),
                 new BoardDetails(record.title(), record.description(), record.icon(), record.contentWidth()),
                 lifecycle.state(record.state()), record.version(), record.creationDate(), record.lastUpdate(),
                 record.rows().stream()

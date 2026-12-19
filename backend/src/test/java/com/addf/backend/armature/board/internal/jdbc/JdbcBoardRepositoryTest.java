@@ -24,5 +24,15 @@ class JdbcBoardRepositoryTest extends PostgresTest {
             jdbc.sql("TRUNCATE board CASCADE").update();
             return repository;
         }
+
+        @Override
+        protected void tenantExists(String organizationId, String userId) {
+            jdbc.sql("INSERT INTO organization (id, name) VALUES (?, ?) ON CONFLICT DO NOTHING")
+                    .params(organizationId, organizationId).update();
+            jdbc.sql("""
+                    INSERT INTO user_account (id, organization_id, email, display_name, password_hash)
+                    VALUES (?, ?, ?, ?, '{noop}unused') ON CONFLICT DO NOTHING
+                    """).params(userId, organizationId, userId + "@contract.example", userId).update();
+        }
     }
 }

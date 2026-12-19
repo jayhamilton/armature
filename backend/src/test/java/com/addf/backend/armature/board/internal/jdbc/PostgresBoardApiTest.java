@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.client.RestTestClient;
+
+import com.addf.backend.armature.identity.SignedInClients;
 import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -31,7 +33,7 @@ class PostgresBoardApiTest extends PostgresTest {
 
     @BeforeEach
     void bindClient() {
-        client = RestTestClient.bindToApplicationContext(context).build();
+        client = new SignedInClients(context).as(SignedInClients.ALICE);
     }
 
     @Test

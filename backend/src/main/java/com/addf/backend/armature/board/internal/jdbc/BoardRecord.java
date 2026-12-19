@@ -20,7 +20,7 @@ import org.springframework.data.relational.core.mapping.Table;
  *        see {@link JdbcBoardRepository#save}
  */
 @Table("board")
-public record BoardRecord(@Id String id, String title, String description, String icon, String contentWidth,
+public record BoardRecord(@Id String id, String organizationId, String ownerId, String title, String description, String icon, String contentWidth,
         String state, @Version long version, Instant creationDate, Instant lastUpdate,
         @MappedCollection(idColumn = "board_id", keyColumn = "position") List<BoardRowRecord> rows,
         @MappedCollection(idColumn = "board_id", keyColumn = "position") List<GadgetInstanceRecord> gadgets) {

@@ -20,10 +20,20 @@ public abstract class BoardRepositoryContract {
 
     private static final Instant NOW = Instant.parse("2026-10-25T12:00:00Z");
 
+    /** The organization migration V2 creates, with no owner: what a board older than identity has. */
+    private static final Ownership DEFAULT = new Ownership("default", null);
+
     private BoardRepository repository;
 
     /** A new, empty repository for each test. */
     protected abstract BoardRepository newRepository();
+
+    /**
+     * Makes sure an organization, and a user in it, exist where the adapter needs them to (the
+     * PostgreSQL adapter's foreign keys); nothing to do for the in memory adapter.
+     */
+    protected void tenantExists(String organizationId, String userId) {
+    }
 
     @BeforeEach
     void freshRepository() {
@@ -122,10 +132,30 @@ public abstract class BoardRepositoryContract {
     }
 
     @Test
+    void findAllInOrganizationReturnsOnlyThatOrganizationsBoardsOldestFirst() {
+        tenantExists("globex", "carol");
+        repository.save(board("first"));
+        repository.save(board("theirs", new Ownership("globex", "carol")));
+        repository.save(board("second"));
+        assertThat(repository.findAllInOrganization("default")).extracting(Board::id)
+                .containsExactly("first", "second");
+        assertThat(repository.findAllInOrganization("globex")).extracting(Board::id).containsExactly("theirs");
+        assertThat(repository.findAllInOrganization("nobody")).isEmpty();
+    }
+
+    @Test
+    void ownershipReadsBackAsSaved() {
+        tenantExists("globex", "carol");
+        Board owned = repository.save(board("owned", new Ownership("globex", "carol")));
+        assertThat(repository.findById("owned")).hasValue(owned);
+        assertThat(repository.findById("owned").orElseThrow().ownership().ownerId()).isEqualTo("carol");
+    }
+
+    @Test
     void everyStateAndLayoutReadsBackAsSaved() {
         for (BoardState state : List.of(new Draft(), new Published(), new Locked(), new Archived())) {
             String id = "board-" + state.name();
-            Board board = new Board(id, new BoardDetails("All layouts", "d", "star", "narrow"), state, 1, NOW, NOW,
+            Board board = new Board(id, DEFAULT, new BoardDetails("All layouts", "d", "star", "narrow"), state, 1, NOW, NOW,
                     Arrays.stream(RowLayout.values())
                             .map(layout -> new BoardRow(id + "-" + layout.value(), layout)).toList(),
                     List.of());
@@ -135,7 +165,11 @@ public abstract class BoardRepositoryContract {
     }
 
     private static Board board(String id) {
-        return Board.create(id, new BoardDetails("Board " + id, null, null, null), new Draft(),
+        return board(id, DEFAULT);
+    }
+
+    private static Board board(String id, Ownership ownership) {
+        return Board.create(id, ownership, new BoardDetails("Board " + id, null, null, null), new Draft(),
                 List.of(new BoardRow("r", RowLayout.TWO_COL_EQUAL)), NOW);
     }
 }

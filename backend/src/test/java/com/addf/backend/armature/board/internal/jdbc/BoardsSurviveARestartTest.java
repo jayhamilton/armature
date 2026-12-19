@@ -8,6 +8,10 @@ import com.addf.backend.armature.ArmatureApplication;
 import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardDetails;
 import com.addf.backend.armature.board.BoardService;
+import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.SignedInClients;
+import com.addf.backend.armature.identity.internal.IdentityStore;
+import com.addf.backend.armature.identity.internal.UserAccount;
 import com.addf.backend.armature.board.RowLayout;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -31,13 +35,22 @@ class BoardsSurviveARestartTest {
     @Test
     void aSavedBoardIsStillThereAfterARestart() {
         Board saved;
+        Actor alice;
         try (ConfigurableApplicationContext first = start()) {
-            saved = first.getBean(BoardService.class).create(new BoardDetails("Survivor", null, null, null),
+            alice = alice(first);
+            saved = first.getBean(BoardService.class).create(alice, new BoardDetails("Survivor", null, null, null),
                     List.of(RowLayout.TWO_COL_EQUAL));
         }
         try (ConfigurableApplicationContext second = start()) {
-            assertThat(second.getBean(BoardService.class).board(saved.id())).isEqualTo(saved);
+            // The demo users are created once, so Alice is the same person after the restart.
+            assertThat(alice(second)).isEqualTo(alice);
+            assertThat(second.getBean(BoardService.class).board(alice, saved.id())).isEqualTo(saved);
         }
+    }
+
+    private static Actor alice(ConfigurableApplicationContext context) {
+        UserAccount user = context.getBean(IdentityStore.class).userByEmail(SignedInClients.ALICE).orElseThrow();
+        return new Actor(user.id(), user.organizationId(), user.displayName());
     }
 
     private static ConfigurableApplicationContext start() {
