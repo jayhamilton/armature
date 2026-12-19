@@ -37,8 +37,9 @@ class SignInFlowTest extends ApiTest {
                         + device.get("device_code").asString())).andReturn());
         String accessToken = token.get("access_token").asString();
 
+        // 200 or 206: other tests share this application, so the list may be longer than one page.
         signedIn.anonymous().get().uri("/board").header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
-                .exchange().expectStatus().isOk();
+                .exchange().expectStatus().is2xxSuccessful();
         signedIn.anonymous().post().uri("/board").contentType(MediaType.APPLICATION_JSON)
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken).body("{\"title\":\"From a terminal\"}")
                 .exchange().expectStatus().isCreated()
