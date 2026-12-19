@@ -241,8 +241,13 @@ class BoardApiTest extends ApiTest {
 
     private RestTestClient.ResponseSpec patch(String id, String mediaType,
             String patch) {
-        return client.patch().uri("/board/{id}", id).contentType(MediaType.parseMediaType(mediaType)).body(patch)
-                .exchange();
+        return client.patch().uri("/board/{id}", id).contentType(MediaType.parseMediaType(mediaType))
+                .header("If-Match", eTag("/board/" + id)).body(patch).exchange();
+    }
+
+    /** The ETag a client would have kept from its last read. */
+    private String eTag(String uri) {
+        return client.get().uri(uri).exchange().returnResult().getResponseHeaders().getETag();
     }
 
     private List<String> titles(String uri) {

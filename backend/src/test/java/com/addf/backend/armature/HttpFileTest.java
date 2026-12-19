@@ -14,6 +14,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import tools.jackson.databind.JsonNode;
@@ -32,6 +33,7 @@ class HttpFileTest extends ApiTest {
 
     private static final Path FILE = Path.of("http/board-resources.http");
     private static final Pattern REFERENCE = Pattern.compile("\\{\\{(\\w+)\\.response\\.body\\.\\$\\.([\\w.]+)}}");
+    private static final Pattern HEADER_REFERENCE = Pattern.compile("\\{\\{(\\w+)\\.response\\.headers\\.([\\w-]+)}}");
     private static final Pattern VARIABLE = Pattern.compile("^@(\\w+)\\s*=\\s*(.*)$");
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
@@ -45,12 +47,13 @@ class HttpFileTest extends ApiTest {
         assertThat(requests).as("requests in %s", FILE).hasSizeGreaterThan(20);
 
         Map<String, JsonNode> responses = new HashMap<>();
+        Map<String, HttpHeaders> headers = new HashMap<>();
         for (Request request : requests) {
-            String url = resolve(request.url(), responses);
+            String url = resolve(request.url(), responses, headers);
             var spec = client.method(request.method()).uri(URI.create(url));
-            request.headers().forEach(spec::header);
+            request.headers().forEach((name, value) -> spec.header(name, resolve(value, responses, headers)));
             if (!request.body().isBlank()) {
-                spec.body(resolve(request.body(), responses));
+                spec.body(resolve(request.body(), responses, headers));
             }
             EntityExchangeResult<String> result = spec.exchange().expectBody(String.class).returnResult();
 
@@ -59,6 +62,7 @@ class HttpFileTest extends ApiTest {
                     .isEqualTo(request.expect());
             if (request.name() != null) {
                 responses.put(request.name(), JSON.readTree(result.getResponseBody()));
+                headers.put(request.name(), result.getResponseHeaders());
             }
         }
     }
@@ -116,8 +120,20 @@ class HttpFileTest extends ApiTest {
         return result;
     }
 
-    private static String resolve(String text, Map<String, JsonNode> responses) {
-        Matcher reference = REFERENCE.matcher(text);
+    /** Replaces REST Client references to earlier responses: {@code {{name.response.body.$.path}}} and
+     * {@code {{name.response.headers.Name}}}. */
+    private static String resolve(String text, Map<String, JsonNode> responses, Map<String, HttpHeaders> headers) {
+        Matcher header = HEADER_REFERENCE.matcher(text);
+        StringBuilder withHeaders = new StringBuilder();
+        while (header.find()) {
+            HttpHeaders named = headers.get(header.group(1));
+            assertThat(named).as("an earlier request named %s", header.group(1)).isNotNull();
+            assertThat(named.getFirst(header.group(2))).as("header %s of %s", header.group(2), header.group(1))
+                    .isNotNull();
+            header.appendReplacement(withHeaders, Matcher.quoteReplacement(named.getFirst(header.group(2))));
+        }
+        header.appendTail(withHeaders);
+        Matcher reference = REFERENCE.matcher(withHeaders.toString());
         StringBuilder result = new StringBuilder();
         while (reference.find()) {
             JsonNode node = responses.get(reference.group(1));

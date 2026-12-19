@@ -1,7 +1,8 @@
 # Board resources: every TMF 630 rule, one request each (docs/api/tmf630-conformance.md).
 #
 # Run it against a local backend (cd backend && ./mvnw spring-boot:run) with the VS Code REST
-# Client extension, top to bottom: later requests use ids from earlier ones (# @name).
+# Client extension, top to bottom: later requests use ids from earlier ones (# @name). Each PATCH
+# sends If-Match with the ETag of the response before it, as a client that keeps its copy would.
 # `# @expect <status>` is the status each request must return. HttpFileTest replays this file
 # against the application in every build, so the file and the API cannot drift apart.
 
@@ -59,10 +60,12 @@ GET {{baseUrl}}/board?description=http-file&sort=-lastUpdate,title
 # @expect 206
 GET {{baseUrl}}/board?description=http-file&sort=title&offset=0&limit=1
 
-### Merge patch (RFC 7386)
+### Merge patch (RFC 7386), made from the copy the create returned (its ETag)
+# @name merged
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
 Content-Type: application/merge-patch+json
+If-Match: {{board.response.headers.ETag}}
 
 { "icon": "router", "contentWidth": "narrow" }
 
@@ -70,6 +73,7 @@ Content-Type: application/merge-patch+json
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
 Content-Type: application/json-patch+json
+If-Match: {{merged.response.headers.ETag}}
 
 [
   { "op": "test", "path": "/title", "value": "Network overview" },
@@ -107,17 +111,21 @@ Content-Type: application/json
 # @expect 200
 GET {{baseUrl}}/gadgetInstance?board.id={{board.response.body.$.id}}&fields=title,column
 
-### Move the gadget instance to the first column
+### Move the gadget instance to the first column (its ETag is its board's version)
+# @name moved
 # @expect 200
 PATCH {{baseUrl}}/gadgetInstance/{{gadget.response.body.$.id}}
 Content-Type: application/merge-patch+json
+If-Match: {{gadget.response.headers.ETag}}
 
 { "column": 0 }
 
 ### Narrow the row to one column; the gadget stays on the board
+# @name narrowed
 # @expect 200
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}/row/{{row.response.body.$.id}}
 Content-Type: application/merge-patch+json
+If-Match: {{moved.response.headers.ETag}}
 
 { "structure": "one_col" }
 
@@ -125,6 +133,7 @@ Content-Type: application/merge-patch+json
 # @expect 422
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
 Content-Type: application/json-patch+json
+If-Match: {{narrowed.response.headers.ETag}}
 
 [{ "op": "test", "path": "/title", "value": "Network overview" }]
 
@@ -132,8 +141,24 @@ Content-Type: application/json-patch+json
 # @expect 422
 PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
 Content-Type: application/merge-patch+json
+If-Match: {{narrowed.response.headers.ETag}}
 
 { "state": "LOCKED" }
+
+### Problem: a change made from an older copy is board-version-conflict (412); _links.current is the board now
+# @expect 412
+PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Content-Type: application/merge-patch+json
+If-Match: {{board.response.headers.ETag}}
+
+{ "icon": "star" }
+
+### Problem: a PATCH without If-Match is precondition-required (428)
+# @expect 428
+PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Content-Type: application/merge-patch+json
+
+{ "icon": "star" }
 
 ### Problem: plain JSON is not a patch format (415)
 # @expect 415

@@ -6,6 +6,7 @@ import java.util.List;
 import com.addf.backend.armature.board.BoardRepresentations.RowCreate;
 import com.addf.backend.armature.board.BoardRepresentations.RowResource;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
+import com.addf.backend.armature.tmf.IfMatch;
 import com.addf.backend.armature.tmf.PatchStrategies;
 import com.addf.backend.armature.tmf.PatchStrategy;
 import com.addf.backend.armature.tmf.QueryEngine;
@@ -68,41 +69,50 @@ public class BoardRowController {
         return TmfResponses.page(queries.apply(rows, QueryParameters.parse(query), BoardRepresentations.ROW_ATTRIBUTES));
     }
 
-    @Operation(summary = "Add a row at the bottom of a board")
+    @Operation(summary = "Add a row at the bottom of a board", description = "Honors If-Match when sent.")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<RowResource> create(@PathVariable String boardId, @RequestBody RowCreate request) {
-        Board board = boards.addRow(boardId, RowLayout.parse(request.structure(), "/structure"));
+    public ResponseEntity<RowResource> create(@PathVariable String boardId, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
+            @RequestBody RowCreate request) {
+        Board board = boards.addRow(boardId, RowLayout.parse(request.structure(), "/structure"),
+                ExpectedVersion.from(IfMatch.parse(ifMatch)));
         RowResource created = representations.row(board, board.rows().getLast());
-        return ResponseEntity.created(URI.create(created.href())).body(created);
+        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(board.version())).body(created);
     }
 
-    @Operation(summary = "Read a row", description = "Supports fields.")
+    @Operation(summary = "Read a row", description = "Supports fields. The ETag is the board's version.")
     @GetMapping("/{rowId}")
-    public JsonNode read(@PathVariable String boardId, @PathVariable String rowId,
+    public ResponseEntity<JsonNode> read(@PathVariable String boardId, @PathVariable String rowId,
             @RequestParam MultiValueMap<String, String> query) {
         Board board = boards.board(boardId);
-        return queries.select(representations.row(board, row(board, rowId)), QueryParameters.fieldsOnly(query),
-                BoardRepresentations.ROW_ATTRIBUTES);
+        return ResponseEntity.ok().eTag(IfMatch.etag(board.version()))
+                .body(queries.select(representations.row(board, row(board, rowId)),
+                        QueryParameters.fieldsOnly(query), BoardRepresentations.ROW_ATTRIBUTES));
     }
 
     @Operation(summary = "Change a row's layout",
-            description = "Gadgets in columns the new layout lacks move to the bottom of its last column.")
+            description = "Gadgets in columns the new layout lacks move to the bottom of its last column. "
+                    + "Needs If-Match with the board's ETag.")
     @PatchMapping(path = "/{rowId}", consumes = { PatchStrategy.MERGE_PATCH_JSON, PatchStrategy.JSON_PATCH_JSON })
-    public RowResource patch(@PathVariable String boardId, @PathVariable String rowId,
-            @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestBody JsonNode patch) {
+    public ResponseEntity<RowResource> patch(@PathVariable String boardId, @PathVariable String rowId,
+            @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
+            @RequestBody JsonNode patch) {
+        ExpectedVersion expected = ExpectedVersion.from(IfMatch.required(ifMatch, "row"));
         Board board = boards.board(boardId);
+        expected.check(board);
         JsonNode current = representations.tree(representations.row(board, row(board, rowId)));
         JsonNode patched = patches.apply(MediaType.parseMediaType(contentType), current, patch,
                 BoardRepresentations.ROW_EDITABLE);
         RowCreate edit = representations.readPatched(patched, RowCreate.class);
-        Board changed = boards.changeRowLayout(boardId, rowId, RowLayout.parse(edit.structure(), "/structure"));
-        return representations.row(changed, row(changed, rowId));
+        Board changed = boards.changeRowLayout(boardId, rowId, RowLayout.parse(edit.structure(), "/structure"),
+                ExpectedVersion.of(board.version()));
+        return ResponseEntity.ok().eTag(IfMatch.etag(changed.version()))
+                .body(representations.row(changed, row(changed, rowId)));
     }
 
-    @Operation(summary = "Remove a row and the gadget instances in it")
+    @Operation(summary = "Remove a row and the gadget instances in it", description = "Honors If-Match when sent.")
     @DeleteMapping("/{rowId}")
-    public ResponseEntity<Void> delete(@PathVariable String boardId, @PathVariable String rowId) {
-        boards.removeRow(boardId, rowId);
+    public ResponseEntity<Void> delete(@PathVariable String boardId, @PathVariable String rowId, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
+        boards.removeRow(boardId, rowId, ExpectedVersion.from(IfMatch.parse(ifMatch)));
         return ResponseEntity.noContent().build();
     }
 

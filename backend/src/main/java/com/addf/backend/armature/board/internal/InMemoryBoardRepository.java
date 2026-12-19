@@ -7,17 +7,21 @@ import java.util.Optional;
 
 import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardRepository;
+import com.addf.backend.armature.board.BoardVersionConflictException;
 import com.addf.backend.armature.patterns.DesignPattern;
 import com.addf.backend.armature.patterns.Pattern;
 import org.jmolecules.architecture.hexagonal.SecondaryAdapter;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
 /**
- * Boards in memory: the zero setup default, gone when the process stops. Boards are immutable, so
+ * Boards in memory: the zero setup default (any profile but {@code postgres}), gone when the process
+ * stops. Boards are immutable, so
  * keeping the instances themselves is safe; nobody can change a stored board without saving.
  */
 @SecondaryAdapter
 @Repository
+@Profile("!postgres")
 @DesignPattern(pattern = Pattern.ADAPTER, role = "Adapter", doc = "docs/patterns/adapter.md")
 public class InMemoryBoardRepository implements BoardRepository {
 
@@ -40,8 +44,15 @@ public class InMemoryBoardRepository implements BoardRepository {
                 .findFirst();
     }
 
+    /** Compare and set, under this object's lock: see {@link BoardRepository#save(Board)}. */
     @Override
     public synchronized Board save(Board board) {
+        Board stored = boards.get(board.id());
+        boolean insert = board.version() == 1 && stored == null;
+        boolean update = stored != null && stored.version() == board.version() - 1;
+        if (!insert && !update) {
+            throw new BoardVersionConflictException(board.id(), stored == null ? 0 : stored.version());
+        }
         boards.put(board.id(), board);
         return board;
     }

@@ -42,6 +42,16 @@ class BoardLifecycleTest {
         assertThat(lifecycle.initialState()).isEqualTo(new Draft());
     }
 
+    /** Storage adapters read a state back by name; every permitted state must be found that way. */
+    @Test
+    void everyStateReadsBackFromItsName() throws ReflectiveOperationException {
+        for (Class<?> permitted : BoardState.class.getPermittedSubclasses()) {
+            BoardState state = (BoardState) permitted.getDeclaredConstructor().newInstance();
+            assertThat(lifecycle.state(state.name())).isEqualTo(state);
+        }
+        assertThatThrownBy(() -> lifecycle.state("RESTORED")).isInstanceOf(IllegalArgumentException.class);
+    }
+
     @ParameterizedTest(name = "{0} + {1}")
     @MethodSource("everyStateAndEvent")
     void firesOnlyTheAllowedTransitions(BoardState state, BoardEvent event) {
