@@ -36,6 +36,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `json-path` | 2.4.0 | **Removed in INC-00c** | Released 2017 and unused in `src/`; `spring-boot-starter-test` brings a managed version |
 | `springdoc-openapi-starter-webmvc-ui` | 3.1.1 | Keep | Community project, active (releases monthly in 2026); the 3.1 line is built on Spring Boot 4.1, the version this service uses. Upgraded in INC-01b, which also moved the OpenAPI description to `/openapi` (ADR-0020) |
 | `spring-boot-starter-data-jdbc`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, `postgresql` | Boot managed (Flyway 12.4, driver 42.7.11) | Keep | Listed Keep in the policy table (ADR-0003); added in INC-01b. The driver is compile scope because `JsonbConverters` writes its `PGobject` |
+| `spring-boot-starter-security-oauth2-authorization-server`, `-oauth2-client`, `-oauth2-resource-server`, `spring-boot-starter-security-test` (test) | Boot managed (Spring Security 7.1.0) | Keep | Listed Keep in the policy table (Spring Security 7, ADR-0011); added in INC-01c. The authorization server ships inside Spring Security 7, so no identity provider is added |
 | `spring-boot-testcontainers`, `testcontainers-postgresql`, `testcontainers-junit-jupiter` (test) | Boot managed (Testcontainers 2.0.5) | Keep | Listed Keep in the policy table; added in INC-01b |
 | `spring-restdocs-mockmvc` (test) | Boot managed | **Removed in INC-00c** | Unused |
 | `spring-boot-maven-plugin`, `maven-surefire-plugin` | Boot managed | Keep | Vendor, foundation (Apache) |
@@ -135,6 +136,7 @@ Added in INC-00d. Playwright moved here from the React host's dev dependencies.
 | INC-00e | Done: added the MCP SDKs to `@armature/core` (peer) and the React host at the Angular host's ranges; no new dependency outside the policy table |
 | INC-01a | Done: no dependency added (TMF 630 querying, both PATCH formats, and the problem factory are written in house); Jackson 3 chosen for new code |
 | INC-01b | Done: springdoc upgraded to 3.1.1; PostgreSQL driver, Spring Data JDBC, Flyway, and Testcontainers added (all Keep) |
+| INC-01c | Done: the Spring Security 7 starters (authorization server, OAuth2 client, resource server, test) added (all Keep) |
 | INC-03 | Move the agent module off Jackson 2 and remove `com.fasterxml.jackson.core:jackson-databind` |
 | INC-04 | Replace Karma (needs a runner added to the policy table); retire ngx-charts, `@types/d3`, and Recharts; decide on MUI majors, `@dnd-kit`, `react-ace`, and zone.js as hosts move onto `@armature/elements`; restore the Angular `initial` budget to 2 MB |
 | INC-07 | Evaluate `@modelcontextprotocol/ext-apps` 2.x |

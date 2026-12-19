@@ -39,4 +39,6 @@ server, and only the `identity` module knows the issuer is local.
 
 ## More Information
 
-`docs/plan/armature-plan.md`, "Authentication and authorization". First implemented in INC-01.
+`docs/plan/armature-plan.md`, "Authentication and authorization". Sign in, the issuer, and tenants
+were implemented in INC-01c (with ADR-0022 and ADR-0023); roles, `AccessPolicy`, and sharing follow
+in INC-01c2.

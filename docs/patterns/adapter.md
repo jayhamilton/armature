@@ -58,6 +58,18 @@ JDBC understands) and back, so the domain carries no persistence annotation. Ins
 `JsonbConverters` adapts one value: Spring Data JDBC expects a column value, the domain has a map
 of property values, and two small converters translate in each direction.
 
+## The same pattern for identity (INC-01c)
+
+[`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java)
+is the port with the plainest job: turn whatever principal a provider sends into an Armature
+`Actor`. `LocalActorResolver` answers for Armature's own issuer by reading the user from the
+identity store; the Entra adapter the plan schedules will map `oid`, `tid`, and `roles` claims
+instead. Both must pass
+[`ActorResolverContract`](../../backend/src/test/java/com/addf/backend/armature/identity/ActorResolverContract.java).
+Controllers only ever declare an `Actor` parameter, so neither they nor `BoardService` change when
+the provider does. Users and organizations sit behind a second port, `IdentityStore`, with the
+same two adapters as boards (in memory and PostgreSQL) and one `IdentityStoreContract`.
+
 ## Exercise
 
 Write a `FileBoardRepository` that keeps each board as a JSON file. Extend
