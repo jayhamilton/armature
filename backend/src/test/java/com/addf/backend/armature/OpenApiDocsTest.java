@@ -14,5 +14,8 @@ class OpenApiDocsTest extends ApiTest {
                 .expectBody().jsonPath("$.paths['/board/{id}'].patch").exists();
         client.get().uri("/openapi.yaml").exchange().expectStatus().isOk();
         client.get().uri("/v3/api-docs").exchange().expectStatus().isNotFound();
+        // Swagger UI follows the move: its configuration points at the new path.
+        client.get().uri("/openapi/swagger-config").exchange().expectStatus().isOk()
+                .expectBody().jsonPath("$.url").isEqualTo("/openapi");
     }
 }

@@ -1,6 +1,7 @@
 # SPEC-INC-01b: Board resources, part 2 (PostgreSQL, ETag and If-Match)
 
-Status: **draft, waiting for the owner's approval** (written 2026-12-19). Nothing below is built yet.
+Status: **approved by the owner on 2026-12-19**, with the four recommended decisions below. Built
+on the same day; the amendments made during the build are listed at the end.
 Branch: `inc/01b-board-persistence`, from `main` at `cb3b920` (INC-01a merged, PR #10).
 
 ## Goal
@@ -176,3 +177,24 @@ request rather than trimming tests.
    DELETE and the POSTs that change a board, or required everywhere a board changes.
    **Recommended: required on PATCH, honored elsewhere**, which matches the plan and keeps simple
    clients (curl, the `.http` file) working for creates and deletes.
+
+## Amendments made during the build (2026-12-19, for review)
+
+Recorded here so the spec matches what was built; each is listed in the report.
+
+1. **Remediation links on problems.** `ProblemException` and `ProblemBuilder` take links besides
+   `help`, so the conflict problem can carry `_links.current`. The plan schedules remediation
+   links for INC-02; this adds only the mechanism and the one link 01b needs.
+2. **Reading a state back by name.** `BoardLifecycle.state(name)` turns a stored state name into
+   its state; `BoardLifecycleTest` checks every permitted state is found.
+3. **Microsecond clock.** `BoardService` ticks in microseconds, the precision PostgreSQL keeps, so
+   a board reads back exactly as it was saved.
+4. **`HttpFileTest` resolves response headers** (`{{name.response.headers.ETag}}`, REST Client's
+   own syntax), so the walkthrough chains real ETags.
+5. **Windows CI leaves out the PostgreSQL tests.** The Windows runners have Docker with Windows
+   containers only, so Testcontainers would fail there rather than skip. Those tests carry the tag
+   `postgres` and the Windows job runs with `-DexcludedGroups=live-model,postgres`.
+6. **`OpenApiDocsTest`** checks `/openapi`, `/openapi.yaml`, Swagger UI's configuration, and that
+   `/v3/api-docs` is gone. `ApiPathTest` is unchanged: it checks Armature's own controllers, and
+   springdoc's endpoint is not one.
+7. **PostgreSQL driver at compile scope,** because the JSONB converter writes its `PGobject`.
