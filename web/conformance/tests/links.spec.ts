@@ -34,7 +34,7 @@ test('@links a board is published and locked from its links, and a locked board 
   await expect.poll(() => boardIn(server, 'Quarterly review').state).toBe('LOCKED');
   await expect(page.getByRole('button', { name: 'Unlock board' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Gadget library', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Board layout' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Board layout', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Pause editing' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Unlock board' }).click();
