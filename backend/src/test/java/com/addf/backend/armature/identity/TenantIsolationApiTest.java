@@ -16,19 +16,20 @@ import com.addf.backend.armature.problem.ProblemType;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Organizations are tenants (SPEC-INC-01c, A5, decision 6): Alice and Bob share the Default
- * organization, Carol is in Globex. Carol never sees, nor learns of, Alice's boards.
+ * Organizations are tenants (SPEC-INC-01c, A5, decision 6): Alice and Dave share the Default
+ * organization, Carol is in Globex. Carol never sees, nor learns of, Alice's boards, even though she
+ * is her own organization's admin. Within an organization, roles decide (BoardAuthorizationApiTest).
  */
 class TenantIsolationApiTest extends ApiTest {
 
-    private RestTestClient bob;
+    private RestTestClient dave;
     private RestTestClient carol;
     private JsonNode board;
     private JsonNode gadget;
 
     @BeforeEach
     void aliceMakesABoardWithAGadget() {
-        bob = signedIn.as(SignedInClients.BOB);
+        dave = signedIn.as(SignedInClients.DAVE);
         carol = signedIn.as(SignedInClients.CAROL);
         board = client.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
                 .body("{\"title\":\"Alice's board\",\"description\":\"tenancy\",\"rows\":[{\"structure\":\"one_col\"}]}")
@@ -49,9 +50,9 @@ class TenantIsolationApiTest extends ApiTest {
     }
 
     @Test
-    void someoneInTheSameOrganizationSeesIt() {
-        bob.get().uri(board.get("href").asString()).exchange().expectStatus().isOk();
-        assertThat(ids(bob, "/board?description=tenancy")).contains(board.get("id").asString());
+    void aSupportAgentInTheSameOrganizationSeesIt() {
+        dave.get().uri(board.get("href").asString()).exchange().expectStatus().isOk();
+        assertThat(ids(dave, "/board?description=tenancy")).contains(board.get("id").asString());
     }
 
     @Test

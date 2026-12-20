@@ -6,46 +6,55 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
+import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 /**
  * The only way boards change. Controllers (and, from INC-03, the agent's tools) translate their
  * protocol into these calls; every rule about what a change may do lives in {@link Board}.
  *
- * <p>Every call names the {@link Actor} it is made for, and an actor only ever finds boards of its
- * own organization (the tenant rule, INC-01c). A board in another organization is not found, the
- * same as one that does not exist, so its id gives nothing away (SPEC-INC-01c, decision 6).
+ * <p>Every call names the {@link Actor} it is made for, and {@link AccessPolicy} decides what that
+ * actor may do (INC-01c2). Each single board call declares the permission it needs with
+ * {@code @PreAuthorize}; a board the actor may not read is not found, the same as one that does not
+ * exist, so its id gives nothing away (ADR-0022, ADR-0024). Lists hold only what the actor may read.
  */
 @Service
 public class BoardService {
 
     private final BoardRepository repository;
     private final BoardLifecycle lifecycle;
+    private final AccessPolicy access;
     private final Clock clock;
 
     @Autowired
-    public BoardService(BoardRepository repository, BoardLifecycle lifecycle) {
+    public BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access) {
         // Ticks in microseconds, the precision PostgreSQL keeps, so a board reads back exactly as saved.
-        this(repository, lifecycle, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
+        this(repository, lifecycle, access, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
     }
 
-    BoardService(BoardRepository repository, BoardLifecycle lifecycle, Clock clock) {
+    BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access, Clock clock) {
         this.repository = repository;
         this.lifecycle = lifecycle;
+        this.access = access;
         this.clock = clock;
     }
 
-    /** The actor's organization's boards, oldest first. */
+    /** The boards in the actor's organization that the actor may read, oldest first. */
     public List<Board> boards(Actor actor) {
-        return repository.findAllInOrganization(actor.organizationId());
+        return repository.findAllInOrganization(actor.organizationId()).stream()
+                .filter(board -> access.permits(actor, Permission.BOARD_READ,
+                        BoardScopedResources.protectedResource(board)))
+                .toList();
     }
 
+    @PreAuthorize("hasPermission(#id, 'Board', 'board:read')")
     public Board board(Actor actor, String id) {
         return repository.findById(id)
-                .filter(board -> board.ownership().belongsTo(actor.organizationId()))
                 .orElseThrow(() -> new ResourceNotFoundException("board", id));
     }
 
@@ -60,11 +69,14 @@ public class BoardService {
                 clock.instant()));
     }
 
+    @PreAuthorize("hasPermission(#id, 'Board', 'board:edit')")
     public Board describe(Actor actor, String id, BoardDetails details, ExpectedVersion expected) {
         BoardDetails valid = details.validated();
         return change(actor, id, expected, board -> board.withDetails(valid, clock.instant()));
     }
 
+    /** Removing a board is the strongest change an owner makes, so it needs {@code board:archive}. */
+    @PreAuthorize("hasPermission(#id, 'Board', 'board:archive')")
     public void delete(Actor actor, String id, ExpectedVersion expected) {
         expected.check(board(actor, id));
         if (!repository.deleteById(id)) {
@@ -72,27 +84,31 @@ public class BoardService {
         }
     }
 
+    @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public Board addRow(Actor actor, String boardId, RowLayout layout, ExpectedVersion expected) {
         return change(actor, boardId, expected,
                 board -> board.withRowAdded(new BoardRow(newId(), layout), clock.instant()));
     }
 
+    @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public Board changeRowLayout(Actor actor, String boardId, String rowId, RowLayout layout,
             ExpectedVersion expected) {
         return change(actor, boardId, expected, board -> board.withRowLayout(rowId, layout, clock.instant()));
     }
 
+    @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public Board removeRow(Actor actor, String boardId, String rowId, ExpectedVersion expected) {
         return change(actor, boardId, expected, board -> board.withoutRow(rowId, clock.instant()));
     }
 
-    /** Every gadget instance on the actor's organization's boards, with the board that holds it. */
+    /** Every gadget instance on the boards the actor may read, with the board that holds it. */
     public List<PlacedGadget> gadgetInstances(Actor actor) {
         return boards(actor).stream()
                 .flatMap(board -> board.gadgets().stream().map(gadget -> new PlacedGadget(board, gadget)))
                 .toList();
     }
 
+    @PreAuthorize("hasPermission(#id, 'GadgetInstance', 'board:read')")
     public PlacedGadget gadgetInstance(Actor actor, String id) {
         Board board = boardHolding(actor, id);
         return new PlacedGadget(board, board.gadget(id).orElseThrow());
@@ -103,6 +119,7 @@ public class BoardService {
      *
      * @param gadget the instance; its id is ignored and a new one assigned
      */
+    @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public PlacedGadget addGadgetInstance(Actor actor, String boardId, GadgetInstance gadget,
             ExpectedVersion expected) {
         GadgetInstance placed = new GadgetInstance(newId(), gadget.type(), gadget.title(), gadget.rowId(),
@@ -113,12 +130,14 @@ public class BoardService {
     }
 
     /** Replaces a gadget instance's title, properties, or position. Its id and type never change. */
+    @PreAuthorize("hasPermission(#gadget.id(), 'GadgetInstance', 'board:edit')")
     public PlacedGadget updateGadgetInstance(Actor actor, GadgetInstance gadget, ExpectedVersion expected) {
         Board holder = boardHolding(actor, gadget.id());
         Board board = change(actor, holder.id(), expected, current -> current.withGadgetPlaced(gadget, clock.instant()));
         return new PlacedGadget(board, board.gadget(gadget.id()).orElseThrow());
     }
 
+    @PreAuthorize("hasPermission(#id, 'GadgetInstance', 'board:edit')")
     public void removeGadgetInstance(Actor actor, String id, ExpectedVersion expected) {
         Board holder = boardHolding(actor, id);
         change(actor, holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
@@ -126,7 +145,6 @@ public class BoardService {
 
     private Board boardHolding(Actor actor, String gadgetInstanceId) {
         return repository.findByGadgetInstanceId(gadgetInstanceId)
-                .filter(board -> board.ownership().belongsTo(actor.organizationId()))
                 .orElseThrow(() -> new ResourceNotFoundException("gadget instance", gadgetInstanceId));
     }
 

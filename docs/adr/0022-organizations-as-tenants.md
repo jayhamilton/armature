@@ -3,7 +3,8 @@
 ## Status
 
 Accepted (decided by the owner on 2026-12-19 with SPEC-INC-01c, decisions 2, 5, and 6; first
-implemented in INC-01c)
+implemented in INC-01c). Refined by ADR-0024: since INC-01c2 `AccessPolicy` applies the tenant
+rule, and inside an organization roles decide.
 
 ## Context and Problem Statement
 

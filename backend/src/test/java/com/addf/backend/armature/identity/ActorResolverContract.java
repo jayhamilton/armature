@@ -15,7 +15,7 @@ public abstract class ActorResolverContract {
 
     protected abstract ActorResolver resolver();
 
-    /** Claims for an enabled user whose actor is {@link #expectedActor()}. */
+    /** Claims for an enabled user whose actor is {@link #expectedActor()}, which holds at least one role. */
     protected abstract Map<String, Object> knownUserClaims();
 
     protected abstract Actor expectedActor();
@@ -27,6 +27,16 @@ public abstract class ActorResolverContract {
     void aKnownUserResolvesToTheirActorAndOrganization() {
         Map<String, Object> claims = knownUserClaims();
         assertThat(resolver().resolve(claims.get("sub").toString(), claims)).hasValue(expectedActor());
+    }
+
+    @Test
+    void aKnownUserCarriesTheirOrganizationAndPlatformRolesButNoBoardRoles() {
+        Map<String, Object> claims = knownUserClaims();
+        Actor actor = resolver().resolve(claims.get("sub").toString(), claims).orElseThrow();
+        assertThat(actor.roles()).as("the expected actor should hold a role, so this test proves something")
+                .isNotEmpty()
+                .isEqualTo(expectedActor().roles());
+        assertThat(actor.roles()).noneMatch(role -> role.scope() == Scope.BOARD);
     }
 
     @Test

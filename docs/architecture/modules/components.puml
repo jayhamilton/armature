@@ -32,7 +32,7 @@ System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="")
 
 }
 
-Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Identity, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Lifecycle, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")

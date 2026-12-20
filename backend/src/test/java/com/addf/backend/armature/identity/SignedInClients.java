@@ -40,6 +40,7 @@ public final class SignedInClients {
     public static final String ALICE = "alice@example.com";
     public static final String BOB = "bob@example.com";
     public static final String CAROL = "carol@globex.example";
+    public static final String DAVE = "dave@example.com";
 
     private final MockMvc mvc;
     private final IdentityStore identities;
@@ -83,11 +84,17 @@ public final class SignedInClients {
 
     /**
      * What the person does in the browser, signed in to the issuer: open the verification page with
-     * the code, then confirm on the consent page which device gets access.
+     * the code, then confirm on the consent page which device gets access (unless they already
+     * confirmed this client once, when the issuer approves the code straight away).
      */
     public void approveDevice(String userCode, String email) throws Exception {
-        String consentPage = mvc.perform(get("/oauth2/device_verification?user_code={code}", userCode)
-                .with(user(userId(email)))).andReturn().getResponse().getContentAsString();
+        MvcResult verification = mvc.perform(get("/oauth2/device_verification?user_code={code}", userCode)
+                .with(user(userId(email)))).andReturn();
+        String redirect = verification.getResponse().getRedirectedUrl();
+        if (redirect != null && redirect.contains("success")) {
+            return; // Confirmed before in this application context, so the issuer asks for no consent again.
+        }
+        String consentPage = verification.getResponse().getContentAsString();
         Matcher state = Pattern.compile("name=\"state\" value=\"([^\"]+)\"").matcher(consentPage);
         assertThat(state.find()).as(consentPage).isTrue();
 
