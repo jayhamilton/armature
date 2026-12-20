@@ -36,3 +36,48 @@ export { loadMcpApp, type McpApp, type McpAppClient } from "./mcp-apps/load-mcp-
 export { mountMcpApp, type MountMcpAppCallbacks } from "./mcp-apps/mount-mcp-app.js";
 
 export type { A2uiNode } from "./a2ui/a2ui.js";
+
+export {
+  isProblem,
+  PROBLEM_TYPE_BASE,
+  ProblemError,
+  readProblem,
+  type FieldProblem,
+  type Problem,
+} from "./problem/problem.js";
+export { presentProblem, type PresentedProblem, type ProblemAction } from "./problem/present-problem.js";
+
+export {
+  applyPatch,
+  JsonPatchError,
+  parsePointer,
+  type JsonPatchOperation,
+  type JsonValue,
+} from "./json-patch/json-patch.js";
+
+export {
+  boardHref,
+  gadgetHref,
+  ROW_LAYOUT_COLUMNS,
+  rowHref,
+  type BoardDetails,
+  type BoardResource,
+  type ColumnResource,
+  type GadgetInstanceResource,
+  type Ref,
+  type RowResource,
+} from "./boards/board-resources.js";
+export {
+  BoardApi,
+  detailsPatch,
+  parseVersion,
+  type BoardApiOptions,
+  type ChangeRequest,
+  type Credentials,
+  type Versioned,
+} from "./boards/board-api.js";
+export type { BoardCopy, BoardStore, PendingChange, Trouble } from "./boards/board-store.js";
+export { MemoryBoardStore } from "./boards/memory-board-store.js";
+export { CHANGE_KINDS, type ChangeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./boards/board-changes.js";
+export { BoardSync, type BoardSyncOptions, type FlushResult } from "./boards/board-sync.js";
+export { createSyncMachine } from "./boards/sync-machine.js";

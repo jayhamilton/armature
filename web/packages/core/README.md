@@ -9,8 +9,29 @@ Angular, React, and the embedding hosts only render it (plan, "Multi framework U
 | [`agent/`](src/agent) | The assistant's non visual half: AG-UI types, the SSE frame parser, the `streamChat` client, `buildAgentRequest`, the `AgentActions` port, and the ui part resolvers | INC-00e |
 | [`mcp-apps/`](src/mcp-apps) | `loadMcpApp` (find a tool's `ui://` resource, read it, call the tool) and `mountMcpApp` (the official `AppBridge` in a sandboxed iframe) | INC-00e |
 | [`a2ui/`](src/a2ui) | The `A2uiNode` type of the A2UI component catalog | INC-00e |
+| [`problem/`](src/problem) | RFC 9457 problems: `readProblem`, `ProblemError`, and `presentProblem`, the framework free half of `ErrorPresenter` | INC-01d1 |
+| [`json-patch/`](src/json-patch) | `applyPatch`, RFC 6902 written in house, tested with the RFC's own examples | INC-01d1 |
+| [`boards/`](src/boards) | The local first board engine: `BoardApi` over the board resources, the `BoardStore` port and `MemoryBoardStore`, `BoardSync` with its outbox, and the XState *sync* machine | INC-01d1 |
 
-The HAL client, local first store, XState machines, and the rest arrive in later increments.
+The HAL client, the IndexedDB store, and the rest arrive in later increments.
+
+## How a board syncs
+
+`BoardSync` keeps a local copy of each board and an outbox of changes not yet accepted by the
+server ([ADR-0027](../../../docs/adr/0027-local-first-sync-protocol.md)).
+
+1. An edit (`createBoard`, `describeBoard`, `placeGadget`, ...) changes the local copy at once and
+   joins the outbox as a *change kind* and its arguments (`CHANGE_KINDS`, a registry: a new kind of
+   change is a new entry). Every id is chosen here, a UUID, so nothing is renamed later.
+2. `flush()` sends the outbox in order, each change with `If-Match` on its board's last known
+   version; each answer's `ETag` is the next. Offline, it stops and keeps everything.
+3. A stale change comes back as `board-version-conflict`; the board waits, and the person chooses
+   `reload(boardId)` (take the server's copy) or `reapply(boardId)` (take it and apply the pending
+   changes again on top).
+4. `pull()` takes the server's copy of every board with nothing pending.
+
+`createSyncMachine(sync)` wraps `flush` in the states a host shows: `idle`, `syncing`, `offline`,
+`conflict`, `error`. With no `BoardApi`, `BoardSync` is standalone and the local copy is the only one.
 
 ```bash
 npm ci

@@ -69,19 +69,23 @@ public class BoardController {
                 BoardRepresentations.BOARD_ATTRIBUTES));
     }
 
-    @Operation(summary = "Create a board", description = "The board starts in the DRAFT state.")
+    @Operation(summary = "Create a board", description = "The board starts in the DRAFT state. A client may choose its id (a UUID); "
+            + "sending the same create again answers 200 with the board as it is.")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<BoardResource> create(Actor actor, @RequestBody BoardCreate request) {
-        List<RowLayout> layouts = request.rows() == null ? List.of()
+        List<BoardRow> rows = request.rows() == null ? List.of()
                 : IntStream.range(0, request.rows().size())
-                        .mapToObj(index -> RowLayout.parse(request.rows().get(index).structure(),
-                                "/rows/" + index + "/structure"))
+                        .mapToObj(index -> new BoardRow(request.rows().get(index).id(),
+                                RowLayout.parse(request.rows().get(index).structure(), "/rows/" + index + "/structure")))
                         .toList();
         BoardDetails details = new BoardDetails(request.title(), request.description(), request.icon(),
                 request.contentWidth());
-        Board board = boards.create(actor, details, layouts);
+        Created<Board> result = boards.create(actor, request.id(), details, rows);
+        Board board = result.value();
         BoardResource created = representations.board(board);
-        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(board.version())).body(created);
+        // A create repeated with the same id made nothing: 200 with the board as it is.
+        return (result.isNew() ? ResponseEntity.created(URI.create(created.href())) : ResponseEntity.ok())
+                .eTag(IfMatch.etag(board.version())).body(created);
     }
 
     @Operation(summary = "Read a board", description = "Supports fields. The ETag is the board's version; "

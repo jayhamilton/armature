@@ -1,0 +1,232 @@
+import type { JsonValue } from "../json-patch/json-patch.js";
+import { ProblemError, type Problem } from "../problem/problem.js";
+import type { BoardApi } from "./board-api.js";
+import { changeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./board-changes.js";
+import type { BoardDetails } from "./board-resources.js";
+import type { BoardCopy, BoardStore, PendingChange } from "./board-store.js";
+
+/** How a flush ended. */
+export type FlushResult =
+  | { readonly status: "synced" }
+  /** The network is unreachable; the changes stay queued. */
+  | { readonly status: "offline" }
+  /** At least one board changed elsewhere and waits for the person to reload or reapply. */
+  | { readonly status: "conflict"; readonly boardId: string; readonly problem: Problem }
+  /** The server refused a change for good; the board waits for the person to reload it. */
+  | { readonly status: "failed"; readonly boardId: string; readonly problem: Problem }
+  /** No backend: standalone mode, where the local copy is the only copy. */
+  | { readonly status: "standalone" };
+
+export interface BoardSyncOptions {
+  /** New ids for what the person creates; UUIDs by default. */
+  readonly newId?: () => string;
+}
+
+/**
+ * The local first sync engine (plan, principle 6): every edit changes the local copy at once and joins
+ * an outbox; {@link flush} sends the outbox in order with `If-Match`; {@link pull} brings in what
+ * changed elsewhere. A stale change comes back as the `board-version-conflict` problem, and the board
+ * waits for the person to {@link reload} it or {@link reapply} their changes. With no {@link BoardApi}
+ * it is standalone: the local copy is the only one.
+ *
+ * Hosts call the edit methods from their board service, and show the state of the sync machine
+ * (`sync-machine.ts`), which calls {@link flush}.
+ */
+export class BoardSync {
+  private readonly newId: () => string;
+
+  constructor(
+    private readonly store: BoardStore,
+    private readonly api: BoardApi | undefined,
+    options: BoardSyncOptions = {},
+  ) {
+    this.newId = options.newId ?? (() => crypto.randomUUID());
+  }
+
+  /** The boards to show: every local copy not deleted here. */
+  async boards(): Promise<BoardCopy[]> {
+    return (await this.store.copies()).filter((copy) => !copy.deleted);
+  }
+
+  async board(boardId: string): Promise<BoardCopy | undefined> {
+    const copy = await this.store.copy(boardId);
+    return copy?.deleted ? undefined : copy;
+  }
+
+  /** Creates a board here at once; returns its id. Rows are given by layout, such as `two_col_equal`. */
+  async createBoard(details: BoardDetails & { title: string }, rowLayouts: readonly string[] = []): Promise<string> {
+    const boardId = this.newId();
+    const rows = rowLayouts.map((structure) => ({ id: this.newId(), structure }));
+    await this.edit("createBoard", boardId, { details: { ...details }, rows });
+    return boardId;
+  }
+
+  async describeBoard(boardId: string, details: BoardDetails): Promise<void> {
+    await this.edit("describeBoard", boardId, { details: { ...details } });
+  }
+
+  async deleteBoard(boardId: string): Promise<void> {
+    await this.edit("deleteBoard", boardId, {});
+  }
+
+  async addRow(boardId: string, structure: string): Promise<string> {
+    const rowId = this.newId();
+    await this.edit("addRow", boardId, { rowId, structure });
+    return rowId;
+  }
+
+  async removeRow(boardId: string, rowId: string): Promise<void> {
+    await this.edit("removeRow", boardId, { rowId });
+  }
+
+  async placeGadget(boardId: string, gadget: Omit<GadgetPlacement, "id">): Promise<string> {
+    const id = this.newId();
+    await this.edit("placeGadget", boardId, { gadget: { ...gadget, id } as unknown as JsonValue });
+    return id;
+  }
+
+  async changeGadget(boardId: string, gadgetId: string, change: GadgetChange): Promise<void> {
+    await this.edit("changeGadget", boardId, { gadgetId, change: { ...change } as unknown as JsonValue });
+  }
+
+  async removeGadget(boardId: string, gadgetId: string): Promise<void> {
+    await this.edit("removeGadget", boardId, { gadgetId });
+  }
+
+  /**
+   * Sends the outbox, oldest first. Each change goes with `If-Match` on its board's last known
+   * version, and its answer's `ETag` becomes the next one. A board in trouble keeps its changes and
+   * the rest still go; a network failure stops the flush and keeps everything queued.
+   */
+  async flush(): Promise<FlushResult> {
+    if (!this.api) {
+      return { status: "standalone" };
+    }
+    let worst: FlushResult = { status: "synced" };
+    const stopped = new Set<string>();
+    for (const change of await this.store.pending()) {
+      if (stopped.has(change.boardId)) {
+        continue;
+      }
+      const copy = await this.store.copy(change.boardId);
+      if (copy?.trouble) {
+        stopped.add(change.boardId);
+        worst = worse(worst, troubleResult(change.boardId, copy.trouble.kind, copy.trouble.problem));
+        continue;
+      }
+      const kind = changeKind(change.kind);
+      try {
+        const answer = await this.api.change(kind.request(change.args, change.boardId), kind.creates ? undefined : copy?.version);
+        await this.store.dequeue(change.seq);
+        if (kind.deletes) {
+          await this.store.remove(change.boardId);
+        } else if (copy) {
+          await this.store.put({ ...copy, version: answer.version ?? copy.version });
+        }
+      } catch (error) {
+        if (!(error instanceof ProblemError)) {
+          return { status: "offline" };
+        }
+        const trouble = { kind: error.is("board-version-conflict") ? ("conflict" as const) : ("failed" as const), problem: error.problem };
+        if (copy) {
+          await this.store.put({ ...copy, trouble });
+        }
+        stopped.add(change.boardId);
+        worst = worse(worst, troubleResult(change.boardId, trouble.kind, trouble.problem));
+      }
+    }
+    return worst;
+  }
+
+  /**
+   * Brings in the server's boards. A board with changes still to send keeps its local copy; every other
+   * board takes the server's, and one that is gone from the server goes here too. Until INC-02's event
+   * feed, hosts pull on start, on focus, on reconnect, and after a conflict (SPEC-INC-01d, decision 5).
+   */
+  async pull(): Promise<void> {
+    if (!this.api) {
+      return;
+    }
+    const busy = new Set((await this.store.pending()).map((change) => change.boardId));
+    const serverBoards = await this.api.boards();
+    for (const board of serverBoards) {
+      if (!busy.has(board.id)) {
+        await this.store.put({ board, gadgets: await this.api.gadgetInstances(board.id), version: board.version });
+      }
+    }
+    const onServer = new Set(serverBoards.map((board) => board.id));
+    for (const copy of await this.store.copies()) {
+      if (!onServer.has(copy.board.id) && !busy.has(copy.board.id)) {
+        await this.store.remove(copy.board.id);
+      }
+    }
+  }
+
+  /** Conflict remedy "reload": drops this client's changes to the board and takes the server's copy. */
+  async reload(boardId: string): Promise<void> {
+    await this.store.dropPending(boardId);
+    const server = await this.serverCopy(boardId);
+    if (server) {
+      await this.store.put(server);
+    } else {
+      await this.store.remove(boardId);
+    }
+  }
+
+  /**
+   * Conflict remedy "reapply my changes": takes the server's copy, applies this client's pending
+   * changes to it again here, and leaves them queued to be sent on the new version. A change that no
+   * longer fits (its gadget was removed elsewhere, say) is dropped, and its error is returned.
+   */
+  async reapply(boardId: string): Promise<Error[]> {
+    const server = await this.serverCopy(boardId);
+    if (!server) {
+      await this.reload(boardId);
+      return [new Error(`board ${boardId} was removed elsewhere`)];
+    }
+    let copy: BoardCopy = server;
+    const dropped: Error[] = [];
+    for (const change of (await this.store.pending()).filter((candidate) => candidate.boardId === boardId)) {
+      try {
+        copy = changeKind(change.kind).apply(copy, change.args, boardId);
+      } catch (error) {
+        await this.store.dequeue(change.seq);
+        dropped.push(error as Error);
+      }
+    }
+    await this.store.put({ ...copy, version: server.version });
+    return dropped;
+  }
+
+  private async serverCopy(boardId: string): Promise<BoardCopy | undefined> {
+    if (!this.api) {
+      return undefined;
+    }
+    try {
+      const read = await this.api.board(boardId);
+      return { board: read.body, gadgets: await this.api.gadgetInstances(boardId), version: read.version ?? read.body.version };
+    } catch (error) {
+      if (error instanceof ProblemError && error.is("resource-not-found")) {
+        return undefined;
+      }
+      throw error;
+    }
+  }
+
+  /** Applies a change here and queues it; the local copy changes before anything is sent. */
+  private async edit(kind: ChangeKindName, boardId: string, args: JsonValue): Promise<PendingChange> {
+    const copy = await this.store.copy(boardId);
+    await this.store.put(changeKind(kind).apply(copy, args, boardId));
+    return this.store.enqueue({ boardId, kind, args });
+  }
+}
+
+function troubleResult(boardId: string, kind: "conflict" | "failed", problem: Problem): FlushResult {
+  return { status: kind, boardId, problem };
+}
+
+/** Conflict outranks a failure, which outranks success: the person sees the one they can act on first. */
+function worse(a: FlushResult, b: FlushResult): FlushResult {
+  const rank = { synced: 0, standalone: 0, offline: 3, failed: 1, conflict: 2 } as const;
+  return rank[b.status] > rank[a.status] ? b : a;
+}

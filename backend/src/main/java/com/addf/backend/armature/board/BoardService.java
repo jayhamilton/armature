@@ -2,8 +2,9 @@ package com.addf.backend.armature.board;
 
 import java.time.Clock;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
 
 import com.addf.backend.armature.identity.AccessPolicy;
@@ -70,10 +71,32 @@ public class BoardService {
      * to the actor's organization, and the actor is its owner.
      */
     public Board create(Actor actor, BoardDetails details, List<RowLayout> rowLayouts) {
-        List<BoardRow> rows = rowLayouts.stream().map(layout -> new BoardRow(newId(), layout)).toList();
+        return create(actor, null, details, rowLayouts.stream().map(layout -> new BoardRow(null, layout)).toList())
+                .value();
+    }
+
+    /**
+     * Creates a board with the id the client chose (a new one when {@code id} is null) and rows whose
+     * ids it may have chosen too. A board that already has that id, and that the actor may read, is
+     * returned as it is: the client is repeating a create whose answer it lost.
+     */
+    public Created<Board> create(Actor actor, String id, BoardDetails details, List<BoardRow> rows) {
+        String boardId = ClientIds.chosenOrNew(id, "/id");
+        Optional<Board> existing = repository.findById(boardId);
+        if (existing.isPresent()) {
+            if (access.permits(actor, Permission.BOARD_READ, BoardScopedResources.protectedResource(existing.get()))) {
+                return new Created<>(existing.get(), false);
+            }
+            throw ClientIds.inUse("/id");
+        }
+        List<BoardRow> named = new ArrayList<>();
+        for (int index = 0; index < rows.size(); index++) {
+            BoardRow row = rows.get(index);
+            named.add(new BoardRow(ClientIds.chosenOrNew(row.id(), "/rows/" + index + "/id"), row.layout()));
+        }
         Ownership ownership = new Ownership(actor.organizationId(), actor.userId());
-        return repository.save(Board.create(newId(), ownership, details.validated(), lifecycle.initialState(), rows,
-                clock.instant()));
+        return new Created<>(repository.save(Board.create(boardId, ownership, details.validated(),
+                lifecycle.initialState(), named, clock.instant())), true);
     }
 
     @PreAuthorize("hasPermission(#id, 'Board', 'board:edit')")
@@ -95,8 +118,24 @@ public class BoardService {
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public Board addRow(Actor actor, String boardId, RowLayout layout, ExpectedVersion expected) {
-        return change(actor, boardId, expected,
-                board -> board.withRowAdded(new BoardRow(newId(), layout), clock.instant()));
+        return addRow(actor, boardId, null, layout, expected).value();
+    }
+
+    /**
+     * Adds a row with the id the client chose. If the board already has a row with that id, the board
+     * is returned unchanged, before {@code If-Match} is checked: a repeated create carries the version
+     * from before its first attempt.
+     */
+    @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
+    public Created<Board> addRow(Actor actor, String boardId, String rowId, RowLayout layout,
+            ExpectedVersion expected) {
+        String id = ClientIds.chosenOrNew(rowId, "/id");
+        Board current = board(actor, boardId);
+        if (current.row(id).isPresent()) {
+            return new Created<>(current, false);
+        }
+        return new Created<>(change(actor, boardId, expected,
+                board -> board.withRowAdded(new BoardRow(id, layout), clock.instant())), true);
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
@@ -126,16 +165,26 @@ public class BoardService {
     /**
      * Places a new gadget instance on a board.
      *
-     * @param gadget the instance; its id is ignored and a new one assigned
+     * @param gadget the instance; its id is the one the client chose, or null to have one chosen. If the
+     *        board already holds an instance with that id, it is returned unchanged (a repeated create).
      */
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
-    public PlacedGadget addGadgetInstance(Actor actor, String boardId, GadgetInstance gadget,
+    public Created<PlacedGadget> addGadgetInstance(Actor actor, String boardId, GadgetInstance gadget,
             ExpectedVersion expected) {
-        GadgetInstance placed = new GadgetInstance(newId(), gadget.type(), gadget.title(), gadget.rowId(),
+        String id = ClientIds.chosenOrNew(gadget.id(), "/id");
+        Optional<Board> holder = repository.findByGadgetInstanceId(id);
+        if (holder.isPresent()) {
+            if (!holder.get().id().equals(boardId)) {
+                throw ClientIds.inUse("/id");
+            }
+            Board current = board(actor, boardId);
+            return new Created<>(new PlacedGadget(current, current.gadget(id).orElseThrow()), false);
+        }
+        GadgetInstance placed = new GadgetInstance(id, gadget.type(), gadget.title(), gadget.rowId(),
                 gadget.column(), gadget.order(), gadget.properties());
         Board board = change(actor, boardId, expected,
                 current -> current.withGadgetPlaced(placed, clock.instant()));
-        return new PlacedGadget(board, board.gadget(placed.id()).orElseThrow());
+        return new Created<>(new PlacedGadget(board, board.gadget(placed.id()).orElseThrow()), true);
     }
 
     /** Replaces a gadget instance's title, properties, or position. Its id and type never change. */
@@ -147,9 +196,9 @@ public class BoardService {
     }
 
     @PreAuthorize("hasPermission(#id, 'GadgetInstance', 'board:edit')")
-    public void removeGadgetInstance(Actor actor, String id, ExpectedVersion expected) {
+    public Board removeGadgetInstance(Actor actor, String id, ExpectedVersion expected) {
         Board holder = boardHolding(actor, id);
-        change(actor, holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
+        return change(actor, holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
     }
 
     private Board boardHolding(Actor actor, String gadgetInstanceId) {
@@ -168,9 +217,6 @@ public class BoardService {
         return repository.save(change.apply(current));
     }
 
-    private static String newId() {
-        return UUID.randomUUID().toString();
-    }
 
     /** A gadget instance together with the board it sits on, which its representation needs. */
     public record PlacedGadget(Board board, GadgetInstance gadget) {

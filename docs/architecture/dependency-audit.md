@@ -105,6 +105,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `@types/node` (dev) | ^24.13.3 | Keep | DefinitelyTyped; needed for `node:test` and `node:assert` in tests |
 | `@modelcontextprotocol/sdk` (peer, and dev for build and tests) | ^1.30.0 | Keep | Added in INC-00e: types for the MCP Apps loader. A peer dependency so each host's own copy is used and bundled once |
 | `@modelcontextprotocol/ext-apps` (peer, and dev) | ^1.7.5 | Keep (policy table), on watch for 2.x | Added in INC-00e: `AppBridge` for mounting MCP Apps; a peer for the same reason |
+| `xstate` | ^5.33.5 | Keep (policy table) | Added in INC-01d1: the *sync* machine. Vendor maintained by Stately; a release this month. A plain dependency, because the hosts use it only through core until their own machines arrive |
 
 Tests use Node's built in `node:test` runner, so core adds no test framework.
 

@@ -60,19 +60,22 @@ public class BoardRepresentations {
             Map<String, Object> properties) {
     }
 
-    /** {@code POST /board}. {@code rows} lists the layouts of the rows to start with, if any. */
-    public record BoardCreate(String title, String description, String icon, String contentWidth,
+    /**
+     * {@code POST /board}. {@code rows} lists the layouts of the rows to start with, if any. {@code id},
+     * here and on each row, is optional: a UUID the client chose (INC-01d1).
+     */
+    public record BoardCreate(String id, String title, String description, String icon, String contentWidth,
             List<RowCreate> rows) {
     }
 
-    /** {@code POST /board/{id}/row}, and the editable part of a row. */
+    /** {@code POST /board/{id}/row}, and the editable part of a row; {@code id} is optional, as on a board. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record RowCreate(String structure) {
+    public record RowCreate(String id, String structure) {
     }
 
-    /** {@code POST /gadgetInstance}, and the editable part of a gadget instance. */
+    /** {@code POST /gadgetInstance} (with an optional client chosen {@code id}), and the editable part of a gadget instance. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record GadgetInstanceWrite(@JsonProperty("@type") String type, String title, Ref board, Ref row,
+    public record GadgetInstanceWrite(String id, @JsonProperty("@type") String type, String title, Ref board, Ref row,
             Integer column, Integer order, Map<String, Object> properties) {
     }
 
