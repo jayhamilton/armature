@@ -44,7 +44,7 @@ class BoardLifecycleDiagramTest {
         for (BoardState state : STATES) {
             for (BoardEvent event : BoardEvent.values()) {
                 if (state.allowedEvents().contains(event)) {
-                    puml.append("%s --> %s : %s\\n[%s]%n".formatted(state.name(), lifecycle.fire(state, event).name(),
+                    puml.append("%s --> %s : %s\\n[%s]\n".formatted(state.name(), lifecycle.fire(state, event).name(),
                             event.pathName(), event.permission().code()));
                 }
             }
@@ -53,7 +53,7 @@ class BoardLifecycleDiagramTest {
         for (BoardState state : STATES) {
             String note = state.editable() ? "editable (arm:configure)"
                     : state.allowedEvents().isEmpty() ? "read only, no transitions" : "read only: changes are\\nboard-read-only (409)";
-            puml.append("%s : %s%n".formatted(state.name(), note));
+            puml.append("%s : %s\n".formatted(state.name(), note));
         }
         return puml.append("@enduml\n").toString();
     }
