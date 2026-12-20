@@ -47,6 +47,20 @@ public abstract class IdentityStoreContract {
     }
 
     @Test
+    void anOrganizationsUsersAreListedByEmail() {
+        Organization initech = new Organization("initech-" + UUID.randomUUID(), "Initech");
+        store.save(initech);
+        UserAccount zoe = user("zoe-" + initech.id() + "@example.com", initech.id());
+        UserAccount adam = user("Adam-" + initech.id() + "@example.com", initech.id());
+        store.save(zoe);
+        store.save(adam);
+        store.save(user("someone-" + initech.id() + "@example.com", "default"));
+
+        assertThat(store.usersInOrganization(initech.id())).containsExactly(adam, zoe);
+        assertThat(store.usersInOrganization("no-such-organization")).isEmpty();
+    }
+
+    @Test
     void organizationsAreSavedAndRenamed() {
         store.save(new Organization("initech", "Initech"));
         store.save(new Organization("initech", "Initech Ltd"));

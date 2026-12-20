@@ -1,5 +1,6 @@
 package com.addf.backend.armature.identity.internal;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jmolecules.architecture.hexagonal.SecondaryAdapter;
@@ -40,6 +41,12 @@ public class JdbcIdentityStore implements IdentityStore {
     public Optional<UserAccount> userByEmail(String email) {
         return jdbc.sql("SELECT " + USER_COLUMNS + " FROM user_account WHERE lower(email) = lower(?)")
                 .param(email).query(UserAccount.class).optional();
+    }
+
+    @Override
+    public List<UserAccount> usersInOrganization(String organizationId) {
+        return jdbc.sql("SELECT " + USER_COLUMNS + " FROM user_account WHERE organization_id = ? ORDER BY lower(email)")
+                .param(organizationId).query(UserAccount.class).list();
     }
 
     @Override

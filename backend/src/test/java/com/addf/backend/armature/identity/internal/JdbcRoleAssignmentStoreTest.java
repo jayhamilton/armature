@@ -5,6 +5,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
+
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.MigrationVersion;
+import org.springframework.jdbc.datasource.DriverManagerDataSource;
 import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Nested;
@@ -73,10 +78,31 @@ class JdbcRoleAssignmentStoreTest extends PostgresTest {
         void theDatabaseRefusesARoleAtTheWrongScope() {
             String bob = users.userByEmail("bob@example.com").orElseThrow().id();
             assertThatThrownBy(() -> jdbc.sql("""
-                    INSERT INTO role_assignment (user_id, role_id, scope_type, scope_id)
-                    VALUES (?, 'board-viewer', 'ORGANIZATION', 'default')
+                    INSERT INTO role_assignment (id, user_id, role_id, scope_type, scope_id)
+                    VALUES ('wrong-scope', ?, 'board-viewer', 'ORGANIZATION', 'default')
                     """).param(bob).update())
                     .isInstanceOf(DataIntegrityViolationException.class);
+        }
+    
+        /** Migration V4 gives the assignments that V3 left without an id one each (INC-01c3). */
+        @Test
+        void migrationV4GivesExistingAssignmentsAnId() {
+            String schema = "v4_" + UUID.randomUUID().toString().replace("-", "");
+            Flyway toV3 = Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+                    .schemas(schema).target(MigrationVersion.fromVersion("3")).load();
+            toV3.migrate();
+            JdbcClient old = JdbcClient.create(new DriverManagerDataSource(
+                    POSTGRES.getJdbcUrl() + "&currentSchema=" + schema, POSTGRES.getUsername(), POSTGRES.getPassword()));
+            old.sql("INSERT INTO user_account (id, organization_id, email, display_name, password_hash, enabled) "
+                    + "VALUES ('erin', 'default', 'erin@example.com', 'Erin', '{noop}x', true)").update();
+            old.sql("INSERT INTO role_assignment (user_id, role_id, scope_type, scope_id) "
+                    + "VALUES ('erin', 'support-agent', 'ORGANIZATION', 'default')").update();
+
+            Flyway.configure().dataSource(POSTGRES.getJdbcUrl(), POSTGRES.getUsername(), POSTGRES.getPassword())
+                    .schemas(schema).load().migrate();
+
+            assertThat(old.sql("SELECT id FROM role_assignment WHERE user_id = 'erin'").query(String.class).single())
+                    .isNotBlank();
         }
     }
 }

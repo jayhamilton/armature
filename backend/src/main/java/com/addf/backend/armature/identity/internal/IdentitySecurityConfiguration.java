@@ -4,6 +4,7 @@ import static org.springframework.security.web.servlet.util.matcher.PathPatternR
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.stream.Stream;
 import java.util.Set;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -73,8 +74,13 @@ class IdentitySecurityConfiguration {
     /** Every access token Armature issues names this audience; the resource server requires it. */
     static final String AUDIENCE = "armature";
 
-    /** Paths that need a signed in user in INC-01c. */
-    static final String[] SIGNED_IN_PATHS = { "/board", "/board/**", "/gadgetInstance", "/gadgetInstance/**" };
+    /** Resources that need a signed in user: boards (INC-01c) and sharing (INC-01c3). */
+    static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/gadgetInstance", "/roleAssignment", "/user",
+            "/role");
+
+    /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
+    static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()
+            .flatMap(path -> Stream.of(path, path + "/**")).toArray(String[]::new);
 
     /** Where the browser starts the backend for frontend sign in (the client registration's id). */
     static final String BFF_SIGN_IN = "/oauth2/authorization/armature";
@@ -136,7 +142,8 @@ class IdentitySecurityConfiguration {
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         boolean bearer = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7);
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        boolean protectedPath = path.equals("/logout") || path.startsWith("/board") || path.startsWith("/gadgetInstance");
+        boolean protectedPath = path.equals("/logout") || SIGNED_IN_RESOURCES.stream()
+                .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
         return !safe && !bearer && protectedPath && request.getSession(false) != null;
     }
 

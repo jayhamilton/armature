@@ -36,6 +36,11 @@ class GadgetInstanceScopedResources implements ScopedResources {
     }
 
     @Override
+    public String href(String id) {
+        return BoardRepresentations.gadgetHref(id);
+    }
+
+    @Override
     public Optional<ProtectedResource> find(String id) {
         return repository.findByGadgetInstanceId(id).map(BoardScopedResources::protectedResource);
     }

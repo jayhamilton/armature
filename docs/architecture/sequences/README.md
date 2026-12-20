@@ -10,5 +10,6 @@ PlantUML `.puml` with a rendered `.svg` next to it; participant names match clas
 | [Board resources](board-resources.svg) ([source](board-resources.puml)) | A board created and a gadget placed through the TMF 630 resources, then a stale JSON Patch refused as an RFC 9457 problem whose help link resolves | INC-01a |
 | [Board version conflict](board-version-conflict.svg) ([source](board-version-conflict.puml)) | Two clients change the same board from version 4; the second is refused with `412 board-version-conflict`, follows `_links.current`, and reapplies its change | INC-01b |
 | [Sign in from a browser](sign-in-bff.svg) ([source](sign-in-bff.puml)) | The backend for frontend sign in: authorization code with PKCE against Armature's own issuer, ending in an HttpOnly session cookie the board API accepts; the device flow for scripts in a note | INC-01c |
+| [Share a board](share-a-board.svg) ([source](share-a-board.puml)) | Alice finds Bob with `/user`, shares her board with him as a Viewer through `/roleAssignment`, Bob reads it and is refused a change, and unsharing hides it again | INC-01c3 |
 
 *Board sync* (the local first UI against these resources) arrives in INC-01d.

@@ -17,9 +17,9 @@ top to bottom direction
 
 System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
   Container_Boundary("ArmatureApplication.ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
-    Component(ArmatureApplication.ArmatureApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Lifecycle, "Lifecycle", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.TMF630, "TMF 630", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Board, "Board", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Agent, "Agent", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Configuration, "Configuration", $techn="Module", $descr="", $tags="", $link="")
@@ -41,6 +41,7 @@ Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.Arma
 Rel(ArmatureApplication.ArmatureApplication.Help, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Identity, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Identity, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Identity, ArmatureApplication.ArmatureApplication.TMF630, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Lifecycle, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Lifecycle, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.MCPApps, ArmatureApplication.ArmatureApplication.Agent, "uses", $techn="", $tags="", $link="")
