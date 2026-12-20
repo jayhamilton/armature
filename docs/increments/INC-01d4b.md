@@ -25,8 +25,14 @@ UI level: the same conformance scenarios now pass on both hosts, in CI.
 | `BoardService.saveNewGadgetToBoard` | Chooses the column from the board on screen and adds at once, the fix React got in INC-01d2 |
 | Removed | `LocalStorageBoardRepository`: core's migration moves its boards |
 
-A signed in backend session also sets the `PRINCIPAL` entry the toolbar's `*checkPermissions` looks
-for, which before only the demo login set (amendment; the directive goes when links decide, INC-02).
+Two amendments came from the first CI runs against Angular:
+
+- A signed in backend session also sets the `PRINCIPAL` entry the toolbar's `*checkPermissions` looks
+  for, which before only the demo login set; without it the toolbar stayed empty after signing in.
+  The directive goes when links decide what shows (INC-02).
+- `HostBoardRepository` (core) gives tabs the current title of each board they pair. Tabs kept a copy
+  of the title, which went stale when a board was renamed elsewhere; the conflict scenario showed the
+  old title on Angular until this changed.
 
 ### CI
 
@@ -50,15 +56,18 @@ and Angular in CI), in the spec.
   `authentication-required` problem, `/oauth2/authorization/armature` sends the browser to the issuer
   with `redirect_uri=http://localhost:4300/login/oauth2/code/armature`, and `/login` is still the
   host's own page.
-- On the pull request's first run, the Angular host passed the 14 scenarios that do not sign in, on
-  Linux and Windows. The `@sync` scenarios and Sign in end to end failed because the toolbar stayed
-  hidden after signing in, which the `PRINCIPAL` amendment fixes. The final run's results are on the
-  pull request.
+- `web/packages/core`: **99 tests, 0 failures**, one more assertion (tabs follow a rename).
+- CI, final run: the whole conformance suite passes against Angular, 17 scenarios on Linux and
+  Windows, `@sync` included; Sign in end to end passes for React and Angular; the Angular unit tests
+  pass. One assistant scenario on Angular ("the board list switches to the board picked") failed once
+  and passed on its retry; the suite allows one retry in CI.
 
 ## 6. Not done and why
 
 - **The `*checkPermissions` directive** still decides whether toolbar buttons show, from
   `sessionStorage`. The plan replaces it with links from `AccessPolicy` (INC-02).
+- **A flaky assistant scenario on Angular:** it passed on its retry. Reads now wait for IndexedDB,
+  so a step can see the screen a moment before it redraws; worth a look if it fails again.
 - The rest is as INC-01d3 lists it: Keep mine as a copy, help in the help panel, live updates, one
   person per browser.
 
@@ -68,5 +77,5 @@ INC-01d5 (the first user guide build from `docs/help`) can start when this is me
 green. It builds the problem and gadget pages as a site, checks the build in CI, and stops before
 publishing to GitHub Pages, which needs the owner to turn Pages on.
 
-Size: about 1,000 changed lines (Angular 560 with the repository removed, CI 140, spec, report, and
-README 300), under the 1,500 guideline.
+Size: about 1,000 changed lines (Angular 560 with the repository removed, CI 140, core 10, spec, report,
+and README 300), under the 1,500 guideline.
