@@ -1,0 +1,25 @@
+@startuml board-editing
+' Generated from Board editing (core, INC-02c1) by its diagram test; do not edit by hand.
+' States follow the actions a board's links offer; GUARD and UNGUARD are remembered in every state.
+!pragma layout smetana
+hide empty description
+
+title Board editing (core, INC-02c1)
+
+[*] --> deciding
+state editable {
+  [*] --> choosing
+  choosing --> guarded : always [guarded]
+  choosing --> open : always
+  open --> guarded : GUARD
+  guarded --> open : UNGUARD
+}
+deciding --> editable : always [configurable]
+deciding --> readOnly : always
+editable --> deciding : ACTIONS
+editable --> transitioning : TRANSITION
+readOnly --> deciding : ACTIONS
+readOnly --> transitioning : TRANSITION
+transitioning --> deciding : ACTIONS [answered]
+transitioning --> deciding : FAILED
+@enduml

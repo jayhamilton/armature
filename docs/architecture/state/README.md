@@ -7,3 +7,4 @@ Generated from the XState machine or the JSON lifecycle definition, never drawn 
 | Lifecycle | Shows | Since |
 | --- | --- | --- |
 | [Board lifecycle](board-lifecycle.svg) ([source](board-lifecycle.puml)) | A board's states, the events between them, the permission each event needs, and which states can be changed | INC-02a |
+| [Board editing](board-editing.svg) ([source](board-editing.puml)) | Whether a person can change a board on screen, from the actions its links offer, with the screen's own guard and a transition waiting for the server; written from the XState machine by `board-editing-diagram.test.ts` | INC-02c1 |

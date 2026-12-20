@@ -10,6 +10,24 @@ export interface Ref {
   readonly "@type"?: string;
 }
 
+/** One HAL link (SPEC-INC-02, 02a). */
+export interface Link {
+  readonly href: string;
+  readonly templated?: boolean;
+  readonly name?: string;
+}
+
+/**
+ * A resource's HAL `_links`: `self`, the `arm` CURIE in `curies`, and one entry per action the reader
+ * may take now, such as `arm:lock`. The server decides them from the board's state and the reader's
+ * permissions; the client only reads them.
+ */
+export interface Links {
+  readonly self?: Link;
+  readonly curies?: readonly Link[];
+  readonly [relation: string]: Link | readonly Link[] | undefined;
+}
+
 export interface ColumnResource {
   readonly gadgetInstance: readonly Ref[];
 }
@@ -37,6 +55,8 @@ export interface BoardResource {
   readonly creationDate?: string;
   readonly lastUpdate?: string;
   readonly rows: readonly RowResource[];
+  /** Absent on a board no server has answered with yet (SPEC-INC-02, decision 13). */
+  readonly _links?: Links;
 }
 
 export interface GadgetInstanceResource {
@@ -51,6 +71,7 @@ export interface GadgetInstanceResource {
   readonly column: number;
   readonly order: number;
   readonly properties?: Readonly<Record<string, unknown>>;
+  readonly _links?: Links;
 }
 
 /** The board details a person can change (the backend's `BOARD_EDITABLE`). */

@@ -21,6 +21,10 @@ export class FakeBoardServer {
   /** Paths answered with `403 not-permitted`. */
   readonly refused = new Set<string>();
   readonly requests: string[] = [];
+  /** While true, boards carry `_links` and the transitions work, as the backend since INC-02a. */
+  offersLinks = false;
+  /** Relations left out of every board's links, as when the person may not take that action. */
+  readonly withheld = new Set<string>();
 
   readonly fetch = (async (input: string, init: RequestInit = {}) => {
     if (this.offline) {
@@ -47,10 +51,35 @@ export class FakeBoardServer {
     this.save({ ...copy, board: { ...copy.board, title } });
   }
 
+  /** A change of state straight on the server, as someone else's transition would be. */
+  setStateElsewhere(boardId: string, state: string): void {
+    const copy = this.boards.get(boardId)!;
+    this.save({ ...copy, board: { ...copy.board, state } });
+  }
+
+  /** The board as the server sends it: with links when it offers them. */
+  private sent(board: BoardResource): BoardResource {
+    if (!this.offersLinks) {
+      return board;
+    }
+    const href = `/board/${board.id}`;
+    const links: Record<string, unknown> = { self: { href }, curies: [{ name: "arm", href: "https://jayhamilton.github.io/armature/relations/{rel}", templated: true }] };
+    const offer = (rel: string, target: string) => {
+      if (!this.withheld.has(rel)) links[rel] = { href: target };
+    };
+    if (EDITABLE.has(board.state)) offer("arm:configure", href);
+    offer("arm:remove", href);
+    offer("arm:share", `${href}/roleAssignment`);
+    for (const [name, [from]] of Object.entries(LIFECYCLE)) {
+      if (from === board.state) offer(`arm:${name}`, `${href}/${name}`);
+    }
+    return { ...board, _links: links as BoardResource["_links"] };
+  }
+
   private handle(method: string, url: URL, ifMatch: string | undefined, body: Record<string, JsonValue>): Response {
     const [, collection, id, part, partId] = url.pathname.split("/");
     if (method === "GET" && collection === "board" && !id) {
-      return list([...this.boards.values()].map((copy) => copy.board), url);
+      return list([...this.boards.values()].map((copy) => this.sent(copy.board)), url);
     }
     if (method === "GET" && collection === "gadgetInstance") {
       const boardId = url.searchParams.get("board.id");
@@ -60,11 +89,11 @@ export class FakeBoardServer {
       const boardId = body.id as string;
       const existing = this.boards.get(boardId);
       if (existing) {
-        return json(200, existing.board, existing.board.version);
+        return json(200, this.sent(existing.board), existing.board.version);
       }
       const { id: _id, rows, ...details } = body;
       const created = CHANGE_KINDS.createBoard.apply(undefined, { details: details as never, rows: rows as never }, boardId);
-      return json(201, this.save({ ...created, board: { ...created.board, version: 0 } }).board, 1);
+      return json(201, this.sent(this.save({ ...created, board: { ...created.board, version: 0 } }).board), 1);
     }
     if (method === "POST" && collection === "gadgetInstance") {
       const boardId = (body.board as { id: string }).id;
@@ -82,7 +111,7 @@ export class FakeBoardServer {
       return problem(404, "resource-not-found", "No such resource");
     }
     if (method === "GET") {
-      return json(200, copy.board, copy.board.version);
+      return json(200, this.sent(copy.board), copy.board.version);
     }
     if (collection === "board" && part === "row" && method === "POST" && copy.board.rows.some((row) => row.id === body.id)) {
       return json(200, {}, copy.board.version);
@@ -91,9 +120,19 @@ export class FakeBoardServer {
     if (stale) {
       return stale;
     }
+    if (collection === "board" && part && part in LIFECYCLE && method === "POST") {
+      const [from, to] = LIFECYCLE[part]!;
+      if (copy.board.state !== from) {
+        return problem(409, "transition-not-allowed", `A ${copy.board.state} board cannot ${part}.`);
+      }
+      return json(200, this.sent(this.save({ ...copy, board: { ...copy.board, state: to } }).board), copy.board.version + 1);
+    }
+    if (this.offersLinks && !EDITABLE.has(copy.board.state) && !(collection === "board" && !part && method === "DELETE")) {
+      return problem(409, "board-read-only", `The board is ${copy.board.state}, so its details, rows, and gadgets cannot change.`);
+    }
     if (collection === "board" && !part && method === "PATCH") {
       const patched = applyPatch(copy.board as unknown as JsonValue, body as unknown as JsonPatchOperation[]) as unknown as BoardResource;
-      return json(200, this.save({ ...copy, board: patched }).board, copy.board.version + 1);
+      return json(200, this.sent(this.save({ ...copy, board: patched }).board), copy.board.version + 1);
     }
     if (collection === "board" && !part && method === "DELETE") {
       this.boards.delete(boardId);
@@ -142,6 +181,16 @@ export class FakeBoardServer {
     return saved;
   }
 }
+
+/** The backend's board lifecycle, as this fake needs it: each transition's state before and after. */
+const LIFECYCLE: Readonly<Record<string, readonly [string, string]>> = {
+  publish: ["DRAFT", "PUBLISHED"],
+  discard: ["DRAFT", "ARCHIVED"],
+  lock: ["PUBLISHED", "LOCKED"],
+  unlock: ["LOCKED", "PUBLISHED"],
+  archive: ["PUBLISHED", "ARCHIVED"],
+};
+const EDITABLE = new Set(["DRAFT", "PUBLISHED"]);
 
 function json(status: number, body: unknown, version: number): Response {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { ETag: `"${version}"`, "Content-Type": "application/json" } });

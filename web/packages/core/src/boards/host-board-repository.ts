@@ -1,5 +1,6 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import type { BoardApi } from "./board-api.js";
+import { boardActions, type BoardAction, type Transition } from "./board-actions.js";
 import { BoardSync } from "./board-sync.js";
 import type { BoardCopy, BoardStore } from "./board-store.js";
 import {
@@ -53,6 +54,7 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
   private queue: Promise<unknown>;
   private lastAddAt = 0;
   private changed: () => void = () => undefined;
+  private answered: () => void = () => undefined;
   private preferences: BoardPreferences;
 
   /**
@@ -81,10 +83,23 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
     this.changed = listener;
   }
 
+  /**
+   * Tells the screens when the server's answers changed what a board offers: a transition's new state
+   * and links arrive only with the answer (SPEC-INC-02, decision 14).
+   */
+  onAnswered(listener: () => void): void {
+    this.answered = listener;
+  }
+
   /** Sends the outbox. Not queued behind the screens' writes: the engine keeps edits made meanwhile. */
   async flush() {
     await this.ready;
-    return this.sync.flush();
+    const before = await this.standing();
+    const result = await this.sync.flush();
+    if ((await this.standing()) !== before) {
+      this.answered();
+    }
+    return result;
   }
 
   /** Brings in what changed elsewhere; true when any board on screen may differ. */
@@ -175,6 +190,26 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
         ])
       );
       this.savePreferences({ ...this.preferences, tabs });
+    });
+  }
+
+  /**
+   * What the person may do with a board now, from its links (SPEC-INC-02, 02c1), and the state it is
+   * in; an unknown board offers nothing.
+   */
+  actionsOf(boardId: number): Promise<{ state: string | undefined; actions: ReadonlySet<BoardAction> }> {
+    return this.run(async () => {
+      const copy = await this.copyOf(boardId);
+      return copy ? { state: copy.board.state, actions: boardActions(copy.board) } : { state: undefined, actions: new Set<BoardAction>() };
+    });
+  }
+
+  /** Fires a lifecycle transition the board's links offer; throws for one they do not. */
+  transition(boardId: number, transition: Transition): Promise<void> {
+    return this.change(async () => {
+      const copy = await this.copyOf(boardId);
+      if (!copy) throw new Error(`no board ${boardId}`);
+      await this.sync.transition(copy.board.id, transition);
     });
   }
 
@@ -306,8 +341,16 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
     return result;
   }
 
+  /** Each board's state and the actions it offers; unlike the signature, a saved edit leaves it as it is. */
+  private async standing(): Promise<string> {
+    return (await this.sync.boards()).map((copy) => `${copy.board.id}:${copy.board.state}:${[...boardActions(copy.board)].join("+")}`).join();
+  }
+
   private async signature(): Promise<string> {
-    return (await this.sync.boards()).map((copy) => `${copy.board.id}@${copy.board.version}`).join();
+    // State and links are in it too: a transition waiting to be sent changes them, not the version.
+    return (await this.sync.boards())
+      .map((copy) => `${copy.board.id}@${copy.board.version}:${copy.board.state}:${Object.keys(copy.board._links ?? {}).join("+")}`)
+      .join();
   }
 
   private async hostBoards(): Promise<HostBoard<G>[]> {
