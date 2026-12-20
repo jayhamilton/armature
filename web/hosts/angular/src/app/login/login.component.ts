@@ -39,8 +39,14 @@ export class LoginComponent implements OnInit {
 
   ngOnInit(): void {
     void this.syncController.sync.connect().then((found) => {
-      if (found === 'signed-in') this.router.navigateByUrl('/home', { replaceUrl: true });
-      else this.connection.set(found);
+      if (found === 'signed-in') {
+        // The toolbar's *checkPermissions still looks for the demo login's PRINCIPAL; a backend session
+        // is a signed in person too. The directive goes when links decide what shows (INC-02).
+        sessionStorage.setItem('PRINCIPAL', JSON.stringify({ status: 'OK', message: 'signed in through the backend' }));
+        this.router.navigateByUrl('/home', { replaceUrl: true });
+      } else {
+        this.connection.set(found);
+      }
     });
   }
 
