@@ -1,9 +1,9 @@
 # SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
 
 Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
-INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 built.** The decisions were taken as recommended.
+INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 merged (PR #19), INC-01d4a built.** The decisions were taken as recommended.
 Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`;
-`inc/01d3-react-sync` from `8faf81d`.
+`inc/01d3-react-sync` from `8faf81d`; `inc/01d4a-shared-host-boards` from `ae6aea3`.
 
 This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
 Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
@@ -66,6 +66,22 @@ Decisions taken for 01d2 (under ADR-0025):
     needed to rebuild it.
 11. **The repository serializes its writes and every read waits for them,** so a screen that changes a
     board and reads it back sees its own change, as it did with synchronous `localStorage`.
+
+## INC-01d4 split in two (2026-12-20)
+
+The React host's board repository (INC-01d2) and sync controller (INC-01d3) are framework free apart
+from `Observable` and the module they live in. Writing them again in Angular would double the code
+the plan says lives once in core (principle 6: "Every host gets the same behavior because the store
+and sync engine are framework free"). So 01d4 runs as:
+
+| Inc | Scope | Demo |
+| --- | --- | --- |
+| **01d4a** | Core: `HostBoardRepository` (the hosts' board operations, as promises, over `BoardSync`, with preferences and the migration) and `HostSync` (connection, sync machine, pulls, remedies), moved from the React host. React wraps them; nothing on screen changes | The conformance suite and Sign in end to end pass unchanged |
+| 01d4b | Angular host on the same two classes: its repository and sync controller as thin services, the indicator and `ErrorPresenter` as components, its login page, `ng serve`'s proxy, and the conformance suite run against Angular in CI | The `@sync` scenarios pass on Angular |
+
+17. **Hosts share one board repository and one sync controller, in core.** A host wraps them in its own
+    idiom and draws the indicator and the dialog; nothing else about boards is host code. Neither class
+    carries a pattern tag: the catalog has no page for Repository or Mediator yet.
 
 ## Scope of INC-01d3 (React syncs with the backend)
 
