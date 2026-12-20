@@ -4,7 +4,7 @@ One help catalog feeds the in app help panel, the public user guide, and the ass
 
 | Section | Holds | Read by |
 | --- | --- | --- |
-| [`problems/`](problems/) | One page per RFC 9457 problem type the API can return ([ADR-0019](../adr/0019-rfc9457-problem-details.md)) | The backend at `/help/problems/<slug>` (each problem's `_links.help`); the user guide site from INC-01d |
+| [`problems/`](problems/) | One page per RFC 9457 problem type the API can return ([ADR-0019](../adr/0019-rfc9457-problem-details.md)) | The backend at `/help/problems/<slug>` (each problem's `_links.help`); the user guide site ([`docs/site`](../site), INC-01d5) |
 | [`gadgets/`](gadgets/) | One page per built in gadget | Each host's help panel (copied into the host's assets by `npm run help:copy`, which runs on install and build); the backend at `/help/gadgets/<slug>` |
 | `tasks/`, `concepts/` | How to guides and explanations | Arrive as pages are written |
 
