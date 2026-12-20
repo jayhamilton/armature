@@ -6,17 +6,31 @@ Read it before planning any change. When this file and the plan disagree, the pl
 
 ## How work happens here
 
-1. **One increment per session.** Increments are listed in the plan (INC-00a, INC-00b, INC-00c, INC-01, ...).
-   Never start the next increment without being asked.
-2. **Plan first.** Start in plan mode. Write a spec to `.work/specs/SPEC-INC-<nn>.md`: goal, which vision outcome
-   it serves, scope, out of scope, files and modules touched, tests, docs to update. Stop and wait for approval.
-3. **Build only what the approved spec says.** If something outside the spec is needed, stop and ask.
+The owner decided on 2026-12-20 that increments go ahead without waiting for approval
+([ADR-0025](docs/adr/0025-increments-proceed-without-approval.md)). The owner reviews the reports
+and diagrams after each merge and can change course at any time.
+
+1. **One increment per branch and pull request.** Increments are listed in the plan (INC-00a, INC-00b,
+   INC-00c, INC-01, ...). When one is merged, start the next one in the plan's order.
+2. **Plan first.** Write a spec to `.work/specs/SPEC-INC-<nn>.md`: goal, which vision outcome it serves,
+   scope, out of scope, files and modules touched, tests, docs to update. Where there is a real choice,
+   take the recommended option and record it in the spec's "Decisions taken" section with the reason,
+   so the owner can revisit it. Do not wait for approval.
+3. **Build only what the spec says.** If something outside the spec is needed, amend the spec and say so
+   in the report.
 4. **Finish with a report.** Write `docs/increments/INC-<nn>.md` using the template in the plan
    (goal and vision link, what was built, diagrams changed, decisions, evidence, not done and why, next entry criteria).
-5. **Checks gate completion.** Never report an increment as done with failing builds, tests, or checks.
-   Report what failed instead.
-6. **Git:** work on a branch named `inc/<nn>-<short-name>`; small, descriptive commits; never push, force push,
-   rewrite history, or delete branches unless asked.
+5. **Checks gate the merge.** Open a pull request for the branch. Merge it (a merge commit, not a squash)
+   only when every GitHub check is green. Never merge with failing builds, tests, or checks.
+6. **Git:** work on a branch named `inc/<nn>-<short-name>`; small, descriptive commits; push the branch.
+   Never push to `main` directly, force push, rewrite history, or delete branches other than your own
+   merged ones.
+7. **Stop and ask the owner instead of going on when:**
+   - a check still fails after a reasonable attempt to fix it;
+   - the work needs a secret, a paid service, a new external account, or anything outside this repository;
+   - the work needs a dependency that the plan's dependency policy does not list;
+   - a step cannot be undone (force push, deleting history or data);
+   - the plan runs out, or the next step needs a product decision only the owner can make.
 
 ## Boundaries
 

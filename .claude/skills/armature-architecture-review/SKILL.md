@@ -15,7 +15,7 @@ by editing a monolith. It reports findings; it does not fix them unless asked.
   "Guardrails against GenAI slop").
 - `CLAUDE.md`, "Architecture rules" and "Dependencies".
 - The ADRs in `docs/adr/`.
-- The approved spec for the increment, `.work/specs/SPEC-INC-<nn>.md`.
+- The spec for the increment (with its "Decisions taken"), `.work/specs/SPEC-INC-<nn>.md`.
 
 ## Scope
 
@@ -26,7 +26,7 @@ depends on it.
 
 For each item, answer pass, fail (with `path:line` and why), or not applicable.
 
-1. **Spec scope:** every change is inside the approved spec's scope.
+1. **Spec scope:** every change is inside the spec's scope.
 2. **No type switches:** no `switch`, `if` chain, or `instanceof` chain on `@type` or a gadget,
    data source, channel, or capability type. New behavior is a new class or manifest entry
    registered by `@type`.

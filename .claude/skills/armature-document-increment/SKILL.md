@@ -1,6 +1,6 @@
 ---
 name: armature-document-increment
-description: Write the increment report docs/increments/INC-<nn>.md for the current Armature increment, list changed diagrams, stub any missing ADRs, and run the documentation checks. Use at the end of an increment, after the approved spec's work is built and its checks pass.
+description: Write the increment report docs/increments/INC-<nn>.md for the current Armature increment, list changed diagrams, stub any missing ADRs, and run the documentation checks. Use at the end of an increment, after the spec's work is built and its checks pass.
 ---
 
 # Document an Armature increment
@@ -11,7 +11,7 @@ vision means the change is questioned.
 
 ## Inputs to read first
 
-1. The approved spec, `.work/specs/SPEC-INC-<nn>.md`: goal, vision outcome, scope, out of scope.
+1. The spec, `.work/specs/SPEC-INC-<nn>.md`: goal, vision outcome, scope, out of scope.
 2. The plan's entry for the increment and its "Increment report template" section in
    `docs/plan/armature-plan.md`. The template there is authoritative; do not restate it here.
 3. The previous report in `docs/increments/` for its "Next increment's entry criteria".
