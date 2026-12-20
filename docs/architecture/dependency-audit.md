@@ -119,6 +119,17 @@ Added in INC-00d. Playwright moved here from the React host's dev dependencies.
 | `typescript` (dev) | ~6.0.3 | Watch | As for the hosts; type checks the suite only |
 | `@types/node` (dev) | ^24.19.1 | Keep | DefinitelyTyped |
 
+## User guide (`docs/site/package.json`)
+
+Added in INC-01d5: Docusaurus builds `docs/help` into the user guide (ADR-0014).
+
+| Dependency | Declared | Verdict | Reason |
+| --- | --- | --- | --- |
+| `@docusaurus/core`, `@docusaurus/preset-classic` | 3.10.2 | Keep (policy table) | Meta maintained; pinned to one version, as Docusaurus asks, so its packages move together |
+| `react`, `react-dom` | ^19.2.0 | Keep | As for the React host; Docusaurus renders with React |
+| `@mdx-js/react` | ^3.1.0 | Keep | The MDX project's React binding, which Docusaurus requires; MDX pages can show live gadgets later |
+| `clsx`, `prism-react-renderer` | ^2.1.1, ^2.4.1 | Keep | Small, widely used, required by the classic theme and its code highlighting |
+
 ## Build and CI tools
 
 | Tool | Version | Verdict | Reason |

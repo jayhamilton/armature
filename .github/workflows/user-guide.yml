@@ -1,0 +1,40 @@
+name: User guide
+
+# Builds docs/help into the user guide site with Docusaurus (ADR-0014, INC-01d5), and fails when a
+# problem type has no page at the path its `type` URI names. Publishing to GitHub Pages is not
+# wired yet: it needs Pages turned on for the repository.
+
+on:
+  push:
+    paths:
+      - "docs/help/**"
+      - "docs/site/**"
+      - ".github/workflows/user-guide.yml"
+  pull_request:
+    paths:
+      - "docs/help/**"
+      - "docs/site/**"
+      - ".github/workflows/user-guide.yml"
+
+defaults:
+  run:
+    shell: bash
+    working-directory: docs/site
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: docs/site/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the site and check every problem has its page
+        run: npm run build
