@@ -9,4 +9,10 @@ and the link relation catalog.
 
 **Boundary rule:** contracts depend on nothing else in this repository. Every stack may read them.
 
-Content arrives from INC-01 onward, as resources, lifecycles, and link relations are defined.
+## Contents
+
+| Folder | What | Since |
+| --- | --- | --- |
+| `events/` | One JSON Schema per domain event, named `<type>.v<version>.schema.json`; `BoardEventContractTest` checks each board event against its schema. Catalog: [`docs/api/events`](../docs/api/events/README.md) | INC-02b |
+
+More arrives as resources, lifecycles, and link relations are defined.

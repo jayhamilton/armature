@@ -1,5 +1,6 @@
 @startuml lock-a-board
-' Locking a board through its links (INC-02a). Participant names match backend classes.
+' Locking a board through its links (INC-02a) and the event it publishes (INC-02b).
+' Participant names match backend classes.
 !pragma layout smetana
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
@@ -12,6 +13,8 @@ participant "BoardService" as Svc
 participant "BoardLifecycle" as Life
 participant "BoardLinks" as Links
 participant "AccessPolicy" as Policy
+participant "ApplicationEventPublisher" as Pub
+database "event_publication\n(postgres profile)" as Reg
 
 C -> Ctl : GET /board/42
 Ctl -> Links : board(actor, board)
@@ -23,6 +26,9 @@ Ctl -> Svc : transition(actor, 42, LOCK, version 5)
 note right of Svc : @PreAuthorize: board:lock\n(not permitted: 403 not-permitted)
 Svc -> Life : fire(PUBLISHED, LOCK)
 Life --> Svc : LOCKED\n(not allowed: 409 transition-not-allowed)
+Svc -> Pub : BoardLocked(subject 42, PUBLISHED to LOCKED, version 6)
+Pub -> Reg : one row per transactional listener,\nin the transition's transaction
+note right of Pub : after commit, each listener runs\nand its row is marked complete
 Svc --> Ctl : the board, version 6
 Ctl --> C : 200, ETag "6", _links: self, arm:remove, arm:share, arm:unlock
 C -> Ctl : PATCH /board/42, If-Match "6"

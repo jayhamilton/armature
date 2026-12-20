@@ -2,6 +2,7 @@ package com.addf.backend.armature.board;
 
 import java.util.Arrays;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 import com.addf.backend.armature.identity.Permission;
@@ -12,18 +13,29 @@ import com.addf.backend.armature.identity.Permission;
  * current state decides whether to allow it.
  */
 public enum BoardEvent {
-    PUBLISH(BoardState::publish, Permission.BOARD_PUBLISH),
-    DISCARD(BoardState::discard, Permission.BOARD_ARCHIVE),
-    LOCK(BoardState::lock, Permission.BOARD_LOCK),
-    UNLOCK(BoardState::unlock, Permission.BOARD_LOCK),
-    ARCHIVE(BoardState::archive, Permission.BOARD_ARCHIVE);
+    PUBLISH(BoardState::publish, Permission.BOARD_PUBLISH, BoardPublished::new),
+    DISCARD(BoardState::discard, Permission.BOARD_ARCHIVE, BoardDiscarded::new),
+    LOCK(BoardState::lock, Permission.BOARD_LOCK, BoardLocked::new),
+    UNLOCK(BoardState::unlock, Permission.BOARD_LOCK, BoardUnlocked::new),
+    ARCHIVE(BoardState::archive, Permission.BOARD_ARCHIVE, BoardArchived::new);
 
     private final UnaryOperator<BoardState> operation;
     private final Permission permission;
+    private final BoardLifecycleEvent.Factory fact;
 
-    BoardEvent(UnaryOperator<BoardState> operation, Permission permission) {
+    BoardEvent(UnaryOperator<BoardState> operation, Permission permission, BoardLifecycleEvent.Factory fact) {
         this.operation = operation;
         this.permission = permission;
+        this.fact = fact;
+    }
+
+    /**
+     * The domain event this transition raises, from the board before and after it (SPEC-INC-02, 02b).
+     * Naming the record here means a new transition cannot forget its event.
+     */
+    BoardLifecycleEvent fact(UUID id, Board before, Board after, String actor) {
+        return fact.create(id, after.lastUpdate(), after.id(), after.ownership().organizationId(), actor,
+                before.state().name(), after.state().name(), after.version());
     }
 
     /** What an actor needs to fire this event (SPEC-INC-02, scope 1). */

@@ -31,4 +31,11 @@ _Others_
 |* `c.a.b.a.b.Board`
 |Value types
 |* `c.a.b.a.b.Ownership`
+|Published events
+|* `c.a.b.a.b.BoardArchived`
+* `c.a.b.a.b.BoardDiscarded`
+* `c.a.b.a.b.BoardLocked`
+* `c.a.b.a.b.BoardPublished`
+* `c.a.b.a.b.BoardUnlocked`
+
 |===

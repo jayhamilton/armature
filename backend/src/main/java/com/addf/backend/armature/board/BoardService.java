@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.UnaryOperator;
 
 import com.addf.backend.armature.identity.AccessPolicy;
@@ -23,6 +24,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 /**
  * The only way boards change. Controllers (and, from INC-03, the agent's tools) translate their
@@ -64,8 +66,11 @@ public class BoardService {
      * Fires a lifecycle event on a board (SPEC-INC-02, scope 1): the actor needs the event's permission,
      * the board must be at the version the caller expects, and the lifecycle decides whether its state
      * accepts the event. A refusal names the board and the transitions the actor may take instead.
+     * A transition that succeeds publishes its {@link BoardLifecycleEvent} in the same transaction
+     * (SPEC-INC-02, 02b); a refused one publishes nothing.
      */
     @PreAuthorize("hasPermission(#id, 'Board', #event.permission().code())")
+    @Transactional
     public Board transition(Actor actor, String id, BoardEvent event, ExpectedVersion expected) {
         Board current = board(actor, id);
         expected.check(current);
@@ -76,7 +81,9 @@ public class BoardService {
             throw new ProblemException(ProblemType.TRANSITION_NOT_ALLOWED, "A " + current.state().name()
                     + " board cannot " + event.pathName() + ".", List.of(), remedies(actor, current));
         }
-        return repository.save(current.withState(next, clock.instant()));
+        Board saved = repository.save(current.withState(next, clock.instant()));
+        events.publishEvent(event.fact(UUID.randomUUID(), current, saved, actor.userId()));
+        return saved;
     }
 
     /** The boards in the actor's organization that the actor may read, oldest first. */
