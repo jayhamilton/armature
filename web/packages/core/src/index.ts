@@ -80,8 +80,9 @@ export type { BoardCopy, BoardStore, PendingChange, Trouble } from "./boards/boa
 export { MemoryBoardStore } from "./boards/memory-board-store.js";
 export { CHANGE_KINDS, type ChangeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./boards/board-changes.js";
 export { BoardSync, type BoardSyncOptions, type FlushResult } from "./boards/board-sync.js";
-export { createSyncMachine } from "./boards/sync-machine.js";
+export { createSyncMachine, startSyncMachine, type SyncEvent, type SyncHandle, type SyncState, type SyncStatus } from "./boards/sync-machine.js";
 export { IndexedDbBoardStore } from "./boards/indexeddb-board-store.js";
+export { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./boards/backend-session.js";
 export {
   gadgetProperties,
   migrateLegacyBoards,

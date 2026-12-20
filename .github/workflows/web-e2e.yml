@@ -1,0 +1,88 @@
+name: Sign in end to end
+
+# The real backend and the React host together (INC-01d3): a browser signs in through the backend for
+# frontend, as a person would, and a board it makes reaches the server and a second browser. The
+# conformance suite proves host behavior against stubs; this proves the stubs tell the truth.
+
+on:
+  push:
+    paths:
+      - "backend/**"
+      - "web/**"
+      - ".github/workflows/web-e2e.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - "web/**"
+      - ".github/workflows/web-e2e.yml"
+
+jobs:
+  react:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: |
+            web/packages/core/package-lock.json
+            web/hosts/react/package-lock.json
+            web/conformance/package-lock.json
+
+      - name: Build the backend
+        working-directory: backend
+        run: ./mvnw -q -DskipTests package
+
+      - name: Build @armature/core
+        working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the React host
+        working-directory: web/hosts/react
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the conformance suite
+        working-directory: web/conformance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # One step, so the backend and the preview server started in the background are still running
+      # when the test starts. The backend is in memory with its demo users (Alice signs in).
+      - name: Start the backend and the React host, then sign in
+        env:
+          ARMATURE_HOST_URL: http://localhost:4173
+          ARMATURE_E2E_BACKEND: http://localhost:8080
+        run: |
+          (cd backend && java -jar target/armature-ms-*.jar --spring.ai.ollama.init.pull-model-strategy=never > ../backend.log 2>&1 &)
+          (cd web/hosts/react && npx vite preview --port 4173 --strictPort &)
+          for url in http://localhost:8080/actuator/health http://localhost:4173; do
+            started=false
+            for i in $(seq 1 60); do
+              if curl -sf "$url" > /dev/null; then started=true; break; fi
+              sleep 2
+            done
+            if [ "$started" != true ]; then echo "$url did not start"; tail -50 backend.log; exit 1; fi
+          done
+          cd web/conformance && npx playwright test tests/sign-in.e2e.spec.ts
+
+      - name: Keep the report and the backend log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sign-in-e2e
+          path: |
+            web/conformance/playwright-report
+            backend.log

@@ -54,7 +54,7 @@ export function BoardBanner() {
     }
   });
 
-  useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => {
+  function showLastSelectedBoard() {
     boardService.getLastSelectedBoard().subscribe((board) => {
       if (board?.title) {
         applyBoard(board);
@@ -62,7 +62,10 @@ export function BoardBanner() {
         clearBoard();
       }
     });
-  });
+  }
+
+  useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => showLastSelectedBoard());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => showLastSelectedBoard());
 
   if (!boardTitle) return null;
 

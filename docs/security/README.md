@@ -55,7 +55,14 @@ the rule built in INC-01c2.
 | `/api/agent/chat`, `/api/endpoints`, `/sse`, `/mcp/message`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing yet | The hosts use these today and cannot sign in until INC-01d; MCP clients get tokens in INC-07 (SPEC-INC-01c, decision 4) |
 
 - Cookie sessions get CSRF protection on changes (token in the `XSRF-TOKEN` cookie, sent back in
-  `X-XSRF-TOKEN`); bearer requests do not need it.
+  `X-XSRF-TOKEN`); bearer requests do not need it. Every request that comes with a session sets the
+  cookie (INC-01d3), so a web host has the token before its first change.
+- **Web hosts sign in through their own address (INC-01d3).** A host's dev server passes the board
+  resources, `/oauth2/authorization/**`, `/login/oauth2/**`, `/logout`, and `/help/problems/**` to
+  the backend, so the session and CSRF cookies are first party and no CORS credentials are needed.
+  The issuer sends the browser back only to addresses it knows: the backend's own and
+  `armature.identity.web-redirect-uris` (`ARMATURE_WEB_REDIRECT_URIS`; by default React's 4200 and
+  4173 and Angular's 4300 on localhost). A deployment sets it to where its hosts are served.
 - Refusals are problems: `authentication-required` (401, with `WWW-Authenticate: Bearer`),
   `not-permitted` (403, also for a missing CSRF token), and, for addresses the firewall refuses,
   `invalid-request` (400).

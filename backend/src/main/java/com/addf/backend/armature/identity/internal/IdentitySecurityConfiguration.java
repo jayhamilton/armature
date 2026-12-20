@@ -7,6 +7,12 @@ import java.util.List;
 import java.util.stream.Stream;
 import java.util.Set;
 
+import java.io.IOException;
+
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -38,6 +44,8 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.firewall.RequestRejectedHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
@@ -129,6 +137,7 @@ class IdentitySecurityConfiguration {
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(signIn).accessDeniedHandler(refusals))
                 // A session cookie needs CSRF protection; a bearer token does not, and open paths have nothing to protect.
                 .csrf(csrf -> csrf.spa().requireCsrfProtectionMatcher(IdentitySecurityConfiguration::changesWithSession))
+                .addFilterAfter(IdentitySecurityConfiguration::renderCsrfCookie, CsrfFilter.class)
                 .logout(Customizer.withDefaults())
                 .build();
     }
@@ -145,6 +154,20 @@ class IdentitySecurityConfiguration {
         boolean protectedPath = path.equals("/logout") || SIGNED_IN_RESOURCES.stream()
                 .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
         return !safe && !bearer && protectedPath && request.getSession(false) != null;
+    }
+
+    /**
+     * Spring Security writes the {@code XSRF-TOKEN} cookie only when something reads the token, and with
+     * a single page application nothing on the server does. So every request that comes with a session
+     * reads it, and a host has the cookie before its first change (INC-01d3).
+     */
+    static void renderCsrfCookie(ServletRequest request, ServletResponse response, FilterChain chain)
+            throws IOException, ServletException {
+        if (request instanceof HttpServletRequest http && http.getSession(false) != null
+                && request.getAttribute(CsrfToken.class.getName()) instanceof CsrfToken token) {
+            token.getToken();
+        }
+        chain.doFilter(request, response);
     }
 
     private static RequestMatcher htmlRequests() {

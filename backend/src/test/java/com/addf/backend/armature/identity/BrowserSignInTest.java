@@ -40,7 +40,8 @@ class BrowserSignInTest {
         registry.add("armature.identity.issuer", () -> BASE);
     }
 
-    private final HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager())
+    private final CookieManager cookies = new CookieManager();
+    private final HttpClient browser = HttpClient.newBuilder().cookieHandler(cookies)
             .followRedirects(HttpClient.Redirect.NEVER).build();
     private final List<String> visited = new ArrayList<>();
 
@@ -65,6 +66,38 @@ class BrowserSignInTest {
                 .GET().build(), HttpResponse.BodyHandlers.ofString());
         assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
         assertThat(response.body()).startsWith("[");
+
+        // A web host changes boards with the session cookie and the CSRF token the backend left in a
+        // readable cookie: present from the first read, so the first change already carries it (INC-01d3).
+        String token = cookies.getCookieStore().getCookies().stream().filter(cookie -> cookie.getName().equals("XSRF-TOKEN"))
+                .findFirst().orElseThrow(() -> new AssertionError("no XSRF-TOKEN cookie")).getValue();
+        HttpRequest.Builder create = HttpRequest.newBuilder(URI.create(BASE + "/board")).header("Accept", "application/json")
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString("{\"title\":\"From the web host\"}"));
+        assertThat(browser.send(create.build(), HttpResponse.BodyHandlers.ofString()).statusCode()).isEqualTo(403);
+        response = browser.send(create.header("X-XSRF-TOKEN", token).build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
+    }
+
+    /**
+     * The web hosts sign in through their dev server's proxy, so the browser comes back to the host's
+     * own address (INC-01d3). The issuer accepts the configured ones, and only those.
+     */
+    @Test
+    void theIssuerSendsTheBrowserBackOnlyToTheWebHostsItKnows() throws Exception {
+        assertThat(authorize("http://localhost:4173").statusCode()).isEqualTo(302);
+        assertThat(authorize("http://localhost:4173").headers().firstValue("Location")).hasValueSatisfying(
+                location -> assertThat(location).endsWith("/login"));
+        assertThat(authorize("http://localhost:4200").statusCode()).isEqualTo(302);
+        assertThat(authorize("http://evil.example").statusCode()).isEqualTo(400);
+    }
+
+    /** Starts the authorization code flow at the issuer, as the backend does for a host at {@code origin}. */
+    private HttpResponse<String> authorize(String origin) throws IOException, InterruptedException {
+        String query = "response_type=code&client_id=armature-bff&scope=openid&state=s"
+                + "&code_challenge=E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM&code_challenge_method=S256"
+                + "&redirect_uri=" + encode(origin + "/login/oauth2/code/armature");
+        return browser.send(HttpRequest.newBuilder(URI.create(BASE + "/oauth2/authorize?" + query))
+                .header("Accept", "text/html").GET().build(), HttpResponse.BodyHandlers.ofString());
     }
 
     /** Sends the request and follows redirects like a browser, recording every address on the way. */

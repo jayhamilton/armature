@@ -127,6 +127,7 @@ export function Sidenav() {
 
   useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => loadBoards());
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => loadBoards());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => loadBoards());
   useEventEffect(eventService.listenForBoardUpdateNameDescriptionRequestEvent(), () => loadBoards());
   useEventEffect(eventService.listenForBoardSelectedEvent(), (event) => setSelectedBoardId(event.data));
 

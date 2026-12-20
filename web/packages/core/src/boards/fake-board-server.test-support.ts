@@ -14,6 +14,10 @@ export class FakeBoardServer {
   readonly boards = new Map<string, BoardCopy>();
   /** While true, every request fails as an unreachable network does. */
   offline = false;
+  /** While true, every request is answered `401 authentication-required`, as when a session ends. */
+  signedOut = false;
+  /** When set, every answer waits for it: a slow network, so a test can edit while a request is out. */
+  hold: Promise<void> | undefined;
   /** Paths answered with `403 not-permitted`. */
   readonly refused = new Set<string>();
   readonly requests: string[] = [];
@@ -25,6 +29,10 @@ export class FakeBoardServer {
     const url = new URL(input, "http://server");
     const method = init.method ?? "GET";
     this.requests.push(`${method} ${url.pathname}`);
+    await this.hold;
+    if (this.signedOut) {
+      return problem(401, "authentication-required", "Sign in to use this resource");
+    }
     if (this.refused.has(url.pathname)) {
       return problem(403, "not-permitted", "You may not do this");
     }
@@ -54,7 +62,8 @@ export class FakeBoardServer {
       if (existing) {
         return json(200, existing.board, existing.board.version);
       }
-      const created = CHANGE_KINDS.createBoard.apply(undefined, { details: { title: body.title as string }, rows: body.rows as never }, boardId);
+      const { id: _id, rows, ...details } = body;
+      const created = CHANGE_KINDS.createBoard.apply(undefined, { details: details as never, rows: rows as never }, boardId);
       return json(201, this.save({ ...created, board: { ...created.board, version: 0 } }).board, 1);
     }
     if (method === "POST" && collection === "gadgetInstance") {

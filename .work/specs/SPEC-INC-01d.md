@@ -1,8 +1,9 @@
 # SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
 
 Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
-INC-01d1 merged (PR #17), INC-01d2 built.** The decisions were taken as recommended.
-Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`.
+INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 built.** The decisions were taken as recommended.
+Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`;
+`inc/01d3-react-sync` from `8faf81d`.
 
 This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
 Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
@@ -65,6 +66,49 @@ Decisions taken for 01d2 (under ADR-0025):
     needed to rebuild it.
 11. **The repository serializes its writes and every read waits for them,** so a screen that changes a
     board and reads it back sees its own change, as it did with synchronous `localStorage`.
+
+## Scope of INC-01d3 (React syncs with the backend)
+
+- **Core:** `connectTo` (one read of `/board` says signed in, signed out, offline, or standalone),
+  `sessionCredentials` (the CSRF cookie's token as `X-XSRF-TOKEN` on changes), `SIGN_IN_PATH`, and
+  `startSyncMachine`, a handle on the sync machine so hosts need no XState of their own. `BoardSync`
+  keeps edits made while a request or a pull is out, and a `401` stops a flush as `signed-out` (a
+  new machine state) without putting the board in trouble.
+- **Backend:** `armature.identity.web-redirect-uris` (`ARMATURE_WEB_REDIRECT_URIS`), so the issuer
+  sends the browser back to the host's own address, and the `XSRF-TOKEN` cookie set on every request
+  with a session.
+- **React host:** Vite's proxy (dev and preview) for the board resources and the sign in paths; the
+  login page looks for the backend first; a `SyncController` gives the repository the board API and
+  runs the machine, pulling on start, focus, and reconnect; the `SyncStatus` indicator in the
+  toolbar; an `ErrorPresenter` dialog with the remedies; boards redraw when another browser's changes
+  arrive; "Log out" ends the backend session.
+- **Checks:** four `@sync` scenarios in the conformance suite against core's `FakeBoardServer` (two
+  browsers, offline, conflict, sign in offered); one end to end scenario against the real backend in
+  a new "Sign in end to end" workflow; backend tests for the redirect addresses and the CSRF cookie.
+- **Docs:** sequence *A web host signs in and syncs*, the security page, the conformance README.
+
+Out of scope of 01d3: the Angular host (01d4); "Keep mine as a copy" (after 01d4: it needs a copy of
+a board with all its rows and gadgets, and a place in both hosts); opening a problem's help in the
+help panel and "Ask the assistant" from the `ErrorPresenter` (with the user guide, 01d5, and the
+assistant's problem handling); live updates from other browsers (INC-02's event feed).
+
+Decisions taken for 01d3 (under ADR-0025):
+
+12. **A host learns whether there is a backend by asking for boards,** not from a setting: `200` is
+    signed in, Armature's `authentication-required` problem is signed out, a network failure is
+    offline, and anything else (the dev proxy's `502`, a static host's `404`) is standalone. One build
+    serves both modes, and standalone keeps working with no configuration.
+13. **The issuer knows the hosts' addresses from configuration** (`armature.identity.web-redirect-uris`,
+    defaulting to the three local dev addresses). The backend builds the address the browser comes
+    back to from the request's `Host`, which the proxy keeps, so nothing else changes.
+14. **The backend sets the CSRF cookie on every request that comes with a session.** Spring Security's
+    single page application setting writes it only when something reads the token, and nothing on the
+    server does, so without this the first change after signing in was refused.
+15. **The engine changes the store only after the network answers, one change at a time,** and the
+    host's flush and pull are not queued behind its screens' writes. Otherwise a slow request would
+    hold up every screen, or the answer would overwrite an edit made while it was out.
+16. **Signing out keeps the boards in this browser.** Their changes wait for the next sign in. One
+    browser is one person's for now; clearing the copy on sign out would lose changes not yet sent.
 
 ## Scope of INC-01d1
 

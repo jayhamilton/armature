@@ -15,7 +15,9 @@ export type FlushResult =
   /** The server refused a change for good; the board waits for the person to reload it. */
   | { readonly status: "failed"; readonly boardId: string; readonly problem: Problem }
   /** No backend: standalone mode, where the local copy is the only copy. */
-  | { readonly status: "standalone" };
+  | { readonly status: "standalone" }
+  /** The server wants the person to sign in (again); the changes stay queued until they do. */
+  | { readonly status: "signed-out" };
 
 export interface BoardSyncOptions {
   /** New ids for what the person creates; UUIDs by default. */
@@ -30,10 +32,13 @@ export interface BoardSyncOptions {
  * it is standalone: the local copy is the only one.
  *
  * Hosts call the edit methods from their board service, and show the state of the sync machine
- * (`sync-machine.ts`), which calls {@link flush}.
+ * (`sync-machine.ts`), which calls {@link flush}. Edits may arrive while a flush or a pull waits on the
+ * network: every change to the store happens inside {@link exclusive}, after the network has answered,
+ * on the copy as it is then, so neither overwrites the other (INC-01d3).
  */
 export class BoardSync {
   private readonly newId: () => string;
+  private lock: Promise<unknown> = Promise.resolve();
 
   constructor(
     private readonly store: BoardStore,
@@ -126,20 +131,29 @@ export class BoardSync {
       const kind = changeKind(change.kind);
       try {
         const answer = await this.api.change(kind.request(change.args, change.boardId), kind.creates ? undefined : copy?.version);
-        await this.store.dequeue(change.seq);
-        if (kind.deletes) {
-          await this.store.remove(change.boardId);
-        } else if (copy) {
-          await this.store.put({ ...copy, version: answer.version ?? copy.version });
-        }
+        await this.exclusive(async () => {
+          await this.store.dequeue(change.seq);
+          const now = await this.store.copy(change.boardId);
+          if (kind.deletes) {
+            await this.store.remove(change.boardId);
+          } else if (now) {
+            await this.store.put({ ...now, version: answer.version ?? now.version });
+          }
+        });
       } catch (error) {
         if (!(error instanceof ProblemError)) {
           return { status: "offline" };
         }
-        const trouble = { kind: error.is("board-version-conflict") ? ("conflict" as const) : ("failed" as const), problem: error.problem };
-        if (copy) {
-          await this.store.put({ ...copy, trouble });
+        if (error.is("authentication-required")) {
+          return { status: "signed-out" };
         }
+        const trouble = { kind: error.is("board-version-conflict") ? ("conflict" as const) : ("failed" as const), problem: error.problem };
+        await this.exclusive(async () => {
+          const now = await this.store.copy(change.boardId);
+          if (now) {
+            await this.store.put({ ...now, trouble });
+          }
+        });
         stopped.add(change.boardId);
         worst = worse(worst, troubleResult(change.boardId, trouble.kind, trouble.problem));
       }
@@ -156,30 +170,38 @@ export class BoardSync {
     if (!this.api) {
       return;
     }
-    const busy = new Set((await this.store.pending()).map((change) => change.boardId));
     const serverBoards = await this.api.boards();
+    const copies = new Map<string, BoardCopy>();
     for (const board of serverBoards) {
-      if (!busy.has(board.id)) {
-        await this.store.put({ board, gadgets: await this.api.gadgetInstances(board.id), version: board.version });
-      }
+      copies.set(board.id, { board, gadgets: await this.api.gadgetInstances(board.id), version: board.version });
     }
-    const onServer = new Set(serverBoards.map((board) => board.id));
-    for (const copy of await this.store.copies()) {
-      if (!onServer.has(copy.board.id) && !busy.has(copy.board.id)) {
-        await this.store.remove(copy.board.id);
+    // Decided after the network has answered: an edit made meanwhile keeps its board's local copy.
+    await this.exclusive(async () => {
+      const busy = new Set((await this.store.pending()).map((change) => change.boardId));
+      for (const copy of copies.values()) {
+        if (!busy.has(copy.board.id)) {
+          await this.store.put(copy);
+        }
       }
-    }
+      for (const copy of await this.store.copies()) {
+        if (!copies.has(copy.board.id) && !busy.has(copy.board.id)) {
+          await this.store.remove(copy.board.id);
+        }
+      }
+    });
   }
 
   /** Conflict remedy "reload": drops this client's changes to the board and takes the server's copy. */
   async reload(boardId: string): Promise<void> {
-    await this.store.dropPending(boardId);
     const server = await this.serverCopy(boardId);
-    if (server) {
-      await this.store.put(server);
-    } else {
-      await this.store.remove(boardId);
-    }
+    await this.exclusive(async () => {
+      await this.store.dropPending(boardId);
+      if (server) {
+        await this.store.put(server);
+      } else {
+        await this.store.remove(boardId);
+      }
+    });
   }
 
   /**
@@ -193,18 +215,20 @@ export class BoardSync {
       await this.reload(boardId);
       return [new Error(`board ${boardId} was removed elsewhere`)];
     }
-    let copy: BoardCopy = server;
-    const dropped: Error[] = [];
-    for (const change of (await this.store.pending()).filter((candidate) => candidate.boardId === boardId)) {
-      try {
-        copy = changeKind(change.kind).apply(copy, change.args, boardId);
-      } catch (error) {
-        await this.store.dequeue(change.seq);
-        dropped.push(error as Error);
+    return this.exclusive(async () => {
+      let copy: BoardCopy = server;
+      const dropped: Error[] = [];
+      for (const change of (await this.store.pending()).filter((candidate) => candidate.boardId === boardId)) {
+        try {
+          copy = changeKind(change.kind).apply(copy, change.args, boardId);
+        } catch (error) {
+          await this.store.dequeue(change.seq);
+          dropped.push(error as Error);
+        }
       }
-    }
-    await this.store.put({ ...copy, version: server.version });
-    return dropped;
+      await this.store.put({ ...copy, version: server.version });
+      return dropped;
+    });
   }
 
   private async serverCopy(boardId: string): Promise<BoardCopy | undefined> {
@@ -223,10 +247,19 @@ export class BoardSync {
   }
 
   /** Applies a change here and queues it; the local copy changes before anything is sent. */
-  private async edit(kind: ChangeKindName, boardId: string, args: JsonValue): Promise<PendingChange> {
-    const copy = await this.store.copy(boardId);
-    await this.store.put(changeKind(kind).apply(copy, args, boardId));
-    return this.store.enqueue({ boardId, kind, args });
+  private edit(kind: ChangeKindName, boardId: string, args: JsonValue): Promise<PendingChange> {
+    return this.exclusive(async () => {
+      const copy = await this.store.copy(boardId);
+      await this.store.put(changeKind(kind).apply(copy, args, boardId));
+      return this.store.enqueue({ boardId, kind, args });
+    });
+  }
+
+  /** Runs one read, change, and write of the store at a time; never held across a network call. */
+  private exclusive<T>(work: () => Promise<T>): Promise<T> {
+    const result = this.lock.then(work);
+    this.lock = result.catch(() => undefined);
+    return result;
   }
 }
 
@@ -236,6 +269,6 @@ function troubleResult(boardId: string, kind: "conflict" | "failed", problem: Pr
 
 /** Conflict outranks a failure, which outranks success: the person sees the one they can act on first. */
 function worse(a: FlushResult, b: FlushResult): FlushResult {
-  const rank = { synced: 0, standalone: 0, offline: 3, failed: 1, conflict: 2 } as const;
+  const rank = { synced: 0, standalone: 0, offline: 3, "signed-out": 3, failed: 1, conflict: 2 } as const;
   return rank[b.status] > rank[a.status] ? b : a;
 }
