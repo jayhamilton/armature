@@ -1,9 +1,9 @@
 # SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
 
 Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
-INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 merged (PR #19), INC-01d4a merged (PR #20), INC-01d4b built.** The decisions were taken as recommended.
+INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 merged (PR #19), INC-01d4a merged (PR #20), INC-01d4b merged (PR #21), INC-01d5 built.** The decisions were taken as recommended.
 Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`;
-`inc/01d3-react-sync` from `8faf81d`; `inc/01d4a-shared-host-boards` from `ae6aea3`; `inc/01d4b-angular-sync` from `a2b20b4`.
+`inc/01d3-react-sync` from `8faf81d`; `inc/01d4a-shared-host-boards` from `ae6aea3`; `inc/01d4b-angular-sync` from `a2b20b4`; `inc/01d5-user-guide` from `c24207e`.
 
 This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
 Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
@@ -93,6 +93,29 @@ Decisions taken for 01d4b:
     `angular.json` and `proxy.conf.json`, and CI runs the conformance suite and Sign in end to end
     against it, as for React. The `LocalStorageBoardRepository` goes: the migration in core moves its
     boards.
+
+## Scope of INC-01d5 (the first user guide build)
+
+- `docs/site`: Docusaurus over `docs/help` (problems and gadgets), at GitHub Pages' address
+  (`https://jayhamilton.github.io/armature/`), with problem pages at exactly their `type` URI paths.
+- JSON-LD on every page from its front matter: a problem is a `DefinedTerm` with its `type` URI as
+  `@id` and its code as `termCode`.
+- A check, run with the build, that fails when a problem has no page at its path or the page lacks
+  that JSON-LD; and a **User guide** workflow that builds the site on every change.
+- Docs: `docs/site/README.md`, the help README, the dependency audit.
+
+Out of scope: publishing to GitHub Pages (the owner turns Pages on; then a deploy job), opening problem
+pages in the hosts' help panel, `search_help` and MCP help resources (with the assistant's help work),
+`tasks/` and `concepts/` pages (as they are written), versioned docs.
+
+Decisions taken for 01d5:
+
+20. **The help pages stay as they are; the site adapts to them.** They are read as CommonMark (not
+    MDX), and the site fills a missing title from the first heading and a problem's description from
+    its "What happened" section, so the help panel and the backend, which read the same files, see no
+    change.
+21. **`trailingSlash: false`,** so `problems/<slug>` builds to `problems/<slug>.html`, which GitHub
+    Pages serves at exactly `https://jayhamilton.github.io/armature/problems/<slug>`, the `type` URI.
 
 ## Scope of INC-01d3 (React syncs with the backend)
 
