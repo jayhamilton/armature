@@ -1,0 +1,102 @@
+# SPEC-INC-02: Board lifecycle and HATEOAS
+
+Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md).**
+The decisions below were taken as recommended. Branch for the first part: `inc/02a-board-transitions-and-links`
+from `c92f253` (INC-01 complete, PR #22).
+
+The plan's INC-02: "Board lifecycle `DRAFT`, `PUBLISHED`, `LOCKED`, `ARCHIVED` through `LifecycleEngine`;
+HAL assembler emitting links gated by both lifecycle state and the AccessPolicy; remediation links on
+problems; lifecycle transitions publish domain events as Spring application events, recorded in the
+JDBC event publication registry, with Kafka shaped names, subjects, and schemas; UI renders lock,
+publish, remove, configure from links; XState *board editing* machine in the UI."
+
+## Goal and vision outcome
+
+**No assumptions:** what a person or agent may do with a board is what the board's links say, decided in
+one place on the server from the board's state and the actor's permissions. Removing the `lock` rule on
+the server removes the lock toggle in every host with no UI change. Every transition is a fact other
+modules can react to.
+
+## Split (Decision 1)
+
+| Inc | Scope | Demo |
+| --- | --- | --- |
+| **02a** | Backend: transitions as resources (`POST /board/{id}/publish`, `discard`, `lock`, `unlock`, `archive`), each with `If-Match`, its permission, and the lifecycle's rule; a board that is not editable refuses changes with a new problem, `board-read-only`; HAL `_links` on boards and gadget instances, gated by the lifecycle and `AccessPolicy`, with an `arm` CURIE; remediation links on the two lifecycle problems; the link relation catalog; the board lifecycle state diagram and the sequence *lock a board* | `.http` walkthrough: publish, lock (edits refused, links gone), unlock; a Viewer sees no edit links |
+| 02b | Domain events: each transition publishes exactly one `BoardPublished`, `BoardDiscarded`, `BoardLocked`, `BoardUnlocked`, `BoardArchived` as a Spring application event, recorded in Modulith's JDBC publication registry on the `postgres` profile; Kafka shaped names, subjects, and JSON Schemas in `contracts/events`; `docs/api/events/` | A test listens and sees exactly one event per transition; the registry holds them |
+| 02c | UI from links: core keeps each board's links with its copy, transitions as queued change kinds the server confirms, the XState *board editing* machine; both hosts render lock, publish, remove, and configure from links; the `armature-add-lifecycle` skill | The conformance suite: a board whose server offers no `arm:lock` shows no lock toggle, in both hosts |
+
+## Scope of INC-02a
+
+1. **Transitions.** `POST /board/{id}/{transition}` for the five `BoardEvent`s, lower case. No body.
+   `If-Match` is required, as for every change to a board (ADR-0021); the answer is `200` with the
+   board and its new `ETag`. The lifecycle refuses an event the state does not accept with
+   `409 transition-not-allowed`; `AccessPolicy` refuses an actor without the permission with
+   `403 not-permitted`. Permissions: `publish` needs `board:publish`; `lock` and `unlock`
+   `board:lock`; `discard` and `archive` `board:archive`.
+2. **Read only states.** `BoardState.editable()`: `DRAFT` and `PUBLISHED` are editable, `LOCKED` and
+   `ARCHIVED` are not. Changing a board's details, rows, or gadget instances in a state that is not
+   editable is `409 board-read-only` (new problem type, help page, producing test). Deleting a board is
+   not an edit: it stays governed by `board:archive` alone.
+3. **Links.** Every board representation carries `_links`: `self`, `curies`, and the candidate relations
+   below, each present only when the lifecycle allows it and `AccessPolicy` permits the actor. A
+   gadget instance carries `self`, `curies`, and `arm:configure` and `arm:remove` on the same terms as
+   the board's `arm:configure`. Lists carry each item's links.
+
+   | Relation | Present when | Method on `href` |
+   | --- | --- | --- |
+   | `arm:configure` | state editable, `board:edit` | `PATCH` the board; rows and gadget instances through their own resources |
+   | `arm:remove` | `board:archive` | `DELETE` |
+   | `arm:publish`, `arm:discard`, `arm:lock`, `arm:unlock`, `arm:archive` | the state accepts the event, and the event's permission | `POST`, no body, `If-Match` |
+   | `arm:share` | `board:share` | `POST /roleAssignment` (its `href` is the board's assignments list) |
+
+4. **CURIE.** `curies: [{ "name": "arm", "href": "https://jayhamilton.github.io/armature/relations/{rel}", "templated": true }]`.
+   Each relation has a page in `docs/help/relations/`, published by the user guide (INC-01d5) at the
+   CURIE's address, and listed in `docs/api/link-relations.md`.
+5. **Remediation links on problems.** `board-read-only` and `transition-not-allowed` carry `current`
+   (the board), and the board's lifecycle links the actor may follow (a locked board's `arm:unlock`,
+   for someone who may unlock it).
+6. **Docs.** State diagram of the board lifecycle; sequence *lock a board*; `docs/api/link-relations.md`;
+   the TMF 630 conformance page; the security page; the `.http` walkthrough.
+
+## Out of scope of 02a
+
+Events (02b); hosts reading links, queued transitions, the board editing machine (02c); the root
+resource's global links (`GET /`, with administration); links on rows (their changes are the board's
+`arm:configure`); `arm:subscribe` (with INC-05's pinned answers).
+
+## Files and modules touched (02a)
+
+| Area | Files |
+| --- | --- |
+| Board | `BoardState` (+`editable`), `BoardEvent` (+permission, path name), `BoardService` (transition, read only check), `BoardController` (transition endpoint), `BoardRepresentations` (`_links`), a new `BoardLinks` assembler, `GadgetInstanceController` |
+| Problem | `ProblemType.BOARD_READ_ONLY`, `docs/help/problems/board-read-only.md` |
+| Help | `docs/help/relations/*.md`; the user guide's sidebar |
+| Tests | `BoardTransitionApiTest`, `BoardLinksApiTest`; producing test for the new problem; walkthrough |
+| Docs | `docs/api/link-relations.md`, state and sequence diagrams, ADR-0028 (links are assembled in house) |
+
+## Tests that gate completion (02a)
+
+`cd backend && ./mvnw -q test` (all, PostgreSQL included in CI); `check-svg.sh`; the user guide build
+(relations pages); every other workflow green.
+
+## Size
+
+02a: about 1,300 changed lines (production 450, tests 450, docs and help 400).
+
+## Decisions taken
+
+1. **Split in three** (backend transitions and links, events, UI), each with its own demo.
+2. **Transitions are sub resources with `POST`** (`/board/{id}/lock`), as the plan's own example
+   (`"arm:unlock": { "href": "/board/42/unlock" }`). A `PATCH` of `state` would hide which rule applies
+   and mix a transition into a field change.
+3. **Links are assembled in house, not with Spring HATEOAS's `RepresentationModel`** (ADR-0028). The
+   representations are TMF 630 records that `fields` selection filters; wrapping them in Spring
+   HATEOAS models would change how every response renders. A small `BoardLinks` assembler writes plain
+   HAL `_links`, which is the format ADR-0004 chose; Spring HATEOAS is not added.
+4. **`LOCKED` and `ARCHIVED` refuse edits with one problem, `board-read-only` (409),** naming the state
+   in its detail, rather than one problem per state.
+5. **`arm:share` follows the permission only, not the state.** Sharing already works in every state
+   (INC-01c3); gating it on `PUBLISHED`, as the plan's example lists, would take away what people can do
+   today. Revisit if publishing gains a meaning beyond "ready".
+6. **The responses stay `application/json`**, with `_links` in the body as plain HAL has it. Offering
+   `application/hal+json` by content negotiation waits until a client asks for it.
