@@ -6,7 +6,7 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { TokenInterceptor } from './app.interceptor';
 import { BOARD_REPOSITORY } from './board/board-repository.model';
-import { LocalStorageBoardRepository } from './board/local-storage-board.repository';
+import { SyncedBoardRepository } from './board/synced-board.repository';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -15,10 +15,9 @@ export const appConfig: ApplicationConfig = {
     provideAnimations(),
     provideHttpClient(withXhr(), withInterceptorsFromDi()),
     { provide: HTTP_INTERCEPTORS, useClass: TokenInterceptor, multi: true },
-    // Swap for a RestBoardRepository (implementing the same
-    // IBoardRepository contract) once a real backend exists — nothing
-    // above this line, in BoardService, or in any component needs to
-    // change.
-    { provide: BOARD_REPOSITORY, useClass: LocalStorageBoardRepository },
+    // Boards on core's local first engine, synced with the backend once
+    // signed in (INC-01d4b). Another IBoardRepository can replace it here
+    // without BoardService or any component changing.
+    { provide: BOARD_REPOSITORY, useExisting: SyncedBoardRepository },
   ],
 };

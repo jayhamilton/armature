@@ -60,15 +60,18 @@ export class BoardBannerComponent implements OnInit {
         }
       });
 
-    // A deleted board falls back to whichever board becomes current.
-    this.eventService.listenForBoardDeletedCompleteEvent().subscribe(() => {
-      this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
-        if (board?.title) {
-          this.applyBoard(board);
-        } else {
-          this.clearBoard();
-        }
-      });
+    // A deleted board falls back to whichever board becomes current; so does a change from elsewhere.
+    this.eventService.listenForBoardDeletedCompleteEvent().subscribe(() => this.showLastSelectedBoard());
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.showLastSelectedBoard());
+  }
+
+  private showLastSelectedBoard() {
+    this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
+      if (board?.title) {
+        this.applyBoard(board);
+      } else {
+        this.clearBoard();
+      }
     });
   }
 

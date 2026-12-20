@@ -8,6 +8,23 @@
     <p class="login-subtitle">Sign in to continue</p>
 
     <mat-card-content>
+      @if (connection() === undefined) {
+        <p class="login-subtitle">Looking for the server…</p>
+      }
+      @if (connection() === 'signed-out') {
+        <div class="login-actions">
+          @if (signInFailed) {
+            <div class="login-error">
+              <mat-icon>error_outline</mat-icon>
+              <span>Signing in did not finish. Please try again.</span>
+            </div>
+          }
+          <button type="button" color="primary" (click)="syncController.sync.signIn()" mat-flat-button>
+            Sign in
+          </button>
+        </div>
+      }
+      @if (connection() === 'standalone' || connection() === 'offline') {
       <form [formGroup]="form">
         <mat-form-field appearance="outline">
           <mat-label>Username</mat-label>
@@ -32,6 +49,7 @@
           </button>
         </div>
       </form>
+      }
     </mat-card-content>
   </mat-card>
 </div>

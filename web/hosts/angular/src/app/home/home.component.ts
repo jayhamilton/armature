@@ -1,4 +1,5 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { SyncController } from '../board/sync-controller.service';
 import { MenuComponent } from '../menu/menu.component';
 import { SidenavComponent } from '../sidenav/sidenav.component';
 import { BoardBannerComponent } from '../board-banner/board-banner.component';
@@ -11,8 +12,10 @@ import { BoardBannerComponent } from '../board-banner/board-banner.component';
     imports: [MenuComponent, SidenavComponent, BoardBannerComponent]
 })
 export class HomeComponent implements OnInit {
+  constructor(private syncController: SyncController) {}
 
   ngOnInit(): void {
+    void this.syncController.sync.connect();
   }
 
 }

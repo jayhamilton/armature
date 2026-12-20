@@ -1,8 +1,7 @@
 name: Web conformance
 
-# One Playwright suite run against a host (see web/conformance/README.md).
-# React only for now; the Angular host runs the same suite locally
-# (decision 4 in SPEC-INC-00d).
+# One Playwright suite run against every host (see web/conformance/README.md):
+# React (vite preview) and, since INC-01d4b, Angular (ng serve).
 
 on:
   push:
@@ -83,3 +82,61 @@ jobs:
         with:
           name: conformance-react-report-${{ matrix.os }}
           path: web/conformance/playwright-report
+
+  angular:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: |
+            web/packages/core/package-lock.json
+            web/hosts/angular/package-lock.json
+            web/conformance/package-lock.json
+
+      - name: Build @armature/core
+        working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the Angular host
+        working-directory: web/hosts/angular
+        run: npm ci
+
+      - name: Install the conformance suite
+        working-directory: web/conformance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # ng serve (port 4300 and the backend proxy are in angular.json); it builds on start, so the
+      # wait is longer than React's.
+      - name: Serve the Angular host and run the suite
+        env:
+          ARMATURE_HOST_URL: http://localhost:4300
+        run: |
+          (cd web/hosts/angular && npx ng serve > ../../../ng-serve.log 2>&1 &)
+          started=false
+          for i in $(seq 1 90); do
+            if curl -sf http://localhost:4300 > /dev/null; then started=true; break; fi
+            sleep 2
+          done
+          if [ "$started" != true ]; then echo "The Angular host did not start"; cat ng-serve.log; exit 1; fi
+          cd web/conformance && npm test
+
+      - name: Keep the report on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: conformance-angular-report-${{ matrix.os }}
+          path: |
+            web/conformance/playwright-report
+            ng-serve.log

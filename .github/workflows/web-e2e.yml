@@ -1,7 +1,7 @@
 name: Sign in end to end
 
-# The real backend and the React host together (INC-01d3): a browser signs in through the backend for
-# frontend, as a person would, and a board it makes reaches the server and a second browser. The
+# The real backend and each web host together (INC-01d3, INC-01d4b): a browser signs in through the
+# backend for frontend, as a person would, and a board it makes reaches the server and a second browser. The
 # conformance suite proves host behavior against stubs; this proves the stubs tell the truth.
 
 on:
@@ -17,7 +17,19 @@ on:
       - ".github/workflows/web-e2e.yml"
 
 jobs:
-  react:
+  sign-in:
+    # Each host signs in the same way through its own dev server's proxy (INC-01d3, INC-01d4b).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - host: react
+            url: http://localhost:4173
+            serve: npx vite preview --port 4173 --strictPort
+          - host: angular
+            url: http://localhost:4300
+            serve: npx ng serve
+    name: sign-in (${{ matrix.host }})
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -34,7 +46,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             web/packages/core/package-lock.json
-            web/hosts/react/package-lock.json
+            web/hosts/${{ matrix.host }}/package-lock.json
             web/conformance/package-lock.json
 
       - name: Build the backend
@@ -47,11 +59,11 @@ jobs:
           npm ci
           npm run build
 
-      - name: Build the React host
-        working-directory: web/hosts/react
+      - name: Install the host
+        working-directory: web/hosts/${{ matrix.host }}
         run: |
           npm ci
-          npm run build
+          if [ "${{ matrix.host }}" = react ]; then npm run build; fi
 
       - name: Install the conformance suite
         working-directory: web/conformance
@@ -59,30 +71,31 @@ jobs:
           npm ci
           npx playwright install --with-deps chromium
 
-      # One step, so the backend and the preview server started in the background are still running
-      # when the test starts. The backend is in memory with its demo users (Alice signs in).
-      - name: Start the backend and the React host, then sign in
+      # One step, so the backend and the host started in the background are still running when the
+      # test starts. The backend is in memory with its demo users (Alice signs in).
+      - name: Start the backend and the host, then sign in
         env:
-          ARMATURE_HOST_URL: http://localhost:4173
+          ARMATURE_HOST_URL: ${{ matrix.url }}
           ARMATURE_E2E_BACKEND: http://localhost:8080
         run: |
           (cd backend && java -jar target/armature-ms-*.jar --spring.ai.ollama.init.pull-model-strategy=never > ../backend.log 2>&1 &)
-          (cd web/hosts/react && npx vite preview --port 4173 --strictPort &)
-          for url in http://localhost:8080/actuator/health http://localhost:4173; do
+          (cd web/hosts/${{ matrix.host }} && ${{ matrix.serve }} > ../../../host.log 2>&1 &)
+          for url in http://localhost:8080/actuator/health ${{ matrix.url }}; do
             started=false
-            for i in $(seq 1 60); do
+            for i in $(seq 1 90); do
               if curl -sf "$url" > /dev/null; then started=true; break; fi
               sleep 2
             done
-            if [ "$started" != true ]; then echo "$url did not start"; tail -50 backend.log; exit 1; fi
+            if [ "$started" != true ]; then echo "$url did not start"; tail -50 backend.log host.log; exit 1; fi
           done
           cd web/conformance && npx playwright test tests/sign-in.e2e.spec.ts
 
-      - name: Keep the report and the backend log on failure
+      - name: Keep the report and the logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: sign-in-e2e
+          name: sign-in-e2e-${{ matrix.host }}
           path: |
             web/conformance/playwright-report
             backend.log
+            host.log

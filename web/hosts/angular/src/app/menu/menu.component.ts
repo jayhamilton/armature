@@ -15,13 +15,15 @@ import { RbacDirective } from '../_authorization/rbac.directive';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { SyncStatusComponent } from '../board/sync-status.component';
+import { SyncController } from '../board/sync-controller.service';
 
 @Component({
     selector: 'app-menu',
     templateUrl: './menu.component.html',
     styleUrls: ['./menu.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, RbacDirective, MatIconButton, MatIcon, AsyncPipe, MatTooltip]
+    imports: [MatToolbar, RbacDirective, MatIconButton, MatIcon, AsyncPipe, MatTooltip, SyncStatusComponent]
 })
 export class MenuComponent {
   visible = true;
@@ -40,7 +42,8 @@ export class MenuComponent {
     private router: Router,
     public themeService: ThemeService,
     public appConfigService: AppConfigService,
-    private boardService: BoardService
+    private boardService: BoardService,
+    private syncController: SyncController
   ) {
     this.locked$ = this.boardService.locked$;
     this.refreshBoardExists();
@@ -52,6 +55,8 @@ export class MenuComponent {
     this.eventService.listenForBoardDeletedCompleteEvent().subscribe(() => {
       this.refreshBoardExists();
     });
+
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.refreshBoardExists());
 
     this.eventService.listenForCloseAgentPanelEvent().subscribe(() => {
       this.agentPanelOpen = false;
@@ -105,8 +110,9 @@ export class MenuComponent {
     this.boardService.toggleLocked();
   }
 
-  logout() {
+  async logout() {
     sessionStorage.removeItem(environment.sessionToken);
+    await this.syncController.sync.signOut();
     this.router.navigateByUrl('');
   }
 }

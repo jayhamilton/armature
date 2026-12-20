@@ -96,6 +96,8 @@ export class TabBoardsComponent implements OnInit {
 
         this.loadData();
       });
+
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.loadData());
   }
 
   loadData() {

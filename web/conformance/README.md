@@ -17,11 +17,10 @@ level: any host can stand in for any other.
 - **Syncing with the board resources** (INC-01d3): `support/board-server-stub.ts` answers a browser
   context's `/board` and `/gadgetInstance` requests from core's in memory `FakeBoardServer` (built
   into `web/packages/core/dist`), so a scenario can run two browsers against one server. These
-  scenarios are tagged `@sync`; the Angular host joins them in INC-01d4, so run it with
-  `--grep-invert @sync` until then.
+  scenarios are tagged `@sync`, and both hosts pass them (Angular since INC-01d4b).
 - **One end to end scenario needs the real backend:** `tests/sign-in.e2e.spec.ts` signs in through
   Armature's issuer and is skipped unless `ARMATURE_E2E_BACKEND` is set. The "Sign in end to end"
-  workflow starts the backend and the React host and runs it.
+  workflow starts the backend and each host and runs it.
 - **No backend needed** otherwise. `support/backend-stub.ts` answers calls to `http://localhost:8080` in
   memory, per test, and `support/agent-stub.ts` answers `/api/agent/chat` with an AG-UI event
   sequence from `fixtures/agui/`, so no model is needed either. Static assets (`library.json`,
@@ -33,11 +32,11 @@ Start a host, then point the suite at it with `ARMATURE_HOST_URL` (default
 `http://localhost:4173`).
 
 ```bash
-# React (the reference host; this is what CI runs)
+# React (the reference host)
 cd web/hosts/react && npm ci && npm run build && npx vite preview --port 4173
 
-# Angular (until INC-01d4, add --grep-invert @sync to the suite's run)
-cd web/hosts/angular && npm ci && npx ng serve --port 4300
+# Angular (port 4300 and the backend proxy are in angular.json)
+cd web/hosts/angular && npm ci && npx ng serve
 
 # The suite
 cd web/conformance && npm ci && npx playwright install chromium
