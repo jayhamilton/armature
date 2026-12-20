@@ -13,6 +13,9 @@ interface BoardRecords extends ListCrudRepository<BoardRecord, String> {
     @Query("SELECT * FROM board ORDER BY seq")
     List<BoardRecord> findAllOldestFirst();
 
+    @Query("SELECT * FROM board WHERE organization_id = :organizationId ORDER BY seq")
+    List<BoardRecord> findAllInOrganizationOldestFirst(String organizationId);
+
     @Query("SELECT board_id FROM gadget_instance WHERE gadget_id = :gadgetId")
     Optional<String> findBoardIdByGadgetId(String gadgetId);
 

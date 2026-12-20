@@ -1,0 +1,39 @@
+@startuml sign-in-bff
+' The backend for frontend sign in (INC-01c, ADR-0011). armature-ms plays two roles: an OIDC client
+' (the Armature chain) and the issuer (the issuer chain), each with its own session state, so the
+' Armature side cannot tell the issuer is local. Participant names match backend/ classes and paths.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Signing in from a browser: authorization code with PKCE against Armature's own issuer
+
+actor "Browser" as B
+participant "Armature chain\n(OIDC client, resource server)" as App
+participant "Issuer chain\n(authorization server)" as Issuer
+participant "BoardController" as Api
+
+B -> App : GET /board (Accept: text/html)
+App --> B : 302 /oauth2/authorization/armature
+B -> App : GET /oauth2/authorization/armature
+App --> B : 302 /oauth2/authorize?client_id=armature-bff\n&code_challenge=...&code_challenge_method=S256
+B -> Issuer : GET /oauth2/authorize?...
+Issuer --> B : 302 /login (no issuer session yet)
+B -> Issuer : POST /login (email, password, CSRF token)
+Issuer --> B : 302 /oauth2/authorize?... (issuer session set)
+B -> Issuer : GET /oauth2/authorize?...
+Issuer --> B : 302 /login/oauth2/code/armature?code=...&state=...
+B -> App : GET /login/oauth2/code/armature?code=...
+App -> Issuer : POST /oauth2/token (code, code_verifier, client secret)
+Issuer --> App : access token, ID token (sub = user id)
+App --> B : 302 /board, Set-Cookie: session (HttpOnly)
+B -> App : GET /board (Accept: application/json, cookie)
+App -> Api : list(actor) via ActorResolver
+Api --> B : 200, the boards of the user's organization
+
+note over B, Api
+A script or agent skips the browser part: it uses the device flow on armature-cli
+(POST /oauth2/device_authorization, the person confirms the code, POST /oauth2/token)
+and sends Authorization: Bearer on every request. No session, no CSRF token.
+end note
+@enduml

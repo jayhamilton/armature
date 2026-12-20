@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.function.UnaryOperator;
 
+import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -13,6 +14,10 @@ import org.springframework.stereotype.Service;
 /**
  * The only way boards change. Controllers (and, from INC-03, the agent's tools) translate their
  * protocol into these calls; every rule about what a change may do lives in {@link Board}.
+ *
+ * <p>Every call names the {@link Actor} it is made for, and an actor only ever finds boards of its
+ * own organization (the tenant rule, INC-01c). A board in another organization is not found, the
+ * same as one that does not exist, so its id gives nothing away (SPEC-INC-01c, decision 6).
  */
 @Service
 public class BoardService {
@@ -33,54 +38,63 @@ public class BoardService {
         this.clock = clock;
     }
 
-    public List<Board> boards() {
-        return repository.findAll();
+    /** The actor's organization's boards, oldest first. */
+    public List<Board> boards(Actor actor) {
+        return repository.findAllInOrganization(actor.organizationId());
     }
 
-    public Board board(String id) {
-        return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("board", id));
+    public Board board(Actor actor, String id) {
+        return repository.findById(id)
+                .filter(board -> board.ownership().belongsTo(actor.organizationId()))
+                .orElseThrow(() -> new ResourceNotFoundException("board", id));
     }
 
-    /** A new board starts in the lifecycle's initial state, with one row per layout given. */
-    public Board create(BoardDetails details, List<RowLayout> rowLayouts) {
+    /**
+     * A new board starts in the lifecycle's initial state, with one row per layout given. It belongs
+     * to the actor's organization, and the actor is its owner.
+     */
+    public Board create(Actor actor, BoardDetails details, List<RowLayout> rowLayouts) {
         List<BoardRow> rows = rowLayouts.stream().map(layout -> new BoardRow(newId(), layout)).toList();
-        return repository.save(Board.create(newId(), details.validated(), lifecycle.initialState(), rows, clock.instant()));
+        Ownership ownership = new Ownership(actor.organizationId(), actor.userId());
+        return repository.save(Board.create(newId(), ownership, details.validated(), lifecycle.initialState(), rows,
+                clock.instant()));
     }
 
-    public Board describe(String id, BoardDetails details, ExpectedVersion expected) {
+    public Board describe(Actor actor, String id, BoardDetails details, ExpectedVersion expected) {
         BoardDetails valid = details.validated();
-        return change(id, expected, board -> board.withDetails(valid, clock.instant()));
+        return change(actor, id, expected, board -> board.withDetails(valid, clock.instant()));
     }
 
-    public void delete(String id, ExpectedVersion expected) {
-        expected.check(board(id));
+    public void delete(Actor actor, String id, ExpectedVersion expected) {
+        expected.check(board(actor, id));
         if (!repository.deleteById(id)) {
             throw new ResourceNotFoundException("board", id);
         }
     }
 
-    public Board addRow(String boardId, RowLayout layout, ExpectedVersion expected) {
-        return change(boardId, expected,
+    public Board addRow(Actor actor, String boardId, RowLayout layout, ExpectedVersion expected) {
+        return change(actor, boardId, expected,
                 board -> board.withRowAdded(new BoardRow(newId(), layout), clock.instant()));
     }
 
-    public Board changeRowLayout(String boardId, String rowId, RowLayout layout, ExpectedVersion expected) {
-        return change(boardId, expected, board -> board.withRowLayout(rowId, layout, clock.instant()));
+    public Board changeRowLayout(Actor actor, String boardId, String rowId, RowLayout layout,
+            ExpectedVersion expected) {
+        return change(actor, boardId, expected, board -> board.withRowLayout(rowId, layout, clock.instant()));
     }
 
-    public Board removeRow(String boardId, String rowId, ExpectedVersion expected) {
-        return change(boardId, expected, board -> board.withoutRow(rowId, clock.instant()));
+    public Board removeRow(Actor actor, String boardId, String rowId, ExpectedVersion expected) {
+        return change(actor, boardId, expected, board -> board.withoutRow(rowId, clock.instant()));
     }
 
-    /** Every gadget instance on every board, with the board that holds it. */
-    public List<PlacedGadget> gadgetInstances() {
-        return repository.findAll().stream()
+    /** Every gadget instance on the actor's organization's boards, with the board that holds it. */
+    public List<PlacedGadget> gadgetInstances(Actor actor) {
+        return boards(actor).stream()
                 .flatMap(board -> board.gadgets().stream().map(gadget -> new PlacedGadget(board, gadget)))
                 .toList();
     }
 
-    public PlacedGadget gadgetInstance(String id) {
-        Board board = boardHolding(id);
+    public PlacedGadget gadgetInstance(Actor actor, String id) {
+        Board board = boardHolding(actor, id);
         return new PlacedGadget(board, board.gadget(id).orElseThrow());
     }
 
@@ -89,27 +103,30 @@ public class BoardService {
      *
      * @param gadget the instance; its id is ignored and a new one assigned
      */
-    public PlacedGadget addGadgetInstance(String boardId, GadgetInstance gadget, ExpectedVersion expected) {
+    public PlacedGadget addGadgetInstance(Actor actor, String boardId, GadgetInstance gadget,
+            ExpectedVersion expected) {
         GadgetInstance placed = new GadgetInstance(newId(), gadget.type(), gadget.title(), gadget.rowId(),
                 gadget.column(), gadget.order(), gadget.properties());
-        Board board = change(boardId, expected, current -> current.withGadgetPlaced(placed, clock.instant()));
+        Board board = change(actor, boardId, expected,
+                current -> current.withGadgetPlaced(placed, clock.instant()));
         return new PlacedGadget(board, board.gadget(placed.id()).orElseThrow());
     }
 
     /** Replaces a gadget instance's title, properties, or position. Its id and type never change. */
-    public PlacedGadget updateGadgetInstance(GadgetInstance gadget, ExpectedVersion expected) {
-        Board holder = boardHolding(gadget.id());
-        Board board = change(holder.id(), expected, current -> current.withGadgetPlaced(gadget, clock.instant()));
+    public PlacedGadget updateGadgetInstance(Actor actor, GadgetInstance gadget, ExpectedVersion expected) {
+        Board holder = boardHolding(actor, gadget.id());
+        Board board = change(actor, holder.id(), expected, current -> current.withGadgetPlaced(gadget, clock.instant()));
         return new PlacedGadget(board, board.gadget(gadget.id()).orElseThrow());
     }
 
-    public void removeGadgetInstance(String id, ExpectedVersion expected) {
-        Board holder = boardHolding(id);
-        change(holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
+    public void removeGadgetInstance(Actor actor, String id, ExpectedVersion expected) {
+        Board holder = boardHolding(actor, id);
+        change(actor, holder.id(), expected, board -> board.withoutGadget(id, clock.instant()));
     }
 
-    private Board boardHolding(String gadgetInstanceId) {
+    private Board boardHolding(Actor actor, String gadgetInstanceId) {
         return repository.findByGadgetInstanceId(gadgetInstanceId)
+                .filter(board -> board.ownership().belongsTo(actor.organizationId()))
                 .orElseThrow(() -> new ResourceNotFoundException("gadget instance", gadgetInstanceId));
     }
 
@@ -118,8 +135,8 @@ public class BoardService {
      * The repository saves only over the version loaded here, so a change that raced this one
      * makes this save fail with {@link BoardVersionConflictException} instead of being lost.
      */
-    private Board change(String boardId, ExpectedVersion expected, UnaryOperator<Board> change) {
-        Board current = board(boardId);
+    private Board change(Actor actor, String boardId, ExpectedVersion expected, UnaryOperator<Board> change) {
+        Board current = board(actor, boardId);
         expected.check(current);
         return repository.save(change.apply(current));
     }

@@ -1,0 +1,98 @@
+package com.addf.backend.armature.identity;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.io.IOException;
+import java.net.CookieManager;
+import java.net.ServerSocket;
+import java.net.URI;
+import java.net.URLEncoder;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+
+/**
+ * The backend for frontend sign in, over real HTTP, as a browser does it (SPEC-INC-01c, A3): the
+ * board API sends the browser to sign in, the backend runs the authorization code flow with PKCE
+ * against its own issuer, and the browser comes back with an HttpOnly session cookie that the board
+ * API accepts. Runs on a fixed free port because the issuer's address must be known at startup.
+ */
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT,
+        properties = "spring.ai.ollama.init.pull-model-strategy=never")
+class BrowserSignInTest {
+
+    private static final int PORT = freePort();
+    private static final String BASE = "http://localhost:" + PORT;
+
+    @DynamicPropertySource
+    static void issuerAtThisPort(DynamicPropertyRegistry registry) {
+        registry.add("server.port", () -> PORT);
+        registry.add("armature.identity.issuer", () -> BASE);
+    }
+
+    private final HttpClient browser = HttpClient.newBuilder().cookieHandler(new CookieManager())
+            .followRedirects(HttpClient.Redirect.NEVER).build();
+    private final List<String> visited = new ArrayList<>();
+
+    @Test
+    void aBrowserSignsInThroughTheIssuerAndComesBackToTheBoards() throws Exception {
+        HttpResponse<String> response = follow(get("/board"));
+        assertThat(visited).anySatisfy(url -> assertThat(url).contains("/oauth2/authorize")
+                .contains("code_challenge=").contains("code_challenge_method=S256"));
+        assertThat(response.uri().getPath()).isEqualTo("/login");
+
+        Matcher csrf = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(response.body());
+        assertThat(csrf.find()).as(response.body()).isTrue();
+        String form = "username=" + encode(SignedInClients.ALICE) + "&password=armature-demo&_csrf=" + encode(csrf.group(1));
+        response = follow(HttpRequest.newBuilder(URI.create(BASE + "/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)).build());
+
+        // Back where it started. The board API speaks JSON, so an HTML request gets 406; a JSON one,
+        // carrying only the session cookie, gets the boards.
+        assertThat(response.uri().getPath()).as(String.join("\n", visited)).isEqualTo("/board");
+        response = browser.send(HttpRequest.newBuilder(URI.create(BASE + "/board")).header("Accept", "application/json")
+                .GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertThat(response.statusCode()).as(response.body()).isEqualTo(200);
+        assertThat(response.body()).startsWith("[");
+    }
+
+    /** Sends the request and follows redirects like a browser, recording every address on the way. */
+    private HttpResponse<String> follow(HttpRequest request) throws IOException, InterruptedException {
+        HttpResponse<String> response = browser.send(request, HttpResponse.BodyHandlers.ofString());
+        visited.add(request.uri().toString());
+        for (int hops = 0; response.statusCode() / 100 == 3 && hops < 10; hops++) {
+            URI next = request.uri().resolve(response.headers().firstValue("Location").orElseThrow());
+            request = HttpRequest.newBuilder(next).header("Accept", "text/html").GET().build();
+            response = browser.send(request, HttpResponse.BodyHandlers.ofString());
+            visited.add(next.toString());
+        }
+        return response;
+    }
+
+    private static HttpRequest get(String path) {
+        return HttpRequest.newBuilder(URI.create(BASE + path)).header("Accept", "text/html").GET().build();
+    }
+
+    private static String encode(String value) {
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+
+    private static int freePort() {
+        try (ServerSocket socket = new ServerSocket(0)) {
+            return socket.getLocalPort();
+        } catch (IOException noPort) {
+            throw new IllegalStateException(noPort);
+        }
+    }
+}

@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.RestTestClient;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -27,7 +28,9 @@ import tools.jackson.databind.json.JsonMapper;
  *
  * <p>It understands the small part of the VS Code REST Client format the file uses: {@code ###}
  * separators, {@code @name = value} variables, {@code # @name} on a request, and references such
- * as {@code {{board.response.body.$.id}}}.
+ * as {@code {{board.response.body.$.id}}}. It also reads {@code # @approve-device <name> <email>}: before
+ * that request it confirms the device code from response {@code <name>} as that demo user, the step
+ * a person does in the browser.
  */
 class HttpFileTest extends ApiTest {
 
@@ -38,22 +41,30 @@ class HttpFileTest extends ApiTest {
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
     record Request(String title, String name, int expect, HttpMethod method, String url, Map<String, String> headers,
-            String body) {
+            String body, String[] approveDevice) {
     }
 
     @Test
-    void everyRequestInTheHttpFileReturnsItsExpectedStatus() throws IOException {
+    void everyRequestInTheHttpFileReturnsItsExpectedStatus() throws Exception {
         List<Request> requests = parse(Files.readString(FILE));
         assertThat(requests).as("requests in %s", FILE).hasSizeGreaterThan(20);
 
         Map<String, JsonNode> responses = new HashMap<>();
         Map<String, HttpHeaders> headers = new HashMap<>();
+        // The file signs itself in, so the client starts with no session and no token.
+        RestTestClient anonymous = signedIn.anonymous();
         for (Request request : requests) {
+            if (request.approveDevice() != null) {
+                // What the person does in the browser between the two sign in requests.
+                JsonNode device = responses.get(request.approveDevice()[0]);
+                assertThat(device).as("an earlier request named %s", request.approveDevice()[0]).isNotNull();
+                signedIn.approveDevice(device.get("user_code").asString(), request.approveDevice()[1]);
+            }
             String url = resolve(request.url(), responses, headers);
-            var spec = client.method(request.method()).uri(URI.create(url));
+            var spec = anonymous.method(request.method()).uri(URI.create(url));
             request.headers().forEach((name, value) -> spec.header(name, resolve(value, responses, headers)));
             if (!request.body().isBlank()) {
-                spec.body(resolve(request.body(), responses, headers));
+                spec.body(resolve(request.body().strip(), responses, headers));
             }
             EntityExchangeResult<String> result = spec.exchange().expectBody(String.class).returnResult();
 
@@ -87,12 +98,15 @@ class HttpFileTest extends ApiTest {
         String[] lines = block.split("\n", -1);
         String title = lines[0].trim();
         String name = null;
+        String[] approveDevice = null;
         int expect = -1;
         int line = 1;
         for (; line < lines.length && (lines[line].startsWith("#") || lines[line].isBlank()); line++) {
             String comment = lines[line].replaceFirst("^#\\s*", "");
             if (comment.startsWith("@name ")) {
                 name = comment.substring(6).trim();
+            } else if (comment.startsWith("@approve-device ")) {
+                approveDevice = comment.substring(16).trim().split("\\s+");
             } else if (comment.startsWith("@expect ")) {
                 expect = Integer.parseInt(comment.substring(8).trim());
             }
@@ -101,7 +115,7 @@ class HttpFileTest extends ApiTest {
         Map<String, String> headers = new HashMap<>();
         for (; line < lines.length && !lines[line].isBlank(); line++) {
             String[] header = lines[line].split(":", 2);
-            headers.put(header[0].trim(), header[1].trim());
+            headers.put(header[0].trim(), substitute(header[1].trim(), variables));
         }
         StringBuilder body = new StringBuilder();
         for (; line < lines.length; line++) {
@@ -109,7 +123,8 @@ class HttpFileTest extends ApiTest {
         }
         assertThat(expect).as("# @expect on '%s'", title).isPositive();
         String url = requestLine[1].trim().replaceFirst("^http://localhost:\\d+", "");
-        return new Request(title, name, expect, HttpMethod.valueOf(requestLine[0]), url, headers, body.toString());
+        return new Request(title, name, expect, HttpMethod.valueOf(requestLine[0]), url, headers, body.toString(),
+                approveDevice);
     }
 
     private static String substitute(String text, Map<String, String> variables) {

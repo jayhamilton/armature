@@ -39,10 +39,15 @@ class HelpApiTest extends ApiTest {
     }
 
     @Test
-    void anUnknownOrMalformedSlugIsResourceNotFound() {
+    void anUnknownSlugIsResourceNotFound() {
         expectProblem(client.get().uri("/help/problems/no-such-problem").exchange(), ProblemType.RESOURCE_NOT_FOUND);
         expectProblem(client.get().uri("/help/secrets/bar-chart").exchange(), ProblemType.RESOURCE_NOT_FOUND);
+    }
+
+    /** Spring Security's firewall refuses an encoded slash before any controller sees it (INC-01c). */
+    @Test
+    void aPathTraversalIsRefusedAsAnInvalidRequest() {
         expectProblem(client.get().uri("/help/gadgets/..%2Fproblems%2Finvalid-query").exchange(),
-                ProblemType.RESOURCE_NOT_FOUND);
+                ProblemType.INVALID_REQUEST);
     }
 }

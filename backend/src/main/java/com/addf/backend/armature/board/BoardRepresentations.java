@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 public class BoardRepresentations {
 
     public static final Set<String> BOARD_ATTRIBUTES = Set.of("id", "href", "@type", "title", "description", "icon",
-            "contentWidth", "state", "version", "creationDate", "lastUpdate", "rows");
+            "contentWidth", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows");
     public static final Set<String> BOARD_EDITABLE = Set.of("title", "description", "icon", "contentWidth");
 
     public static final Set<String> ROW_ATTRIBUTES = Set.of("id", "href", "@type", "structure", "columns");
@@ -42,8 +42,8 @@ public class BoardRepresentations {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BoardResource(String id, String href, @JsonProperty("@type") String type, String title,
-            String description, String icon, String contentWidth, String state, long version, Instant creationDate,
-            Instant lastUpdate, List<RowResource> rows) {
+            String description, String icon, String contentWidth, String state, Ref owner, Ref organization,
+            long version, Instant creationDate, Instant lastUpdate, List<RowResource> rows) {
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -85,8 +85,9 @@ public class BoardRepresentations {
     public BoardResource board(Board board) {
         BoardDetails details = board.details();
         return new BoardResource(board.id(), boardHref(board.id()), "Board", details.title(), details.description(),
-                details.icon(), details.contentWidth(), board.state().name(), board.version(), board.creationDate(),
-                board.lastUpdate(), board.rows().stream().map(row -> row(board, row)).toList());
+                details.icon(), details.contentWidth(), board.state().name(), owner(board.ownership()),
+                new Ref(board.ownership().organizationId(), null, "Organization"), board.version(),
+                board.creationDate(), board.lastUpdate(), board.rows().stream().map(row -> row(board, row)).toList());
     }
 
     public RowResource row(Board board, BoardRow row) {
@@ -119,6 +120,15 @@ public class BoardRepresentations {
             throw new InvalidPatchException("", "the patched resource has the wrong shape: "
                     + wrongShape.getOriginalMessage());
         }
+    }
+
+    /**
+     * The person who made the board, or {@code null} (left out) for a board older than identity.
+     * {@code /user/{id}} itself arrives with INC-01c2; the href is already the one it will have.
+     */
+    private static Ref owner(Ownership ownership) {
+        return ownership.ownerId() == null ? null
+                : new Ref(ownership.ownerId(), "/user/" + ownership.ownerId(), "User");
     }
 
     public static String boardHref(String boardId) {

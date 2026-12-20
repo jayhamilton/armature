@@ -72,6 +72,22 @@ PostgreSQL with Testcontainers when Docker is available and skip those tests whe
 Changing a board, row, or gadget instance with `PATCH` needs `If-Match` with the `ETag` from your
 last read (ADR-0021); `backend/http/board-resources.http` shows each step.
 
+### Signing in
+
+The board resources (`/board`, `/gadgetInstance`) need a signed in user (INC-01c, ADR-0011).
+armature-ms is its own OIDC issuer, and three demo users are created at startup:
+`alice@example.com` and `bob@example.com` (organization Default) and `carol@globex.example`
+(organization Globex), all with the password `armature-demo`. Each person sees only their own
+organization's boards (ADR-0022).
+
+- **Browser:** open `http://localhost:8080/board`; you are sent to sign in and brought back.
+- **Terminal or `.http` file:** use the device flow on the `armature-cli` client (ADR-0023). The
+  first two requests in `http/board-resources.http` do it: the first returns a link to open in a
+  browser, where you sign in and confirm; the second returns the token every later request sends.
+
+Set `ARMATURE_ISSUER` to the URL clients use when it is not `http://localhost:8080`. For anything
+but a demo, set `armature.identity.demo-users.enabled=false` and a real `ARMATURE_BFF_SECRET`.
+
 ### Model provider
 
 The assistant defaults to a local [Ollama](https://ollama.com) model (`qwen3.5:4b`, see `spring.ai.ollama.chat.model` in `application.properties`), so it runs with no API key or account. An Anthropic-backed alternative is available for comparison, toggled via environment variables:
@@ -107,6 +123,10 @@ Everything below is live on `http://localhost:8080` today (confirmed against `/a
 | GET | `/actuator/info` | App name, description, version |
 | GET | `/sse` | Spring AI MCP server transport (SSE) — exposes 7 tools to MCP clients: 6 board-mutation `@Tool` methods (`list_boards`, `add_gadget`, `move_gadget`, `remove_gadget`, `add_row`, `change_row_layout`) plus `present_board_summary`, a read-only `@McpTool` that renders as an MCP App (see below) |
 | POST | `/mcp/message` | Companion MCP transport endpoint to `/sse` |
+| GET, POST, PATCH, DELETE | `/board`, `/board/{id}/row`, `/gadgetInstance` | TMF 630 board resources; need a signed in user (see [Signing in](#signing-in)) |
+| GET | `/.well-known/openid-configuration`, `/oauth2/jwks` | The issuer's discovery document and signing keys |
+| POST | `/oauth2/device_authorization`, `/oauth2/token` | Device flow and token endpoint |
+| GET | `/oauth2/authorize`, `/login`, `/userinfo`, `/logout` | Browser sign in and sign out |
 
 ## Project dependencies
 

@@ -38,6 +38,9 @@ public interface BoardRepository {
     /** Every board, oldest first. */
     List<Board> findAll();
 
+    /** One organization's boards, oldest first: the tenant's view (INC-01c). */
+    List<Board> findAllInOrganization(String organizationId);
+
     Optional<Board> findById(String id);
 
     /** The board that holds the given gadget instance. */

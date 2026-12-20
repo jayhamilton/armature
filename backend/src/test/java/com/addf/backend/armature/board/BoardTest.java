@@ -17,7 +17,8 @@ class BoardTest {
 
     private static final Instant NOW = Instant.parse("2026-10-25T12:00:00Z");
 
-    private final Board empty = Board.create("b", new BoardDetails("Board", null, null, null), new Draft(),
+    private final Board empty = Board.create("b", new Ownership("default", "alice"),
+            new BoardDetails("Board", null, null, null), new Draft(),
             List.of(new BoardRow("r", RowLayout.TWO_COL_EQUAL)), NOW);
 
     @Test

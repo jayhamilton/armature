@@ -25,6 +25,8 @@ public enum ProblemType {
             "ARM-REQ-428-PRECONDITION-REQUIRED"),
     BOARD_VERSION_CONFLICT("board-version-conflict", "The board changed since you last read it", 412,
             "ARM-BOARD-412-VERSION-CONFLICT"),
+    AUTHENTICATION_REQUIRED("authentication-required", "Sign in to use this resource", 401,
+            "ARM-AUTH-401-AUTHENTICATION-REQUIRED"),
     TRANSITION_NOT_ALLOWED("transition-not-allowed", "This change is not allowed in the current state", 409,
             "ARM-LIFECYCLE-409-NOT-ALLOWED"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");

@@ -1,0 +1,182 @@
+package com.addf.backend.armature.identity.internal;
+
+import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
+
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Set;
+
+import jakarta.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.crypto.factory.PasswordEncoderFactories;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.oauth2.core.DelegatingOAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
+import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
+import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
+import org.springframework.security.web.AuthenticationEntryPoint;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.firewall.RequestRejectedHandler;
+import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
+import org.springframework.security.web.savedrequest.HttpSessionRequestCache;
+import org.springframework.security.web.util.matcher.MediaTypeRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
+import org.springframework.security.web.util.matcher.RequestMatcher;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+
+import com.addf.backend.armature.problem.ProblemException;
+import com.addf.backend.armature.problem.ProblemType;
+import com.nimbusds.jose.jwk.source.JWKSource;
+import com.nimbusds.jose.proc.SecurityContext;
+
+/**
+ * Two security filter chains in one process (ADR-0011).
+ *
+ * <ol>
+ * <li><b>The issuer</b>: Spring Security's OAuth2 authorization server (discovery, JWKS, authorization
+ * code with PKCE, device authorization, tokens, userinfo) and its sign in form. It keeps its own
+ * signed in session under its own key, exactly as if it were another server, so the rest of
+ * Armature cannot tell it is local.</li>
+ * <li><b>Armature</b>: a plain OIDC client (the backend for frontend sign in, an HttpOnly session
+ * cookie) and resource server (bearer tokens checked for issuer and audience). The board resources
+ * need either; every other path is open until the hosts can sign in (INC-01d, decision 4).</li>
+ * </ol>
+ *
+ * <p>Switching to an external provider is configuration: point the client and resource server at
+ * its issuer and switch this class off. No controller or domain class changes.
+ */
+@Configuration(proxyBeanMethods = false)
+class IdentitySecurityConfiguration {
+
+    /** Every access token Armature issues names this audience; the resource server requires it. */
+    static final String AUDIENCE = "armature";
+
+    /** Paths that need a signed in user in INC-01c. */
+    static final String[] SIGNED_IN_PATHS = { "/board", "/board/**", "/gadgetInstance", "/gadgetInstance/**" };
+
+    /** Where the browser starts the backend for frontend sign in (the client registration's id). */
+    static final String BFF_SIGN_IN = "/oauth2/authorization/armature";
+
+    @Bean
+    @Order(1)
+    SecurityFilterChain issuerChain(HttpSecurity http, RegisteredClientRepository clients) throws Exception {
+        HttpSessionSecurityContextRepository issuerSession = new HttpSessionSecurityContextRepository();
+        issuerSession.setSpringSecurityContextKey("ARMATURE_ISSUER_SECURITY_CONTEXT");
+        HttpSessionRequestCache issuerRequests = new HttpSessionRequestCache();
+        issuerRequests.setSessionAttrName("ARMATURE_ISSUER_SAVED_REQUEST");
+        http.oauth2AuthorizationServer(server -> {
+            http.securityMatcher(new OrRequestMatcher(server.getEndpointsMatcher(), pathPattern("/login")));
+            server.oidc(Customizer.withDefaults())
+                    .deviceAuthorizationEndpoint(Customizer.withDefaults())
+                    .deviceVerificationEndpoint(Customizer.withDefaults())
+                    .clientAuthentication(authentication -> authentication
+                            .authenticationConverter(DeviceClientAuthentication.converter("/oauth2/device_authorization",
+                                    "/oauth2/token"))
+                            .authenticationProvider(DeviceClientAuthentication.provider(clients)));
+        });
+        return http
+                .authorizeHttpRequests(requests -> requests.requestMatchers("/login").permitAll()
+                        .anyRequest().authenticated())
+                .formLogin(Customizer.withDefaults())
+                .securityContext(context -> context.securityContextRepository(issuerSession))
+                .requestCache(cache -> cache.requestCache(issuerRequests))
+                .exceptionHandling(errors -> errors.defaultAuthenticationEntryPointFor(
+                        new LoginUrlAuthenticationEntryPoint("/login"), htmlRequests()))
+                .build();
+    }
+
+    @Bean
+    @Order(2)
+    SecurityFilterChain armatureChain(HttpSecurity http, ProblemAuthenticationEntryPoint problems) throws Exception {
+        LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> byClient = new LinkedHashMap<>();
+        byClient.put(htmlRequests(), new LoginUrlAuthenticationEntryPoint(BFF_SIGN_IN));
+        DelegatingAuthenticationEntryPoint signIn = new DelegatingAuthenticationEntryPoint(byClient);
+        signIn.setDefaultEntryPoint(problems);
+        return http
+                .authorizeHttpRequests(requests -> requests.requestMatchers(SIGNED_IN_PATHS).authenticated()
+                        .anyRequest().permitAll())
+                .oauth2Login(Customizer.withDefaults())
+                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()).authenticationEntryPoint(problems))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(signIn))
+                // A session cookie needs CSRF protection; a bearer token does not, and open paths have nothing to protect.
+                .csrf(csrf -> csrf.spa().requireCsrfProtectionMatcher(IdentitySecurityConfiguration::changesWithSession))
+                .logout(Customizer.withDefaults())
+                .build();
+    }
+
+    /**
+     * A request that could ride on the session cookie: it changes something on a signed in path (or
+     * signs out), carries no bearer token, and comes with a session.
+     */
+    static boolean changesWithSession(HttpServletRequest request) {
+        boolean safe = List.of("GET", "HEAD", "OPTIONS", "TRACE").contains(request.getMethod());
+        String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+        boolean bearer = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7);
+        String path = request.getRequestURI().substring(request.getContextPath().length());
+        boolean protectedPath = path.equals("/logout") || path.startsWith("/board") || path.startsWith("/gadgetInstance");
+        return !safe && !bearer && protectedPath && request.getSession(false) != null;
+    }
+
+    private static RequestMatcher htmlRequests() {
+        MediaTypeRequestMatcher html = new MediaTypeRequestMatcher(MediaType.TEXT_HTML);
+        html.setIgnoredMediaTypes(Set.of(MediaType.ALL));
+        return html;
+    }
+
+    /**
+     * Spring Security's firewall refuses some addresses outright (an encoded slash, for example)
+     * before any controller runs. Answer those with a problem too, like every other refusal.
+     */
+    @Bean
+    RequestRejectedHandler problemForRejectedRequests(
+            @Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolvers) {
+        return (request, response, rejected) -> resolvers.resolveException(request, response, null,
+                new ProblemException(ProblemType.INVALID_REQUEST, "The request's address contains characters "
+                        + "Armature does not accept, such as an encoded slash or a path traversal."));
+    }
+
+    @Bean
+    PasswordEncoder passwordEncoder() {
+        return PasswordEncoderFactories.createDelegatingPasswordEncoder();
+    }
+
+    /** Bearer tokens: signed by this issuer's key, from this issuer, for Armature, and not expired. */
+    @Bean
+    JwtDecoder jwtDecoder(JWKSource<SecurityContext> keys, @Value("${armature.identity.issuer}") String issuer) {
+        NimbusJwtDecoder decoder = NimbusJwtDecoder.withJwkSource(keys).build();
+        JwtClaimValidator<List<String>> audience = new JwtClaimValidator<>("aud",
+                aud -> aud != null && aud.contains(AUDIENCE));
+        decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(JwtValidators.createDefaultWithIssuer(issuer),
+                audience));
+        return decoder;
+    }
+
+    /** Adds Armature's audience and the user's organization to every access token. */
+    @Bean
+    OAuth2TokenCustomizer<JwtEncodingContext> armatureClaims(IdentityStore store) {
+        return context -> {
+            if (!OAuth2TokenType.ACCESS_TOKEN.equals(context.getTokenType())) {
+                return;
+            }
+            context.getClaims().audience(List.of(context.getRegisteredClient().getClientId(), AUDIENCE));
+            store.userById(context.getPrincipal().getName())
+                    .ifPresent(user -> context.getClaims().claim("org", user.organizationId()));
+        };
+    }
+}

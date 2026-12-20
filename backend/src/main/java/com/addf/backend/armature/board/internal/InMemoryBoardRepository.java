@@ -33,6 +33,11 @@ public class InMemoryBoardRepository implements BoardRepository {
     }
 
     @Override
+    public synchronized List<Board> findAllInOrganization(String organizationId) {
+        return boards.values().stream().filter(board -> board.ownership().belongsTo(organizationId)).toList();
+    }
+
+    @Override
     public synchronized Optional<Board> findById(String id) {
         return Optional.ofNullable(boards.get(id));
     }

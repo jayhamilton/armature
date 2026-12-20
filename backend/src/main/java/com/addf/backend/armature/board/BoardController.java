@@ -6,6 +6,7 @@ import java.util.stream.IntStream;
 
 import com.addf.backend.armature.board.BoardRepresentations.BoardCreate;
 import com.addf.backend.armature.board.BoardRepresentations.BoardResource;
+import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.tmf.IfMatch;
 import com.addf.backend.armature.tmf.PatchStrategies;
 import com.addf.backend.armature.tmf.PatchStrategy;
@@ -62,15 +63,15 @@ public class BoardController {
 
     @Operation(summary = "List boards", description = "Supports fields, filtering, sort, offset, and limit.")
     @GetMapping
-    public ResponseEntity<List<JsonNode>> list(@RequestParam MultiValueMap<String, String> query) {
-        List<BoardResource> all = boards.boards().stream().map(representations::board).toList();
+    public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
+        List<BoardResource> all = boards.boards(actor).stream().map(representations::board).toList();
         return TmfResponses.page(queries.apply(all, QueryParameters.parse(query),
                 BoardRepresentations.BOARD_ATTRIBUTES));
     }
 
     @Operation(summary = "Create a board", description = "The board starts in the DRAFT state.")
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public ResponseEntity<BoardResource> create(@RequestBody BoardCreate request) {
+    public ResponseEntity<BoardResource> create(Actor actor, @RequestBody BoardCreate request) {
         List<RowLayout> layouts = request.rows() == null ? List.of()
                 : IntStream.range(0, request.rows().size())
                         .mapToObj(index -> RowLayout.parse(request.rows().get(index).structure(),
@@ -78,7 +79,7 @@ public class BoardController {
                         .toList();
         BoardDetails details = new BoardDetails(request.title(), request.description(), request.icon(),
                 request.contentWidth());
-        Board board = boards.create(details, layouts);
+        Board board = boards.create(actor, details, layouts);
         BoardResource created = representations.board(board);
         return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(board.version())).body(created);
     }
@@ -86,8 +87,8 @@ public class BoardController {
     @Operation(summary = "Read a board", description = "Supports fields. The ETag is the board's version; "
             + "send it back in If-Match to change the board.")
     @GetMapping("/{id}")
-    public ResponseEntity<JsonNode> read(@PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
-        Board board = boards.board(id);
+    public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
+        Board board = boards.board(actor, id);
         return ResponseEntity.ok().eTag(IfMatch.etag(board.version()))
                 .body(queries.select(representations.board(board), QueryParameters.fieldsOnly(query),
                         BoardRepresentations.BOARD_ATTRIBUTES));
@@ -97,24 +98,24 @@ public class BoardController {
             description = "application/merge-patch+json or application/json-patch+json, with If-Match "
                     + "(required). Rows change through their own resource.")
     @PatchMapping(path = "/{id}", consumes = { PatchStrategy.MERGE_PATCH_JSON, PatchStrategy.JSON_PATCH_JSON })
-    public ResponseEntity<BoardResource> patch(@PathVariable String id,
+    public ResponseEntity<BoardResource> patch(Actor actor, @PathVariable String id,
             @RequestHeader(HttpHeaders.CONTENT_TYPE) String contentType, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
             @RequestBody JsonNode patch) {
         ExpectedVersion expected = ExpectedVersion.from(IfMatch.required(ifMatch, "board"));
-        Board current = boards.board(id);
+        Board current = boards.board(actor, id);
         expected.check(current);
         JsonNode patched = patches.apply(MediaType.parseMediaType(contentType),
                 representations.tree(representations.board(current)), patch, BoardRepresentations.BOARD_EDITABLE);
         // Save only over the version the patch was applied to.
-        Board changed = boards.describe(id, representations.readPatched(patched, BoardDetails.class),
+        Board changed = boards.describe(actor, id, representations.readPatched(patched, BoardDetails.class),
                 ExpectedVersion.of(current.version()));
         return ResponseEntity.ok().eTag(IfMatch.etag(changed.version())).body(representations.board(changed));
     }
 
     @Operation(summary = "Delete a board", description = "Honors If-Match when sent.")
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable String id, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
-        boards.delete(id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
+    public ResponseEntity<Void> delete(Actor actor, @PathVariable String id, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
+        boards.delete(actor, id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
         return ResponseEntity.noContent().build();
     }
 }
