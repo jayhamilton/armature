@@ -41,6 +41,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
 | Adapter | Target | [`RoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/RoleAssignmentStore.java) | Liskov substitution: Every adapter passes RoleAssignmentStoreContract. |
 | Adapter | Target | [`ScopedResources`](../../backend/src/main/java/com/addf/backend/armature/identity/ScopedResources.java) | Dependency inversion: Identity owns the question; the resource's module answers it. |
+| Builder | Builder | [`BoardLinks`](../../backend/src/main/java/com/addf/backend/armature/board/BoardLinks.java) | Single responsibility: The one place that decides which links appear. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |

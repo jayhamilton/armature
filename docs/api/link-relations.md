@@ -1,0 +1,32 @@
+# Link relations
+
+Every board and gadget instance carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+[ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
+lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
+makes before it acts, so a client shows an action because its link is there and never decides from
+roles itself.
+
+HAL links carry only `href` and `title`, so what following a relation means (its method and body) is
+written once, here and on each relation's page. The `arm` CURIE points every relation at its page in
+the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built from
+[`docs/help/relations`](../help/relations).
+
+| Relation | On | Present when | Request |
+| --- | --- | --- | --- |
+| `self` | board, gadget instance | always | `GET` |
+| [`arm:configure`](../help/relations/configure.md) | board, gadget instance | board `DRAFT` or `PUBLISHED`, and `board:edit` | `PATCH`; a board's rows through `/board/{id}/row` |
+| [`arm:remove`](../help/relations/remove.md) | board | `board:archive` | `DELETE` |
+| | gadget instance | as `arm:configure` | `DELETE` |
+| [`arm:share`](../help/relations/share.md) | board | `board:share` | `POST /roleAssignment` |
+| [`arm:publish`](../help/relations/publish.md) | board | `DRAFT`, and `board:publish` | `POST`, no body, `If-Match` |
+| [`arm:discard`](../help/relations/discard.md) | board | `DRAFT`, and `board:archive` | `POST`, no body, `If-Match` |
+| [`arm:lock`](../help/relations/lock.md) | board | `PUBLISHED`, and `board:lock` | `POST`, no body, `If-Match` |
+| [`arm:unlock`](../help/relations/unlock.md) | board | `LOCKED`, and `board:lock` | `POST`, no body, `If-Match` |
+| [`arm:archive`](../help/relations/archive.md) | board | `PUBLISHED`, and `board:archive` | `POST`, no body, `If-Match` |
+
+Problems use links too: `board-read-only` and `transition-not-allowed` carry `current` (the board)
+and the transitions the caller may take instead, such as `arm:unlock`.
+
+The rules live in `BoardLinks` (links) and `BoardLifecycle` (transitions); `BoardLifecycleApiTest`
+checks that each state offers exactly these links to the owner and none of the changing ones to a
+Viewer. A new relation is a new `offer` in `BoardLinks`, a page in `docs/help/relations/`, and a row here.

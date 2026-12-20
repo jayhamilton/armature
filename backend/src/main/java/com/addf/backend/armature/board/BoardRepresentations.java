@@ -24,14 +24,14 @@ import tools.jackson.databind.json.JsonMapper;
 public class BoardRepresentations {
 
     public static final Set<String> BOARD_ATTRIBUTES = Set.of("id", "href", "@type", "title", "description", "icon",
-            "contentWidth", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows");
+            "contentWidth", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows", "_links");
     public static final Set<String> BOARD_EDITABLE = Set.of("title", "description", "icon", "contentWidth");
 
     public static final Set<String> ROW_ATTRIBUTES = Set.of("id", "href", "@type", "structure", "columns");
     public static final Set<String> ROW_EDITABLE = Set.of("structure");
 
     public static final Set<String> GADGET_ATTRIBUTES = Set.of("id", "href", "@type", "@baseType", "title", "board",
-            "row", "column", "order", "properties");
+            "row", "column", "order", "properties", "_links");
     public static final Set<String> GADGET_EDITABLE = Set.of("title", "row", "column", "order", "properties");
 
     /** A reference to another resource: TMF 630's {@code id} plus {@code href}. */
@@ -43,7 +43,14 @@ public class BoardRepresentations {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BoardResource(String id, String href, @JsonProperty("@type") String type, String title,
             String description, String icon, String contentWidth, String state, Ref owner, Ref organization,
-            long version, Instant creationDate, Instant lastUpdate, List<RowResource> rows) {
+            long version, Instant creationDate, Instant lastUpdate, List<RowResource> rows,
+            @JsonProperty("_links") Map<String, Object> links) {
+
+        /** The same board with its HAL links for one actor ({@link BoardLinks}). */
+        public BoardResource withLinks(Map<String, Object> links) {
+            return new BoardResource(id, href, type, title, description, icon, contentWidth, state, owner,
+                    organization, version, creationDate, lastUpdate, rows, links);
+        }
     }
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
@@ -57,7 +64,13 @@ public class BoardRepresentations {
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record GadgetInstanceResource(String id, String href, @JsonProperty("@type") String type,
             @JsonProperty("@baseType") String baseType, String title, Ref board, Ref row, int column, int order,
-            Map<String, Object> properties) {
+            Map<String, Object> properties, @JsonProperty("_links") Map<String, Object> links) {
+
+        /** The same gadget instance with its HAL links for one actor ({@link BoardLinks}). */
+        public GadgetInstanceResource withLinks(Map<String, Object> links) {
+            return new GadgetInstanceResource(id, href, type, baseType, title, board, row, column, order, properties,
+                    links);
+        }
     }
 
     /**
@@ -90,7 +103,8 @@ public class BoardRepresentations {
         return new BoardResource(board.id(), boardHref(board.id()), "Board", details.title(), details.description(),
                 details.icon(), details.contentWidth(), board.state().name(), owner(board.ownership()),
                 new Ref(board.ownership().organizationId(), null, "Organization"), board.version(),
-                board.creationDate(), board.lastUpdate(), board.rows().stream().map(row -> row(board, row)).toList());
+                board.creationDate(), board.lastUpdate(), board.rows().stream().map(row -> row(board, row)).toList(),
+                null);
     }
 
     public RowResource row(Board board, BoardRow row) {
@@ -108,7 +122,7 @@ public class BoardRepresentations {
         return new GadgetInstanceResource(gadget.id(), gadgetHref(gadget.id()), gadget.type(), "GadgetInstance",
                 gadget.title(), new Ref(board.id(), boardHref(board.id()), "Board"),
                 new Ref(gadget.rowId(), rowHref(board.id(), gadget.rowId()), "BoardRow"), gadget.column(),
-                gadget.order(), gadget.properties());
+                gadget.order(), gadget.properties(), null);
     }
 
     public JsonNode tree(Object representation) {

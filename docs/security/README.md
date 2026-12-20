@@ -23,7 +23,11 @@ signed in person may do is decided by `AccessPolicy` from their roles
 - **Which operation needs which permission:** reading needs `board:read`; changing details, rows,
   or gadget instances `board:edit`; deleting a board `board:archive`. Creating a board needs only
   membership of the organization. Each is declared with `@PreAuthorize` on `BoardService`.
-- **Not yet:** HAL links gated by the policy are INC-02.
+- **Lifecycle transitions (INC-02a):** `publish` needs `board:publish`; `lock` and `unlock`
+  `board:lock`; `discard` and `archive` `board:archive`. `BoardEvent` names each event's permission,
+  and `BoardService.transition` checks it with `@PreAuthorize`.
+- **Links follow the policy (INC-02a):** a board's `_links` offer only what the actor may do now, by
+  the same checks the operations use, so a Viewer sees `self` and nothing to act on.
 
 ## Sharing a board (INC-01c3)
 

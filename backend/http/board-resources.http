@@ -343,6 +343,44 @@ If-Match: *
 
 { "title": "Support was here" }
 
+### INC-02a: the board's links say what Alice may do now: a DRAFT offers arm:publish and arm:discard
+# @expect 200
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Publish it (a transition: POST, no body, If-Match)
+# @expect 200
+POST {{baseUrl}}/board/{{board.response.body.$.id}}/publish
+Authorization: Bearer {{token}}
+If-Match: *
+
+### Lock it: the answer's links lose arm:configure and offer arm:unlock
+# @expect 200
+POST {{baseUrl}}/board/{{board.response.body.$.id}}/lock
+Authorization: Bearer {{token}}
+If-Match: *
+
+### Problem: a locked board is read only: board-read-only (409), offering arm:unlock
+# @expect 409
+PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/merge-patch+json
+If-Match: *
+
+{ "title": "Changed while locked" }
+
+### Problem: locking it again is not a transition a LOCKED board allows: transition-not-allowed (409)
+# @expect 409
+POST {{baseUrl}}/board/{{board.response.body.$.id}}/lock
+Authorization: Bearer {{token}}
+If-Match: *
+
+### Unlock it
+# @expect 200
+POST {{baseUrl}}/board/{{board.response.body.$.id}}/unlock
+Authorization: Bearer {{token}}
+If-Match: *
+
 ### Bob deletes his own board
 # @expect 204
 DELETE {{baseUrl}}/board/{{bobsBoard.response.body.$.id}}

@@ -43,6 +43,14 @@ public sealed interface BoardState permits Draft, Published, Locked, Archived {
     /** The events this state accepts. Must match the operations the state overrides. */
     Set<BoardEvent> allowedEvents();
 
+    /**
+     * Whether the board's details, rows, and gadget instances may change in this state. A state that
+     * is not editable refuses them with {@code board-read-only} (SPEC-INC-02, scope 2).
+     */
+    default boolean editable() {
+        return true;
+    }
+
     default BoardState publish() {
         throw refuse(BoardEvent.PUBLISH);
     }

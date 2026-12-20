@@ -13,5 +13,6 @@ PlantUML `.puml` with a rendered `.svg` next to it; participant names match clas
 | [Share a board](share-a-board.svg) ([source](share-a-board.puml)) | Alice finds Bob with `/user`, shares her board with him as a Viewer through `/roleAssignment`, Bob reads it and is refused a change, and unsharing hides it again | INC-01c3 |
 | [Board sync](board-sync.svg) ([source](board-sync.puml)) | A board made offline is sent when the network returns and pulled by another device; a stale change comes back as `board-version-conflict` and is reapplied on the current version | INC-01d1 |
 | [A web host signs in and syncs](host-sign-in-and-sync.svg) ([source](host-sign-in-and-sync.puml)) | The React host finds the backend through its dev server's proxy, signs in through the backend for frontend, gets the CSRF cookie, and sends a change in the background while the indicator shows its state | INC-01d3 |
+| [Lock a board](lock-a-board.svg) ([source](lock-a-board.puml)) | An owner follows `arm:lock` from a published board's links, a later change is refused as `board-read-only` with links to unlock or read the board, and unlocking makes it editable again | INC-02a |
 
 The React host uses *board sync* from INC-01d3; the Angular host joins in INC-01d4.
