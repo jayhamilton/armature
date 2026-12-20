@@ -2,7 +2,8 @@ import type { JsonValue } from "../json-patch/json-patch.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import type { BoardApi } from "./board-api.js";
 import { changeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./board-changes.js";
-import type { BoardDetails } from "./board-resources.js";
+import { boardActions, type Transition } from "./board-actions.js";
+import type { BoardDetails, BoardResource } from "./board-resources.js";
 import type { BoardCopy, BoardStore, PendingChange } from "./board-store.js";
 
 /** How a flush ended. */
@@ -108,6 +109,19 @@ export class BoardSync {
   }
 
   /**
+   * Fires a lifecycle transition, such as `lock`, if the board's links offer it; otherwise throws, so a
+   * host cannot send what the server would refuse. The board offers nothing until the server answers
+   * (SPEC-INC-02, decision 14).
+   */
+  async transition(boardId: string, transition: Transition): Promise<void> {
+    await this.edit("transitionBoard", boardId, { transition }, (copy) => {
+      if (!copy || !boardActions(copy.board).has(transition)) {
+        throw new Error(`board ${boardId} does not offer ${transition}`);
+      }
+    });
+  }
+
+  /**
    * Sends the outbox, oldest first. Each change goes with `If-Match` on its board's last known
    * version, and its answer's `ETag` becomes the next one. A board in trouble keeps its changes and
    * the rest still go; a network failure stops the flush and keeps everything queued.
@@ -137,7 +151,9 @@ export class BoardSync {
           if (kind.deletes) {
             await this.store.remove(change.boardId);
           } else if (now) {
-            await this.store.put({ ...now, version: answer.version ?? now.version });
+            const version = answer.version ?? now.version;
+            const settled = !(await this.store.pending()).some((other) => other.boardId === change.boardId);
+            await this.store.put({ ...now, board: fromServer(now.board, answer.body, settled), version });
           }
         });
       } catch (error) {
@@ -247,9 +263,10 @@ export class BoardSync {
   }
 
   /** Applies a change here and queues it; the local copy changes before anything is sent. */
-  private edit(kind: ChangeKindName, boardId: string, args: JsonValue): Promise<PendingChange> {
+  private edit(kind: ChangeKindName, boardId: string, args: JsonValue, check?: (copy: BoardCopy | undefined) => void): Promise<PendingChange> {
     return this.exclusive(async () => {
       const copy = await this.store.copy(boardId);
+      check?.(copy);
       await this.store.put(changeKind(kind).apply(copy, args, boardId));
       return this.store.enqueue({ boardId, kind, args });
     });
@@ -261,6 +278,22 @@ export class BoardSync {
     this.lock = result.catch(() => undefined);
     return result;
   }
+}
+
+/**
+ * The local board after the server accepted a change (SPEC-INC-02, 02c1 scope 1). A board in the
+ * answer is the server's own: it replaces the local one when nothing else for the board is waiting,
+ * and otherwise lends only its state and links, so later local edits are kept.
+ */
+function fromServer(local: BoardResource, answer: unknown, settled: boolean): BoardResource {
+  if (!isBoard(answer) || answer.id !== local.id) {
+    return local;
+  }
+  return settled ? answer : { ...local, state: answer.state, _links: answer._links };
+}
+
+function isBoard(value: unknown): value is BoardResource {
+  return typeof value === "object" && value !== null && (value as { "@type"?: unknown })["@type"] === "Board";
 }
 
 function troubleResult(boardId: string, kind: "conflict" | "failed", problem: Problem): FlushResult {

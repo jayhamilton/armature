@@ -1,4 +1,5 @@
 import { applyPatch, type JsonPatchOperation, type JsonValue } from "../json-patch/json-patch.js";
+import { awaitingServer, type Transition } from "./board-actions.js";
 import { detailsPatch, type ChangeRequest } from "./board-api.js";
 import {
   boardHref,
@@ -91,6 +92,19 @@ export const CHANGE_KINDS = {
       body: detailsPatch({ ...args.details }),
     }),
   } satisfies ChangeKind<{ details: BoardDetails }>,
+
+  /**
+   * A lifecycle transition (SPEC-INC-02, 02c1). Here it changes no state, because only the server knows
+   * where the lifecycle leads; it withdraws every action until the server answers with the board's new
+   * state and links (decision 14).
+   */
+  transitionBoard: {
+    apply: (copy, _args: { transition: Transition }) => {
+      const current = existing(copy);
+      return { ...current, board: { ...current.board, _links: awaitingServer(current.board._links) } };
+    },
+    request: (args, boardId) => ({ method: "POST", path: `${boardHref(boardId)}/${args.transition}` }),
+  } satisfies ChangeKind<{ transition: Transition }>,
 
   deleteBoard: {
     deletes: true,

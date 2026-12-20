@@ -64,9 +64,20 @@ export {
   type BoardResource,
   type ColumnResource,
   type GadgetInstanceResource,
+  type Link,
+  type Links,
   type Ref,
   type RowResource,
 } from "./boards/board-resources.js";
+export { BOARD_ACTIONS, boardActions, isTransition, TRANSITIONS, type BoardAction, type Transition } from "./boards/board-actions.js";
+export {
+  createBoardEditingMachine,
+  startBoardEditing,
+  type BoardEditingEvent,
+  type BoardEditingHandle,
+  type BoardEditingState,
+  type BoardEditingView,
+} from "./boards/board-editing-machine.js";
 export {
   BoardApi,
   detailsPatch,

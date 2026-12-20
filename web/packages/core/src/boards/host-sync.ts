@@ -4,7 +4,7 @@ import { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } f
 import type { HostBoardRepository } from "./host-board-repository.js";
 
 /** What the controller needs of the repository. */
-export type SyncedBoards = Pick<HostBoardRepository, "connect" | "flush" | "pull" | "onChange" | "reload" | "reapply" | "titleOf">;
+export type SyncedBoards = Pick<HostBoardRepository, "connect" | "flush" | "pull" | "onChange" | "onAnswered" | "reload" | "reapply" | "titleOf">;
 import { startSyncMachine, type SyncHandle, type SyncState, type SyncStatus } from "./sync-machine.js";
 
 /** What a host's sync status indicator shows. */
@@ -126,6 +126,7 @@ export class HostSync {
     this.machine = startSyncMachine({ flush: () => this.repository.flush() });
     this.machine.subscribe((status) => this.show(toView(status)));
     this.repository.onChange(() => this.machine?.send({ type: "CHANGED" }));
+    this.repository.onAnswered(() => this.boardsChanged());
     const { events } = this.environment;
     events.addEventListener("online", () => {
       this.machine?.send({ type: "ONLINE" });
