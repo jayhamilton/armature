@@ -62,5 +62,5 @@ sharing keeps working in every state as it did in INC-01c3; responses stay `appl
 INC-02b starts from this merge: every transition goes through `BoardService.transition`, the one
 place that will publish its event.
 
-Size: about 1,150 changed lines (Java 330, tests 230, docs and relation pages 380, diagrams 60,
-spec and this report 150), under the 1,500 guideline.
+Size: about 1,020 changed lines (Java and tests about 520, docs, relation pages, and diagrams
+about 400, spec and this report about 100), under the 1,500 guideline.
