@@ -1,0 +1,185 @@
+# SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
+
+Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
+part 1 (INC-01d1) built first.** The decisions at the end were taken as recommended.
+Branch for part 1: `inc/01d1-sync-engine`, from `main` at `f06f3e3` (INC-01c3 merged, PR #16).
+
+This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
+Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
+`localStorage` migration, `ErrorPresenter`; first user guide build from `docs/help`". It also takes
+over what the identity increments left for it: the hosts sign in and send the CSRF token
+(decision 4 of SPEC-INC-01c).
+
+## Goal
+
+Make the UI work on a local copy that syncs with the board resources in the background, as the plan's
+principle 6 ("Local first, with background sync to the backend") describes: edits apply at once and are
+sent later, offline is a visible state, and a conflict is an RFC 9457 problem with working remediation,
+never a silent overwrite. Standalone mode (no backend) keeps working.
+
+## Vision outcome served
+
+**Deliver anywhere:** a board created in one browser appears in another. **No assumptions:** the client
+learns what went wrong, and what it can do about it, from the problem the server sends, not from status
+codes it guesses at.
+
+## How INC-01d is split (Decision 1)
+
+The whole of 01d is several times the 1,500 line guideline (the React host alone holds about 1,000 lines
+of board code to move onto the new store), so it runs as four parts, each with its own pull request and
+report:
+
+| Inc | Scope | Demo |
+| --- | --- | --- |
+| **01d1** (built first) | `@armature/core`: RFC 9457 problem reading and the framework free half of `ErrorPresenter`; an in house JSON Patch; `BoardApi` over the board resources; `BoardStore` port with an in memory adapter; `BoardSync` with an outbox; the XState *sync* machine. Backend: clients may choose the id of what they create, so a retried create is harmless | Node tests drive two `BoardSync` clients against a fake server: one creates a board offline, reconnects, and the other pulls it; a stale change becomes a `board-version-conflict` the client resolves by reapplying |
+| 01d2 | React host: `IndexedDbBoardStore`, the one time `localStorage` migration, signing in through the backend for frontend session (dev server proxy, CSRF header), the sync status indicator, `ErrorPresenter` component, Playwright demo in `web/conformance` | A board created in one browser appears in another; offline edits sync; a conflict shows working remediation |
+| 01d3 | Angular host: the same, on the same core | The same demo, in Angular |
+| 01d4 | First user guide build from `docs/help` with Docusaurus | The problem pages render as a site. Publishing it on GitHub Pages (so each problem `type` URI resolves) needs the owner to turn Pages on for the repository, so the build stops there and asks |
+
+## Scope of INC-01d1
+
+### 1. Problems (`core/src/problem/`)
+
+- `Problem`: the RFC 9457 members Armature sends (`type`, `title`, `status`, `detail`, `instance`,
+  `code`, `errors[]`, `_links`).
+- `ProblemError`, thrown by the API client for any problem response, and `readProblem(response)`, which
+  also turns a non problem error response into an `internal-error` shaped problem, so callers handle one
+  shape.
+- `presentProblem(problem)`: the framework free half of `ErrorPresenter`. It returns what a host draws:
+  a title, the detail, field errors with their JSON Pointers, and the remediation actions the problem's
+  links offer (`help` becomes "Read about this", `current` becomes "Load the current version").
+  Hosts render it in 01d2 and 01d3.
+
+### 2. JSON Patch (`core/src/json-patch/`)
+
+- `applyPatch(document, operations)`: RFC 6902 `add`, `remove`, `replace`, `move`, `copy`, `test`, on
+  plain JSON, never changing its input. Written in house like the backend's `JsonPatch` (ADR-0007), with
+  the RFC's own examples as tests. The sync engine applies edits to the local copy with it, and sends the
+  same operations to the server.
+
+### 3. `BoardApi` (`core/src/boards/board-api.ts`)
+
+- The board resources as TypeScript: `BoardResource`, `RowResource`, `GadgetInstanceResource`, matching
+  `BoardRepresentations`.
+- `BoardApi`: list and read boards and gadget instances; create, patch (JSON Patch with `If-Match`), and
+  delete boards; add and remove rows; place, patch, and remove gadget instances. Every response's `ETag`
+  is returned as the board version. `fetch`, the base URL, and how a request is signed in (a bearer token,
+  or the session cookie plus the CSRF header) are given to it, so a host and a test configure it the same
+  way.
+
+### 4. `BoardStore` and `BoardSync` (`core/src/boards/`)
+
+- `BoardStore` (a port, because the IndexedDB adapter arrives in 01d2): keeps each board's local copy
+  (its representation, its gadget instances, the version it is based on) and the outbox.
+  `MemoryBoardStore` is the first adapter and the standalone default; a shared contract test
+  (`board-store.contract.ts`) is ready for the second.
+- `BoardSync`, the engine:
+  - **Edits apply at once:** `createBoard`, `describeBoard`, `deleteBoard`, `addRow`, `removeRow`,
+    `placeGadget`, `changeGadget`, `removeGadget` change the local copy and append a pending change to
+    the outbox. Nothing waits on the network.
+  - **Pending changes are requests:** method, path, body, and the board they belong to. Board details
+    travel as JSON Patch (`application/json-patch+json`), as the plan says; rows and gadget instances
+    are their own resources, so they travel as their own requests (Decision 3).
+  - **`flush()`** sends the outbox in order, each change with `If-Match` on the board's last known
+    version, and records the new version from each response. A network failure stops the flush and
+    leaves the change queued (offline). A `412 board-version-conflict` stops it with the board in
+    conflict.
+  - **`pull()`** reads the server's boards and gadget instances and replaces every local copy that has no
+    pending change; boards removed on the server and not changed here go away locally (Decision 5).
+  - **Conflict remediation:** `reload(boardId)` drops this client's pending changes to the board and takes
+    the server's copy; `reapply(boardId)` takes the server's copy, applies the pending changes to it again
+    locally, and sends them on the new version (the plan's "reapply my changes"; JSON Patch on separate
+    paths usually reapplies cleanly). "Keep mine as a copy" arrives with the hosts in 01d2 (Decision 4).
+  - **Client chosen ids:** every create carries a new UUID, so a local copy never has to be renamed when
+    the server answers (Decision 2).
+- The *sync* machine (`syncMachine`, XState v5): states `idle`, `syncing`, `offline`, `conflict`,
+  `error`, as the plan names them. A change or a reconnect starts a flush; a network failure goes to
+  `offline` and retries on `ONLINE`; a conflict waits for `RELOAD` or `REAPPLY`; anything else is `error`
+  with the problem. Hosts show its state as the status indicator in 01d2. The machine is the teaching
+  example of an XState chart in core (`@pattern State`).
+
+### 5. Backend: clients may choose ids
+
+- `POST /board`, `POST /board/{id}/row`, and `POST /gadgetInstance` accept an optional `id`. It must be a
+  UUID (`400 invalid-request` otherwise).
+- A create whose id already names that resource, on a board the caller may read, answers `200` with the
+  resource as it is, and changes nothing: a client that lost the first answer can send the same request
+  again (Decision 2). The check comes before `If-Match`, because the retry carries the version from
+  before its own first attempt.
+- An id in use by anything else is `400 invalid-request`.
+- `docs/api/tmf630-conformance.md` gains the row "Client chosen ids".
+
+## Out of scope of INC-01d1 (and where it goes)
+
+- Any host change, IndexedDB, the `localStorage` migration, signing the hosts in, the status indicator,
+  and drawing `ErrorPresenter`: 01d2 (React) and 01d3 (Angular).
+- "Keep mine as a copy": 01d2.
+- The SSE feed of board events: with INC-02's domain events; until then a client pulls on start, on focus,
+  on reconnect, and after a conflict (Decision 5).
+- Lifecycle transitions queued offline: INC-02 adds them.
+- The user guide build and its publication: 01d4.
+
+## Files and modules touched (INC-01d1)
+
+| Area | Files |
+| --- | --- |
+| Core | `src/problem/problem.ts`, `present-problem.ts`; `src/json-patch/json-patch.ts`; `src/boards/board-resources.ts`, `board-api.ts`, `board-store.ts`, `memory-board-store.ts`, `board-sync.ts`, `sync-machine.ts`; tests beside each, `board-store.contract.ts`, a fake server for the sync tests; `src/index.ts`; `package.json` (XState); `README.md` |
+| Backend, board | `BoardController`, `BoardRowController`, `GadgetInstanceController`, `BoardService`, `BoardRepresentations` (optional `id` on the three creates) |
+| Backend, tests | `ClientChosenIdApiTest` |
+| Docs | `docs/api/tmf630-conformance.md`; sequence `board-sync.puml` (the plan's *board sync*: offline edit, reconnect, conflict, reapply); `docs/patterns/state.md` (the XState example); ADR-0027 (local first sync protocol: client ids, outbox of requests, pull until events); dependency audit (XState added to core) |
+| Report | `docs/increments/INC-01d1.md` |
+
+## Tests and checks that gate completion (INC-01d1)
+
+- `web/packages/core`: `npm run build`, `npm test`, `npm run catalog:check`.
+- Both hosts still build (they do not use the new code yet), in CI.
+- `cd backend && ./mvnw -q test`, including the new API test; `docs/architecture/check-svg.sh`.
+
+## Size (INC-01d1)
+
+| Production | Tests | Docs | Total |
+| --- | --- | --- | --- |
+| about 750 (core 650, backend 100) | about 600 | about 200 | about 1,550 |
+
+If it runs clearly past 2,000, `move` and `copy` in JSON Patch and the sync machine move to 01d2.
+
+## Decisions taken
+
+1. **Split 01d into four parts** (core, React, Angular, user guide). One increment would be several
+   times the guideline, and each part has its own demo.
+2. **Clients choose the ids of what they create** (UUIDs), and a create repeated with the same id
+   answers `200` with what exists. The alternative, temporary ids renamed when the server answers,
+   touches every reference in the local copy and the outbox and cannot make a retried create safe.
+3. **The outbox holds requests, not only JSON Patch operations.** The board's own details are JSON Patch,
+   as the plan says; rows and gadget instances are separate resources with their own methods, so a
+   pending change is the request that will make it.
+4. **Conflict remediation in core: reload and reapply.** "Keep mine as a copy" needs a new board with all
+   its rows and gadgets copied, and a place in the UI to show it, so it arrives with the React host.
+5. **Pull until there are events.** The plan's SSE feed of board events needs INC-02's domain events, so
+   until then a client pulls the server's copy on start, focus, reconnect, and after a conflict. A board
+   created in one browser then appears in another when it next pulls.
+6. **IndexedDB is tested in a real browser,** in 01d2's Playwright suite. Node has no IndexedDB, and the
+   usual stand in (`fake-indexeddb`) is not in the plan's dependency policy, so core keeps the store a port
+   with a contract both adapters will pass.
+7. **The hosts reach the backend through their dev server's proxy** (01d2), so the session cookie and the
+   CSRF cookie are first party and no CORS credentials setting is needed.
+
+## Amendments made during the build of INC-01d1 (2026-12-20)
+
+Recorded here so the spec matches what was built; each is in the INC-01d1 report.
+
+1. **Deleting a row or a gadget instance answers with the board's new `ETag`** (still `204`). Without it a
+   client cannot send its next change on that board without reading it first.
+2. **The outbox holds change kinds, not raw requests:** each pending change is a kind and its arguments,
+   and `CHANGE_KINDS` maps a kind to how it changes the local copy and to its request. That is what lets
+   `reapply` apply a change again on a newer copy; the request is derived when it is sent.
+3. **A gadget change travels as JSON Patch** (`add` on each member given), not merge patch, so changing
+   `properties` replaces them exactly.
+4. **A board deleted here stays as a hidden tombstone until the server accepts the delete,** so a conflict
+   on the delete can still be reloaded or reapplied.
+5. **`presentProblem` carries no pattern tag:** it reads links, which is not a design pattern of its own.
+6. **Core is version 0.2.0,** so the hosts' lock files pick up its new dependency (XState). Both host lock
+   files changed by that one entry.
+7. **Size:** about 2,270 changed lines excluding SVG, lock files, and the spec, past the 2,000 stop line.
+   The cut the spec named (JSON Patch `move` and `copy`, and the sync machine) would save under 200 lines
+   and leave the engine without the state a host shows, so the increment was kept whole; the report says so.
