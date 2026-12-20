@@ -42,6 +42,8 @@ test('@sync edits made offline wait, then sync when the connection is back', asy
 test('@sync a board changed elsewhere is a conflict the person resolves by reapplying', async ({ browser }) => {
   const server = new FakeBoardServer();
   const page = await browserOn(browser, server, baseURL());
+  const logs: string[] = [];
+  page.on('console', (message) => logs.push(`${message.type()}: ${message.text()}`));
   await createBoard(page, 'Budget');
   await expect.poll(() => titlesOn(server)).toContain('Budget');
   await expect(syncStatus(page)).toContainText('Synced');
@@ -61,7 +63,23 @@ test('@sync a board changed elsewhere is a conflict the person resolves by reapp
   await expect(syncStatus(page)).toContainText('Synced');
   await expect.poll(() => server.boards.get(boardId!)!.gadgets.length).toBe(1);
   expect(server.boards.get(boardId!)!.board.title).toBe('Budget 2027');
-  await expect(page.getByRole('navigation')).toContainText('Budget 2027');
+  try {
+    await expect(page.getByRole('navigation')).toContainText('Budget 2027');
+  } catch (error) {
+    // TEMPORARY diagnostics for the Angular host (INC-01d4b); removed before merge.
+    console.log('CONSOLE:\n' + logs.join('\n'));
+    console.log('LOCAL:', await page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve) => { const r = indexedDB.open('armature-boards'); r.onsuccess = () => resolve(r.result); });
+      const names = [...db.objectStoreNames];
+      const out: Record<string, unknown> = { names };
+      for (const name of names) {
+        out[name] = await new Promise((resolve) => { const r = db.transaction(name).objectStore(name).getAll(); r.onsuccess = () => resolve(r.result); });
+      }
+      return JSON.stringify(out).slice(0, 3000);
+    }));
+    console.log('NAV:', await page.getByRole('navigation').innerHTML());
+    throw error;
+  }
 });
 
 test('@sync a backend that asks for sign in is offered on the login page', async ({ page }) => {

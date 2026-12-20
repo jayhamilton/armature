@@ -315,8 +315,11 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
       const index = this.preferences.order.indexOf(id);
       return index < 0 ? Number.MAX_SAFE_INTEGER : index;
     };
-    return (await this.sync.boards())
-      .map((copy) => toHostBoard<G>(copy, this.preferences))
+    const boards = (await this.sync.boards()).map((copy) => toHostBoard<G>(copy, this.preferences));
+    // Tabs keep a copy of each paired board's title; a board renamed elsewhere shows its new title.
+    const titles = new Map(boards.map((board) => [board.id, board.title]));
+    return boards
+      .map((board) => ({ ...board, tabs: board.tabs.map((tab) => ({ ...tab, title: titles.get(tab.id) ?? tab.title })) }))
       .sort((a, b) => position(a.id) - position(b.id) || a.id - b.id);
   }
 
