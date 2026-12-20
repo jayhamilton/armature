@@ -116,6 +116,35 @@ consumers).
 - On PostgreSQL, a transition leaves one completed publication for a test listener.
 - Each event's JSON matches its schema's properties and required fields.
 
+## Scope of INC-02c (split in two, decision 12)
+
+**02c1, core** (branch `inc/02c1-core-links-and-transitions` from `ae7bb04`, INC-02b merged, PR #24):
+
+1. **Links in the local copy.** `BoardResource` and `GadgetInstanceResource` carry the server's `_links`.
+   After a change is accepted, a board the server answers with replaces the local one when nothing else
+   for that board is waiting, so its state and links are the server's; otherwise only its `state` and
+   `_links` are taken.
+2. **What a person may do: `boardActions(board)`.** The set of `configure`, `remove`, `share`,
+   `publish`, `discard`, `lock`, `unlock`, `archive` that the board's links offer. A board with no
+   `_links` at all has never been seen by a server (a host with no backend, or a board not sent yet):
+   it offers `configure` and `remove`, which is what the hosts allow today, and no transition
+   (decision 13).
+3. **Transitions as a queued change.** The change kind `transitionBoard` sends `POST /board/{id}/{name}`
+   with `If-Match`. Applied here, it leaves the board's state alone and keeps only its `self` link, so
+   nothing is offered until the server answers with the new state and links (decision 14). `BoardSync`
+   and `HostBoardRepository` refuse a transition the board's links do not offer.
+4. **The board editing machine** (XState, the plan's *board editing* machine): `editable`, with
+   `open` and `guarded` (the hosts' existing "lock while I look" toggle), `readOnly`, and
+   `transitioning`, driven by the board's actions. Hosts ask it whether gadgets may be dragged and
+   configured.
+5. **The fake server** in core's test support offers `_links`, transitions, and a way to withhold a
+   relation, for core's tests and the conformance suite.
+
+**02c2, hosts:** both hosts show publish, lock, unlock, archive, and discard from the board's actions,
+make the board read only from the editing machine, remove configure and remove controls the links do
+not offer, and the conformance scenario "a board whose server offers no `arm:lock` shows no lock
+control" passes in both; the `armature-add-lifecycle` skill.
+
 ## Decisions taken
 
 1. **Split in three** (backend transitions and links, events, UI), each with its own demo.
@@ -144,3 +173,11 @@ consumers).
     02b proves the recording with a test listener rather than adding a listener nobody needs.
 11. **No JSON Schema validator is added.** The contract test compares each event's JSON with its
     schema's `properties` and `required` lists; a validator comes with the AsyncAPI check (INC-09).
+12. **02c is split** into core (02c1) and hosts (02c2) to keep each under the size guideline; 02c1's
+    demo is its tests, 02c2's the conformance scenario.
+13. **A board without `_links` keeps today's behaviour** (configure and remove, no transitions), so a
+    host with no backend works as before and a board made offline can be edited before it is sent.
+    Once a server has answered, only its links count.
+14. **A queued transition offers nothing until the server answers,** rather than guessing the next
+    state. The client never copies the lifecycle's rules; while offline a board with a queued
+    transition shows no actions.
