@@ -1,6 +1,10 @@
 package com.addf.backend.armature.board;
 
+import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.UnaryOperator;
+
+import com.addf.backend.armature.identity.Permission;
 
 /**
  * The events a board's lifecycle understands. Each event carries the {@link BoardState} operation
@@ -8,16 +12,37 @@ import java.util.function.UnaryOperator;
  * current state decides whether to allow it.
  */
 public enum BoardEvent {
-    PUBLISH(BoardState::publish),
-    DISCARD(BoardState::discard),
-    LOCK(BoardState::lock),
-    UNLOCK(BoardState::unlock),
-    ARCHIVE(BoardState::archive);
+    PUBLISH(BoardState::publish, Permission.BOARD_PUBLISH),
+    DISCARD(BoardState::discard, Permission.BOARD_ARCHIVE),
+    LOCK(BoardState::lock, Permission.BOARD_LOCK),
+    UNLOCK(BoardState::unlock, Permission.BOARD_LOCK),
+    ARCHIVE(BoardState::archive, Permission.BOARD_ARCHIVE);
 
     private final UnaryOperator<BoardState> operation;
+    private final Permission permission;
 
-    BoardEvent(UnaryOperator<BoardState> operation) {
+    BoardEvent(UnaryOperator<BoardState> operation, Permission permission) {
         this.operation = operation;
+        this.permission = permission;
+    }
+
+    /** What an actor needs to fire this event (SPEC-INC-02, scope 1). */
+    public Permission permission() {
+        return permission;
+    }
+
+    /** The event's place in a board's address and its link relation: {@code lock}, {@code arm:lock}. */
+    public String pathName() {
+        return name().toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public String relation() {
+        return "arm:" + pathName();
+    }
+
+    /** The event a board address names, such as {@code lock}; empty for any other word. */
+    public static Optional<BoardEvent> fromPath(String pathName) {
+        return Arrays.stream(values()).filter(event -> event.pathName().equals(pathName)).findFirst();
     }
 
     /** Asks {@code state} to handle this event; the state throws if it refuses. */

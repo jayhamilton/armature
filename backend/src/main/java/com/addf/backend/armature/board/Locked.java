@@ -34,6 +34,12 @@ public record Locked() implements BoardState {
         return "LOCKED";
     }
 
+    /** A locked board is read only until it is unlocked. */
+    @Override
+    public boolean editable() {
+        return false;
+    }
+
     @Override
     public Set<BoardEvent> allowedEvents() {
         return Set.of(BoardEvent.UNLOCK);

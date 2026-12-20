@@ -3,7 +3,9 @@ package com.addf.backend.armature.board;
 import java.time.Clock;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.function.UnaryOperator;
 
@@ -12,7 +14,11 @@ import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.identity.ProtectedResourceRemoved;
 import com.addf.backend.armature.identity.Scope;
+import com.addf.backend.armature.lifecycle.TransitionNotAllowedException;
+import com.addf.backend.armature.problem.ProblemException;
+import com.addf.backend.armature.problem.ProblemType;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,22 +40,43 @@ public class BoardService {
     private final BoardLifecycle lifecycle;
     private final AccessPolicy access;
     private final ApplicationEventPublisher events;
+    private final BoardLinks links;
     private final Clock clock;
 
     @Autowired
     public BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access,
-            ApplicationEventPublisher events) {
+            ApplicationEventPublisher events, BoardLinks links) {
         // Ticks in microseconds, the precision PostgreSQL keeps, so a board reads back exactly as saved.
-        this(repository, lifecycle, access, events, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
+        this(repository, lifecycle, access, events, links, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
     }
 
     BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access,
-            ApplicationEventPublisher events, Clock clock) {
+            ApplicationEventPublisher events, BoardLinks links, Clock clock) {
         this.repository = repository;
         this.lifecycle = lifecycle;
         this.access = access;
         this.events = events;
+        this.links = links;
         this.clock = clock;
+    }
+
+    /**
+     * Fires a lifecycle event on a board (SPEC-INC-02, scope 1): the actor needs the event's permission,
+     * the board must be at the version the caller expects, and the lifecycle decides whether its state
+     * accepts the event. A refusal names the board and the transitions the actor may take instead.
+     */
+    @PreAuthorize("hasPermission(#id, 'Board', #event.permission().code())")
+    public Board transition(Actor actor, String id, BoardEvent event, ExpectedVersion expected) {
+        Board current = board(actor, id);
+        expected.check(current);
+        BoardState next;
+        try {
+            next = lifecycle.fire(current.state(), event);
+        } catch (TransitionNotAllowedException refused) {
+            throw new ProblemException(ProblemType.TRANSITION_NOT_ALLOWED, "A " + current.state().name()
+                    + " board cannot " + event.pathName() + ".", List.of(), remedies(actor, current));
+        }
+        return repository.save(current.withState(next, clock.instant()));
     }
 
     /** The boards in the actor's organization that the actor may read, oldest first. */
@@ -214,7 +241,20 @@ public class BoardService {
     private Board change(Actor actor, String boardId, ExpectedVersion expected, UnaryOperator<Board> change) {
         Board current = board(actor, boardId);
         expected.check(current);
+        if (!current.state().editable()) {
+            throw new ProblemException(ProblemType.BOARD_READ_ONLY, "The board is " + current.state().name()
+                    + ", so its details, rows, and gadgets cannot change.", List.of(), remedies(actor, current));
+        }
         return repository.save(change.apply(current));
+    }
+
+    /** What a refused change can do next: read the board as it is, or take a transition the actor may. */
+    private Map<String, String> remedies(Actor actor, Board board) {
+        Map<String, String> remedies = new LinkedHashMap<>();
+        remedies.put("current", BoardRepresentations.boardHref(board.id()));
+        links.transitions(actor, board).forEach((relation, link) -> remedies.put(relation,
+                String.valueOf(((Map<?, ?>) link).get("href"))));
+        return remedies;
     }
 
 

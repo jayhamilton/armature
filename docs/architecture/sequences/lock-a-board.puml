@@ -1,0 +1,31 @@
+@startuml lock-a-board
+' Locking a board through its links (INC-02a). Participant names match backend classes.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Lock a board: the link offers it, the service enforces it, the board becomes read only
+
+actor "Client\n(person or agent)" as C
+participant "BoardController" as Ctl
+participant "BoardService" as Svc
+participant "BoardLifecycle" as Life
+participant "BoardLinks" as Links
+participant "AccessPolicy" as Policy
+
+C -> Ctl : GET /board/42
+Ctl -> Links : board(actor, board)
+Links -> Policy : permits(actor, board:lock, board)?
+Links --> Ctl : _links: self, arm:configure, arm:lock, arm:archive, ...
+Ctl --> C : 200, ETag "5", the board with its _links
+C -> Ctl : POST /board/42/lock (the arm:lock href), If-Match "5"
+Ctl -> Svc : transition(actor, 42, LOCK, version 5)
+note right of Svc : @PreAuthorize: board:lock\n(not permitted: 403 not-permitted)
+Svc -> Life : fire(PUBLISHED, LOCK)
+Life --> Svc : LOCKED\n(not allowed: 409 transition-not-allowed)
+Svc --> Ctl : the board, version 6
+Ctl --> C : 200, ETag "6", _links: self, arm:remove, arm:share, arm:unlock
+C -> Ctl : PATCH /board/42, If-Match "6"
+Ctl -> Svc : describe(...)
+Svc --> C : 409 board-read-only, _links: current, arm:unlock
+@enduml

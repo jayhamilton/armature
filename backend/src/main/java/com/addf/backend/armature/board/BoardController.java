@@ -49,12 +49,14 @@ import tools.jackson.databind.JsonNode;
 public class BoardController {
 
     private final BoardService boards;
+    private final BoardLinks links;
     private final BoardRepresentations representations;
     private final QueryEngine queries;
     private final PatchStrategies patches;
 
     public BoardController(BoardService boards, BoardRepresentations representations, QueryEngine queries,
-            PatchStrategies patches) {
+            PatchStrategies patches, BoardLinks links) {
+        this.links = links;
         this.boards = boards;
         this.representations = representations;
         this.queries = queries;
@@ -64,7 +66,7 @@ public class BoardController {
     @Operation(summary = "List boards", description = "Supports fields, filtering, sort, offset, and limit.")
     @GetMapping
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
-        List<BoardResource> all = boards.boards(actor).stream().map(representations::board).toList();
+        List<BoardResource> all = boards.boards(actor).stream().map(board -> linked(actor, board)).toList();
         return TmfResponses.page(queries.apply(all, QueryParameters.parse(query),
                 BoardRepresentations.BOARD_ATTRIBUTES));
     }
@@ -82,7 +84,7 @@ public class BoardController {
                 request.contentWidth());
         Created<Board> result = boards.create(actor, request.id(), details, rows);
         Board board = result.value();
-        BoardResource created = representations.board(board);
+        BoardResource created = linked(actor, board);
         // A create repeated with the same id made nothing: 200 with the board as it is.
         return (result.isNew() ? ResponseEntity.created(URI.create(created.href())) : ResponseEntity.ok())
                 .eTag(IfMatch.etag(board.version())).body(created);
@@ -94,7 +96,7 @@ public class BoardController {
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
         Board board = boards.board(actor, id);
         return ResponseEntity.ok().eTag(IfMatch.etag(board.version()))
-                .body(queries.select(representations.board(board), QueryParameters.fieldsOnly(query),
+                .body(queries.select(linked(actor, board), QueryParameters.fieldsOnly(query),
                         BoardRepresentations.BOARD_ATTRIBUTES));
     }
 
@@ -113,7 +115,24 @@ public class BoardController {
         // Save only over the version the patch was applied to.
         Board changed = boards.describe(actor, id, representations.readPatched(patched, BoardDetails.class),
                 ExpectedVersion.of(current.version()));
-        return ResponseEntity.ok().eTag(IfMatch.etag(changed.version())).body(representations.board(changed));
+        return ResponseEntity.ok().eTag(IfMatch.etag(changed.version())).body(linked(actor, changed));
+    }
+
+    @Operation(summary = "Publish, discard, lock, unlock, or archive a board",
+            description = "A lifecycle transition (SPEC-INC-02). No body; If-Match is required. The board's "
+                    + "arm: links say which transitions the caller may take now.")
+    @PostMapping("/{id}/{transition:publish|discard|lock|unlock|archive}")
+    public ResponseEntity<BoardResource> transition(Actor actor, @PathVariable String id,
+            @PathVariable String transition, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
+        ExpectedVersion expected = ExpectedVersion.from(IfMatch.required(ifMatch, "board"));
+        BoardEvent event = BoardEvent.fromPath(transition).orElseThrow();
+        Board changed = boards.transition(actor, id, event, expected);
+        return ResponseEntity.ok().eTag(IfMatch.etag(changed.version())).body(linked(actor, changed));
+    }
+
+    /** The board as this actor sees it: its representation with the links the actor may follow. */
+    private BoardResource linked(Actor actor, Board board) {
+        return representations.board(board).withLinks(links.board(actor, board));
     }
 
     @Operation(summary = "Delete a board", description = "Honors If-Match when sent.")

@@ -51,6 +51,11 @@ public record Board(@Identity String id, Ownership ownership, BoardDetails detai
                 .toList();
     }
 
+    /** The board after a lifecycle transition: a new state and the next version. */
+    Board withState(BoardState newState, Instant now) {
+        return new Board(id, ownership, details, newState, version + 1, creationDate, now, rows, gadgets);
+    }
+
     Board withDetails(BoardDetails newDetails, Instant now) {
         return new Board(id, ownership, newDetails, state, version + 1, creationDate, now, rows, gadgets);
     }

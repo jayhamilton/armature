@@ -34,6 +34,12 @@ public record Archived() implements BoardState {
         return "ARCHIVED";
     }
 
+    /** An archived board is kept for reference and no longer changes. */
+    @Override
+    public boolean editable() {
+        return false;
+    }
+
     @Override
     public Set<BoardEvent> allowedEvents() {
         return Set.of();

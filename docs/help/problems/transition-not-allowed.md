@@ -17,8 +17,9 @@ Lifecycles are explicit state machines. Each state allows only some events: a `D
 
 ## What you can do
 
-- Read the resource again to see its current `state`; someone may have changed it.
-- From INC-02, follow only the links the resource offers: a change that is not linked is not allowed now.
+- Read the resource again (the problem's `current` link) to see its current `state`; someone may have changed it.
+- Follow only the links the resource offers: a change that is not linked is not allowed now. The problem
+  also carries the transitions you may take instead, such as `arm:publish` for a draft.
 
 ## For the assistant
 

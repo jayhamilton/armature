@@ -52,12 +52,14 @@ import tools.jackson.databind.JsonNode;
 public class GadgetInstanceController {
 
     private final BoardService boards;
+    private final BoardLinks links;
     private final BoardRepresentations representations;
     private final QueryEngine queries;
     private final PatchStrategies patches;
 
     public GadgetInstanceController(BoardService boards, BoardRepresentations representations, QueryEngine queries,
-            PatchStrategies patches) {
+            PatchStrategies patches, BoardLinks links) {
+        this.links = links;
         this.boards = boards;
         this.representations = representations;
         this.queries = queries;
@@ -68,7 +70,7 @@ public class GadgetInstanceController {
             + "board.id), sort, offset, and limit.")
     @GetMapping
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
-        List<GadgetInstanceResource> all = boards.gadgetInstances(actor).stream().map(representations::gadget).toList();
+        List<GadgetInstanceResource> all = boards.gadgetInstances(actor).stream().map(placed -> linked(actor, placed)).toList();
         return TmfResponses.page(queries.apply(all, QueryParameters.parse(query),
                 BoardRepresentations.GADGET_ATTRIBUTES));
     }
@@ -97,7 +99,7 @@ public class GadgetInstanceController {
         Created<BoardService.PlacedGadget> result = boards.addGadgetInstance(actor, request.board().id(), gadget,
                 ExpectedVersion.from(IfMatch.parse(ifMatch)));
         BoardService.PlacedGadget placed = result.value();
-        GadgetInstanceResource created = representations.gadget(placed);
+        GadgetInstanceResource created = linked(actor, placed);
         return (result.isNew() ? ResponseEntity.created(URI.create(created.href())) : ResponseEntity.ok())
                 .eTag(IfMatch.etag(placed.board().version())).body(created);
     }
@@ -107,7 +109,7 @@ public class GadgetInstanceController {
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id, @RequestParam MultiValueMap<String, String> query) {
         BoardService.PlacedGadget placed = boards.gadgetInstance(actor, id);
         return ResponseEntity.ok().eTag(IfMatch.etag(placed.board().version()))
-                .body(queries.select(representations.gadget(placed), QueryParameters.fieldsOnly(query),
+                .body(queries.select(linked(actor, placed), QueryParameters.fieldsOnly(query),
                         BoardRepresentations.GADGET_ATTRIBUTES));
     }
 
@@ -132,7 +134,7 @@ public class GadgetInstanceController {
                 edit.column(), edit.order(), edit.properties());
         BoardService.PlacedGadget updated = boards.updateGadgetInstance(actor, changed,
                 ExpectedVersion.of(current.board().version()));
-        return ResponseEntity.ok().eTag(IfMatch.etag(updated.board().version())).body(representations.gadget(updated));
+        return ResponseEntity.ok().eTag(IfMatch.etag(updated.board().version())).body(linked(actor, updated));
     }
 
     @Operation(summary = "Remove a gadget instance from its board", description = "Honors If-Match when sent.")
@@ -141,5 +143,10 @@ public class GadgetInstanceController {
         Board changed = boards.removeGadgetInstance(actor, id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
         // The board's new version, so a client keeping a copy can send its next change (INC-01d1).
         return ResponseEntity.noContent().eTag(IfMatch.etag(changed.version())).build();
+    }
+
+    /** The gadget instance as this actor sees it: its representation with the links the actor may follow. */
+    private GadgetInstanceResource linked(Actor actor, BoardService.PlacedGadget placed) {
+        return representations.gadget(placed).withLinks(links.gadget(actor, placed.board(), placed.gadget()));
     }
 }

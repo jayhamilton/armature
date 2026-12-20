@@ -31,11 +31,13 @@ Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/b
 | References | A board's `owner` is a reference (`id`, `href`, `@type: User`) to the person who created it, left out for boards older than identity; `organization` is a reference (`id`, `@type: Organization`). Neither can be patched (`422 invalid-patch`) | `BoardRepresentations` | `TenantIsolationApiTest` |
 | Sharing resources | `/roleAssignment` lists, creates (`201` with `Location`), reads, and deletes (`204`); assignments never change, so there is no `PATCH`. `/user` and `/role` are read only. All three support `fields`, filters (including dotted paths such as `scope.id=`), `sort`, and paging. A reference names its target's kind with `@type`, or with `@referredType` where it names what an assignment applies to | `IdentityRepresentations`, the three controllers | `SharingApiTest`, `UserAndRoleApiTest` |
 | Tenancy (Armature, not TMF 630) | Every board resource needs a signed in user (`401 authentication-required` otherwise), lists only the user's organization's boards, and answers `404` for another organization's board | identity module, `BoardService` | `AuthenticationApiTest`, `TenantIsolationApiTest` |
+| Lifecycle transitions (Armature, not TMF 630) | `POST /board/{id}/publish`, `/discard`, `/lock`, `/unlock`, `/archive` move a board between `DRAFT`, `PUBLISHED`, `LOCKED`, and `ARCHIVED`. Each requires `If-Match` and answers `200` with the board and its new `ETag`. An event the state does not allow is `409 transition-not-allowed`; any change to a `LOCKED` or `ARCHIVED` board is `409 board-read-only`. Both problems carry links to what the client can do instead | `BoardService.transition`, `BoardController` | `BoardLifecycleApiTest` |
+| Links (Armature, not TMF 630) | Every board and gadget instance carries `_links`: `self`, a `curies` entry for `arm`, and only the actions the actor may take now (`arm:configure`, `arm:remove`, `arm:share`, `arm:publish`, ...). Each relation is documented in the user guide. Responses stay `application/json` | `BoardLinks` ([ADR-0028](../adr/0028-links-assembled-in-house.md)) | `BoardLifecycleApiTest` |
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 
 Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a row's
 `structure`; a gadget instance's `title`, `row`, `column`, `order`, `properties`. A board's
-`state` changes only through lifecycle links (INC-02).
+`state` changes only through the lifecycle transitions (INC-02a).
 
 ## Deliberate deviations
 
@@ -47,6 +49,6 @@ Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a
 ## Not yet
 
 - `If-None-Match` and `304 Not Modified` on reads: when the local first UI needs it (INC-01d).
-- HAL links (`application/hal+json`) and lifecycle transitions: INC-02.
+- The `application/hal+json` media type: links are sent in `application/json` until a client asks for more (SPEC-INC-02, decision 6).
 - Task resources for long operations (`/boardComposition`): INC-03.
 - The `/hub` event subscription resource: INC-09.
