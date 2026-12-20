@@ -822,13 +822,13 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 
 You stay the architect: every increment is small enough to read in one sitting, and every rule below is enforced by a test or a review step, not by trust.
 
-1. **Spec before code.** Each increment starts with a SPEC in `.work/specs` you approve; generated code outside the spec's scope is rejected.
+1. **Spec before code.** Each increment starts with a SPEC in `.work/specs` that records every choice taken and why; generated code outside the spec's scope is rejected. Specs no longer wait for your approval (ADR-0025): you review them with the report after the merge.
 2. **Diagram before code for new seams.** A new component appears in the C4 component view first. If it cannot be placed in a C4 view, it should not exist.
 3. **Executable architecture rules.** ArchUnit tests in armature-ms: facades depend only on the domain layer; no `switch` or `instanceof` chains on `@type`; strategies are registered, never referenced by concrete class outside the registry.
 4. **One definition per lifecycle.** The JSON lifecycle definition is tested against the Java engine, the XState machine, and the link rules. Drift fails the build.
 5. **Conformance suites, not vibes.** TMF 630 behaviors and link relations each have a test suite that every new resource must pass.
 6. **Readable increments.** Target under about 1,500 changed lines per increment excluding generated SVG; larger means split it.
-7. **The increment report is the gate.** You read `INC-nn.md` and the diagrams, not the diff first. If the report does not explain a change in terms of the vision, the change is questioned.
+7. **The increment report is the gate.** Green checks gate the merge; after it you read `INC-nn.md` and the diagrams, not the diff first. If the report does not explain a change in terms of the vision, the change is questioned.
 8. **Measured claims only.** Statements such as "fewer tools improves accuracy" are backed by a fixed prompt set and recorded numbers in the report.
 9. **Honest scope cuts.** Every report has a *not done and why* section, the same candor MODEL\_INTEGRATION.md already has.
 
