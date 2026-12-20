@@ -103,7 +103,7 @@ describe("BoardSync", () => {
     assert.equal(server.boards.get(stuck)!.board.title, "Stuck");
   });
 
-  it("moves and removes gadgets and rows, and deletes a board, on both sides", async () => {
+  it("moves and removes gadgets and rows, changes a layout, and deletes a board, on both sides", async () => {
     const boardId = await laptop.createBoard({ title: "Desk" }, ["one_col", "two_col_equal"]);
     const [first, second] = (await laptop.board(boardId))!.board.rows.map((row) => row.id);
     const a = await laptop.placeGadget(boardId, { type: "TextGadget", title: "A", rowId: first!, column: 0 });
@@ -112,11 +112,12 @@ describe("BoardSync", () => {
     await laptop.removeGadget(boardId, b);
     const extra = await laptop.addRow(boardId, "three_col_equal");
     await laptop.removeRow(boardId, extra);
+    await laptop.changeRowLayout(boardId, second!, "one_col");
     assert.deepEqual(await laptop.flush(), { status: "synced" });
 
     await phone.pull();
     const onPhone = (await phone.board(boardId))!;
-    assert.deepEqual(onPhone.gadgets.map((gadget) => [gadget.title, gadget.row.id, gadget.column]), [["A moved", second, 1]]);
+    assert.deepEqual(onPhone.gadgets.map((gadget) => [gadget.title, gadget.row.id, gadget.column]), [["A moved", second, 0]]);
     assert.equal(onPhone.board.rows.length, 2);
 
     await phone.deleteBoard(boardId);

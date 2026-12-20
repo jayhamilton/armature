@@ -11,6 +11,9 @@ level: any host can stand in for any other.
 - **Fix the host, not the test.** When a scenario passes on one host and not another, add the
   missing accessible name or role to the failing host. A test never branches on which host it is
   running against.
+- **Boards live in IndexedDB** (INC-01d2): each test's browser context starts with an empty
+  database, and `local-boards.spec.ts` checks that boards survive a reload and that boards an earlier
+  version kept in `localStorage` are moved in.
 - **No backend needed.** `support/backend-stub.ts` answers calls to `http://localhost:8080` in
   memory, per test, and `support/agent-stub.ts` answers `/api/agent/chat` with an AG-UI event
   sequence from `fixtures/agui/`, so no model is needed either. Static assets (`library.json`,

@@ -111,6 +111,35 @@ export const CHANGE_KINDS = {
     }),
   } satisfies ChangeKind<{ rowId: string; structure: string }>,
 
+  changeRowLayout: {
+    apply: (copy, args: { rowId: string; structure: string }, boardId) => {
+      const current = existing(copy);
+      const row = current.board.rows.find((candidate) => candidate.id === args.rowId);
+      if (!row) {
+        throw new Error(`board ${boardId} has no row ${args.rowId}`);
+      }
+      const columns = newRow(boardId, row.id, args.structure).columns.length;
+      // As the server does: gadgets in columns the new layout lacks go to the bottom of its last column.
+      const last = columns - 1;
+      const kept = current.gadgets.filter((gadget) => gadget.row.id !== row.id || gadget.column <= last);
+      const moved = current.gadgets
+        .filter((gadget) => gadget.row.id === row.id && gadget.column > last)
+        .sort((a, b) => a.column - b.column || a.order - b.order);
+      const bottom = inColumn(kept, row.id, last).length;
+      const gadgets = [...kept, ...moved.map((gadget, index) => ({ ...gadget, column: last, order: bottom + index }))];
+      const rows = current.board.rows.map((candidate) =>
+        candidate.id === row.id ? { ...candidate, structure: args.structure, columns: newRow(boardId, row.id, args.structure).columns } : candidate,
+      );
+      return laidOut({ ...current, board: { ...current.board, rows }, gadgets });
+    },
+    request: (args, boardId) => ({
+      method: "PATCH",
+      path: rowHref(boardId, args.rowId),
+      contentType: "application/json-patch+json",
+      body: [{ op: "add", path: "/structure", value: args.structure }],
+    }),
+  } satisfies ChangeKind<{ rowId: string; structure: string }>,
+
   removeRow: {
     apply: (copy, args: { rowId: string }) => {
       const current = existing(copy);

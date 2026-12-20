@@ -67,6 +67,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 <!-- ts-catalog:start -->
 | Pattern | Role | Symbol | Principle |
 | --- | --- | --- | --- |
+| Adapter | Adapter | [`IndexedDbBoardStore`](../../web/packages/core/src/boards/indexeddb-board-store.ts) |  |
 | Adapter | Adapter | [`MemoryBoardStore`](../../web/packages/core/src/boards/memory-board-store.ts) |  |
 | Adapter | Target | [`BoardStore`](../../web/packages/core/src/boards/board-store.ts) | Liskov substitution: every adapter passes the same contract |
 | State | Context | [`createSyncMachine`](../../web/packages/core/src/boards/sync-machine.ts) | Open/Closed: hosts react to states, never to how a flush ended |

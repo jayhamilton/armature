@@ -93,6 +93,10 @@ export class FakeBoardServer {
     if (collection === "board" && part === "row" && method === "POST") {
       return json(201, {}, this.save(CHANGE_KINDS.addRow.apply(copy, { rowId: body.id as string, structure: body.structure as string }, boardId)).board.version);
     }
+    if (collection === "board" && part === "row" && method === "PATCH") {
+      const structure = (body as unknown as { value: string }[])[0]!.value;
+      return json(200, {}, this.save(CHANGE_KINDS.changeRowLayout.apply(copy, { rowId: partId!, structure }, boardId)).board.version);
+    }
     if (collection === "board" && part === "row" && method === "DELETE") {
       return json(204, undefined, this.save(CHANGE_KINDS.removeRow.apply(copy, { rowId: partId! })).board.version);
     }

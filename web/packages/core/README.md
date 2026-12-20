@@ -11,9 +11,9 @@ Angular, React, and the embedding hosts only render it (plan, "Multi framework U
 | [`a2ui/`](src/a2ui) | The `A2uiNode` type of the A2UI component catalog | INC-00e |
 | [`problem/`](src/problem) | RFC 9457 problems: `readProblem`, `ProblemError`, and `presentProblem`, the framework free half of `ErrorPresenter` | INC-01d1 |
 | [`json-patch/`](src/json-patch) | `applyPatch`, RFC 6902 written in house, tested with the RFC's own examples | INC-01d1 |
-| [`boards/`](src/boards) | The local first board engine: `BoardApi` over the board resources, the `BoardStore` port and `MemoryBoardStore`, `BoardSync` with its outbox, and the XState *sync* machine | INC-01d1 |
+| [`boards/`](src/boards) | The local first board engine: `BoardApi` over the board resources, the `BoardStore` port with `MemoryBoardStore` and `IndexedDbBoardStore`, `BoardSync` with its outbox, and the XState *sync* machine; `host-boards.ts` maps the hosts' board model (numeric ids, tabs, whole gadget objects) onto it and moves boards out of the old `localStorage` blob | INC-01d1, INC-01d2 |
 
-The HAL client, the IndexedDB store, and the rest arrive in later increments.
+The HAL client and the rest arrive in later increments.
 
 ## How a board syncs
 
