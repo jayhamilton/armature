@@ -26,7 +26,8 @@ host signs in. Serves **Deliver anywhere**: the board on screen is now the same 
 ### React host
 
 - `SyncedBoardRepository` replaces `LocalStorageBoardRepository` behind the same `IBoardRepository`, so
-  `BoardService` and every component are unchanged apart from one import. Writes run one after another and
+  every component is unchanged; `BoardService` changes one import, and `saveNewGadgetToBoard` adds the
+  gadget at once (see Evidence). Writes run one after another and
   every read waits for them (decision 11).
 - Tabs, the last selected board, and the order of the board list stay in this browser, in a small
   `boardPreferences` entry (decision 9).
@@ -56,9 +57,11 @@ backend in 01d3.
   (numbers, the mapping, the migration with tabs, and drag and drop and layout changes as board changes)
   and a row layout change synced through the fake server. `npm run catalog:check` passes.
 - React host: `tsc -b` and `npm run build` pass.
-- **Conformance suite: run in CI only.** This environment cannot download a browser for Playwright, so the
-  suite (the 11 existing scenarios and the 2 new ones) runs in the Web conformance workflow on this pull
-  request, on Linux and Windows. The merge waits for it.
+- **Conformance suite, in CI** (this environment cannot download a browser for Playwright): all 13
+  scenarios, the 11 existing ones and the 2 new ones, pass on Linux and Windows in the Web conformance
+  workflow. Its first run caught one real fault: `BoardService.saveNewGadgetToBoard` added the gadget inside
+  a read of the board, so the read back that follows it ran first and the new gadget did not show until the
+  next read. It now chooses the column from the board on screen and adds the gadget at once.
 
 ## 6. Not done and why
 
