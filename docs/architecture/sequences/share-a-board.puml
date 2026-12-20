@@ -1,0 +1,51 @@
+@startuml share-a-board
+' Sharing a board (INC-01c3). Alice finds Bob, shares her board with him as a Viewer, Bob reads it
+' and is refused a change, and Alice unshares it. Sharing is a role assignment at board scope;
+' AccessPolicy already reads board roles, so nothing in the board module changes. Participant
+' names match the classes in backend/.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Share a board: a role assignment at board scope
+
+actor "Alice (owner)" as A
+actor "Bob (no role)" as B
+participant "UserController\nRoleAssignmentController" as Api
+participant "SharingService" as Sharing
+participant "AccessPolicyPermissionEvaluator" as Evaluator
+participant "AccessPolicy" as Policy
+participant "RoleAssignmentStore" as Store
+participant "BoardController\nBoardService" as Boards
+
+A -> Api : GET /user?email=bob@example.com
+Api --> A : 200 [{id: bob, href: /user/bob, name: Bob}]
+
+A -> Api : POST /roleAssignment\n{user: bob, role: board-viewer, scope: Board {id}}
+Api -> Sharing : share(alice, board, bob, VIEWER)
+Sharing -> Evaluator : hasPermission(board, 'Board', 'board:share')
+Evaluator -> Policy : permits(alice, board:share, board)
+Policy --> Evaluator : yes (owner by ownership)
+Sharing -> Sharing : bob is a member of the board's organization,\nnot its owner, and holds no role on it yet
+Sharing -> Store : assign(bob, VIEWER, board)
+Api --> A : 201, Location: /roleAssignment/{id}
+
+B -> Boards : GET /board/{id}
+Boards -> Policy : permits(bob, board:read, board)
+Policy -> Store : rolesOn(bob, BOARD, board)
+Store --> Policy : VIEWER
+Boards --> B : 200
+
+B -> Boards : PATCH /board/{id}
+Boards --> B : 403 not-permitted (board:edit)
+
+A -> Api : DELETE /roleAssignment/{id}
+Api -> Sharing : unshare(alice, id)
+Sharing -> Store : revoke(bob, VIEWER, board)
+Api --> A : 204
+
+B -> Boards : GET /board/{id}
+Boards --> B : 404 resource-not-found
+
+note over Boards, Store : Deleting the board publishes ProtectedResourceRemoved(BOARD, id);\nidentity listens and removes every assignment on it.
+@enduml

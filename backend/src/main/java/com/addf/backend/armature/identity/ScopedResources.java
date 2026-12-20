@@ -45,6 +45,9 @@ public interface ScopedResources {
     /** How a problem names this type, for example "board" or "gadget instance". */
     String noun();
 
+    /** The resource's {@code href}, for references to it such as a role assignment's scope. */
+    String href(String id);
+
     /** The resource with this id, whichever organization it is in; empty when it does not exist. */
     Optional<ProtectedResource> find(String id);
 }

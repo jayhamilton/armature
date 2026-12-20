@@ -1,6 +1,8 @@
 package com.addf.backend.armature.identity.internal;
 
+import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -36,6 +38,12 @@ public class InMemoryIdentityStore implements IdentityStore {
     @Override
     public synchronized Optional<UserAccount> userByEmail(String email) {
         return users.values().stream().filter(user -> user.email().equalsIgnoreCase(email)).findFirst();
+    }
+
+    @Override
+    public synchronized List<UserAccount> usersInOrganization(String organizationId) {
+        return users.values().stream().filter(user -> user.organizationId().equals(organizationId))
+                .sorted(Comparator.comparing(UserAccount::email, String.CASE_INSENSITIVE_ORDER)).toList();
     }
 
     @Override

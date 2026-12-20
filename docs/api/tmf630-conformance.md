@@ -5,9 +5,10 @@ Armature UI, an MCP client, a peer agent) can read and change any resource. This
 rule, how Armature implements it, the tests that prove it, and the two places Armature deviates on
 purpose.
 
-Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`. Every request in
-[`backend/http/board-resources.http`](../../backend/http/board-resources.http) runs one of these rules
-against a local backend.
+Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`; and, for sharing
+(INC-01c3), `/roleAssignment`, `/user`, and `/role`. Every request in
+[`backend/http/board-resources.http`](../../backend/http/board-resources.http) and
+[`backend/http/sharing.http`](../../backend/http/sharing.http) runs one of these rules against a local backend.
 
 ## Rules
 
@@ -27,6 +28,7 @@ against a local backend.
 | Conditional change | `PATCH` requires `If-Match` (missing: `428 precondition-required`). A tag that does not match the board's current version is `412 board-version-conflict` with `_links.current`, and nothing changes. `If-Match: *` matches any version; a weak tag never matches. `DELETE` and the `POST`s that change a board honor `If-Match` when sent and work without it | `IfMatch`, `ExpectedVersion`, `BoardService` | `BoardConcurrencyApiTest`, `IfMatchTest` |
 | Lost updates | Every save is a compare and set on the version, in both storage adapters, so two changes racing from the same version cannot both be applied | `BoardRepository.save` and its adapters | `BoardRepositoryContract` (in memory and PostgreSQL) |
 | References | A board's `owner` is a reference (`id`, `href`, `@type: User`) to the person who created it, left out for boards older than identity; `organization` is a reference (`id`, `@type: Organization`). Neither can be patched (`422 invalid-patch`) | `BoardRepresentations` | `TenantIsolationApiTest` |
+| Sharing resources | `/roleAssignment` lists, creates (`201` with `Location`), reads, and deletes (`204`); assignments never change, so there is no `PATCH`. `/user` and `/role` are read only. All three support `fields`, filters (including dotted paths such as `scope.id=`), `sort`, and paging. A reference names its target's kind with `@type`, or with `@referredType` where it names what an assignment applies to | `IdentityRepresentations`, the three controllers | `SharingApiTest`, `UserAndRoleApiTest` |
 | Tenancy (Armature, not TMF 630) | Every board resource needs a signed in user (`401 authentication-required` otherwise), lists only the user's organization's boards, and answers `404` for another organization's board | identity module, `BoardService` | `AuthenticationApiTest`, `TenantIsolationApiTest` |
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 

@@ -1,0 +1,154 @@
+# Sharing a board (INC-01c3): Alice shares her board with Bob, who has no role of his own, and
+# takes it back. Sharing is a role assignment at board scope (docs/security/README.md).
+#
+# Run it against a local backend (cd backend && ./mvnw spring-boot:run) with the VS Code REST
+# Client extension, top to bottom. Each person signs in with the device flow, as in
+# board-resources.http: send step 1, open its verification_uri_complete in a browser, sign in as
+# that person (demo password armature-demo), confirm, then send step 2. HttpFileTest replays this
+# file in every build, doing the browser part itself (# @approve-device).
+
+@baseUrl = http://localhost:8080
+@alice = Bearer {{aliceToken.response.body.$.access_token}}
+@bob = Bearer {{bobToken.response.body.$.access_token}}
+
+### Sign in as alice@example.com (step 1)
+# @name aliceDevice
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in as Alice (step 2)
+# @approve-device aliceDevice alice@example.com
+# @name aliceToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{aliceDevice.response.body.$.device_code}}
+
+### Sign in as bob@example.com (step 1)
+# @name bobDevice
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in as Bob (step 2)
+# @approve-device bobDevice bob@example.com
+# @name bobToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{bobDevice.response.body.$.device_code}}
+
+### Alice creates a board
+# @name board
+# @expect 201
+POST {{baseUrl}}/board
+Authorization: {{alice}}
+Content-Type: application/json
+
+{ "title": "Quarterly plan", "description": "sharing-http" }
+
+### Bob cannot see it yet (404, as if it did not exist)
+# @expect 404
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: {{bob}}
+
+### The roles a board can be shared with (filter: scope=board)
+# @expect 200
+GET {{baseUrl}}/role?scope=board
+Authorization: {{alice}}
+
+### Alice finds Bob in her organization by email
+# @name found
+# @expect 200
+GET {{baseUrl}}/user?email=bob@example.com
+Authorization: {{alice}}
+
+### Alice shares the board with Bob as a Viewer: 201 and Location
+# @name share
+# @expect 201
+POST {{baseUrl}}/roleAssignment
+Authorization: {{alice}}
+Content-Type: application/json
+
+{
+  "user": { "id": "{{found.response.body.$[0].id}}" },
+  "role": { "id": "board-viewer" },
+  "scope": { "@referredType": "Board", "id": "{{board.response.body.$.id}}" }
+}
+
+### Bob reads the board now
+# @expect 200
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: {{bob}}
+
+### Problem: a Viewer may not change it (403 not-permitted, naming board:edit)
+# @expect 403
+PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: {{bob}}
+Content-Type: application/merge-patch+json
+If-Match: *
+
+{ "title": "Bob's plan" }
+
+### Problem: nor share it onward (403 not-permitted, naming board:share)
+# @expect 403
+POST {{baseUrl}}/roleAssignment
+Authorization: {{bob}}
+Content-Type: application/json
+
+{
+  "user": { "id": "{{found.response.body.$[0].id}}" },
+  "role": { "id": "board-editor" },
+  "scope": { "@referredType": "Board", "id": "{{board.response.body.$.id}}" }
+}
+
+### The owner reference on the board leads to Alice (200)
+# @expect 200
+GET {{baseUrl}}/user/{{board.response.body.$.owner.id}}
+Authorization: {{bob}}
+
+### Who is the board shared with?
+# @expect 200
+GET {{baseUrl}}/roleAssignment?scope.id={{board.response.body.$.id}}
+Authorization: {{alice}}
+
+### Problem: a person holds one role on a board (409 already-shared, linking the current one)
+# @expect 409
+POST {{baseUrl}}/roleAssignment
+Authorization: {{alice}}
+Content-Type: application/json
+
+{
+  "user": { "id": "{{found.response.body.$[0].id}}" },
+  "role": { "id": "board-editor" },
+  "scope": { "@referredType": "Board", "id": "{{board.response.body.$.id}}" }
+}
+
+### Problem: only board roles can be given on a board (400 invalid-request)
+# @expect 400
+POST {{baseUrl}}/roleAssignment
+Authorization: {{alice}}
+Content-Type: application/json
+
+{
+  "user": { "id": "{{found.response.body.$[0].id}}" },
+  "role": { "id": "support-agent" },
+  "scope": { "@referredType": "Board", "id": "{{board.response.body.$.id}}" }
+}
+
+### Alice unshares the board: 204
+# @expect 204
+DELETE {{baseUrl}}/roleAssignment/{{share.response.body.$.id}}
+Authorization: {{alice}}
+
+### Bob cannot see it again (404)
+# @expect 404
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: {{bob}}

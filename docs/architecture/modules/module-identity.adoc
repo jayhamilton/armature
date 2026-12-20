@@ -10,7 +10,11 @@
 _Services_
 
 * `c.a.b.a.i.AccessPolicy`
+|Bean references
+|* `c.a.b.a.t.QueryEngine` (in TMF 630)
 |Value types
 |* `c.a.b.a.i.Actor`
 * `c.a.b.a.i.ProtectedResource`
+|Events listened to
+|* `c.a.b.a.i.ProtectedResourceRemoved` 
 |===

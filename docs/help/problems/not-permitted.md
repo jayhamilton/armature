@@ -19,7 +19,7 @@ The same problem is returned when a signed in browser session sends a change wit
 
 ## What you can do
 
-- Ask the board's owner, or an admin of your organization, for a role that grants the permission named in the detail. Sharing a board as an Editor arrives in a later release.
+- Ask the board's owner, or an admin of your organization, for a role that grants the permission named in the detail. They can share the board with you as an Editor or an Owner.
 - If the detail mentions the CSRF token, send the value of the `XSRF-TOKEN` cookie in the `X-XSRF-TOKEN` header, or use a bearer token instead of the browser session.
 
 ## For the assistant

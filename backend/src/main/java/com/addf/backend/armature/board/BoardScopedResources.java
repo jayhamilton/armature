@@ -39,6 +39,11 @@ class BoardScopedResources implements ScopedResources {
     }
 
     @Override
+    public String href(String id) {
+        return BoardRepresentations.boardHref(id);
+    }
+
+    @Override
     public Optional<ProtectedResource> find(String id) {
         return repository.findById(id).map(BoardScopedResources::protectedResource);
     }

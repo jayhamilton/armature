@@ -1,6 +1,7 @@
 package com.addf.backend.armature.identity.internal;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 import com.addf.backend.armature.identity.Role;
@@ -28,13 +29,26 @@ public interface RoleAssignmentStore {
     /** The roles the user holds on one board, in one organization, or on the platform. */
     Set<Role> rolesOn(String userId, Scope scope, String scopeId);
 
+    /** The assignment with this id, whoever holds it. */
+    Optional<RoleAssignmentRecord> byId(String id);
+
+    /** Everyone's assignments on one board, in one organization, or on the platform, oldest first. */
+    List<RoleAssignmentRecord> onScope(Scope scope, String scopeId);
+
+    /** Board scope assignments held by the members of one organization, oldest first. */
+    List<RoleAssignmentRecord> onBoardsHeldInOrganization(String organizationId);
+
     /**
-     * Adds the assignment; adding one that exists changes nothing.
+     * Adds the assignment, with a new id, and returns it; adding one that exists changes nothing and
+     * returns the one kept.
      *
      * @throws IllegalArgumentException when the user does not exist
      */
-    void assign(RoleAssignment assignment);
+    RoleAssignmentRecord assign(RoleAssignment assignment);
 
     /** Removes the assignment; removing one that does not exist changes nothing. */
     void revoke(RoleAssignment assignment);
+
+    /** Removes every assignment on one board or organization, for example when the board is removed. */
+    void revokeAllOn(Scope scope, String scopeId);
 }

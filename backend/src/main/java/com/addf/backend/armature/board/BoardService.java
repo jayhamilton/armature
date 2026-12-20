@@ -9,8 +9,11 @@ import java.util.function.UnaryOperator;
 import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.Permission;
+import com.addf.backend.armature.identity.ProtectedResourceRemoved;
+import com.addf.backend.armature.identity.Scope;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
@@ -29,18 +32,22 @@ public class BoardService {
     private final BoardRepository repository;
     private final BoardLifecycle lifecycle;
     private final AccessPolicy access;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     @Autowired
-    public BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access) {
+    public BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access,
+            ApplicationEventPublisher events) {
         // Ticks in microseconds, the precision PostgreSQL keeps, so a board reads back exactly as saved.
-        this(repository, lifecycle, access, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
+        this(repository, lifecycle, access, events, Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000)));
     }
 
-    BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access, Clock clock) {
+    BoardService(BoardRepository repository, BoardLifecycle lifecycle, AccessPolicy access,
+            ApplicationEventPublisher events, Clock clock) {
         this.repository = repository;
         this.lifecycle = lifecycle;
         this.access = access;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -82,6 +89,8 @@ public class BoardService {
         if (!repository.deleteById(id)) {
             throw new ResourceNotFoundException("board", id);
         }
+        // Identity removes the board's shares (SPEC-INC-01c3, decision 2).
+        events.publishEvent(new ProtectedResourceRemoved(Scope.BOARD, id));
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")

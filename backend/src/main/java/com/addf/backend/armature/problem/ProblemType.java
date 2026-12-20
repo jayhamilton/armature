@@ -28,6 +28,8 @@ public enum ProblemType {
     AUTHENTICATION_REQUIRED("authentication-required", "Sign in to use this resource", 401,
             "ARM-AUTH-401-AUTHENTICATION-REQUIRED"),
     NOT_PERMITTED("not-permitted", "You may not do this", 403, "ARM-AUTH-403-NOT-PERMITTED"),
+    ALREADY_SHARED("already-shared", "The board is already shared with this person", 409,
+            "ARM-SHARE-409-ALREADY-SHARED"),
     TRANSITION_NOT_ALLOWED("transition-not-allowed", "This change is not allowed in the current state", 409,
             "ARM-LIFECYCLE-409-NOT-ALLOWED"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");

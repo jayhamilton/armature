@@ -13,7 +13,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -22,20 +23,21 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Replays {@code backend/http/board-resources.http} against the application, request by request,
- * and checks each response's status against the request's {@code # @expect} comment. The file is
- * the TMF 630 walkthrough a person runs by hand; this test keeps it true.
+ * Replays each walkthrough in {@code backend/http} ({@code board-resources.http}, and
+ * {@code sharing.http} from INC-01c3) against the application, request by request, and checks each
+ * response's status against the request's {@code # @expect} comment. The files are the walkthroughs
+ * a person runs by hand; this test keeps them true.
  *
  * <p>It understands the small part of the VS Code REST Client format the file uses: {@code ###}
  * separators, {@code @name = value} variables, {@code # @name} on a request, and references such
- * as {@code {{board.response.body.$.id}}}. It also reads {@code # @approve-device <name> <email>}: before
+ * as {@code {{board.response.body.$.id}}} or {@code {{found.response.body.$[0].id}}}. It also reads {@code # @approve-device <name> <email>}: before
  * that request it confirms the device code from response {@code <name>} as that demo user, the step
  * a person does in the browser.
  */
 class HttpFileTest extends ApiTest {
 
-    private static final Path FILE = Path.of("http/board-resources.http");
-    private static final Pattern REFERENCE = Pattern.compile("\\{\\{(\\w+)\\.response\\.body\\.\\$\\.([\\w.]+)}}");
+    private static final Pattern REFERENCE = Pattern.compile("\\{\\{(\\w+)\\.response\\.body\\.\\$((?:\\.\\w+|\\[\\d+])+)}}");
+    private static final Pattern STEP = Pattern.compile("\\.(\\w+)|\\[(\\d+)]");
     private static final Pattern HEADER_REFERENCE = Pattern.compile("\\{\\{(\\w+)\\.response\\.headers\\.([\\w-]+)}}");
     private static final Pattern VARIABLE = Pattern.compile("^@(\\w+)\\s*=\\s*(.*)$");
     private static final JsonMapper JSON = JsonMapper.builder().build();
@@ -44,10 +46,12 @@ class HttpFileTest extends ApiTest {
             String body, String[] approveDevice) {
     }
 
-    @Test
-    void everyRequestInTheHttpFileReturnsItsExpectedStatus() throws Exception {
-        List<Request> requests = parse(Files.readString(FILE));
-        assertThat(requests).as("requests in %s", FILE).hasSizeGreaterThan(20);
+    @ParameterizedTest
+    @ValueSource(strings = { "http/board-resources.http", "http/sharing.http" })
+    void everyRequestInTheHttpFileReturnsItsExpectedStatus(String file) throws Exception {
+        Path path = Path.of(file);
+        List<Request> requests = parse(Files.readString(path));
+        assertThat(requests).as("requests in %s", path).hasSizeGreaterThan(10);
 
         Map<String, JsonNode> responses = new HashMap<>();
         Map<String, HttpHeaders> headers = new HashMap<>();
@@ -153,8 +157,9 @@ class HttpFileTest extends ApiTest {
         while (reference.find()) {
             JsonNode node = responses.get(reference.group(1));
             assertThat(node).as("an earlier request named %s", reference.group(1)).isNotNull();
-            for (String part : reference.group(2).split("\\.")) {
-                node = node.get(part);
+            Matcher step = STEP.matcher(reference.group(2));
+            while (step.find()) {
+                node = step.group(1) != null ? node.get(step.group(1)) : node.get(Integer.parseInt(step.group(2)));
             }
             reference.appendReplacement(result, Matcher.quoteReplacement(node.asString()));
         }

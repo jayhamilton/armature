@@ -23,14 +23,34 @@ signed in person may do is decided by `AccessPolicy` from their roles
 - **Which operation needs which permission:** reading needs `board:read`; changing details, rows,
   or gadget instances `board:edit`; deleting a board `board:archive`. Creating a board needs only
   membership of the organization. Each is declared with `@PreAuthorize` on `BoardService`.
-- **Not yet:** sharing (`/roleAssignment`, `/user`, `/role`) is INC-01c3; HAL links gated by the
-  policy are INC-02.
+- **Not yet:** HAL links gated by the policy are INC-02.
+
+## Sharing a board (INC-01c3)
+
+Sharing is a role assignment at board scope
+([ADR-0026](../adr/0026-sharing-is-a-board-scope-assignment.md)); `AccessPolicy` reads it with
+the rule built in INC-01c2.
+
+- **Who may share:** anyone with `board:share` on the board: its owner, someone shared as Owner,
+  an Org Admin, or a Platform Admin. They may give Viewer, Editor, or Owner.
+- **With whom:** an enabled member of the board's organization, found with `GET /user`. Anyone
+  else, in another organization or nowhere, gets the same `400 invalid-request`. The owner already
+  holds Owner and cannot be given a role.
+- **One role per person per board:** a second share is `409 already-shared`, linking the existing
+  assignment. To change someone's role, remove it and share again.
+- **Who sees the shares:** anyone who may read the board. Removing a share needs `board:share`,
+  except that a person may always remove their own (leave the board).
+- **When the board goes:** deleting it removes every assignment on it (identity listens for
+  `ProtectedResourceRemoved`).
+- Only board scope assignments go through the API for now; organization and platform roles come
+  with administration.
 
 ## What needs sign in (INC-01c)
 
 | Path | Needs | Why |
 | --- | --- | --- |
 | `/board/**`, `/gadgetInstance/**` | A browser session (sign in through the issuer) or a bearer token from this issuer with audience `armature` | Boards belong to an organization ([ADR-0022](../adr/0022-organizations-as-tenants.md)) |
+| `/roleAssignment/**`, `/user/**`, `/role/**` | The same | Sharing happens inside one organization (INC-01c3) |
 | `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server |
 | `/api/agent/chat`, `/api/endpoints`, `/sse`, `/mcp/message`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing yet | The hosts use these today and cannot sign in until INC-01d; MCP clients get tokens in INC-07 (SPEC-INC-01c, decision 4) |
 
@@ -39,7 +59,7 @@ signed in person may do is decided by `AccessPolicy` from their roles
 - Refusals are problems: `authentication-required` (401, with `WWW-Authenticate: Bearer`),
   `not-permitted` (403, also for a missing CSRF token), and, for addresses the firewall refuses,
   `invalid-request` (400).
-- Demo users (`alice@example.com`, Org Admin, `bob@example.com`, no role, and `dave@example.com`,
+- Demo users (`alice@example.com`, Org Admin, `bob@example.com`, no role of his own, and `dave@example.com`,
   Support Agent, in Default; `carol@globex.example`, Org Admin of Globex; password
   `armature-demo`) are on by default. Set `armature.identity.demo-users.enabled=false`, and a real
   `ARMATURE_BFF_SECRET`, for anything but a demo.

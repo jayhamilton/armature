@@ -1,5 +1,6 @@
 package com.addf.backend.armature.identity.internal;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jmolecules.architecture.hexagonal.SecondaryPort;
@@ -22,6 +23,9 @@ public interface IdentityStore {
 
     /** Emails are matched without regard to case. */
     Optional<UserAccount> userByEmail(String email);
+
+    /** The organization's users, by email. */
+    List<UserAccount> usersInOrganization(String organizationId);
 
     Optional<Organization> organization(String id);
 

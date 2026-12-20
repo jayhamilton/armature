@@ -1,6 +1,13 @@
 package com.addf.backend.armature.identity.internal;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -51,18 +58,42 @@ public class JdbcRoleAssignmentStore implements RoleAssignmentStore {
     }
 
     @Override
-    public void assign(RoleAssignment assignment) {
+    public Optional<RoleAssignmentRecord> byId(String id) {
+        return jdbc.sql(SELECT + " WHERE id = ?").param(id).query(JdbcRoleAssignmentStore::record).optional();
+    }
+
+    @Override
+    public List<RoleAssignmentRecord> onScope(Scope scope, String scopeId) {
+        return jdbc.sql(SELECT + " WHERE scope_type = ? AND scope_id = ? ORDER BY created, id")
+                .params(scope.name(), scopeId).query(JdbcRoleAssignmentStore::record).list();
+    }
+
+    @Override
+    public List<RoleAssignmentRecord> onBoardsHeldInOrganization(String organizationId) {
+        return jdbc.sql(SELECT + " WHERE scope_type = 'BOARD'"
+                + " AND user_id IN (SELECT id FROM user_account WHERE organization_id = ?) ORDER BY created, id")
+                .param(organizationId).query(JdbcRoleAssignmentStore::record).list();
+    }
+
+    @Override
+    public RoleAssignmentRecord assign(RoleAssignment assignment) {
         try {
             jdbc.sql("""
-                    INSERT INTO role_assignment (user_id, role_id, scope_type, scope_id) VALUES (?, ?, ?, ?)
-                    ON CONFLICT DO NOTHING
+                    INSERT INTO role_assignment (id, user_id, role_id, scope_type, scope_id, created)
+                    VALUES (?, ?, ?, ?, ?, ?)
+                    ON CONFLICT (user_id, role_id, scope_type, scope_id) DO NOTHING
                     """)
-                    .params(assignment.userId(), assignment.role().id(), assignment.scope().name(), assignment.scopeId())
+                    .params(UUID.randomUUID().toString(), assignment.userId(), assignment.role().id(),
+                            assignment.scope().name(), assignment.scopeId(),
+                            Timestamp.from(Instant.now().truncatedTo(ChronoUnit.MICROS)))
                     .update();
         } catch (DataIntegrityViolationException refused) {
             throw new IllegalArgumentException("Cannot assign " + assignment + ": "
                     + refused.getMostSpecificCause().getMessage(), refused);
         }
+        return jdbc.sql(SELECT + " WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ?")
+                .params(assignment.userId(), assignment.role().id(), assignment.scope().name(), assignment.scopeId())
+                .query(JdbcRoleAssignmentStore::record).single();
     }
 
     @Override
@@ -70,5 +101,19 @@ public class JdbcRoleAssignmentStore implements RoleAssignmentStore {
         jdbc.sql("DELETE FROM role_assignment WHERE user_id = ? AND role_id = ? AND scope_type = ? AND scope_id = ?")
                 .params(assignment.userId(), assignment.role().id(), assignment.scope().name(), assignment.scopeId())
                 .update();
+    }
+
+    @Override
+    public void revokeAllOn(Scope scope, String scopeId) {
+        jdbc.sql("DELETE FROM role_assignment WHERE scope_type = ? AND scope_id = ?").params(scope.name(), scopeId)
+                .update();
+    }
+
+    private static final String SELECT = "SELECT id, user_id, role_id, scope_id, created FROM role_assignment";
+
+    private static RoleAssignmentRecord record(ResultSet row, int number) throws SQLException {
+        return new RoleAssignmentRecord(row.getString("id"), new RoleAssignment(row.getString("user_id"),
+                Role.fromId(row.getString("role_id")), row.getString("scope_id")),
+                row.getTimestamp("created").toInstant());
     }
 }

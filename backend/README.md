@@ -74,19 +74,25 @@ last read (ADR-0021); `backend/http/board-resources.http` shows each step.
 
 ### Signing in
 
-The board resources (`/board`, `/gadgetInstance`) need a signed in user (INC-01c, ADR-0011).
+The board resources (`/board`, `/gadgetInstance`) and the sharing resources (`/roleAssignment`,
+`/user`, `/role`) need a signed in user (INC-01c, INC-01c3, ADR-0011).
 armature-ms is its own OIDC issuer, and four demo users are created at startup, all with the
 password `armature-demo`:
 
 | User | Organization | Role (INC-01c2) | Sees |
 | --- | --- | --- | --- |
 | `alice@example.com` | Default | Org Admin | Every Default board, and may change them |
-| `bob@example.com` | Default | none | Only the boards he created |
+| `bob@example.com` | Default | none | Only the boards he created and the boards shared with him |
 | `dave@example.com` | Default | Support Agent | Every Default board, and may change none (`403`) |
 | `carol@globex.example` | Globex | Org Admin | Only Globex boards |
 
 Nobody sees another organization's boards (ADR-0022), and a board you may not read answers `404`
 (ADR-0024). The full table is `docs/security/permissions.md`.
+
+A board's owner (or an Org Admin) shares it by giving someone a Viewer, Editor, or Owner role on it:
+`POST /roleAssignment`, and `DELETE` to take it back (INC-01c3, ADR-0026). Find people with
+`GET /user?email=...`. `http/sharing.http` walks through it: Alice shares a board with Bob, Bob
+reads it and may not change it, and Alice unshares it.
 
 - **Browser:** open `http://localhost:8080/board`; you are sent to sign in and brought back.
 - **Terminal or `.http` file:** use the device flow on the `armature-cli` client (ADR-0023). The

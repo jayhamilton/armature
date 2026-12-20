@@ -81,4 +81,53 @@ public abstract class RoleAssignmentStoreContract {
         assertThatThrownBy(() -> assignments.assign(new RoleAssignment("nobody", Role.VIEWER, "a-board")))
                 .isInstanceOf(IllegalArgumentException.class);
     }
+
+    @Test
+    void anAssignmentGetsAnIdAndIsFoundByIt() {
+        String board = UUID.randomUUID().toString();
+        RoleAssignmentRecord stored = assignments.assign(new RoleAssignment(erin, Role.VIEWER, board));
+
+        assertThat(stored.id()).isNotBlank();
+        assertThat(stored.assignment()).isEqualTo(new RoleAssignment(erin, Role.VIEWER, board));
+        assertThat(stored.created()).isNotNull();
+        assertThat(assignments.byId(stored.id())).contains(stored);
+        assertThat(assignments.byId("no-such-assignment")).isEmpty();
+    }
+
+    @Test
+    void assigningTwiceReturnsTheAssignmentKept() {
+        String board = UUID.randomUUID().toString();
+        RoleAssignmentRecord first = assignments.assign(new RoleAssignment(erin, Role.VIEWER, board));
+        assertThat(assignments.assign(new RoleAssignment(erin, Role.VIEWER, board))).isEqualTo(first);
+    }
+
+    @Test
+    void assignmentsAreListedByScope() {
+        String board = UUID.randomUUID().toString();
+        String frank = UUID.randomUUID().toString();
+        users.save(new UserAccount(frank, "default", "frank-" + frank + "@example.com", "Frank", "{noop}x", true));
+        RoleAssignmentRecord erinViews = assignments.assign(new RoleAssignment(erin, Role.VIEWER, board));
+        RoleAssignmentRecord frankEdits = assignments.assign(new RoleAssignment(frank, Role.EDITOR, board));
+        assignments.assign(new RoleAssignment(erin, Role.VIEWER, "another-board"));
+
+        assertThat(assignments.onScope(Scope.BOARD, board)).containsExactly(erinViews, frankEdits);
+        assertThat(assignments.onBoardsHeldInOrganization("default")).contains(erinViews, frankEdits)
+                .allMatch(stored -> stored.assignment().scope() == Scope.BOARD);
+        assertThat(assignments.onBoardsHeldInOrganization("no-such-organization")).isEmpty();
+    }
+
+    @Test
+    void revokingAllOnAScopeLeavesOtherScopesAlone() {
+        String board = UUID.randomUUID().toString();
+        assignments.assign(new RoleAssignment(erin, Role.VIEWER, board));
+        assignments.assign(new RoleAssignment(erin, Role.EDITOR, "another-" + board));
+        assignments.assign(new RoleAssignment(erin, Role.SUPPORT_AGENT, "default"));
+
+        assignments.revokeAllOn(Scope.BOARD, board);
+
+        assertThat(assignments.onScope(Scope.BOARD, board)).isEmpty();
+        assertThat(assignments.assignmentsOf(erin)).containsExactlyInAnyOrder(
+                new RoleAssignment(erin, Role.EDITOR, "another-" + board),
+                new RoleAssignment(erin, Role.SUPPORT_AGENT, "default"));
+    }
 }
