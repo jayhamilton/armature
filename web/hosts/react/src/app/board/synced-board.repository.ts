@@ -1,5 +1,6 @@
 import {
   BoardSync,
+  type BoardApi,
   gadgetProperties,
   IndexedDbBoardStore,
   MemoryBoardStore,
@@ -24,8 +25,9 @@ const PREFERENCES_KEY = 'boardPreferences';
 
 /**
  * Boards on the local first engine in `@armature/core` (INC-01d2): every change goes through
- * `BoardSync`, whose copies and outbox live in IndexedDB. There is no backend yet, so the engine is
- * standalone; INC-01d3 gives it one, and the outbox then carries everything made here to the server.
+ * `BoardSync`, whose copies and outbox live in IndexedDB. The engine starts standalone; once the person
+ * is signed in, {@link connect} gives it the backend (INC-01d3), and the outbox carries everything
+ * made here to the server. The sync controller flushes and pulls; screens never wait on either.
  *
  * The host's board model stays as it was (numeric ids, tabs, whole gadget objects); `toHostBoard`
  * and `replaceRows` in core map it onto board copies (SPEC-INC-01d, decisions 8 to 10).
@@ -35,12 +37,58 @@ const PREFERENCES_KEY = 'boardPreferences';
  */
 class SyncedBoardRepository implements IBoardRepository {
   private sync!: BoardSync;
+  private store!: BoardStore;
   private preferences: BoardPreferences = readPreferences();
+  private readonly ready: Promise<void>;
   private queue: Promise<unknown>;
   private lastAddAt = 0;
+  private changed: () => void = () => undefined;
 
   constructor(openStore: () => Promise<BoardStore>) {
-    this.queue = this.start(openStore);
+    this.ready = this.start(openStore);
+    this.queue = this.ready;
+  }
+
+  /** Gives the engine the backend: from now on the outbox is sent (INC-01d3). */
+  connect(api: BoardApi): Promise<void> {
+    return this.ready.then(() => {
+      this.sync = new BoardSync(this.store, api);
+    });
+  }
+
+  /** Tells the sync controller after every change, so it can send it. */
+  onChange(listener: () => void): void {
+    this.changed = listener;
+  }
+
+  /** Sends the outbox. Not queued behind the screens' writes: the engine keeps edits made meanwhile. */
+  async flush() {
+    await this.ready;
+    return this.sync.flush();
+  }
+
+  /** Brings in what changed elsewhere; true when any board on screen may differ. */
+  async pull(): Promise<boolean> {
+    await this.ready;
+    const before = await this.signature();
+    await this.sync.pull();
+    return (await this.signature()) !== before;
+  }
+
+  /** Conflict remedy: this browser's changes to the board are dropped, the server's copy taken. */
+  reload(boardId: string): Promise<void> {
+    return this.write(() => this.sync.reload(boardId));
+  }
+
+  /** Conflict remedy: this browser's changes are applied again to the server's copy, then sent. */
+  reapply(boardId: string): Promise<Error[]> {
+    return this.write(() => this.sync.reapply(boardId));
+  }
+
+  /** The title to show for a board the engine names by its id. */
+  async titleOf(boardId: string): Promise<string | undefined> {
+    await this.ready;
+    return (await this.store.copy(boardId))?.board.title;
   }
 
   getBoards(): Observable<IBoard[]> {
@@ -62,7 +110,7 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   createBoard(board: IBoard, pairWithExistingBoardId?: number): Observable<IBoard> {
-    return this.run(async () => {
+    return this.change(async () => {
       const boardId = await this.sync.createBoard(
         {
           title: board.title,
@@ -91,7 +139,7 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   updateBoardMeta(boardId: number, meta: { title: string; description: string; icon: string }): Observable<void> {
-    return this.run(async () => {
+    return this.change(async () => {
       const copy = await this.copyOf(boardId);
       if (!copy) return;
       await this.sync.describeBoard(copy.board.id, {
@@ -111,7 +159,7 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   deleteBoard(boardId: number): Observable<{ affectedBoardIds: number[] }> {
-    return this.run(async () => {
+    return this.change(async () => {
       const copy = await this.copyOf(boardId);
       if (copy) await this.sync.deleteBoard(copy.board.id);
 
@@ -139,7 +187,7 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   replaceBoardRows(boardId: number, rows: IRow[], structure?: string): Observable<void> {
-    return this.run(async () => {
+    return this.change(async () => {
       const copy = await this.copyOf(boardId);
       if (!copy) return;
       await replaceRows(this.sync, copy, rows, structure ?? copy.board.rows[0]?.structure);
@@ -147,7 +195,7 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   updateBoardContentWidth(boardId: number, contentWidth: string): Observable<void> {
-    return this.run(async () => {
+    return this.change(async () => {
       const copy = await this.copyOf(boardId);
       if (copy) await this.sync.describeBoard(copy.board.id, { contentWidth });
     });
@@ -160,7 +208,7 @@ class SyncedBoardRepository implements IBoardRepository {
       return from(Promise.resolve(gadgetTemplate));
     }
     this.lastAddAt = Date.now();
-    return this.run(async () => {
+    return this.change(async () => {
       const copy = await this.copyOf(boardId);
       const row = copy?.board.rows[rowIndex];
       if (!copy || !row || columnIndex >= row.columns.length) {
@@ -178,14 +226,14 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   removeGadget(instanceId: number): Observable<void> {
-    return this.run(async () => {
+    return this.change(async () => {
       const found = await this.gadgetOf(instanceId);
       if (found) await this.sync.removeGadget(found.copy.board.id, found.gadgetId);
     });
   }
 
   updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<void> {
-    return this.run(async () => {
+    return this.change(async () => {
       const found = await this.gadgetOf(instanceId);
       if (!found) return;
       const gadget = structuredClone(found.gadget);
@@ -206,6 +254,7 @@ class SyncedBoardRepository implements IBoardRepository {
       // A browser that refuses IndexedDB (some private windows) still gets a working board, for this visit.
       store = new MemoryBoardStore();
     }
+    this.store = store;
     this.sync = new BoardSync(store, undefined);
     const legacy = localStorage.getItem(LEGACY_KEY);
     if (legacy) {
@@ -217,9 +266,28 @@ class SyncedBoardRepository implements IBoardRepository {
   }
 
   private run<T>(work: () => Promise<T>): Observable<T> {
+    return from(this.enqueue(work));
+  }
+
+  /** A write the screens made: queued like the rest, then announced so it can be sent. */
+  private change<T>(work: () => Promise<T>): Observable<T> {
+    return from(this.write(work));
+  }
+
+  private write<T>(work: () => Promise<T>): Promise<T> {
+    const result = this.enqueue(work);
+    result.then(() => this.changed(), () => undefined);
+    return result;
+  }
+
+  private enqueue<T>(work: () => Promise<T>): Promise<T> {
     const result = this.queue.then(work);
     this.queue = result.catch(() => undefined);
-    return from(result);
+    return result;
+  }
+
+  private async signature(): Promise<string> {
+    return (await this.sync.boards()).map((copy) => `${copy.board.id}@${copy.board.version}`).join();
   }
 
   private async hostBoards(): Promise<IBoard[]> {
@@ -271,4 +339,4 @@ function applyProperties(propertiesJSON: string, gadget: IGadget): void {
   });
 }
 
-export const boardRepository: IBoardRepository = new SyncedBoardRepository(() => IndexedDbBoardStore.open());
+export const boardRepository = new SyncedBoardRepository(() => IndexedDbBoardStore.open());

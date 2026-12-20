@@ -1,0 +1,49 @@
+@startuml host-sign-in-and-sync
+' A web host signing in and syncing (INC-01d3, SPEC-INC-01d decisions 12 to 16). The host reaches the
+' backend through its own address (Vite's proxy), so the session and CSRF cookies are first party.
+' Participant names match web/hosts/react and @armature/core; paths match the backend.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title A web host signs in through the backend for frontend, then syncs in the background
+
+actor "Person" as P
+participant "React host\n(Login, SyncStatus)" as Host
+participant "SyncController\n(core: connectTo, BoardSync,\nsync machine)" as Sync
+participant "Vite proxy\n(host's address)" as Proxy
+participant "armature-ms\n(Armature chain, issuer)" as Ms
+
+P -> Host : open the host
+Host -> Sync : connect()
+Sync -> Proxy : GET /board?limit=1
+Proxy -> Ms : GET /board?limit=1
+Ms --> Sync : 401 authentication-required
+note right of Sync : 401 problem: signed out.\nAnything else that is not boards\n(502 from the proxy): standalone
+Host --> P : Sign in
+P -> Host : Sign in
+Host -> Proxy : navigate to /oauth2/authorization/armature
+Proxy -> Ms : (Host header kept: localhost:4173)
+Ms --> P : 302 issuer's /oauth2/authorize?\nredirect_uri=http://localhost:4173/login/oauth2/code/armature
+P -> Ms : sign in on the issuer's own page (see sign-in-bff)
+Ms --> P : 302 http://localhost:4173/login/oauth2/code/armature?code=...
+P -> Proxy : GET /login/oauth2/code/armature?code=...
+Proxy -> Ms : exchange the code (redirect_uri is one of\narmature.identity.web-redirect-uris)
+Ms --> P : 302 /, session cookie (HttpOnly)
+P -> Host : / then /home
+Host -> Sync : connect()
+Sync -> Ms : GET /board?limit=1 (session cookie), via the proxy
+Ms --> Sync : 200, XSRF-TOKEN cookie (read on every\nrequest with a session)
+Sync -> Sync : BoardApi with the session's credentials;\nsync machine starts: flush the outbox, then pull
+P -> Host : add a gadget
+Host -> Sync : the change applies to the local copy at once
+Sync -> Ms : POST /gadgetInstance, If-Match, X-XSRF-TOKEN, via the proxy
+Ms --> Sync : 201, ETag: the board's new version
+Host --> P : Synced
+
+note over Host, Ms
+A 412 board-version-conflict stops that board: the indicator reads Sync conflict and the
+ErrorPresenter offers Reapply my changes, Load the current version, and Read about this
+(board-sync). A 401 while syncing keeps the changes queued and the indicator reads Sign in to sync.
+end note
+@enduml

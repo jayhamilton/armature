@@ -135,4 +135,44 @@ describe("BoardSync", () => {
     await standalone.pull();
     assert.equal((await standalone.boards()).length, 1);
   });
+
+  it("keeps an edit made while a change is on its way, and sends it next on the new version", async () => {
+    const boardId = await laptop.createBoard({ title: "Slow" });
+    await laptop.flush();
+    await laptop.describeBoard(boardId, { title: "Slow, renamed" });
+    let answer!: () => void;
+    server.hold = new Promise((resolve) => (answer = resolve));
+    const flushing = laptop.flush();
+    await laptop.describeBoard(boardId, { description: "Typed while it was out" });
+    answer();
+    assert.deepEqual(await flushing, { status: "synced" });
+
+    const local = (await laptop.board(boardId))!;
+    assert.equal(local.board.description, "Typed while it was out");
+    assert.equal(local.version, 2);
+    assert.deepEqual(await laptop.flush(), { status: "synced" });
+    assert.equal(server.boards.get(boardId)!.board.description, "Typed while it was out");
+  });
+
+  it("keeps an edit made while a pull waits", async () => {
+    const boardId = await laptop.createBoard({ title: "Pulled" });
+    await laptop.flush();
+    let answer!: () => void;
+    server.hold = new Promise((resolve) => (answer = resolve));
+    const pulling = laptop.pull();
+    await laptop.describeBoard(boardId, { title: "Changed during the pull" });
+    answer();
+    await pulling;
+    assert.equal((await laptop.board(boardId))!.board.title, "Changed during the pull");
+  });
+
+  it("keeps changes queued, with no trouble, while the person is signed out", async () => {
+    const boardId = await laptop.createBoard({ title: "Later" });
+    server.signedOut = true;
+    assert.deepEqual(await laptop.flush(), { status: "signed-out" });
+    assert.equal((await laptop.board(boardId))!.trouble, undefined);
+    server.signedOut = false;
+    assert.deepEqual(await laptop.flush(), { status: "synced" });
+    assert.equal(server.boards.get(boardId)!.board.title, "Later");
+  });
 });

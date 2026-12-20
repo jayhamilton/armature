@@ -5,7 +5,7 @@ import { createActor, waitFor } from "xstate";
 
 import { PROBLEM_TYPE_BASE } from "../problem/problem.js";
 import type { FlushResult } from "./board-sync.js";
-import { createSyncMachine } from "./sync-machine.js";
+import { createSyncMachine, startSyncMachine, type SyncHandle, type SyncState } from "./sync-machine.js";
 
 /** A sync engine whose flushes end as scripted. */
 function scripted(...results: FlushResult[]) {
@@ -64,4 +64,41 @@ describe("sync machine", () => {
     const broken = createActor(createSyncMachine({ flush: async () => Promise.reject(new Error("bug")) })).start();
     await waitFor(broken, (state) => state.matches("error"));
   });
+
+  it("waits signed out until the person signs in again, wherever it was", async () => {
+    const sync = scripted({ status: "signed-out" }, { status: "synced" }, conflict);
+    const actor = createActor(createSyncMachine(sync)).start();
+    await waitFor(actor, (state) => state.matches("signedOut"));
+    actor.send({ type: "CHANGED" });
+    assert.ok(actor.getSnapshot().matches("signedOut"));
+    actor.send({ type: "SIGNED_IN" });
+    await waitFor(actor, (state) => state.matches("idle"));
+    actor.send({ type: "SIGNED_OUT" });
+    assert.ok(actor.getSnapshot().matches("signedOut"));
+  });
+
+  it("is started for a host, which sees each state and its problem without XState", async () => {
+    const handle = startSyncMachine(scripted(conflict, { status: "synced" }));
+    const seen: string[] = [];
+    const stop = handle.subscribe((status) => seen.push(status.state));
+    await until(handle, "conflict");
+    assert.equal(handle.status().boardId, "b1");
+    handle.send({ type: "RESOLVED" });
+    await until(handle, "idle");
+    stop();
+    handle.stop();
+    assert.deepEqual(seen.filter((state, index) => seen.indexOf(state) === index), ["syncing", "conflict", "idle"]);
+  });
 });
+
+/** Resolves when the handle reaches the state, as a host's listener would see it. */
+function until(handle: SyncHandle, state: SyncState): Promise<void> {
+  return new Promise((resolve) => {
+    const stop = handle.subscribe((status) => {
+      if (status.state === state) {
+        queueMicrotask(() => stop());
+        resolve();
+      }
+    });
+  });
+}

@@ -51,6 +51,7 @@ export function Board() {
 
   useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => displayLastSelectedBoard());
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => displayLastSelectedBoard());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => displayLastSelectedBoard());
   useEventEffect(eventService.listenForBoardSelectedEvent(), (event: IEvent) =>
     displayNavSelectedBoard(event.data)
   );

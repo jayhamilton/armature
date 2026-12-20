@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import type { BackendConnection } from '@armature/core';
 import Button from '@mui/material/Button';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -7,12 +8,27 @@ import Typography from '@mui/material/Typography';
 import { useNavigate } from 'react-router-dom';
 import { environment } from 'src/environments/environment';
 import { authenticationService } from '../_authentication/authentication.service';
+import { syncController } from '../board/sync-controller';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import './Login.css';
 
-/** Ported from armature-ui's LoginComponent. */
+/**
+ * Ported from armature-ui's LoginComponent. Since INC-01d3 it first looks for the backend: signed in
+ * already goes straight to the boards, a backend that asks for sign in offers Armature's own sign in,
+ * and with no backend (standalone) the demo login works as before.
+ */
 export function Login() {
   const navigate = useNavigate();
+  const [connection, setConnection] = useState<BackendConnection>();
+  const signInFailed = new URLSearchParams(window.location.search).has('error');
+
+  useEffect(() => {
+    void syncController.connect().then((found) => {
+      if (found === 'signed-in') navigate('/home', { replace: true });
+      else setConnection(found);
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [username, setUsername] = useState('admin');
   const [password, setPassword] = useState('admin');
   const [showMessage, setShowMessage] = useState(false);
@@ -73,6 +89,21 @@ export function Login() {
         <p className="login-subtitle">Sign in to continue</p>
 
         <CardContent>
+          {connection === undefined && <p className="login-subtitle">Looking for the server…</p>}
+          {connection === 'signed-out' && (
+            <div className="login-actions">
+              {signInFailed && (
+                <div className="login-error">
+                  <MatIcon>error_outline</MatIcon>
+                  <span>Signing in did not finish. Please try again.</span>
+                </div>
+              )}
+              <Button color="primary" variant="contained" onClick={() => syncController.signIn()}>
+                Sign in
+              </Button>
+            </div>
+          )}
+          {(connection === 'standalone' || connection === 'offline') && (
           <form onSubmit={authenticate}>
             <TextField
               fullWidth
@@ -108,6 +139,7 @@ export function Login() {
               </Button>
             </div>
           </form>
+          )}
         </CardContent>
       </Card>
     </div>

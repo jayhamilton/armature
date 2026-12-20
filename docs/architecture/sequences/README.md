@@ -12,5 +12,6 @@ PlantUML `.puml` with a rendered `.svg` next to it; participant names match clas
 | [Sign in from a browser](sign-in-bff.svg) ([source](sign-in-bff.puml)) | The backend for frontend sign in: authorization code with PKCE against Armature's own issuer, ending in an HttpOnly session cookie the board API accepts; the device flow for scripts in a note | INC-01c |
 | [Share a board](share-a-board.svg) ([source](share-a-board.puml)) | Alice finds Bob with `/user`, shares her board with him as a Viewer through `/roleAssignment`, Bob reads it and is refused a change, and unsharing hides it again | INC-01c3 |
 | [Board sync](board-sync.svg) ([source](board-sync.puml)) | A board made offline is sent when the network returns and pulled by another device; a stale change comes back as `board-version-conflict` and is reapplied on the current version | INC-01d1 |
+| [A web host signs in and syncs](host-sign-in-and-sync.svg) ([source](host-sign-in-and-sync.puml)) | The React host finds the backend through its dev server's proxy, signs in through the backend for frontend, gets the CSRF cookie, and sends a change in the background while the indicator shows its state | INC-01d3 |
 
-The hosts start using *board sync* in INC-01d2 (React) and INC-01d3 (Angular).
+The React host uses *board sync* from INC-01d3; the Angular host joins in INC-01d4.

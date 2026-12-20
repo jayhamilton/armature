@@ -79,6 +79,7 @@ export function TabBoards({ onBoardAdd }: { onBoardAdd: () => void }) {
     loadData();
   });
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => loadData());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => loadData());
 
   function create() {
     if (editMode) {

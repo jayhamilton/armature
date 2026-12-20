@@ -43,7 +43,17 @@ class EventServiceImpl {
   private openAgentPanelSubject = new Subject<IEvent>();
   private closeAgentPanelSubject = new Subject<IEvent>();
 
+  private boardsChangedElsewhereSubject = new Subject<IEvent>();
+
   private emptyEvent: IEvent = { data: {} };
+
+  /** Boards changed somewhere else (another browser, a conflict resolved): redraw from the repository. */
+  emitBoardsChangedElsewhereEvent() {
+    this.boardsChangedElsewhereSubject.next(this.emptyEvent);
+  }
+  listenForBoardsChangedElsewhereEvent(): Observable<IEvent> {
+    return this.boardsChangedElsewhereSubject.asObservable();
+  }
 
   emitLibraryMenuOpenEvent() {
     this.libraryMenuSubject.next(this.emptyEvent);

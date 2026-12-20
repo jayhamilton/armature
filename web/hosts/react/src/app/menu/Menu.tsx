@@ -15,6 +15,8 @@ import { Configuration } from '../configuration/Configuration';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from '../shared/icons/TuneTwoRailIcon';
 import { BoardType, type IBoard } from '../board/board.model';
+import { SyncStatus } from '../board/SyncStatus';
+import { syncController } from '../board/sync-controller';
 import './Menu.css';
 
 /** Ported from armature-ui's MenuComponent (the top toolbar). */
@@ -40,6 +42,7 @@ export function Menu() {
 
   useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => refreshBoardExists());
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => refreshBoardExists());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => refreshBoardExists());
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
 
   function toggleLibraryPanel() {
@@ -68,8 +71,9 @@ export function Menu() {
     boardService.toggleLocked();
   }
 
-  function logout() {
+  async function logout() {
     sessionStorage.removeItem(environment.sessionToken);
+    await syncController.signOut();
     navigate('/login');
   }
 
@@ -128,6 +132,8 @@ export function Menu() {
               </IconButton>
             </span>
           </Tooltip>
+
+          <SyncStatus />
 
           <Tooltip title={agentPanelOpen ? 'Close assistant' : 'Open assistant'}>
             <IconButton

@@ -142,11 +142,16 @@ export function Layout() {
       boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, false));
     });
 
+    const sub5 = eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => {
+      boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, false));
+    });
+
     return () => {
       sub1.unsubscribe();
       sub2.unsubscribe();
       sub3.unsubscribe();
       sub4.unsubscribe();
+      sub5.unsubscribe();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

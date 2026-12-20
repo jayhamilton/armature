@@ -14,7 +14,15 @@ level: any host can stand in for any other.
 - **Boards live in IndexedDB** (INC-01d2): each test's browser context starts with an empty
   database, and `local-boards.spec.ts` checks that boards survive a reload and that boards an earlier
   version kept in `localStorage` are moved in.
-- **No backend needed.** `support/backend-stub.ts` answers calls to `http://localhost:8080` in
+- **Syncing with the board resources** (INC-01d3): `support/board-server-stub.ts` answers a browser
+  context's `/board` and `/gadgetInstance` requests from core's in memory `FakeBoardServer` (built
+  into `web/packages/core/dist`), so a scenario can run two browsers against one server. These
+  scenarios are tagged `@sync`; the Angular host joins them in INC-01d4, so run it with
+  `--grep-invert @sync` until then.
+- **One end to end scenario needs the real backend:** `tests/sign-in.e2e.spec.ts` signs in through
+  Armature's issuer and is skipped unless `ARMATURE_E2E_BACKEND` is set. The "Sign in end to end"
+  workflow starts the backend and the React host and runs it.
+- **No backend needed** otherwise. `support/backend-stub.ts` answers calls to `http://localhost:8080` in
   memory, per test, and `support/agent-stub.ts` answers `/api/agent/chat` with an AG-UI event
   sequence from `fixtures/agui/`, so no model is needed either. Static assets (`library.json`,
   illustrations) come from the host itself.
@@ -28,7 +36,7 @@ Start a host, then point the suite at it with `ARMATURE_HOST_URL` (default
 # React (the reference host; this is what CI runs)
 cd web/hosts/react && npm ci && npm run build && npx vite preview --port 4173
 
-# Angular
+# Angular (until INC-01d4, add --grep-invert @sync to the suite's run)
 cd web/hosts/angular && npm ci && npx ng serve --port 4300
 
 # The suite
@@ -46,6 +54,7 @@ ARMATURE_HOST_URL=http://localhost:4300 npm test
 | `tests/*.spec.ts` | Scenarios, grouped by the increment that introduced them |
 | `support/host.ts` | Shared steps (log in, create a board, add and configure a gadget) |
 | `support/backend-stub.ts` | The in memory backend stand in |
+| `support/board-server-stub.ts` | The board resources from core's `FakeBoardServer`, a second browser, the sync status indicator |
 | `support/agent-stub.ts` | Streams a fixture as the assistant's reply, and records what the host sent |
 | `fixtures/agui/*.json` | AG-UI event sequences in the shape armature-ms sends (run, text, ui parts, finish or error) |
 
@@ -71,3 +80,8 @@ ARMATURE_HOST_URL=http://localhost:4300 npm test
 | Move and remove act on the gadget whose title matches; an unmatched title changes nothing | INC-00e |
 | A row is added; a layout change for a row that does not exist changes nothing | INC-00e |
 | A run error shows the error reply and the assistant can be asked again | INC-00e |
+| A board created in one browser appears in another | INC-01d3 |
+| Edits made offline wait, then sync when the connection is back | INC-01d3 |
+| A board changed elsewhere is a conflict resolved by reapplying | INC-01d3 |
+| A backend that asks for sign in is offered on the login page | INC-01d3 |
+| A person signs in through the real backend and their board reaches another browser (end to end) | INC-01d3 |
