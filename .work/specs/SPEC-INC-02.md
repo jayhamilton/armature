@@ -83,6 +83,39 @@ resource's global links (`GET /`, with administration); links on rows (their cha
 
 02a: about 1,300 changed lines (production 450, tests 450, docs and help 400).
 
+## Scope of INC-02b
+
+Branch `inc/02b-board-events` from `2d5292a` (INC-02a merged, PR #23).
+
+1. **One event per transition.** `BoardService.transition` publishes exactly one of `BoardPublished`,
+   `BoardDiscarded`, `BoardLocked`, `BoardUnlocked`, `BoardArchived` after the board is saved, in the
+   same transaction. A refused transition publishes nothing. `BoardEvent` names each event's record, so
+   a new transition cannot forget its event.
+2. **Kafka shaped.** Every event is a record marked with jMolecules `@DomainEvent`, carrying `id` (a
+   UUID listeners dedupe on), `time`, `subject` (the board id, the future partition key),
+   `organization`, `actor` (the user id), `from` and `to` (state names), and `boardVersion`. Its stable
+   `type` is `dev.armature.board.<past tense>`, at schema version 1.
+3. **Durable.** On the `postgres` profile, Spring Modulith's JDBC event publication registry records a
+   publication for each transactional listener in the same transaction as the change, and marks it
+   complete when the listener succeeds. Flyway creates the registry's table.
+4. **Contracts and catalog.** One JSON Schema per event in `contracts/events/`, a catalog page per
+   event in `docs/api/events/` with the CloudEvents mapping, and a contract test that each event's JSON
+   has exactly its schema's properties.
+
+## Out of scope of 02b
+
+Production listeners (the first are INC-05's stale pinned answers and INC-09's `/hub`); the AsyncAPI
+document and its CI check (with INC-09, the first channel outside the process); removing completed
+publications; events for anything but transitions (`GadgetInstanceAdded` and others arrive with their
+consumers).
+
+## Tests that gate completion (02b)
+
+- A test listens and sees exactly one event of the right type, subject, states, and version per
+  transition, and none for a refused one (in memory profile).
+- On PostgreSQL, a transition leaves one completed publication for a test listener.
+- Each event's JSON matches its schema's properties and required fields.
+
 ## Decisions taken
 
 1. **Split in three** (backend transitions and links, events, UI), each with its own demo.
@@ -100,3 +133,14 @@ resource's global links (`GET /`, with administration); links on rows (their cha
    today. Revisit if publishing gains a meaning beyond "ready".
 6. **The responses stay `application/json`**, with `_links` in the body as plain HAL has it. Offering
    `application/hal+json` by content negotiation waits until a client asks for it.
+7. **Events say who and what changed, not the whole board.** A listener that needs the board reads it;
+   carrying the board would make every schema change an event version.
+8. **Both profiles run transitions in a transaction.** The in memory profile gets a transaction manager
+   that only drives transaction synchronization, so a listener that runs after commit behaves the same
+   with or without a database. The JDBC registry is turned off there, as is the datasource.
+9. **Flyway owns the registry's table** (`V5`, Modulith's version 2 schema); Modulith never creates
+   tables. Completed publications are kept for now, which is Modulith's default.
+10. **The registry records a publication per listener,** so until a module listens, nothing is recorded.
+    02b proves the recording with a test listener rather than adding a listener nobody needs.
+11. **No JSON Schema validator is added.** The contract test compares each event's JSON with its
+    schema's `properties` and `required` lists; a validator comes with the AsyncAPI check (INC-09).
