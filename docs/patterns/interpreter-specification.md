@@ -50,6 +50,22 @@ records, without HTTP.
 [`BoardApiTest`](../../backend/src/test/java/com/addf/backend/armature/board/BoardApiTest.java)
 runs the same rules through the board API.
 
+## A second example: `AccessPolicy` (INC-01c2)
+
+The same pattern decides who may do what. [`AccessRule`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessRule.java)
+is a sealed specification over an access request (actor, permission, resource); its leaf rules
+check one thing each (`TenantRule`, `OwnerRule`, `RoleAtScopeRule`) and `AllOf` and `AnyOf`
+combine them. [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java)
+is the client, and its `RULES` constant reads as the policy itself: inside the actor's
+organization, the owner, a role on the board, or a role in the organization grants; a platform
+role grants anywhere.
+
+It is its own small interface, not a reuse of `tmf.Specification`: that one evaluates a
+resource's JSON for filters, and the identity module may not depend on `tmf`. The shape is the
+same, and so is the payoff: INC-02 adds "nothing but read while `ARCHIVED`" as one more record.
+[`AuthorizationMatrixTest`](../../backend/src/test/java/com/addf/backend/armature/identity/AuthorizationMatrixTest.java)
+runs every role against every permission and writes `docs/security/permissions.md`.
+
 ## Exercise
 
 Add a `like` operator (`title.like=net*`) that matches a simple wildcard. Add a `LIKE` constant to

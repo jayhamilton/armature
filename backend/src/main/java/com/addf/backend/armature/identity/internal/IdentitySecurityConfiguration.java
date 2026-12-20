@@ -12,10 +12,15 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.PermissionEvaluator;
+import org.springframework.security.access.expression.method.DefaultMethodSecurityExpressionHandler;
+import org.springframework.security.access.expression.method.MethodSecurityExpressionHandler;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -62,6 +67,7 @@ import com.nimbusds.jose.proc.SecurityContext;
  * its issuer and switch this class off. No controller or domain class changes.
  */
 @Configuration(proxyBeanMethods = false)
+@EnableMethodSecurity
 class IdentitySecurityConfiguration {
 
     /** Every access token Armature issues names this audience; the resource server requires it. */
@@ -103,7 +109,8 @@ class IdentitySecurityConfiguration {
 
     @Bean
     @Order(2)
-    SecurityFilterChain armatureChain(HttpSecurity http, ProblemAuthenticationEntryPoint problems) throws Exception {
+    SecurityFilterChain armatureChain(HttpSecurity http, ProblemAuthenticationEntryPoint problems,
+            ProblemAccessDeniedHandler refusals) throws Exception {
         LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> byClient = new LinkedHashMap<>();
         byClient.put(htmlRequests(), new LoginUrlAuthenticationEntryPoint(BFF_SIGN_IN));
         DelegatingAuthenticationEntryPoint signIn = new DelegatingAuthenticationEntryPoint(byClient);
@@ -113,7 +120,7 @@ class IdentitySecurityConfiguration {
                         .anyRequest().permitAll())
                 .oauth2Login(Customizer.withDefaults())
                 .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()).authenticationEntryPoint(problems))
-                .exceptionHandling(errors -> errors.authenticationEntryPoint(signIn))
+                .exceptionHandling(errors -> errors.authenticationEntryPoint(signIn).accessDeniedHandler(refusals))
                 // A session cookie needs CSRF protection; a bearer token does not, and open paths have nothing to protect.
                 .csrf(csrf -> csrf.spa().requireCsrfProtectionMatcher(IdentitySecurityConfiguration::changesWithSession))
                 .logout(Customizer.withDefaults())
@@ -149,6 +156,18 @@ class IdentitySecurityConfiguration {
         return (request, response, rejected) -> resolvers.resolveException(request, response, null,
                 new ProblemException(ProblemType.INVALID_REQUEST, "The request's address contains characters "
                         + "Armature does not accept, such as an encoded slash or a path traversal."));
+    }
+
+    /**
+     * {@code hasPermission(...)} in {@code @PreAuthorize} asks {@link AccessPolicyPermissionEvaluator}.
+     * Static, and the evaluator lazy, so method security's infrastructure starts before the stores it
+     * ends up calling.
+     */
+    @Bean
+    static MethodSecurityExpressionHandler methodSecurityExpressionHandler(@Lazy PermissionEvaluator evaluator) {
+        DefaultMethodSecurityExpressionHandler handler = new DefaultMethodSecurityExpressionHandler();
+        handler.setPermissionEvaluator(evaluator);
+        return handler;
     }
 
     @Bean

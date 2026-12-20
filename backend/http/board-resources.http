@@ -10,7 +10,8 @@
 # device authorization flow, as any terminal or agent would: send the first, open the
 # verification_uri_complete it returns in a browser, sign in as alice@example.com (demo password
 # armature-demo), confirm, then send the second. Every later request carries the token.
-# (`# @approve-device` is for HttpFileTest, which does the browser part itself.)
+# (`# @approve-device` is for HttpFileTest, which does the browser part itself.) Near the end Bob,
+# Dave, and Carol sign in the same way, to show what roles and organizations allow (INC-01c2).
 
 @baseUrl = http://localhost:8080
 @token = {{token.response.body.$.access_token}}
@@ -274,6 +275,78 @@ grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&d
 # @expect 404
 GET {{baseUrl}}/board/{{board.response.body.$.id}}
 Authorization: Bearer {{carolToken.response.body.$.access_token}}
+
+### Roles (INC-01c2): sign in as bob@example.com, a member of Default with no role (step 1)
+# @name bobDevice
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Roles (step 2): confirm in the browser as Bob, then get his token
+# @approve-device bobDevice bob@example.com
+# @name bobToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{bobDevice.response.body.$.device_code}}
+
+### Problem: Bob is in Alice's organization, but her board is not his to see (404)
+# @expect 404
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{bobToken.response.body.$.access_token}}
+
+### Bob owns the board he creates
+# @name bobsBoard
+# @expect 201
+POST {{baseUrl}}/board
+Authorization: Bearer {{bobToken.response.body.$.access_token}}
+Content-Type: application/json
+
+{ "title": "Bob's board", "description": "http-file", "rows": [{ "structure": "one_col" }] }
+
+### Alice, Org Admin of Default, reads Bob's board too
+# @expect 200
+GET {{baseUrl}}/board/{{bobsBoard.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Roles: sign in as dave@example.com, Support Agent in Default (step 1)
+# @name daveDevice
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Roles (step 2): confirm in the browser as Dave, then get his token
+# @approve-device daveDevice dave@example.com
+# @name daveToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{daveDevice.response.body.$.device_code}}
+
+### A Support Agent reads every board in the organization
+# @expect 200
+GET {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{daveToken.response.body.$.access_token}}
+
+### Problem: but may change none of them: not-permitted (403), naming board:edit
+# @expect 403
+PATCH {{baseUrl}}/board/{{board.response.body.$.id}}
+Authorization: Bearer {{daveToken.response.body.$.access_token}}
+Content-Type: application/merge-patch+json
+If-Match: *
+
+{ "title": "Support was here" }
+
+### Bob deletes his own board
+# @expect 204
+DELETE {{baseUrl}}/board/{{bobsBoard.response.body.$.id}}
+Authorization: Bearer {{bobToken.response.body.$.access_token}}
 
 ### Remove the gadget instance
 # @expect 204

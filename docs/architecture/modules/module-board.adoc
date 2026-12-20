@@ -25,6 +25,7 @@ _Others_
 |Bean references
 |* `c.a.b.a.t.QueryEngine` (in TMF 630)
 * `c.a.b.a.t.PatchStrategies` (in TMF 630)
+* `c.a.b.a.i.AccessPolicy` (in Identity)
 |Aggregate roots
 |* `c.a.b.a.b.Board`
 |Value types

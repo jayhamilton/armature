@@ -26,19 +26,27 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 <!-- java-catalog:start -->
 | Pattern | Role | Type | Principle |
 | --- | --- | --- | --- |
+| Adapter | Adapter | [`BoardScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/BoardScopedResources.java) |  |
+| Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
 | Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
+| Adapter | Adapter | [`InMemoryRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
 | Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
+| Adapter | Adapter | [`JdbcRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
 | Adapter | Adapter | [`LocalActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/LocalActorResolver.java) |  |
 | Adapter | Target | [`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java) | Dependency inversion: Callers never see the provider's principal types. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
+| Adapter | Target | [`RoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/RoleAssignmentStore.java) | Liskov substitution: Every adapter passes RoleAssignmentStoreContract. |
+| Adapter | Target | [`ScopedResources`](../../backend/src/main/java/com/addf/backend/armature/identity/ScopedResources.java) | Dependency inversion: Identity owns the question; the resource's module answers it. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
+| Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |
 | Interpreter and Specification | NonterminalExpression | [`AllOf`](../../backend/src/main/java/com/addf/backend/armature/tmf/AllOf.java) |  |
 | Interpreter and Specification | Parser | [`FilterParser`](../../backend/src/main/java/com/addf/backend/armature/tmf/FilterParser.java) |  |
+| Interpreter and Specification | Specification | [`AccessRule`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessRule.java) | Open/Closed: A new access rule is a new record; existing rules do not change. |
 | Interpreter and Specification | TerminalExpression | [`AnyOf`](../../backend/src/main/java/com/addf/backend/armature/tmf/AnyOf.java) |  |
 | Interpreter and Specification | TerminalExpression | [`Compare`](../../backend/src/main/java/com/addf/backend/armature/tmf/Compare.java) |  |
 | State | ConcreteState | [`Archived`](../../backend/src/main/java/com/addf/backend/armature/board/Archived.java) | Open/Closed: Archived refuses every event. |

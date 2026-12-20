@@ -1,6 +1,7 @@
 # SPEC-INC-01c2: Board resources, part 3b (roles and `AccessPolicy`)
 
-Status: **draft, waiting for the owner's approval.** Nothing is built yet.
+Status: **approved by the owner on 2026-12-20** with the five recommended decisions ("Build
+INC-01c2"). Built on the same day; the amendments made during the build are listed at the end.
 Branch for the build: `inc/01c2-roles-access-policy`, from `main` at `d77e313` (INC-01c merged,
 PR #13).
 
@@ -234,3 +235,29 @@ Carried forward unchanged from the approved SPEC-INC-01c: both profiles get an i
 owner, the people it is shared with, Org Admins, and Support Agents, with sharing inside one
 organization (decision 7), only board resources need sign in until 01d (decision 4), and the
 Platform Admin exception to the tenant rule (B2).
+
+## Amendments made during the build (2026-12-20, for review)
+
+Recorded here so the spec matches what was built; each is in the INC-01c2 report.
+
+1. **No `RoleCatalog` class.** The `Role` and `Permission` enums are the one definition, with a
+   small public `Scope` enum beside them. The check that migration V3 seeds the same rows is
+   `JdbcRoleAssignmentStoreTest.Catalog`, because it needs the PostgreSQL context that test
+   already starts.
+2. **Two `ScopedResources`,** one for `Board` and one for `GadgetInstance` (which answers as its
+   board), found by `@type` in a registry inside the evaluator, so a new protected type is a new
+   class and no `switch`.
+3. **The evaluator never answers `false`.** It raises `resource-not-found` or `not-permitted`
+   itself, so the refusal can name the permission. `ProblemAccessDeniedHandler` turns Spring
+   Security's own filter refusals (in practice CSRF) into `not-permitted`.
+4. **`BoardService` no longer filters by organization itself;** the tenant rule in `AccessPolicy`
+   does, so the Platform Admin exception means the same everywhere. Lists still start from the
+   actor's own organization.
+5. **`Principals`,** a small helper shared by the argument resolver and the evaluator, turns Spring
+   Security's authentication into an `Actor`.
+6. **Capability Admin keeps `capability:manage` in every organization,** because it is a platform
+   role; it holds no board permission, so the tenant rule for boards is unchanged. The matrix shows it.
+7. **`role_assignment`** has a foreign key on `(role_id, scope_type)`, so the database refuses a
+   role at the wrong scope, and its rows go when the user does.
+8. **`SignedInClients.approveDevice`** now copes with a person who confirmed the CLI client
+   earlier in the same test context (Bob signs in twice across tests).

@@ -75,10 +75,18 @@ last read (ADR-0021); `backend/http/board-resources.http` shows each step.
 ### Signing in
 
 The board resources (`/board`, `/gadgetInstance`) need a signed in user (INC-01c, ADR-0011).
-armature-ms is its own OIDC issuer, and three demo users are created at startup:
-`alice@example.com` and `bob@example.com` (organization Default) and `carol@globex.example`
-(organization Globex), all with the password `armature-demo`. Each person sees only their own
-organization's boards (ADR-0022).
+armature-ms is its own OIDC issuer, and four demo users are created at startup, all with the
+password `armature-demo`:
+
+| User | Organization | Role (INC-01c2) | Sees |
+| --- | --- | --- | --- |
+| `alice@example.com` | Default | Org Admin | Every Default board, and may change them |
+| `bob@example.com` | Default | none | Only the boards he created |
+| `dave@example.com` | Default | Support Agent | Every Default board, and may change none (`403`) |
+| `carol@globex.example` | Globex | Org Admin | Only Globex boards |
+
+Nobody sees another organization's boards (ADR-0022), and a board you may not read answers `404`
+(ADR-0024). The full table is `docs/security/permissions.md`.
 
 - **Browser:** open `http://localhost:8080/board`; you are sent to sign in and brought back.
 - **Terminal or `.http` file:** use the device flow on the `armature-cli` client (ADR-0023). The

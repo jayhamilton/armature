@@ -6,6 +6,11 @@
 |_Secondary adapters_
 
 * `c.a.b.a.i.ActorResolver` (via `c.a.b.a.i.internal.LocalActorResolver`)
+
+_Services_
+
+* `c.a.b.a.i.AccessPolicy`
 |Value types
 |* `c.a.b.a.i.Actor`
+* `c.a.b.a.i.ProtectedResource`
 |===
