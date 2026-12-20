@@ -56,5 +56,5 @@ INC-01 is complete once this is merged: board resources, persistence, identity, 
 first hosts, and the user guide build. The plan's next increment is INC-02. Its first step is its
 spec, read from the plan's INC-02 section.
 
-Size: about 420 changed lines excluding the lock file (site configuration, theme, and check 200;
-workflow 35; docs, spec, and this report 185), under the 1,500 guideline.
+Size: about 340 changed lines excluding the lock file (site configuration, theme, and check 150;
+workflow 35; docs, spec, and this report 155), under the 1,500 guideline.
