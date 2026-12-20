@@ -92,6 +92,8 @@ export class BoardComponent implements OnInit {
         this.displayLastSelectedBoard();
       });
 
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.displayLastSelectedBoard());
+
     this.eventService
       .listenForBoardSelectedEvent()
       .subscribe((event: IEvent) => {

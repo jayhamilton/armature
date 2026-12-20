@@ -2,18 +2,16 @@ import { inject, InjectionToken } from '@angular/core';
 import { Observable } from 'rxjs';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { IBoard, IRow } from './board.model';
-import { LocalStorageBoardRepository } from './local-storage-board.repository';
+import { SyncedBoardRepository } from './synced-board.repository';
 
 /**
- * Defaults to LocalStorageBoardRepository so every existing test and the
- * app itself keep working with no provider wiring required. app.config.ts
- * still registers it explicitly as the one line to change for a REST
- * backend later — this default is what makes that swap optional rather
- * than mandatory everywhere BoardService is constructed.
+ * Defaults to SyncedBoardRepository (core's local first engine, INC-01d4b) so every existing test and
+ * the app itself keep working with no provider wiring required. app.config.ts still registers it
+ * explicitly, as the one line to change for another storage.
  */
 export const BOARD_REPOSITORY = new InjectionToken<IBoardRepository>('BOARD_REPOSITORY', {
   providedIn: 'root',
-  factory: () => inject(LocalStorageBoardRepository),
+  factory: () => inject(SyncedBoardRepository),
 });
 
 /**

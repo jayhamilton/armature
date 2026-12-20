@@ -1,9 +1,9 @@
 # SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
 
 Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
-INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 merged (PR #19), INC-01d4a built.** The decisions were taken as recommended.
+INC-01d1 merged (PR #17), INC-01d2 merged (PR #18), INC-01d3 merged (PR #19), INC-01d4a merged (PR #20), INC-01d4b built.** The decisions were taken as recommended.
 Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`;
-`inc/01d3-react-sync` from `8faf81d`; `inc/01d4a-shared-host-boards` from `ae6aea3`.
+`inc/01d3-react-sync` from `8faf81d`; `inc/01d4a-shared-host-boards` from `ae6aea3`; `inc/01d4b-angular-sync` from `a2b20b4`.
 
 This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
 Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
@@ -82,6 +82,17 @@ and sync engine are framework free"). So 01d4 runs as:
 17. **Hosts share one board repository and one sync controller, in core.** A host wraps them in its own
     idiom and draws the indicator and the dialog; nothing else about boards is host code. Neither class
     carries a pattern tag: the catalog has no page for Repository or Mediator yet.
+
+Decisions taken for 01d4b:
+
+18. **The Angular repository asks for one redraw after every answer.** IndexedDB answers later than
+    `localStorage` did, and a zoneless Angular app redraws only when told, so the wrapper schedules one
+    coalesced `tick()` after the screen has used each answer, as the event service already does. No
+    component changes for it.
+19. **The Angular host's dev server listens on 4300 and proxies the backend paths,** set in
+    `angular.json` and `proxy.conf.json`, and CI runs the conformance suite and Sign in end to end
+    against it, as for React. The `LocalStorageBoardRepository` goes: the migration in core moves its
+    boards.
 
 ## Scope of INC-01d3 (React syncs with the backend)
 

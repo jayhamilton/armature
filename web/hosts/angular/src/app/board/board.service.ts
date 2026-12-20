@@ -92,21 +92,20 @@ export class BoardService {
    * only ever matches during that first pass).
    */
   public saveNewGadgetToBoard(incomingBoard: IBoard, incomingGadget: IGadget): void {
-    this.repo.getBoard(incomingBoard.id).subscribe((board) => {
-      if (!board) return;
-
-      const columns = board.rows[0].columns;
-      let columnIndex = 0;
-      let fewestGadgets = Infinity;
-      columns.forEach((column, index) => {
-        if (column.gadgets.length < fewestGadgets) {
-          fewestGadgets = column.gadgets.length;
-          columnIndex = index;
-        }
-      });
-
-      this.repo.addGadget(board.id, 0, columnIndex, incomingGadget).subscribe();
+    // Chosen from the board on screen and added at once, so the add is queued before the caller reads
+    // the board back (the repository runs reads after the writes queued before them, INC-01d2).
+    const columns = incomingBoard.rows[0]?.columns;
+    if (!columns) return;
+    let columnIndex = 0;
+    let fewestGadgets = Infinity;
+    columns.forEach((column, index) => {
+      if (column.gadgets.length < fewestGadgets) {
+        fewestGadgets = column.gadgets.length;
+        columnIndex = index;
+      }
     });
+
+    this.repo.addGadget(incomingBoard.id, 0, columnIndex, incomingGadget).subscribe();
   }
 
   public updateBoardDueToLayoutChange(incomingBoard: IBoard): void {

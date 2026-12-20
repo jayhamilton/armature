@@ -273,6 +273,7 @@ export class SidenavComponent implements OnInit, OnDestroy {
     this.eventService.listenForBoardUpdateNameDescriptionRequestEvent().subscribe((event) => {
       this.loadBoards();
     });
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.loadBoards());
 
     this.eventService.listenForBoardSelectedEvent().subscribe((event) => {
       this.selectedBoardId = event.data;

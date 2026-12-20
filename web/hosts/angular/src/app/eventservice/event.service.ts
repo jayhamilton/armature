@@ -81,6 +81,17 @@ export class EventService {
     data: {},
   };
 
+  private boardsChangedElsewhereSubject = new Subject<IEvent>();
+
+  /** Boards changed somewhere else (another browser, a conflict resolved): redraw from the repository. */
+  emitBoardsChangedElsewhereEvent() {
+    this.boardsChangedElsewhereSubject.next(this.emptyEvent);
+    this.scheduleTick();
+  }
+  listenForBoardsChangedElsewhereEvent(): Observable<IEvent> {
+    return this.boardsChangedElsewhereSubject.asObservable();
+  }
+
   emitLibraryMenuOpenEvent() {
     this.libraryMenuSubject.next(this.emptyEvent);
     this.scheduleTick();

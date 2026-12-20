@@ -1,4 +1,6 @@
-import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, EventEmitter, Input, OnInit, Output, ChangeDetectionStrategy, signal } from '@angular/core';
+import type { BackendConnection } from '@armature/core';
+import { SyncController } from '../board/sync-controller.service';
 import { UntypedFormControl, UntypedFormGroup, FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
@@ -16,18 +18,37 @@ import { MatButton } from '@angular/material/button';
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [MatCard, MatCardTitle, MatIcon, MatCardContent, FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatButton]
 })
+/**
+ * Since INC-01d4b it first looks for the backend, as the React host does: signed in already goes
+ * straight to the boards, a backend that asks for sign in offers Armature's own sign in, and with no
+ * backend (standalone) the demo login works as before.
+ */
 export class LoginComponent implements OnInit {
   showMessage = false;
+  readonly connection = signal<BackendConnection | undefined>(undefined);
+  readonly signInFailed = new URLSearchParams(window.location.search).has('error');
   form: UntypedFormGroup = new UntypedFormGroup({
     username: new UntypedFormControl('admin'),
     password: new UntypedFormControl('admin'),
   });
   constructor(
     private authenticationService: AuthenticationService,
-    private router: Router
+    private router: Router,
+    readonly syncController: SyncController
   ) {}
 
-  ngOnInit(): void { }
+  ngOnInit(): void {
+    void this.syncController.sync.connect().then((found) => {
+      if (found === 'signed-in') {
+        // The toolbar's *checkPermissions still looks for the demo login's PRINCIPAL; a backend session
+        // is a signed in person too. The directive goes when links decide what shows (INC-02).
+        sessionStorage.setItem('PRINCIPAL', JSON.stringify({ status: 'OK', message: 'signed in through the backend' }));
+        this.router.navigateByUrl('/home', { replaceUrl: true });
+      } else {
+        this.connection.set(found);
+      }
+    });
+  }
 
   authenticate() {
     if (this.form.valid) {

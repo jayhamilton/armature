@@ -64,6 +64,13 @@ export class SidelayoutComponent implements OnInit {
       });
     });
 
+    // Changes from another browser, or a resolved conflict, arrive the same way (INC-01d4b).
+    eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => {
+      boardService.getLastSelectedBoard().subscribe((board) => {
+        this.applyBoard(board, false);
+      });
+    });
+
     // Rows added/removed, or a row's layout changed — re-read to stay in sync.
     eventService.listenForBoardRowsChangedEvent().subscribe(() => {
       boardService.getLastSelectedBoard().subscribe((board) => {

@@ -55,6 +55,8 @@
     </button>
   </span>
 
+  <app-sync-status />
+
   <span *checkPermissions [matTooltip]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
     <button mat-icon-button (click)="toggleAgentPanel()" class="example-icon" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
       <mat-icon>auto_awesome</mat-icon>

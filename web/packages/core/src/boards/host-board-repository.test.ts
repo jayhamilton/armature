@@ -71,6 +71,7 @@ describe("HostBoardRepository", () => {
     server.changeElsewhere(boardId!, "Renamed elsewhere");
     assert.equal(await boards.pull(), true);
     assert.equal((await boards.getBoards())[0]!.title, "Renamed elsewhere");
+    assert.deepEqual((await boards.getBoards())[0]!.tabs.map((tab) => tab.title), ["Renamed elsewhere"]);
     assert.equal(await boards.pull(), false);
   });
 
