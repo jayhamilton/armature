@@ -91,14 +91,15 @@ public class GadgetInstanceController {
         if (!problems.isEmpty()) {
             throw new InvalidRequestException(problems);
         }
-        GadgetInstance gadget = new GadgetInstance(null, request.type(), request.title(), request.row().id(),
+        GadgetInstance gadget = new GadgetInstance(request.id(), request.type(), request.title(), request.row().id(),
                 request.column() == null ? 0 : request.column(),
                 request.order() == null ? Integer.MAX_VALUE : request.order(), request.properties());
-        BoardService.PlacedGadget placed = boards.addGadgetInstance(actor, request.board().id(), gadget,
+        Created<BoardService.PlacedGadget> result = boards.addGadgetInstance(actor, request.board().id(), gadget,
                 ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        BoardService.PlacedGadget placed = result.value();
         GadgetInstanceResource created = representations.gadget(placed);
-        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(placed.board().version()))
-                .body(created);
+        return (result.isNew() ? ResponseEntity.created(URI.create(created.href())) : ResponseEntity.ok())
+                .eTag(IfMatch.etag(placed.board().version())).body(created);
     }
 
     @Operation(summary = "Read a gadget instance", description = "Supports fields. The ETag is its board's version.")
@@ -137,7 +138,8 @@ public class GadgetInstanceController {
     @Operation(summary = "Remove a gadget instance from its board", description = "Honors If-Match when sent.")
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(Actor actor, @PathVariable String id, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
-        boards.removeGadgetInstance(actor, id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
-        return ResponseEntity.noContent().build();
+        Board changed = boards.removeGadgetInstance(actor, id, ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        // The board's new version, so a client keeping a copy can send its next change (INC-01d1).
+        return ResponseEntity.noContent().eTag(IfMatch.etag(changed.version())).build();
     }
 }

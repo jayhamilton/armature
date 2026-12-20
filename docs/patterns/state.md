@@ -57,6 +57,19 @@ needs a `switch` or `instanceof` to find them. **Dependency inversion** shows in
 fires every event in every state (20 cases) against a transition table written independently of
 the state classes, and checks that each state's `allowedEvents()` matches what it accepts.
 
+## A second example: the sync machine in the UI (INC-01d1)
+
+On the client the plan uses XState for flows that are really stateful, and the first is the local
+first *sync* machine,
+[`createSyncMachine`](../../web/packages/core/src/boards/sync-machine.ts). Its states are the
+ones a person sees in the status indicator: `idle`, `syncing`, `offline`, `conflict`, and `error`.
+Each state lists the events it accepts, as the Java states do: `offline` waits for `ONLINE` and
+ignores further changes (they are already queued), and `conflict` waits for `RESOLVED`, which the
+host sends after the person chooses *reload* or *reapply*. A host never asks how the last flush
+ended; it draws the state it is in.
+[`sync-machine.test.ts`](../../web/packages/core/src/boards/sync-machine.test.ts) drives it with
+scripted flushes.
+
 ## Exercise
 
 Add a `RESTORED` state: an archived board can be restored, and a restored board can be published

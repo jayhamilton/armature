@@ -1,0 +1,49 @@
+@startuml board-sync
+' The plan's *board sync* (principle 6, INC-01d1): a laptop edits offline, reconnects and sends its
+' outbox; a phone pulls the board; a stale change becomes board-version-conflict and is reapplied.
+' Participant names match core's modules in web/packages/core/src/boards and the backend's classes.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Board sync: local first edits, an outbox, and a conflict reapplied
+
+actor "Laptop" as L
+participant "BoardSync\n(laptop)" as LS
+participant "BoardStore\n(laptop)" as Store
+participant "Board resources\n(armature-ms)" as Api
+participant "BoardSync\n(phone)" as PS
+actor "Phone" as P
+
+== Offline ==
+L -> LS : createBoard("Trip"), placeGadget(...)
+LS -> Store : put(local copy), enqueue(createBoard, placeGadget)
+LS --> L : the board, at once
+LS -> Api : flush: POST /board {id: chosen UUID}
+Api --> LS : network unreachable
+note right of LS : sync machine: offline;\nthe outbox keeps both changes
+
+== Back online ==
+LS -> Api : POST /board {id}
+Api --> LS : 201, ETag "1"
+LS -> Api : POST /gadgetInstance {id}\nIf-Match: "1"
+Api --> LS : 201, ETag "2"
+LS -> Store : dequeue both; version 2
+P -> PS : open the app
+PS -> Api : pull: GET /board, GET /gadgetInstance?board.id=...
+Api --> PS : the board, version 2
+
+== Conflict ==
+PS -> Api : PATCH /board/{id} (title)\nIf-Match: "2"
+Api --> PS : 200, ETag "3"
+L -> LS : describeBoard(description)
+LS -> Api : PATCH /board/{id}\nIf-Match: "2"
+Api --> LS : 412 board-version-conflict\n_links: {current, help}
+note right of LS : sync machine: conflict;\nthe host shows presentProblem(problem)
+L -> LS : reapply(boardId)
+LS -> Api : GET /board/{id}
+Api --> LS : version 3
+LS -> LS : apply the pending change again on version 3
+LS -> Api : PATCH /board/{id}\nIf-Match: "3"
+Api --> LS : 200, ETag "4"
+@enduml

@@ -74,10 +74,13 @@ public class BoardRowController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RowResource> create(Actor actor, @PathVariable String boardId, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
             @RequestBody RowCreate request) {
-        Board board = boards.addRow(actor, boardId, RowLayout.parse(request.structure(), "/structure"),
-                ExpectedVersion.from(IfMatch.parse(ifMatch)));
-        RowResource created = representations.row(board, board.rows().getLast());
-        return ResponseEntity.created(URI.create(created.href())).eTag(IfMatch.etag(board.version())).body(created);
+        Created<Board> result = boards.addRow(actor, boardId, request.id(),
+                RowLayout.parse(request.structure(), "/structure"), ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        Board board = result.value();
+        BoardRow row = request.id() == null ? board.rows().getLast() : row(board, request.id().toLowerCase());
+        RowResource created = representations.row(board, row);
+        return (result.isNew() ? ResponseEntity.created(URI.create(created.href())) : ResponseEntity.ok())
+                .eTag(IfMatch.etag(board.version())).body(created);
     }
 
     @Operation(summary = "Read a row", description = "Supports fields. The ETag is the board's version.")
@@ -113,8 +116,9 @@ public class BoardRowController {
     @Operation(summary = "Remove a row and the gadget instances in it", description = "Honors If-Match when sent.")
     @DeleteMapping("/{rowId}")
     public ResponseEntity<Void> delete(Actor actor, @PathVariable String boardId, @PathVariable String rowId, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch) {
-        boards.removeRow(actor, boardId, rowId, ExpectedVersion.from(IfMatch.parse(ifMatch)));
-        return ResponseEntity.noContent().build();
+        Board changed = boards.removeRow(actor, boardId, rowId, ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        // The board's new version, so a client keeping a copy can send its next change (INC-01d1).
+        return ResponseEntity.noContent().eTag(IfMatch.etag(changed.version())).build();
     }
 
     private static BoardRow row(Board board, String rowId) {
