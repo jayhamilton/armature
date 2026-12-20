@@ -181,3 +181,6 @@ control" passes in both; the `armature-add-lifecycle` skill.
 14. **A queued transition offers nothing until the server answers,** rather than guessing the next
     state. The client never copies the lifecycle's rules; while offline a board with a queued
     transition shows no actions.
+15. **The hosts' session "lock" toggle becomes "Pause editing".** It only ever stopped this screen from
+    changing the board; beside the real `Lock board` from the links, the old name would mislead. It is
+    the board editing machine's `guarded` state.

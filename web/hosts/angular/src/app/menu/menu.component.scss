@@ -21,3 +21,13 @@ mat-toolbar {
   letter-spacing: 0.3px;
 }
 
+
+/* The board's lifecycle state, once a server has answered (INC-02c2). */
+.board-state {
+  margin: 0 8px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+  letter-spacing: 0.3px;
+}

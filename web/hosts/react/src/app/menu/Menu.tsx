@@ -16,8 +16,25 @@ import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from '../shared/icons/TuneTwoRailIcon';
 import { BoardType, type IBoard } from '../board/board.model';
 import { SyncStatus } from '../board/SyncStatus';
+import { boardEditing, type Transition } from '../board/board-editing';
 import { syncController } from '../board/sync-controller';
 import './Menu.css';
+
+/** The lifecycle transitions the toolbar can offer; each shows only when the board's links offer it (INC-02c2). */
+const TRANSITION_CONTROLS: readonly { transition: Transition; label: string; icon: string }[] = [
+  { transition: 'publish', label: 'Publish board', icon: 'publish' },
+  { transition: 'lock', label: 'Lock board', icon: 'lock' },
+  { transition: 'unlock', label: 'Unlock board', icon: 'lock_open' },
+  { transition: 'archive', label: 'Archive board', icon: 'archive' },
+  { transition: 'discard', label: 'Discard draft', icon: 'delete_sweep' },
+];
+
+const STATE_NAMES: Readonly<Record<string, string>> = {
+  DRAFT: 'Draft',
+  PUBLISHED: 'Published',
+  LOCKED: 'Locked',
+  ARCHIVED: 'Archived',
+};
 
 /** Ported from armature-ui's MenuComponent (the top toolbar). */
 export function Menu() {
@@ -25,7 +42,7 @@ export function Menu() {
   const [boardExists, setBoardExists] = useState(false);
   const [agentPanelOpen, setAgentPanelOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
-  const locked = useObservableValue(boardService.locked$, () => boardService.isLocked());
+  const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
   const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
 
@@ -67,8 +84,13 @@ export function Menu() {
     eventService.emitOpenAgentPanelEvent();
   }
 
-  function toggleLocked() {
-    boardService.toggleLocked();
+  function togglePaused() {
+    boardService.togglePaused();
+  }
+
+  function fire(transition: Transition) {
+    // A refused transition shows in the sync status; the board keeps the links it had.
+    boardEditing.fire(transition).catch(() => undefined);
   }
 
   async function logout() {
@@ -92,7 +114,7 @@ export function Menu() {
           <span className="app-title">{appTitle}</span>
           <span className="example-spacer" />
 
-          {!locked && (
+          {!editing.paused && (
             <Tooltip title="Board settings">
               <IconButton className="example-icon config-toggle-icon" aria-label="Board settings" onClick={() => setConfigOpen(true)}>
                 <TuneTwoRailIcon />
@@ -100,7 +122,7 @@ export function Menu() {
             </Tooltip>
           )}
 
-          {!locked && (
+          {editing.canChange && (
             <Tooltip title={boardExists ? 'Gadget library' : 'Create a board first'}>
               <span>
                 <IconButton disabled={!boardExists} aria-label="Gadget library" onClick={toggleLibraryPanel}>
@@ -110,7 +132,7 @@ export function Menu() {
             </Tooltip>
           )}
 
-          {!locked && (
+          {editing.canChange && (
             <Tooltip title={boardExists ? 'Board layout' : 'Create a board first'}>
               <span>
                 <IconButton disabled={!boardExists} className="example-icon favorite-icon" aria-label="Board layout" onClick={toggleLayout}>
@@ -120,18 +142,33 @@ export function Menu() {
             </Tooltip>
           )}
 
-          <Tooltip title={boardExists ? (locked ? 'Unlock board' : 'Lock board') : 'Create a board first'}>
-            <span>
+          {boardExists && (editing.state === 'open' || editing.state === 'guarded') && (
+            <Tooltip title={editing.paused ? 'Resume editing' : 'Pause editing on this screen'}>
               <IconButton
-                disabled={!boardExists}
                 className="example-icon"
-                aria-label={locked ? 'Unlock board' : 'Lock board'}
-                onClick={toggleLocked}
+                aria-label={editing.paused ? 'Resume editing' : 'Pause editing'}
+                aria-pressed={editing.paused}
+                onClick={togglePaused}
               >
-                <MatIcon>{locked ? 'lock' : 'lock_open'}</MatIcon>
+                <MatIcon>{editing.paused ? 'edit_off' : 'edit'}</MatIcon>
               </IconButton>
+            </Tooltip>
+          )}
+
+          {boardExists &&
+            TRANSITION_CONTROLS.filter((control) => editing.actions.has(control.transition)).map((control) => (
+              <Tooltip key={control.transition} title={control.label}>
+                <IconButton className="example-icon" aria-label={control.label} onClick={() => fire(control.transition)}>
+                  <MatIcon>{control.icon}</MatIcon>
+                </IconButton>
+              </Tooltip>
+            ))}
+
+          {boardExists && editing.boardState && (
+            <span className="board-state" role="status" aria-label="Board state">
+              {STATE_NAMES[editing.boardState] ?? editing.boardState}
             </span>
-          </Tooltip>
+          )}
 
           <SyncStatus />
 

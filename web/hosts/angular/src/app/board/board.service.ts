@@ -1,6 +1,7 @@
 import { Inject, Injectable } from '@angular/core';
-import { BehaviorSubject, combineLatest, Observable, of } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { combineLatest, Observable, of } from 'rxjs';
+import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import { BoardEditingService } from './board-editing.service';
 import { IEvent, EventService } from '../eventservice/event.service';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { LayoutType } from '../layout/layout.model';
@@ -20,16 +21,21 @@ import { BoardType, Hiearchy, IBoard, IBoardCollection } from './board.model';
 export class BoardService {
   emptyBoardCollectionObject: IBoard;
 
-  // Session-scoped UI state, not persisted to the repository — locking is a
-  // "don't let me fat-finger this right now" toggle, not a board property,
-  // so it intentionally resets on reload like the agent panel's open state.
-  private lockedSubject = new BehaviorSubject<boolean>(false);
-  locked$ = this.lockedSubject.asObservable();
+  // True while nothing on the board may change on this screen: the board's links offer no
+  // `configure` (it is locked, archived, or only shared to read), a transition is waiting for the
+  // server, or the person paused editing (INC-02c2). Pausing is this screen's own toggle, not a
+  // board property, so it resets on reload like the agent panel's open state.
+  locked$: Observable<boolean>;
 
   constructor(
     private eventService: EventService,
-    @Inject(BOARD_REPOSITORY) private repo: IBoardRepository
+    @Inject(BOARD_REPOSITORY) private repo: IBoardRepository,
+    private editing: BoardEditingService
   ) {
+    this.locked$ = this.editing.view$.pipe(
+      map((view) => !view.canChange),
+      distinctUntilChanged()
+    );
     this.emptyBoardCollectionObject = {
       title: '',
       description: '',
@@ -45,11 +51,12 @@ export class BoardService {
   }
 
   public isLocked(): boolean {
-    return this.lockedSubject.value;
+    return !this.editing.current().canChange;
   }
 
-  public toggleLocked(): void {
-    this.lockedSubject.next(!this.lockedSubject.value);
+  /** The screen's "pause editing" toggle; the board itself does not change. */
+  public togglePaused(): void {
+    this.editing.togglePause();
   }
 
   public getBoardCollection(): Observable<IBoardCollection> {

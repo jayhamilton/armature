@@ -18,7 +18,7 @@
   <span class="app-title">{{ appConfigService.appTitle$ | async }}</span>
   <span class="example-spacer"></span>
 
-  @if (!(locked$ | async)) {
+  @if (!(editing$ | async)?.paused) {
     <span *checkPermissions>
       <button mat-icon-button (click)="openConfigDialog()" class="example-icon config-toggle-icon"
         matTooltip="Board settings" aria-label="Board settings">
@@ -48,12 +48,30 @@
     </span>
   }
 
-  <span *checkPermissions [matTooltip]="boardExists ? ((locked$ | async) ? 'Unlock board' : 'Lock board') : 'Create a board first'">
-    <button mat-icon-button (click)="toggleLocked()" class="example-icon" [disabled]="!boardExists"
-      [attr.aria-label]="(locked$ | async) ? 'Unlock board' : 'Lock board'">
-      <mat-icon>{{ (locked$ | async) ? 'lock' : 'lock_open' }}</mat-icon>
-    </button>
-  </span>
+  @if (editing$ | async; as editing) {
+    @if (boardExists && (editing.state === 'open' || editing.state === 'guarded')) {
+      <span *checkPermissions [matTooltip]="editing.paused ? 'Resume editing' : 'Pause editing on this screen'">
+        <button mat-icon-button (click)="togglePaused()" class="example-icon"
+          [attr.aria-label]="editing.paused ? 'Resume editing' : 'Pause editing'" [attr.aria-pressed]="editing.paused">
+          <mat-icon>{{ editing.paused ? 'edit_off' : 'edit' }}</mat-icon>
+        </button>
+      </span>
+    }
+    @if (boardExists) {
+      @for (control of transitions; track control.transition) {
+        @if (editing.actions.has(control.transition)) {
+          <span *checkPermissions [matTooltip]="control.label">
+            <button mat-icon-button (click)="fire(control.transition)" class="example-icon" [attr.aria-label]="control.label">
+              <mat-icon>{{ control.icon }}</mat-icon>
+            </button>
+          </span>
+        }
+      }
+      @if (editing.boardState) {
+        <span class="board-state" role="status" aria-label="Board state">{{ stateNames[editing.boardState] ?? editing.boardState }}</span>
+      }
+    }
+  }
 
   <app-sync-status />
 
