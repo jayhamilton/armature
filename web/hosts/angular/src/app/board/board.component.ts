@@ -4,6 +4,7 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkD
 import { IEvent, EventService } from '../eventservice/event.service';
 import { BoardType, IBoard } from './board.model';
 import { BoardService } from './board.service';
+import { BoardEditingService } from './board-editing.service';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { UntypedFormControl } from '@angular/forms';
@@ -47,7 +48,8 @@ export class BoardComponent implements OnInit {
     private layoutService: LayoutService,
     private animationService: AnimationService,
     private changeDetectorRef: ChangeDetectorRef,
-    public themeService: ThemeService
+    public themeService: ThemeService,
+    private boardEditing: BoardEditingService
   ) {
     this.boardExists = false;
     this.boardHasGadgets = false;
@@ -196,6 +198,10 @@ export class BoardComponent implements OnInit {
    * @param boardData
    */
   prepareBoardAndShow(boardData: IBoard) {
+    // What the board on screen offers comes from its links (INC-02c2).
+    if (boardData?.id !== undefined && boardData.id !== BoardType.EMPTYBOARDCOLLECTION && boardData.id !== this.boardData?.id) {
+      void this.boardEditing.show(boardData.id);
+    }
     this.boardData = boardData;
     this.boardExists = this.doesABoardExist();
     this.scheduleDetectChanges();

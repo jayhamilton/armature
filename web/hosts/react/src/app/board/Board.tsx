@@ -8,6 +8,7 @@ import { boardService } from './board.service';
 import { layoutService } from '../layout/layout.service';
 import { themeService } from '../theme/theme.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
+import { boardEditing } from './board-editing';
 import { useObservableValue } from 'src/lib/useObservable';
 import { BoardColumn } from './BoardColumn';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
@@ -48,6 +49,12 @@ export function Board() {
   useEffect(() => {
     displayLastSelectedBoard();
   }, []);
+
+  // What the board on screen offers comes from its links (INC-02c2).
+  useEffect(() => {
+    if (boardData && boardData.id !== BoardType.EMPTYBOARDCOLLECTION) void boardEditing.show(boardData.id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [boardData?.id]);
 
   useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => displayLastSelectedBoard());
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => displayLastSelectedBoard());

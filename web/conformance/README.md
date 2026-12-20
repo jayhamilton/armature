@@ -18,6 +18,10 @@ level: any host can stand in for any other.
   context's `/board` and `/gadgetInstance` requests from core's in memory `FakeBoardServer` (built
   into `web/packages/core/dist`), so a scenario can run two browsers against one server. These
   scenarios are tagged `@sync`, and both hosts pass them (Angular since INC-01d4b).
+- **Actions from links** (INC-02c2): with `server.offersLinks`, the fake sends `_links` and accepts
+  transitions as the backend does; `server.withheld` leaves a relation out. `tests/links.spec.ts`
+  (tagged `@links`) checks that a host shows publish, lock, unlock, and archive only when the links
+  offer them, and that a locked board offers nothing to change.
 - **One end to end scenario needs the real backend:** `tests/sign-in.e2e.spec.ts` signs in through
   Armature's issuer and is skipped unless `ARMATURE_E2E_BACKEND` is set. The "Sign in end to end"
   workflow starts the backend and each host and runs it.

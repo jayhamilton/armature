@@ -17,6 +17,23 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { SyncStatusComponent } from '../board/sync-status.component';
 import { SyncController } from '../board/sync-controller.service';
+import { BoardEditingService, type HostEditingView, type Transition } from '../board/board-editing.service';
+
+/** The lifecycle transitions the toolbar can offer; each shows only when the board's links offer it (INC-02c2). */
+const TRANSITION_CONTROLS: readonly { transition: Transition; label: string; icon: string }[] = [
+  { transition: 'publish', label: 'Publish board', icon: 'publish' },
+  { transition: 'lock', label: 'Lock board', icon: 'lock' },
+  { transition: 'unlock', label: 'Unlock board', icon: 'lock_open' },
+  { transition: 'archive', label: 'Archive board', icon: 'archive' },
+  { transition: 'discard', label: 'Discard draft', icon: 'delete_sweep' },
+];
+
+const STATE_NAMES: Readonly<Record<string, string>> = {
+  DRAFT: 'Draft',
+  PUBLISHED: 'Published',
+  LOCKED: 'Locked',
+  ARCHIVED: 'Archived',
+};
 
 @Component({
     selector: 'app-menu',
@@ -35,6 +52,9 @@ export class MenuComponent {
   boardExists = false;
   agentPanelOpen = false;
   locked$: Observable<boolean>;
+  editing$: Observable<HostEditingView>;
+  readonly transitions = TRANSITION_CONTROLS;
+  readonly stateNames = STATE_NAMES;
 
   constructor(
     public dialog: MatDialog,
@@ -43,9 +63,11 @@ export class MenuComponent {
     public themeService: ThemeService,
     public appConfigService: AppConfigService,
     private boardService: BoardService,
-    private syncController: SyncController
+    private syncController: SyncController,
+    private boardEditing: BoardEditingService
   ) {
     this.locked$ = this.boardService.locked$;
+    this.editing$ = this.boardEditing.view$;
     this.refreshBoardExists();
 
     this.eventService.listenForBoardCreatedCompleteEvent().subscribe(() => {
@@ -106,8 +128,12 @@ export class MenuComponent {
     this.themeService.toggleTheme();
   }
 
-  toggleLocked() {
-    this.boardService.toggleLocked();
+  togglePaused() {
+    this.boardService.togglePaused();
+  }
+
+  fire(transition: Transition) {
+    this.boardEditing.fire(transition);
   }
 
   async logout() {

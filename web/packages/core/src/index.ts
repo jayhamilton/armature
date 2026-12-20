@@ -96,6 +96,7 @@ export { IndexedDbBoardStore } from "./boards/indexeddb-board-store.js";
 export { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./boards/backend-session.js";
 export { HostBoardRepository, type PreferenceStorage } from "./boards/host-board-repository.js";
 export { HostSync, type HostEnvironment, type SyncedBoards, type SyncView } from "./boards/host-sync.js";
+export { HostBoardEditing, type EditableBoards, type HostEditingView } from "./boards/host-board-editing.js";
 export {
   gadgetProperties,
   migrateLegacyBoards,

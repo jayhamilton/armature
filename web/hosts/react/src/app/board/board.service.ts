@@ -1,5 +1,6 @@
-import { BehaviorSubject, combineLatest, type Observable, of } from 'rxjs';
-import { map, switchMap } from 'rxjs/operators';
+import { combineLatest, type Observable, of } from 'rxjs';
+import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
+import { boardEditing } from './board-editing';
 import { eventService, type IEvent } from '../eventservice/event.service';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { LayoutType } from '../layout/layout.model';
@@ -18,11 +19,14 @@ class BoardServiceImpl {
   private repo: IBoardRepository = boardRepository;
   emptyBoardCollectionObject: IBoard;
 
-  // Session-scoped UI state, not persisted to the repository — locking is a
-  // "don't let me fat-finger this right now" toggle, not a board property,
-  // so it intentionally resets on reload like the agent panel's open state.
-  private lockedSubject = new BehaviorSubject<boolean>(false);
-  locked$: Observable<boolean> = this.lockedSubject.asObservable();
+  // True while nothing on the board may change on this screen: the board's links offer no
+  // `configure` (it is locked, archived, or only shared to read), a transition is waiting for the
+  // server, or the person paused editing (INC-02c2). Pausing is this screen's own toggle, not a
+  // board property, so it resets on reload like the agent panel's open state.
+  locked$: Observable<boolean> = boardEditing.view$.pipe(
+    map((view) => !view.canChange),
+    distinctUntilChanged()
+  );
 
   constructor() {
     this.emptyBoardCollectionObject = {
@@ -40,11 +44,12 @@ class BoardServiceImpl {
   }
 
   public isLocked(): boolean {
-    return this.lockedSubject.value;
+    return !boardEditing.current().canChange;
   }
 
-  public toggleLocked(): void {
-    this.lockedSubject.next(!this.lockedSubject.value);
+  /** The screen's "pause editing" toggle; the board itself does not change. */
+  public togglePaused(): void {
+    boardEditing.togglePause();
   }
 
   public getBoardCollection(): Observable<IBoardCollection> {
