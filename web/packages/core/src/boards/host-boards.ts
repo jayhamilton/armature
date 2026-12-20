@@ -1,0 +1,215 @@
+import type { JsonValue } from "../json-patch/json-patch.js";
+import type { BoardSync } from "./board-sync.js";
+import { ROW_LAYOUT_COLUMNS } from "./board-resources.js";
+import type { BoardCopy } from "./board-store.js";
+
+/**
+ * The board model both hosts inherited from armature-ui (`IBoard` in each host): numeric ids, tabs, and
+ * rows of columns of whole gadget objects. These types describe only what the mapping reads, so each host
+ * keeps its own richer types.
+ */
+export interface HostGadget {
+  componentType: string;
+  title: string;
+  instanceId: number;
+}
+
+export interface HostColumn<G extends HostGadget = HostGadget> {
+  gadgets: G[];
+}
+
+export interface HostRow<G extends HostGadget = HostGadget> {
+  columns: HostColumn<G>[];
+  structure?: string;
+}
+
+export interface HostTab {
+  title: string;
+  id: number;
+}
+
+export interface HostBoard<G extends HostGadget = HostGadget> {
+  id: number;
+  title: string;
+  description: string;
+  structure: string;
+  icon?: string;
+  contentWidth?: string;
+  /** 0 parent, 1 child: the hosts' `Hiearchy` enum. */
+  relationship: number;
+  tabs: HostTab[];
+  rows: HostRow<G>[];
+}
+
+/**
+ * What stays in this browser and is not part of a board (SPEC-INC-01d, decision 9): the board shown
+ * last, and how boards are paired as tabs.
+ */
+export interface BoardPreferences {
+  lastSelectedBoard: number;
+  tabs: Record<string, { relationship: number; tabs: HostTab[] }>;
+  /** Board numbers in the order the person made them, which is the order the board list shows. */
+  order: number[];
+}
+
+/**
+ * A board's or gadget's number on screen: the first 13 hex digits of its UUID, 52 bits, exact in a
+ * JavaScript number (SPEC-INC-01d, decision 8). No table of ids is stored.
+ */
+export function numberOf(uuid: string): number {
+  return Number.parseInt(uuid.replaceAll("-", "").slice(0, 13), 16);
+}
+
+/**
+ * A UUID whose number is `n`, for boards and gadgets migrated from `localStorage`, so their numbers (and
+ * the preferences that name them) stay the same. The rest is random.
+ */
+export function uuidFor(n: number, random: () => string = () => crypto.randomUUID()): string {
+  const head = Math.trunc(n).toString(16).padStart(13, "0");
+  if (head.length > 13) {
+    throw new Error(`${n} is too large to keep as a board number`);
+  }
+  const tail = random().replaceAll("-", "").slice(13);
+  const hex = head + tail;
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20, 32)}`;
+}
+
+/**
+ * A board copy as the hosts show it. Each gadget is the host's own object, kept whole in the gadget
+ * instance's `properties.gadget` (SPEC-INC-01d, decision 10), with its number from its UUID.
+ */
+export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: BoardPreferences): HostBoard<G> {
+  const id = numberOf(copy.board.id);
+  const byId = new Map(copy.gadgets.map((gadget) => [gadget.id, gadget]));
+  const rows = copy.board.rows.map((row) => ({
+    structure: row.structure,
+    columns: row.columns.map((column) => ({
+      gadgets: column.gadgetInstance.flatMap((ref) => {
+        const instance = byId.get(ref.id);
+        const stored = (instance?.properties as { gadget?: G } | undefined)?.gadget;
+        return stored ? [{ ...stored, title: instance?.title ?? stored.title, instanceId: numberOf(ref.id) } as G] : [];
+      }),
+    })),
+  }));
+  const tabbing = preferences.tabs[String(id)];
+  return {
+    id,
+    title: copy.board.title,
+    description: copy.board.description ?? "",
+    structure: rows[0]?.structure ?? "",
+    ...(copy.board.icon === undefined ? {} : { icon: copy.board.icon }),
+    ...(copy.board.contentWidth === undefined ? {} : { contentWidth: copy.board.contentWidth }),
+    relationship: tabbing?.relationship ?? 0,
+    tabs: tabbing?.tabs ?? [{ title: copy.board.title, id }],
+    rows,
+  };
+}
+
+/** A gadget as the server keeps it: the host's object, without the number it gets from its UUID. */
+export function gadgetProperties(gadget: HostGadget): Record<string, JsonValue> {
+  const { instanceId: _instanceId, ...rest } = gadget;
+  return { gadget: JSON.parse(JSON.stringify(rest)) as JsonValue };
+}
+
+/**
+ * Makes a board's rows what the host now shows (after a layout change or a drag and drop) with the
+ * fewest changes: rows are matched by position; new rows are added, rows whose layout grows change first
+ * (so the columns exist), every column whose gadgets differ is placed again in order, gadgets no longer
+ * shown are removed, and then shrinking layouts change and extra rows go.
+ */
+export async function replaceRows(sync: BoardSync, copy: BoardCopy, rows: readonly HostRow[], fallbackStructure = ""): Promise<void> {
+  const boardId = copy.board.id;
+  const structures = rows.map((row) => row.structure || fallbackStructure || "one_col");
+  const rowIds = copy.board.rows.slice(0, rows.length).map((row) => row.id);
+  for (let index = rowIds.length; index < rows.length; index++) {
+    rowIds.push(await sync.addRow(boardId, structures[index]!));
+  }
+  const columnsOf = (structure: string) => (structure ? ROW_LAYOUT_COLUMNS[structure] ?? 1 : 1);
+  const shrinking: { rowId: string; structure: string }[] = [];
+  for (let index = 0; index < Math.min(copy.board.rows.length, rows.length); index++) {
+    const current = copy.board.rows[index]!;
+    if (current.structure !== structures[index]) {
+      if (columnsOf(structures[index]!) >= current.columns.length) {
+        await sync.changeRowLayout(boardId, current.id, structures[index]!);
+      } else {
+        shrinking.push({ rowId: current.id, structure: structures[index]! });
+      }
+    }
+  }
+  const byNumber = new Map(copy.gadgets.map((gadget) => [numberOf(gadget.id), gadget]));
+  const shown = new Set<string>();
+  for (const [rowIndex, row] of rows.entries()) {
+    for (const [column, { gadgets }] of row.columns.entries()) {
+      const wanted = gadgets.flatMap((gadget) => {
+        const instance = byNumber.get(gadget.instanceId);
+        return instance ? [instance.id] : [];
+      });
+      wanted.forEach((id) => shown.add(id));
+      const current = copy.board.rows[rowIndex]?.columns[column]?.gadgetInstance.map((ref) => ref.id) ?? [];
+      if (wanted.join() !== current.join() || copy.board.rows[rowIndex]?.id !== rowIds[rowIndex]) {
+        for (const [order, id] of wanted.entries()) {
+          await sync.changeGadget(boardId, id, { rowId: rowIds[rowIndex]!, column, order });
+        }
+      }
+    }
+  }
+  for (const gadget of copy.gadgets) {
+    if (!shown.has(gadget.id)) {
+      await sync.removeGadget(boardId, gadget.id);
+    }
+  }
+  for (const change of shrinking) {
+    await sync.changeRowLayout(boardId, change.rowId, change.structure);
+  }
+  for (const row of copy.board.rows.slice(rows.length)) {
+    await sync.removeRow(boardId, row.id);
+  }
+}
+
+
+/** The one `localStorage` blob both hosts used before INC-01d2 (`IBoardCollection`). */
+export interface LegacyBoardCollection {
+  lastSelectedBoard: number;
+  boardList: HostBoard[];
+}
+
+/**
+ * Moves the boards from the old `localStorage` blob into the engine, once (plan, principle 6: "a one time
+ * migration moves existing boards"). Each board and gadget keeps its number, through {@link uuidFor};
+ * tabs and the last selected board become {@link BoardPreferences}, which it returns.
+ */
+export async function migrateLegacyBoards(sync: BoardSync, legacy: LegacyBoardCollection): Promise<BoardPreferences> {
+  const preferences: BoardPreferences = { lastSelectedBoard: legacy.lastSelectedBoard, tabs: {}, order: [] };
+  for (const board of legacy.boardList) {
+    const boardId = uuidFor(board.id);
+    const structures = board.rows.map((row) => row.structure || board.structure || "one_col");
+    await sync.createBoard(
+      {
+        title: board.title,
+        description: board.description ?? "",
+        ...(board.icon === undefined ? {} : { icon: board.icon }),
+        ...(board.contentWidth === undefined ? {} : { contentWidth: board.contentWidth }),
+      },
+      structures,
+      { boardId },
+    );
+    const rowIds = (await sync.board(boardId))!.board.rows.map((row) => row.id);
+    for (const [rowIndex, row] of board.rows.entries()) {
+      for (const [column, { gadgets }] of row.columns.entries()) {
+        for (const gadget of gadgets) {
+          await sync.placeGadget(boardId, {
+            id: uuidFor(gadget.instanceId),
+            type: gadget.componentType,
+            title: gadget.title,
+            rowId: rowIds[rowIndex]!,
+            column: Math.min(column, (ROW_LAYOUT_COLUMNS[structures[rowIndex]!] ?? 1) - 1),
+            properties: gadgetProperties(gadget),
+          });
+        }
+      }
+    }
+    preferences.tabs[String(board.id)] = { relationship: board.relationship, tabs: board.tabs };
+    preferences.order.push(board.id);
+  }
+  return preferences;
+}

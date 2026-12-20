@@ -81,3 +81,19 @@ export { MemoryBoardStore } from "./boards/memory-board-store.js";
 export { CHANGE_KINDS, type ChangeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./boards/board-changes.js";
 export { BoardSync, type BoardSyncOptions, type FlushResult } from "./boards/board-sync.js";
 export { createSyncMachine } from "./boards/sync-machine.js";
+export { IndexedDbBoardStore } from "./boards/indexeddb-board-store.js";
+export {
+  gadgetProperties,
+  migrateLegacyBoards,
+  numberOf,
+  replaceRows,
+  toHostBoard,
+  uuidFor,
+  type BoardPreferences,
+  type HostBoard,
+  type HostColumn,
+  type HostGadget,
+  type HostRow,
+  type HostTab,
+  type LegacyBoardCollection,
+} from "./boards/host-boards.js";

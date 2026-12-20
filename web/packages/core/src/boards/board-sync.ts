@@ -54,9 +54,13 @@ export class BoardSync {
   }
 
   /** Creates a board here at once; returns its id. Rows are given by layout, such as `two_col_equal`. */
-  async createBoard(details: BoardDetails & { title: string }, rowLayouts: readonly string[] = []): Promise<string> {
-    const boardId = this.newId();
-    const rows = rowLayouts.map((structure) => ({ id: this.newId(), structure }));
+  async createBoard(
+    details: BoardDetails & { title: string },
+    rowLayouts: readonly string[] = [],
+    ids: { boardId?: string; rowIds?: readonly string[] } = {},
+  ): Promise<string> {
+    const boardId = ids.boardId ?? this.newId();
+    const rows = rowLayouts.map((structure, index) => ({ id: ids.rowIds?.[index] ?? this.newId(), structure }));
     await this.edit("createBoard", boardId, { details: { ...details }, rows });
     return boardId;
   }
@@ -75,12 +79,17 @@ export class BoardSync {
     return rowId;
   }
 
+  /** Changes a row's layout; gadgets in columns the new layout lacks go to the bottom of its last column. */
+  async changeRowLayout(boardId: string, rowId: string, structure: string): Promise<void> {
+    await this.edit("changeRowLayout", boardId, { rowId, structure });
+  }
+
   async removeRow(boardId: string, rowId: string): Promise<void> {
     await this.edit("removeRow", boardId, { rowId });
   }
 
-  async placeGadget(boardId: string, gadget: Omit<GadgetPlacement, "id">): Promise<string> {
-    const id = this.newId();
+  async placeGadget(boardId: string, gadget: Omit<GadgetPlacement, "id"> & { id?: string }): Promise<string> {
+    const id = gadget.id ?? this.newId();
     await this.edit("placeGadget", boardId, { gadget: { ...gadget, id } as unknown as JsonValue });
     return id;
   }

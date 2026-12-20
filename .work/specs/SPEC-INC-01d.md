@@ -1,8 +1,8 @@
 # SPEC-INC-01d: Board resources, part 4 (the UI becomes local first)
 
 Status: **decided on 2026-12-20 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md);
-part 1 (INC-01d1) built first.** The decisions at the end were taken as recommended.
-Branch for part 1: `inc/01d1-sync-engine`, from `main` at `f06f3e3` (INC-01c3 merged, PR #16).
+INC-01d1 merged (PR #17), INC-01d2 built.** The decisions were taken as recommended.
+Branches: `inc/01d1-sync-engine` from `f06f3e3`; `inc/01d2-react-local-store` from `b38af7b`.
 
 This is the last row of the INC-01 split in [SPEC-INC-01a](SPEC-INC-01a.md): "React first then
 Angular: IndexedDB store and outbox in `@armature/core`, sync engine and XState sync machine,
@@ -32,9 +32,39 @@ report:
 | Inc | Scope | Demo |
 | --- | --- | --- |
 | **01d1** (built first) | `@armature/core`: RFC 9457 problem reading and the framework free half of `ErrorPresenter`; an in house JSON Patch; `BoardApi` over the board resources; `BoardStore` port with an in memory adapter; `BoardSync` with an outbox; the XState *sync* machine. Backend: clients may choose the id of what they create, so a retried create is harmless | Node tests drive two `BoardSync` clients against a fake server: one creates a board offline, reconnects, and the other pulls it; a stale change becomes a `board-version-conflict` the client resolves by reapplying |
-| 01d2 | React host: `IndexedDbBoardStore`, the one time `localStorage` migration, signing in through the backend for frontend session (dev server proxy, CSRF header), the sync status indicator, `ErrorPresenter` component, Playwright demo in `web/conformance` | A board created in one browser appears in another; offline edits sync; a conflict shows working remediation |
-| 01d3 | Angular host: the same, on the same core | The same demo, in Angular |
-| 01d4 | First user guide build from `docs/help` with Docusaurus | The problem pages render as a site. Publishing it on GitHub Pages (so each problem `type` URI resolves) needs the owner to turn Pages on for the repository, so the build stops there and asks |
+| 01d2, 01d3 | React host: `IndexedDbBoardStore`, the one time `localStorage` migration, signing in through the backend for frontend session (dev server proxy, CSRF header), the sync status indicator, `ErrorPresenter` component, Playwright demo in `web/conformance` (split in two, see below) | A board created in one browser appears in another; offline edits sync; a conflict shows working remediation |
+| 01d4 | Angular host: the same, on the same core | The same demo, in Angular |
+| 01d5 | First user guide build from `docs/help` with Docusaurus | The problem pages render as a site. Publishing it on GitHub Pages (so each problem `type` URI resolves) needs the owner to turn Pages on for the repository, so the build stops there and asks |
+
+## INC-01d2 and after: the React part split again (2026-12-20)
+
+Reading the React host before starting 01d2 showed its row was still two increments: putting the host on
+the engine (storage, ids, migration, every board change going through `BoardSync`) is one, and talking to
+the backend (signing in, the status indicator, drawing problems, the two browser demo) is another. So the
+rest of 01d runs as:
+
+| Inc | Scope | Demo |
+| --- | --- | --- |
+| **01d2** | Core: `IndexedDbBoardStore`, a `changeRowLayout` change, and the mapping between the hosts' board model (`IBoard`, numeric ids, rows of columns of gadgets) and board copies, with the `localStorage` migration. React: a `SyncedBoardRepository` behind the existing `IBoardRepository`, standalone (no backend), so every screen keeps working on IndexedDB | The conformance suite passes unchanged; boards survive a reload from IndexedDB; boards saved by the old version appear after the upgrade |
+| 01d3 | React syncs with the backend: sign in through the backend for frontend session behind Vite's proxy, the CSRF header, the sync status indicator, an `ErrorPresenter` component with reload and reapply, a board resource stub in the conformance suite, and the two browser demo | A board created in one browser appears in another; offline edits sync; a conflict shows working remediation |
+| 01d4 | Angular host: the same as 01d2 and 01d3, on the same core | The same demos, in Angular |
+| 01d5 | First user guide build from `docs/help` (Docusaurus); stops before publishing to GitHub Pages | The problem pages render as a site |
+
+Decisions taken for 01d2 (under ADR-0025):
+
+8. **The hosts keep numeric ids on screen.** A board or gadget's number is the first 13 hex digits of its
+   UUID (52 bits, safe in JavaScript), so no id table is stored. A board migrated from `localStorage`
+   gets a UUID built from its old number, so its number, the last selected board, and its tabs stay the
+   same.
+9. **Tabs and the last selected board stay in this browser.** They are how one person arranges their
+   screen, not part of the board, and the board resources have no place for them. They move from the old
+   `boardCollection` blob to a small `boardPreferences` entry.
+10. **A gadget's whole configuration travels as its `properties`:** `{ "gadget": <the host's gadget
+    object> }`, with `@type` set to its `componentType` and `title` to its title. The server keeps
+    properties as JSON it does not read, so nothing of the gadget is lost, and no gadget library is
+    needed to rebuild it.
+11. **The repository serializes its writes and every read waits for them,** so a screen that changes a
+    board and reads it back sees its own change, as it did with synchronous `localStorage`.
 
 ## Scope of INC-01d1
 

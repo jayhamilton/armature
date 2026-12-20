@@ -4,7 +4,7 @@ import { eventService, type IEvent } from '../eventservice/event.service';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { LayoutType } from '../layout/layout.model';
 import type { IBoardRepository } from './board-repository.model';
-import { boardRepository } from './local-storage-board.repository';
+import { boardRepository } from './synced-board.repository';
 import { BoardType, Hiearchy, type IBoard, type IBoardCollection } from './board.model';
 
 /**
