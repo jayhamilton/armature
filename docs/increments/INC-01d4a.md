@@ -51,5 +51,5 @@ service over `HostBoardRepository` provided as `BOARD_REPOSITORY`, a sync contro
 components, the login page looking for the backend, `ng serve`'s proxy, and the conformance suite run
 against the Angular host in CI.
 
-Size: about 900 changed lines, most of them moved: about 450 lines leave the React host and about 400
-arrive in core with 150 lines of tests.
+Size: about 1,250 changed lines, under the 1,500 guideline, most of them moved: about 435 lines leave
+the React host, and about 430 arrive in core with 170 lines of tests, plus this report and the spec.
