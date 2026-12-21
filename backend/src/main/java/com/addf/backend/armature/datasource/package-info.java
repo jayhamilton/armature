@@ -1,7 +1,11 @@
 /**
- * Data source endpoints (the start of SPEC-73); becomes the home of {@code DataSourceStrategy} in INC-04.
+ * Data sources (INC-04): the {@link com.addf.backend.armature.datasource.DataSourceStrategy} port and
+ * its {@link com.addf.backend.armature.datasource.DataSourceRegistry}, the built in strategies
+ * ({@code StaticJsonSource}, {@code RestSource}), REST endpoint definitions (SPEC-73), and a gadget's
+ * data at {@code /gadgetInstance/{id}/data}. Reading a gadget's data checks its board through
+ * {@code BoardService}, as the person asking.
  */
-@ApplicationModule(displayName = "Data source", allowedDependencies = "problem")
+@ApplicationModule(displayName = "Data source", allowedDependencies = { "board", "identity", "patterns", "problem" })
 package com.addf.backend.armature.datasource;
 
 import org.springframework.modulith.ApplicationModule;

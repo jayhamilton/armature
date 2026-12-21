@@ -6,8 +6,18 @@
 |_Primary adapters_
 
 * `c.a.b.a.d.EndpointController`
+* `c.a.b.a.d.GadgetDataController`
+
+_Services_
+
+* `c.a.b.a.d.GadgetDataService`
 
 _Others_
 
+* `c.a.b.a.d.DataSourceRegistry`
 * `c.a.b.a.d.EndpointStore`
+* `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.RestSource`)
+* `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.StaticJsonSource`)
+|Bean references
+|* `c.a.b.a.b.BoardService` (in Board)
 |===

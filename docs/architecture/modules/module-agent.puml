@@ -17,11 +17,11 @@ top to bottom direction
 
 System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
   Container_Boundary("ArmatureApplication.ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
-    Component(ArmatureApplication.ArmatureApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
-    Component(ArmatureApplication.ArmatureApplication.Board, "Board", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Agent, "Agent", $techn="Module", $descr="", $tags="", $link="")
-    Component(ArmatureApplication.ArmatureApplication.Problem, "Problem", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Board, "Board", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Help, "Help", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Problem, "Problem", $techn="Module", $descr="", $tags="", $link="")
   }
 
 }

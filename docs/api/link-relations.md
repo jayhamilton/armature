@@ -17,6 +17,7 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:configure`](../help/relations/configure.md) | board, gadget instance | board `DRAFT` or `PUBLISHED`, and `board:edit` | `PATCH`; a board's rows through `/board/{id}/row` |
 | [`arm:remove`](../help/relations/remove.md) | board | `board:archive` | `DELETE` |
 | | gadget instance | as `arm:configure` | `DELETE` |
+| [`arm:data`](../help/relations/data.md) | gadget instance | the gadget has a data source (`properties.dataSource`) | `GET` |
 | [`arm:share`](../help/relations/share.md) | board | `board:share` | `POST /roleAssignment` |
 | [`arm:publish`](../help/relations/publish.md) | board | `DRAFT`, and `board:publish` | `POST`, no body, `If-Match` |
 | [`arm:discard`](../help/relations/discard.md) | board | `DRAFT`, and `board:archive` | `POST`, no body, `If-Match` |
