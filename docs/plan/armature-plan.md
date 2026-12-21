@@ -525,7 +525,7 @@ A library is allowed only if it is backed by a foundation or vendor, or is clear
 | opentmf tmf630-toolkit | **Not adopted** | Very small community project; TMF 630 querying written in house in the `tmf` module |
 | `ace-editor-builds` (UI) | **Remove** | Stale duplicate of `ace-builds`, which the UI already uses |
 | spring-ai-a2a (community, 0.3.0) | **Watch** | Pre 1.0 community module; isolated in the `a2a` module behind an adapter, compared against the A2A project's own Java SDK in INC-08 |
-| `@swimlane/ngx-charts` (UI) | **Retire** | Lags Angular majors ([Angular 22 support issue](https://github.com/swimlane/ngx-charts/issues/2085)); retired in INC-04 when chart gadgets become custom elements drawn with Chart.js (Recharts in the React port retires with it) |
+| `@swimlane/ngx-charts` (UI) | **Retired** | Lags Angular majors ([Angular 22 support issue](https://github.com/swimlane/ngx-charts/issues/2085)); removed in INC-04e when chart gadgets became custom elements drawn with Chart.js (Recharts in the React port went with it) |
 | Spring Boot, Spring AI, Spring HATEOAS, Spring Modulith (Spring for Apache Kafka added only when Kafka is adopted) | Keep | Vendor maintained, Boot 4 line |
 | jMolecules, ArchUnit | Keep | Active, used by Spring Modulith itself |
 | MCP Java and TypeScript SDKs, `@modelcontextprotocol/ext-apps` | Keep | Official protocol SDKs |

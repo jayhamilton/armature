@@ -51,7 +51,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `@jsonforms/core`, `angular`, `angular-material`, `material-renderers` | ^3.8.0 | 2026-08 | Keep | Foundation (Eclipse Foundation) |
 | `@modelcontextprotocol/sdk` | ^1.30.0 | 2026-09 | Keep | Official protocol SDK |
 | `@modelcontextprotocol/ext-apps` | ^1.7.5 | 2026-09 | Keep (policy table), on watch for 2.x | Official SDK, Keep in the plan's policy table. A 2.0.0 major is out; evaluate it in INC-07 (MCP Apps as gadgets). Since INC-00e also used by `@armature/core` and the React host, at the same range |
-| `@swimlane/ngx-charts` | ^25.0.0 | 2026-09 | Retire | Lags Angular majors (policy table); replaced by Chart.js custom elements in INC-04 |
+| `@swimlane/ngx-charts` | ^25.0.0 | 2026-09 | **Removed in INC-04e** | Lags Angular majors (policy table); replaced by Chart.js custom elements in `@armature/elements` |
 | `ace-builds` | ^1.43.2 | 2026-05 | Keep | Active, three maintainers |
 | `ace-editor-builds` | ^1.2.4 | n/a | **Removed in INC-00b** | Stale duplicate of `ace-builds`; not imported anywhere |
 | `gsap` | ^3.15.0 | 2026-04 | Keep | Vendor (Webflow) |
@@ -64,7 +64,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `jasmine-core`, `@types/jasmine` (dev) | ~3.10 | 2026 | Watch | Active, but pinned three majors behind (current 7.x); retires with Karma |
 | `istanbul-lib-instrument` (dev) | ^6.0.3 | 2024-06 | Retire | No release in 12 months; only needed by the Karma coverage setup, so it retires with Karma |
 | `@types/node` (dev) | ^24.19.0 | 2026-09 | Keep | Moved from ^12 to ^24 in INC-00c to match CI's Node 24 |
-| `@types/d3` (dev) | ^7.1.0 | 2025-08 | Retire | Only needed for ngx-charts internals; retires with it in INC-04 |
+| `@types/d3` (dev) | ^7.1.0 | 2025-08 | **Removed in INC-04e** | Only needed for ngx-charts internals; went with it |
 | `node-forge` (dev) | >=1.0.0 | n/a | **Removed in INC-00c** | `npm ls` showed nothing depends on it; a leftover security pin |
 | `schematics-scss-migrate` (dev) | 1.3.14 | n/a | **Removed in INC-00c** | One off migration tool, unmaintained |
 
@@ -86,7 +86,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `@types/dompurify` (dev) | ^3.0.5 | n/a | **Removed in INC-00c** | Deprecated stub: `dompurify` ships its own types |
 | `gsap` | ^3.15.0 | 2026-04 | Keep | Vendor (Webflow) |
 | `marked` | ^18.0.11 | 2026-09 | Keep | Listed Keep in the policy table |
-| `recharts` | ^3.10.1 | 2026-09 | Retire | Retires with ngx-charts in INC-04 (policy table) |
+| `recharts` | ^3.10.1 | 2026-09 | **Removed in INC-04e** | Went with ngx-charts (policy table) |
 | `rxjs` | ^7.8.2 | 2026-08 | Keep | Active |
 | `zustand` | ^5.0.15 | 2026-08 | Keep | Active, three maintainers |
 | `vite`, `@vitejs/plugin-react` (dev) | ^8.2.2, ^6.1.0 | 2026-09 | Keep | Listed Keep in the policy table |
@@ -150,6 +150,6 @@ Added in INC-01d5: Docusaurus builds `docs/help` into the user guide (ADR-0014).
 | INC-01b | Done: springdoc upgraded to 3.1.1; PostgreSQL driver, Spring Data JDBC, Flyway, and Testcontainers added (all Keep) |
 | INC-01c | Done: the Spring Security 7 starters (authorization server, OAuth2 client, resource server, test) added (all Keep) |
 | INC-03 | Done in INC-03b: the agent module is on Jackson 3 and `com.fasterxml.jackson.core:jackson-databind` is no longer declared |
-| INC-04 | Replace Karma (needs a runner added to the policy table); retire ngx-charts, `@types/d3`, and Recharts; decide on MUI majors, `@dnd-kit`, `react-ace`, and zone.js as hosts move onto `@armature/elements`; restore the Angular `initial` budget to 2 MB |
+| INC-04 | Done in INC-04e: ngx-charts, `@types/d3`, and Recharts removed; `@armature/elements` added with Lit and Chart.js (both Keep). Still open, carried to INC-06 when the board and gadget host move onto elements: replace Karma (needs a runner in the policy table), decide on MUI majors, `@dnd-kit`, `react-ace`, and zone.js, restore the Angular `initial` budget to 2 MB, and name a markdown sanitizer for the text gadget |
 | INC-07 | Evaluate `@modelcontextprotocol/ext-apps` 2.x |
 | INC-08 | Compare `spring-ai-a2a` with the A2A Java SDK |

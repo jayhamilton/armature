@@ -1,0 +1,51 @@
+@startuml gadget-data-fetch
+' A gadget's data (INC-04): read on the server through its data source, drawn by the gadget's element,
+' and read again when the board's stream says it changed.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Gadget data fetch: the demo board follows a fiber outage
+
+actor Alice
+participant "Host\n(React or Angular)" as Host
+participant "armature-statistic\n(@armature/elements)" as Element
+participant "GadgetDataClient,\nBoardEventStream\n(@armature/core)" as Core
+participant "GadgetDataController\n/gadgetInstance/{id}/data" as Data
+participant "GadgetDataService" as Service
+participant "DataSourceRegistry" as Registry
+participant "RestSource" as Rest
+participant "Fiber demo service\n/demo/fiber/service" as Fiber
+participant "EventStreamController\n/eventStream" as Stream
+participant "GadgetWatch" as Watch
+
+Alice -> Host : opens "Customer services"
+Host -> Element : config (property values)
+Host -> Core : read(arm:data) and follow(board)
+Core -> Stream : GET /eventStream?board=b-1 (SSE, kept open)
+Stream -> Watch : watch(Alice, b-1)
+Core -> Data : GET /gadgetInstance/g-1/data
+Data -> Service : read(as Alice, g-1)
+Service -> Registry : strategyFor("RestSource")
+Registry --> Service : RestSource
+Service -> Rest : fetch(dataSource)
+Rest -> Fiber : GET /demo/fiber/service (credential added here, if any)
+Fiber --> Rest : [ { "@type": "Service", serviceCharacteristic: [ connectionHealth: Good ] } ]
+Rest --> Service : the answer
+Service -> Service : select /0, map value and label
+Data --> Core : GadgetData { value: { value: "Good", label } }, ETag
+Core --> Host : value
+Host -> Element : data = { value: "Good", ... }
+== The fiber fails ==
+Fiber -> Watch : ExternalDataChanged("/demo/fiber")
+Watch -> Watch : g-1's source reads under /demo/fiber (covers)
+Watch -> Stream : GadgetDataChanged(b-1, g-1), at most one a second
+Stream --> Core : event: gadget.data.changed, id: 42, _links.data
+Core -> Data : GET /gadgetInstance/g-1/data, If-None-Match
+Data --> Core : value: "Down", new ETag
+Host -> Element : data = { value: "Down" }
+note over Core, Stream
+  After a reconnect the browser sends Last-Event-ID: 42 and gets what it missed,
+  or reset, which means read every gadget again.
+end note
+@enduml

@@ -1,3 +1,5 @@
+import type { JsonValue } from '@armature/core';
+
 export interface IGadget {
   componentType: string;
   title: string;
@@ -8,6 +10,10 @@ export interface IGadget {
   tags: ITag[];
   propertyPages: IPropertyPage[];
   actions: IAction[];
+  /** The gadget's data source, as the server keeps it (INC-04). */
+  dataSource?: JsonValue;
+  /** Where its data is read and which board's stream reports changes, when it has a data source. */
+  dataLink?: { readonly href: string; readonly boardId: string };
 }
 
 export interface ITag {

@@ -1,6 +1,7 @@
 {
   "/board": { "target": "http://localhost:8080" },
   "/gadgetInstance": { "target": "http://localhost:8080" },
+  "/eventStream": { "target": "http://localhost:8080" },
   "/roleAssignment": { "target": "http://localhost:8080" },
   "/user": { "target": "http://localhost:8080" },
   "/role": { "target": "http://localhost:8080" },
