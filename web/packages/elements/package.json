@@ -1,0 +1,29 @@
+{
+  "name": "@armature/elements",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Armature's built in gadgets as custom elements (Lit, charts on Chart.js), rendered unchanged by every host.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.test.*"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test \"dist/**/*.test.js\""
+  },
+  "dependencies": {
+    "chart.js": "^4.5.1",
+    "lit": "^3.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.13.3",
+    "typescript": "~6.0.3"
+  }
+}

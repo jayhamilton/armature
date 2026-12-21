@@ -8,9 +8,9 @@ Framework free packages shared by every UI host, per
   later increments): HAL client, local-first store
   and sync engine, board and capability models, XState machines, `when` clause evaluator, RFC 9457
   handling, AG-UI stream client, MCP Apps host bridge wrapper. Plain TypeScript, no framework.
-- **`elements`** (arrives in INC-04): `<armature-board>`, `<armature-gadget-host>`,
-  `<armature-assistant>`, `<armature-help>`, `<armature-problem>`, and the built-in gadgets, built
-  with Lit.
+- **[`elements`](elements/README.md)** (since INC-04d): the built in gadgets as custom elements, built
+  with Lit, charts on Chart.js. `<armature-board>`, `<armature-gadget-host>`, `<armature-assistant>`,
+  `<armature-help>`, and `<armature-problem>` come later.
 
 `web/hosts/angular` and `web/hosts/react` are still framework native applications. Both use
 `core` for the assistant since INC-00e, and migrate onto `elements` from INC-04.

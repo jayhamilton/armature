@@ -172,4 +172,6 @@ Out of scope for 04a: the demo services, the event stream, any UI.
    each host's own design system and dialogs; the part every gadget type differs in is shared. A later
    increment can move the card into elements too.
 10. **All eleven built in gadgets become elements,** including text, video, and illustration, so no host
-    keeps a gadget body of its own.
+    keeps a gadget body of its own. *Amended in 04d:* ten do. The text gadget renders markdown, which
+    needs a sanitizer; the React host uses DOMPurify, which the dependency policy does not list, so the
+    text gadget stays in each host until the policy says which sanitizer the elements may use.
