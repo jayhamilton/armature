@@ -49,4 +49,12 @@ public interface DataSourceStrategy {
      * @throws DataSourceUnavailableException when the source does not answer with JSON
      */
     JsonNode fetch(DataSourceSpec spec);
+
+    /**
+     * Whether a pushed change under {@code address} ({@link ExternalDataChanged}) may change what this
+     * source reads. Sources that are never told of changes keep the default.
+     */
+    default boolean covers(DataSourceSpec spec, String address) {
+        return false;
+    }
 }

@@ -36,6 +36,13 @@ the old connection limit.
 - WebSockets are reserved for real time co editing, which is out of scope; if needed they fit
   inside one `core` stream client module.
 
+### Amendment (INC-04c)
+
+Replay comes from an in memory log of the server's last 1,000 stream events, not from the event
+publication registry: gadget data notices are not domain events and are not recorded there, and
+completed publications are not kept in order per board. A client too far behind, or on another server,
+gets `reset` and reads everything again (SPEC-INC-04, decision 8). See `docs/api/event-stream.md`.
+
 ## More Information
 
 `docs/plan/armature-plan.md`, "Real time updates: SSE, not WebSockets (decided)".

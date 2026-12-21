@@ -84,10 +84,11 @@ class IdentitySecurityConfiguration {
 
     /**
      * Resources that need a signed in user: boards (INC-01c), sharing (INC-01c3), compositions (INC-03a), and
-     * the MCP server's SSE stream and message endpoint (INC-03c), whose tools act as the token's user.
+     * the MCP server's SSE stream and message endpoint (INC-03c), whose tools act as the token's user, and a
+     * board's event stream (INC-04c).
      */
     static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/boardComposition", "/gadgetInstance",
-            "/roleAssignment", "/user", "/role", "/sse", "/mcp");
+            "/roleAssignment", "/user", "/role", "/sse", "/mcp", "/eventStream");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()

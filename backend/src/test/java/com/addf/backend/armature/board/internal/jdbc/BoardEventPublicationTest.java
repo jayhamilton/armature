@@ -26,7 +26,8 @@ import tools.jackson.databind.JsonNode;
 /**
  * On PostgreSQL, Modulith's event publication registry records each board event for each
  * transactional listener in the same transaction as the change, and completes it once the listener
- * has run (SPEC-INC-02, 02b and decision 10). Armature has no such listener yet, so this test brings one.
+ * has run (SPEC-INC-02, 02b and decision 10). The event stream listens this way too (INC-04c); this test
+ * brings a listener of its own and checks the publications recorded for it.
  */
 @Import(BoardEventPublicationTest.Listening.class)
 class BoardEventPublicationTest extends PostgresTest {
@@ -53,7 +54,8 @@ class BoardEventPublicationTest extends PostgresTest {
         String id = board.get("id").asString();
         List<Map<String, Object>> rows = jdbc.queryForList("""
                 SELECT event_type, serialized_event, completion_date FROM event_publication
-                WHERE serialized_event LIKE ? ORDER BY publication_date""", "%" + id + "%");
+                WHERE serialized_event LIKE ? AND listener_id LIKE ? ORDER BY publication_date""", "%" + id + "%",
+                "%" + Listening.class.getSimpleName() + "%");
         assertThat(rows).hasSize(2).allSatisfy(row -> assertThat(row.get("completion_date")).isNotNull());
         assertThat(rows.get(1).get("event_type")).isEqualTo(BoardLocked.class.getName());
         assertThat((String) rows.get(1).get("serialized_event")).contains("\"from\":\"PUBLISHED\"", "\"to\":\"LOCKED\"");

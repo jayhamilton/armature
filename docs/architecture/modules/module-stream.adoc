@@ -1,0 +1,13 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.stream`
+|Spring components
+|* `c.a.b.a.s.EventLog`
+|Bean references
+|* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.d.GadgetWatch` (in Data source)
+|Events listened to
+|* `c.a.b.a.b.BoardLifecycleEvent` 
+* `c.a.b.a.d.GadgetDataChanged` 
+|===
