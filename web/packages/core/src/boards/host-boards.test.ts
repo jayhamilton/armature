@@ -4,6 +4,7 @@ import { beforeEach, describe, it } from "node:test";
 import { BoardSync } from "./board-sync.js";
 import {
   gadgetProperties,
+  hostGadgetOf,
   migrateLegacyBoards,
   numberOf,
   replaceRows,
@@ -121,5 +122,42 @@ describe("the hosts' board model on the engine", () => {
       { structure: "masonry", columns: [{ gadgets: [] }, { gadgets: [] }, { gadgets: [] }, { gadgets: [] }] },
     ]);
     assert.deepEqual(await titlesByColumn(boardId), [[["A"], ["C", "B"]], [["D"]], [[], [], [], []]]);
+  });
+});
+
+describe("a gadget's data source (INC-04)", () => {
+  const instance = {
+    id: "0a1b2c3d-4e5f-4000-8000-000000000001",
+    href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001",
+    "@type": "BarChartComponent",
+    "@baseType": "GadgetInstance" as const,
+    title: "Charges",
+    board: { id: "b", href: "/board/b" },
+    row: { id: "r", href: "/board/b/row/r" },
+    column: 0,
+    order: 0,
+    properties: {
+      gadget: { componentType: "BarChartComponent", title: "Charges", propertyPages: [{ properties: [{ key: "dataSource", value: "" }] }] },
+      dataSource: { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push" },
+    },
+  };
+
+  it("carries the source and its data link on the host's gadget, and keeps the source when saved", () => {
+    const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
+    assert.equal(gadget?.dataHref, "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data");
+    const saved = gadgetProperties(gadget as HostGadget);
+    assert.deepEqual(saved["dataSource"], instance.properties.dataSource);
+    assert.equal((saved["gadget"] as Record<string, unknown>)["dataHref"], undefined);
+  });
+
+  it("makes a polled REST source of an endpoint chosen in the picker, and none for a gadget without one", () => {
+    const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
+    gadget!.propertyPages[0]!.properties[0]!.value = "my-endpoint";
+    assert.deepEqual(gadgetProperties(gadget as HostGadget)["dataSource"], {
+      "@type": "RestSource",
+      endpoint: { id: "my-endpoint" },
+      updateMode: "poll",
+    });
+    assert.equal(gadgetProperties({ componentType: "TextComponent", title: "Notes", instanceId: 1 })["dataSource"], undefined);
   });
 });

@@ -1,4 +1,6 @@
 import { CompositionClient } from "../agent/board-composition.js";
+import { BoardEventStream, type EventSourceLike } from "../data/board-event-stream.js";
+import { GadgetDataClient } from "../data/gadget-data.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import { BoardApi } from "./board-api.js";
 import { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./backend-session.js";
@@ -24,6 +26,8 @@ export interface HostEnvironment {
   readonly fetch?: typeof fetch;
   /** Where the backend is; `""` behind the host's own proxy. */
   readonly baseUrl?: string;
+  /** Opens a board's event stream (the browser's `EventSource` when not given). */
+  readonly openEventSource?: (url: string) => EventSourceLike;
 }
 
 /** How each state of the sync machine reads in the indicator. */
@@ -49,6 +53,8 @@ export class HostSync {
   private machine: SyncHandle | undefined;
   private starting: Promise<void> | undefined;
   private connection: BackendConnection = "standalone";
+  private dataClient: GadgetDataClient | undefined;
+  private eventStream: BoardEventStream | undefined;
 
   /**
    * @param boardsChanged called when boards changed somewhere else, so the host redraws them
@@ -113,6 +119,18 @@ export class HostSync {
   /** Reads and acts on the assistant's board compositions with this session (INC-03d). */
   compositions(): CompositionClient {
     return new CompositionClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
+  }
+
+  /** Reads gadgets' data through their `arm:data` links with this session (INC-04). */
+  gadgetData(): GadgetDataClient {
+    this.dataClient ??= new GadgetDataClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
+    return this.dataClient;
+  }
+
+  /** Follows open boards' events (INC-04c), one stream per board for the whole page. */
+  boardEvents(): BoardEventStream {
+    this.eventStream ??= new BoardEventStream({ baseUrl: this.baseUrl, ...(this.environment.openEventSource ? { open: this.environment.openEventSource } : {}) });
+    return this.eventStream;
   }
 
   /** Brings in a change the host made outside the sync engine, such as an applied composition. */

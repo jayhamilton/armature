@@ -5,6 +5,7 @@ import { BoardSync } from "./board-sync.js";
 import type { BoardCopy, BoardStore } from "./board-store.js";
 import {
   gadgetProperties,
+  hostGadgetOf,
   migrateLegacyBoards,
   numberOf,
   replaceRows,
@@ -373,9 +374,9 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
   private async gadgetOf(instanceId: number) {
     for (const copy of await this.sync.boards()) {
       const instance = copy.gadgets.find((gadget) => numberOf(gadget.id) === instanceId);
-      const gadget = (instance?.properties as { gadget?: G } | undefined)?.gadget;
+      const gadget = instance ? hostGadgetOf<G>(instance) : undefined;
       if (instance && gadget) {
-        return { copy, gadgetId: instance.id, gadget: { ...gadget, instanceId } };
+        return { copy, gadgetId: instance.id, gadget };
       }
     }
     return undefined;

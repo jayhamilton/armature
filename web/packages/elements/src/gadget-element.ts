@@ -1,0 +1,55 @@
+import { LitElement, css, type CSSResultGroup } from "lit";
+import type { GadgetConfig } from "./values.js";
+
+/**
+ * The base of every built in gadget element (ADR-0015). Inputs are properties, never attributes:
+ * `config` (the gadget's property values by key) and `data` (its data source's value, when it has one).
+ * The element is the gadget's body; the card around it (title, configure, remove) is the host's
+ * (SPEC-INC-04, decision 9).
+ *
+ * Theming: the elements read the hosts' `--app-*` custom properties, which reach inside shadow roots.
+ */
+export class GadgetElement extends LitElement {
+  static override properties = {
+    config: { attribute: false },
+    data: { attribute: false },
+  };
+
+  static override styles: CSSResultGroup = css`
+    :host {
+      display: block;
+      box-sizing: border-box;
+      width: 100%;
+      height: 100%;
+      min-height: 0;
+      color: inherit;
+      font: inherit;
+    }
+    .empty {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: var(--app-text-secondary, #666);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+  `;
+
+  /** The gadget's property values by key. */
+  declare config: GadgetConfig;
+
+  /** The data source's value; `undefined` when the gadget has none or it has not arrived yet. */
+  declare data: unknown;
+
+  constructor() {
+    super();
+    this.config = {};
+    this.data = undefined;
+  }
+}
+
+/** Defines the element once, so loading a module twice (or two hosts on one page) is harmless. */
+export function define(tag: string, element: CustomElementConstructor): void {
+  if (!customElements.get(tag)) customElements.define(tag, element);
+}

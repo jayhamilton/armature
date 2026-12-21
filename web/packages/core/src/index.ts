@@ -51,6 +51,14 @@ export {
 } from "./agent/assistant-run-machine.js";
 export { explainProblemPrompt } from "./agent/explain-problem.js";
 
+export { GadgetDataClient, type GadgetDataClientOptions, type GadgetDataResource } from "./data/gadget-data.js";
+export {
+  BoardEventStream,
+  type BoardEventStreamOptions,
+  type BoardStreamEvent,
+  type EventSourceLike,
+} from "./data/board-event-stream.js";
+
 export { loadMcpApp, type McpApp, type McpAppClient } from "./mcp-apps/load-mcp-app.js";
 export { mountMcpApp, type MountMcpAppCallbacks } from "./mcp-apps/mount-mcp-app.js";
 
@@ -118,6 +126,7 @@ export { HostSync, type HostEnvironment, type SyncedBoards, type SyncView } from
 export { HostBoardEditing, type EditableBoards, type HostEditingView } from "./boards/host-board-editing.js";
 export {
   gadgetProperties,
+  hostGadgetOf,
   migrateLegacyBoards,
   numberOf,
   replaceRows,

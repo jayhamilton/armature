@@ -1,6 +1,6 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import type { BoardSync } from "./board-sync.js";
-import { ROW_LAYOUT_COLUMNS } from "./board-resources.js";
+import { gadgetHref, ROW_LAYOUT_COLUMNS, type GadgetInstanceResource } from "./board-resources.js";
 import type { BoardCopy } from "./board-store.js";
 
 /**
@@ -12,6 +12,13 @@ export interface HostGadget {
   componentType: string;
   title: string;
   instanceId: number;
+  /**
+   * The gadget instance's data source (`properties.dataSource`, INC-04a), carried on the host's object
+   * so saving the gadget keeps it.
+   */
+  dataSource?: JsonValue;
+  /** Where its data is read (`arm:data`), when it has a data source and is on the server. */
+  dataHref?: string;
 }
 
 export interface HostColumn<G extends HostGadget = HostGadget> {
@@ -86,8 +93,8 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
     columns: row.columns.map((column) => ({
       gadgets: column.gadgetInstance.flatMap((ref) => {
         const instance = byId.get(ref.id);
-        const stored = (instance?.properties as { gadget?: G } | undefined)?.gadget;
-        return stored ? [{ ...stored, title: instance?.title ?? stored.title, instanceId: numberOf(ref.id) } as G] : [];
+        const gadget = instance ? hostGadgetOf<G>(instance) : undefined;
+        return gadget ? [gadget] : [];
       }),
     })),
   }));
@@ -105,10 +112,60 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
   };
 }
 
-/** A gadget as the server keeps it: the host's object, without the number it gets from its UUID. */
+/**
+ * A gadget instance as the host shows it: the host's own object from `properties.gadget`, its title, its
+ * number from its UUID, and its data source with the link to read it (INC-04).
+ */
+export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResource): G | undefined {
+  const properties = instance.properties as { gadget?: G; dataSource?: JsonValue } | undefined;
+  const stored = properties?.gadget;
+  if (!stored) return undefined;
+  const { dataSource: _ignored, dataHref: _alsoIgnored, ...own } = stored;
+  const source = properties?.dataSource;
+  return {
+    ...own,
+    title: instance.title ?? stored.title,
+    instanceId: numberOf(instance.id),
+    ...(isSource(source) ? { dataSource: source, dataHref: `${gadgetHref(instance.id)}/data` } : {}),
+  } as G;
+}
+
+/**
+ * A gadget as the server keeps it: the host's object (without its number, data source, or data link) under
+ * `gadget`, and its data source under `dataSource`. Choosing an endpoint in the gadget's `dataSource`
+ * property (the endpoint picker) makes it a `RestSource` the server polls; leaving the picker empty keeps
+ * the source it had.
+ */
 export function gadgetProperties(gadget: HostGadget): Record<string, JsonValue> {
-  const { instanceId: _instanceId, ...rest } = gadget;
-  return { gadget: JSON.parse(JSON.stringify(rest)) as JsonValue };
+  const { instanceId: _instanceId, dataSource, dataHref: _dataHref, ...rest } = gadget;
+  const picked = pickedEndpoint(rest);
+  const current = isSource(dataSource) ? dataSource : undefined;
+  const source = picked !== undefined && endpointOf(current) !== picked
+    ? { "@type": "RestSource", endpoint: { id: picked }, updateMode: "poll" }
+    : current;
+  return {
+    gadget: JSON.parse(JSON.stringify(rest)) as JsonValue,
+    ...(source === undefined ? {} : { dataSource: JSON.parse(JSON.stringify(source)) as JsonValue }),
+  };
+}
+
+function isSource(value: unknown): value is { [key: string]: JsonValue } {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && typeof (value as { "@type"?: unknown })["@type"] === "string";
+}
+
+function endpointOf(source: { [key: string]: JsonValue } | undefined): string | undefined {
+  const endpoint = source?.["endpoint"] as { id?: unknown } | undefined;
+  return typeof endpoint?.id === "string" ? endpoint.id : undefined;
+}
+
+/** The endpoint chosen in the gadget's `dataSource` property, if any. */
+function pickedEndpoint(gadget: object): string | undefined {
+  const pages = (gadget as { propertyPages?: { properties?: { key?: string; value?: unknown }[] }[] }).propertyPages ?? [];
+  for (const page of pages) {
+    const value = page.properties?.find((property) => property.key === "dataSource")?.value;
+    if (typeof value === "string" && value !== "") return value;
+  }
+  return undefined;
 }
 
 /**

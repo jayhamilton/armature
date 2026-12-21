@@ -1,0 +1,44 @@
+name: Web elements
+
+on:
+  push:
+    paths:
+      - "web/packages/elements/**"
+      - ".github/workflows/web-elements.yml"
+  pull_request:
+    paths:
+      - "web/packages/elements/**"
+      - ".github/workflows/web-elements.yml"
+
+defaults:
+  run:
+    shell: bash
+    working-directory: web/packages/elements
+
+jobs:
+  build:
+    # Windows is a supported platform (ADR-0018); each OS reports on its own.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: web/packages/elements/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      # The pure parts (reading config and data, mapping to Chart.js); the elements themselves are
+      # rendered in every host by the conformance suite.
+      - name: Test
+        run: npm test
