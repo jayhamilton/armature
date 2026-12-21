@@ -8,9 +8,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
+import com.addf.backend.armature.identity.DemoUserReady;
 import com.addf.backend.armature.identity.Role;
 
 /**
@@ -32,9 +34,11 @@ class DemoUsers implements ApplicationRunner {
     private final RoleAssignmentStore assignments;
     private final PasswordEncoder passwords;
     private final String password;
+    private final ApplicationEventPublisher events;
 
     DemoUsers(IdentityStore store, RoleAssignmentStore assignments, PasswordEncoder passwords,
-            @Value("${armature.identity.demo-users.password}") String password) {
+            @Value("${armature.identity.demo-users.password}") String password, ApplicationEventPublisher events) {
+        this.events = events;
         this.store = store;
         this.assignments = assignments;
         this.passwords = passwords;
@@ -63,5 +67,6 @@ class DemoUsers implements ApplicationRunner {
             UserAccount user = store.userByEmail(email).orElseThrow();
             assignments.assign(new RoleAssignment(user.id(), role, organization.id()));
         }
+        events.publishEvent(new DemoUserReady(store.userByEmail(email).orElseThrow().id(), email));
     }
 }
