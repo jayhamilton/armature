@@ -19,7 +19,7 @@ read).
 | Contract | Properties `config` (property values by key) and `data` (the data source's value, which wins over inline `chartData` or `tableData`); `--app-*` theming and `::part`; `GADGET_ELEMENTS` and `defineGadgetElement(componentType)`, each element in its own chunk |
 | Pure parts | `values.ts` (reading config and data: series, statistic, table, YouTube id, illustration id) and `chart-config.ts` (config and data to Chart.js configuration), tested with `node --test` |
 | Core: data | `GadgetDataClient` (follows `arm:data` with the session, remembers ETags so an unchanged value is a `304`); `BoardEventStream` (one `EventSource` per board for the page, events fanned out to every follower, closed after the last) |
-| Core: gadgets | `hostGadgetOf` gives the host's gadget its `dataSource` and `dataHref`; `gadgetProperties` keeps the source when the gadget is saved, and makes a polled `RestSource` of an endpoint chosen in the endpoint picker |
+| Core: gadgets | `hostGadgetOf` gives the host's gadget its `dataSource` and `dataLink` (data href and board); `gadgetProperties` keeps the source when the gadget is saved, and makes a polled `RestSource` of an endpoint chosen in the endpoint picker |
 | Core: sync | `HostSync.gadgetData()` and `HostSync.boardEvents()` |
 | CI | `Web elements` workflow: build and test on Linux and Windows |
 

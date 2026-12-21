@@ -17,8 +17,11 @@ export interface HostGadget {
    * so saving the gadget keeps it.
    */
   dataSource?: JsonValue;
-  /** Where its data is read (`arm:data`), when it has a data source and is on the server. */
-  dataHref?: string;
+  /**
+   * Where its data is read (`arm:data`) and the board whose stream says when it changed, when it has a
+   * data source and is on the server.
+   */
+  dataLink?: { readonly href: string; readonly boardId: string };
 }
 
 export interface HostColumn<G extends HostGadget = HostGadget> {
@@ -120,13 +123,13 @@ export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResou
   const properties = instance.properties as { gadget?: G; dataSource?: JsonValue } | undefined;
   const stored = properties?.gadget;
   if (!stored) return undefined;
-  const { dataSource: _ignored, dataHref: _alsoIgnored, ...own } = stored;
+  const { dataSource: _ignored, dataLink: _alsoIgnored, ...own } = stored;
   const source = properties?.dataSource;
   return {
     ...own,
     title: instance.title ?? stored.title,
     instanceId: numberOf(instance.id),
-    ...(isSource(source) ? { dataSource: source, dataHref: `${gadgetHref(instance.id)}/data` } : {}),
+    ...(isSource(source) ? { dataSource: source, dataLink: { href: `${gadgetHref(instance.id)}/data`, boardId: instance.board.id } } : {}),
   } as G;
 }
 
@@ -137,7 +140,7 @@ export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResou
  * the source it had.
  */
 export function gadgetProperties(gadget: HostGadget): Record<string, JsonValue> {
-  const { instanceId: _instanceId, dataSource, dataHref: _dataHref, ...rest } = gadget;
+  const { instanceId: _instanceId, dataSource, dataLink: _dataLink, ...rest } = gadget;
   const picked = pickedEndpoint(rest);
   const current = isSource(dataSource) ? dataSource : undefined;
   const source = picked !== undefined && endpointOf(current) !== picked

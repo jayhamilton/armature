@@ -144,10 +144,10 @@ describe("a gadget's data source (INC-04)", () => {
 
   it("carries the source and its data link on the host's gadget, and keeps the source when saved", () => {
     const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
-    assert.equal(gadget?.dataHref, "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data");
+    assert.deepEqual(gadget?.dataLink, { href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data", boardId: "b" });
     const saved = gadgetProperties(gadget as HostGadget);
     assert.deepEqual(saved["dataSource"], instance.properties.dataSource);
-    assert.equal((saved["gadget"] as Record<string, unknown>)["dataHref"], undefined);
+    assert.equal((saved["gadget"] as Record<string, unknown>)["dataLink"], undefined);
   });
 
   it("makes a polled REST source of an endpoint chosen in the picker, and none for a gadget without one", () => {
