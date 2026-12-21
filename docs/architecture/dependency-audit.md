@@ -32,7 +32,7 @@ Audited on 2026-09-26 (INC-00b) against npm and Maven Central metadata; updated 
 | `spring-ai-a2a-server-autoconfigure` (community) | 0.3.0 | Watch | Pre 1.0 community module, as the policy already says; its autoconfiguration is excluded today. Compared with the A2A Java SDK in INC-08 |
 | Spring Modulith BOM: `spring-modulith-starter-core`, `-starter-jdbc`, `-starter-test` (test), `spring-modulith-docs` (test) | 2.1.1 | Keep | Vendor; listed Keep in the policy table; added in INC-00c (ADR-0008); `-starter-jdbc` (the event publication registry) in INC-02b |
 | jMolecules BOM: `jmolecules-hexagonal-architecture`, `jmolecules-ddd`, `jmolecules-archunit` (test) | 2025.0.2 | Keep | Listed Keep in the policy table; added in INC-00c. Brings ArchUnit 1.4.1 (test) |
-| `jackson-databind` (`com.fasterxml`) | Boot managed | Watch | Jackson 2 declared explicitly while Boot 4 defaults to Jackson 3 (`tools.jackson`); 9 main classes import Jackson 2 annotations. Decided in INC-01a: new code uses Jackson 3 (`tools.jackson`, the one Spring MVC uses for the board resources and problems); annotations stay `com.fasterxml.jackson.annotation`, which Jackson 3 shares. The agent module's Jackson 2 `ObjectMapper` use moves to Jackson 3 in INC-03, when its tools move onto `BoardService`; then this dependency is removed |
+| `jackson-databind` (`com.fasterxml`) | Removed | Removed | No longer declared (INC-03b): the agent module moved to Jackson 3 (`tools.jackson`) when its tools moved onto `BoardService`. Annotations stay `com.fasterxml.jackson.annotation`, which Jackson 3 shares. Spring AI may still bring Jackson 2 in transitively; Armature's own code no longer uses it |
 | `json-path` | 2.4.0 | **Removed in INC-00c** | Released 2017 and unused in `src/`; `spring-boot-starter-test` brings a managed version |
 | `springdoc-openapi-starter-webmvc-ui` | 3.1.1 | Keep | Community project, active (releases monthly in 2026); the 3.1 line is built on Spring Boot 4.1, the version this service uses. Upgraded in INC-01b, which also moved the OpenAPI description to `/openapi` (ADR-0020) |
 | `spring-boot-starter-data-jdbc`, `spring-boot-starter-flyway`, `flyway-database-postgresql`, `postgresql` | Boot managed (Flyway 12.4, driver 42.7.11) | Keep | Listed Keep in the policy table (ADR-0003); added in INC-01b. The driver is compile scope because `JsonbConverters` writes its `PGobject` |
@@ -149,7 +149,7 @@ Added in INC-01d5: Docusaurus builds `docs/help` into the user guide (ADR-0014).
 | INC-01a | Done: no dependency added (TMF 630 querying, both PATCH formats, and the problem factory are written in house); Jackson 3 chosen for new code |
 | INC-01b | Done: springdoc upgraded to 3.1.1; PostgreSQL driver, Spring Data JDBC, Flyway, and Testcontainers added (all Keep) |
 | INC-01c | Done: the Spring Security 7 starters (authorization server, OAuth2 client, resource server, test) added (all Keep) |
-| INC-03 | Move the agent module off Jackson 2 and remove `com.fasterxml.jackson.core:jackson-databind` |
+| INC-03 | Done in INC-03b: the agent module is on Jackson 3 and `com.fasterxml.jackson.core:jackson-databind` is no longer declared |
 | INC-04 | Replace Karma (needs a runner added to the policy table); retire ngx-charts, `@types/d3`, and Recharts; decide on MUI majors, `@dnd-kit`, `react-ace`, and zone.js as hosts move onto `@armature/elements`; restore the Angular `initial` budget to 2 MB |
 | INC-07 | Evaluate `@modelcontextprotocol/ext-apps` 2.x |
 | INC-08 | Compare `spring-ai-a2a` with the A2A Java SDK |

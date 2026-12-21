@@ -14,6 +14,13 @@ _Services_
 _Others_
 
 * `c.a.b.a.a.AgentToolConfig`
-* `c.a.b.a.a.AgentToolRegistry`
+* `c.a.b.a.a.AgentTools`
 * `c.a.b.a.a.BoardSnapshotStore`
+* `c.a.b.a.a.GadgetLibrary`
+|Bean references
+|* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.b.BoardLinks` (in Board)
+* `c.a.b.a.b.BoardCompositionService` (in Board)
+* `c.a.b.a.b.BoardCompositionLinks` (in Board)
+* `c.a.b.a.h.HelpSearch` (in Help)
 |===

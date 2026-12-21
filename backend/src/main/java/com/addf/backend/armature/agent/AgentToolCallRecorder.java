@@ -11,14 +11,13 @@ import com.addf.backend.armature.agent.agui.ToolCallEnd;
 import com.addf.backend.armature.agent.agui.ToolCallStart;
 
 /**
- * Collects the tool calls and UI parts produced while {@link AgentToolRegistry}'s
- * {@code @Tool} methods run during a single {@code /api/agent/chat} request.
- * Deliberately a plain object, not a Spring bean: {@link AgentService#chatStream}
- * creates one fresh instance per request and threads it through to the (singleton)
- * {@link AgentToolRegistry} via Spring AI's {@code ToolContext} rather than an
- * {@code @RequestScope} bean, since tool execution during real streaming can happen
- * on a Reactor worker thread with no servlet request bound to it - a
- * ThreadLocal-backed request scope fails there with {@code ScopeNotActiveException}.
+ * What {@link AgentTools} did during one chat turn: the tool calls, streamed as AG-UI
+ * {@code TOOL_CALL_*} events the moment each runs, and the UI parts the panel shows afterwards.
+ *
+ * <p>A plain object, made fresh for each turn by {@link AgentService} and handed to the tools through
+ * Spring AI's {@code ToolContext}: tools can run on a Reactor thread with no servlet request, where a
+ * request scoped bean would fail. One proposal per message: {@link #composedThisTurn()} lets
+ * {@code compose_board} refuse a second, while reading tools may be called as often as the model needs.
  */
 public class AgentToolCallRecorder {
 
@@ -26,41 +25,23 @@ public class AgentToolCallRecorder {
     private final List<AgentUiPart> parts = new ArrayList<>();
     private final AtomicInteger partIdSequence = new AtomicInteger(1);
     private final AtomicInteger toolCallIdSequence = new AtomicInteger(1);
-
-    // Defaults to a no-op so tests and any caller that never streams still work.
-    // AgentService sets this to push straight through the request's SseEmitter.
     private volatile Consumer<AgUiEvent> eventSink = event -> { };
 
     public void setEventSink(Consumer<AgUiEvent> eventSink) {
         this.eventSink = eventSink != null ? eventSink : event -> { };
     }
 
-    /**
-     * Whether a tool is still allowed to record an action this request. Prompt
-     * instructions alone ("only call a tool that directly corresponds to what was
-     * asked") were empirically unreliable against qwen3.5:4b - repeated identical
-     * requests sometimes also triggered an unrelated extra tool call (list_boards,
-     * add_row) the user never asked for. {@link AgentToolRegistry}'s tool methods
-     * check this before doing any work, so at most one board-affecting action is
-     * ever recorded per user message, regardless of how many tools the model tries
-     * to call. A genuine multi-part request ("add a chart and remove another one")
-     * degrades to only the first action happening, with the model expected to tell
-     * the user to ask again for the rest - an acceptable trade for not silently
-     * doing things nobody asked for.
-     */
-    public boolean canRecord() {
-        return toolCalls.isEmpty();
+    /** Whether {@code compose_board} already made a proposal this turn. */
+    public synchronized boolean composedThisTurn() {
+        return toolCalls.stream().anyMatch(call -> call.name().equals("compose_board"));
     }
 
-    /**
-     * Records the tool call for the post-stream enrichment pass (unchanged) and
-     * immediately fires the matching TOOL_CALL_START/ARGS/END events — this is
-     * the real moment Spring AI invoked the tool mid-stream, not a simulation.
-     */
-    public void record(ToolCall toolCall, AgentUiPart part) {
+    /** Records a tool call, and the part the panel shows for it if any, and streams its events. */
+    public synchronized void record(ToolCall toolCall, AgentUiPart part) {
         toolCalls.add(toolCall);
-        parts.add(part);
-
+        if (part != null) {
+            parts.add(part);
+        }
         String toolCallId = "call-" + toolCallIdSequence.getAndIncrement();
         eventSink.accept(new ToolCallStart(toolCallId, toolCall.name()));
         eventSink.accept(new ToolCallArgs(toolCallId, toolCall.arguments()));
@@ -71,11 +52,11 @@ public class AgentToolCallRecorder {
         return partIdSequence.getAndIncrement();
     }
 
-    public List<ToolCall> toolCalls() {
+    public synchronized List<ToolCall> toolCalls() {
         return List.copyOf(toolCalls);
     }
 
-    public List<AgentUiPart> parts() {
+    public synchronized List<AgentUiPart> parts() {
         return List.copyOf(parts);
     }
 }

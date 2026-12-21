@@ -4,6 +4,9 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -12,6 +15,8 @@ import com.addf.backend.armature.help.HelpCatalog;
 import com.addf.backend.armature.help.HelpPage;
 import org.jmolecules.architecture.hexagonal.SecondaryAdapter;
 import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
+import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.stereotype.Component;
 
 /**
@@ -22,7 +27,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ClasspathHelpCatalog implements HelpCatalog {
 
-    static final Set<String> SECTIONS = Set.of("problems", "gadgets", "tasks", "concepts");
+    static final Set<String> SECTIONS = Set.of("problems", "gadgets", "tasks", "concepts", "relations");
     private static final Pattern SLUG = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     @Override
@@ -39,5 +44,25 @@ public class ClasspathHelpCatalog implements HelpCatalog {
         } catch (IOException unreadable) {
             throw new UncheckedIOException(unreadable);
         }
+    }
+
+    @Override
+    public List<HelpPage> pages() {
+        List<HelpPage> pages = new ArrayList<>();
+        try {
+            for (Resource resource : new PathMatchingResourcePatternResolver().getResources("classpath*:help/*/*.md")) {
+                String path = resource.getURL().getPath();
+                String section = path.substring(0, path.lastIndexOf('/'));
+                section = section.substring(section.lastIndexOf('/') + 1);
+                String file = resource.getFilename();
+                if (file != null) {
+                    page(section, file.substring(0, file.length() - ".md".length())).ifPresent(pages::add);
+                }
+            }
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException(unreadable);
+        }
+        pages.sort(Comparator.comparing(HelpPage::section).thenComparing(HelpPage::slug));
+        return pages;
     }
 }

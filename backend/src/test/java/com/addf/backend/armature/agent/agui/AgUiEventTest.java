@@ -1,7 +1,7 @@
 package com.addf.backend.armature.agent.agui;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -13,7 +13,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class AgUiEventTest {
 
-    private final ObjectMapper objectMapper = new ObjectMapper();
+    private final JsonMapper objectMapper = JsonMapper.builder().build();
 
     @Test
     void runStartedSerializesWithSpecType() throws Exception {
@@ -67,6 +67,6 @@ class AgUiEventTest {
 
     private void assertType(AgUiEvent event, String expectedType) throws Exception {
         JsonNode json = objectMapper.readTree(objectMapper.writeValueAsString(event));
-        assertThat(json.path("type").asText()).isEqualTo(expectedType);
+        assertThat(json.path("type").asString()).isEqualTo(expectedType);
     }
 }

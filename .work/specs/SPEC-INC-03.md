@@ -118,6 +118,38 @@ build and is skipped there.
 03a1, the composition resource, about 2,300 (production 1,150 with its teaching Javadoc, tests 460,
 docs, help, the spec, and the report 700); 03a2, the evaluation harness, about 300 plus the prompt set's JSON.
 
+## Scope of INC-03b
+
+Branch `inc/03b-agent-on-real-state` from `a0b234e` (03a merged, PRs #27 and #28).
+
+1. **Three tools** (`AgentTools`, ADR-0029) replace the seven intent tools:
+   - `navigate_boards(href?)`: no href lists the boards the person may read, with the gadget types;
+     a board's href gives its rows, gadgets with ids, and the hrefs of the links the person may follow;
+     a composition's href gives its state and changes.
+   - `compose_board(boardId?, title, description?, rows)`: proposes a whole board through
+     `BoardCompositionService`; one per message. The panel gets a `board-composition` part with the
+     composition's href (shown by 03d).
+   - `search_help(question)`: the best three help pages for the question (`HelpSearch`), with their
+     hrefs to cite.
+2. **As the person.** The chat endpoint stays open to everyone and resolves whoever is signed in
+   (`Optional<Actor>`); the tools run as that person (`ActingAs`), so every permission is checked against
+   them. With nobody signed in, the reading and composing tools say so. A chat on a session needs the
+   CSRF token, like any other change.
+3. **Gadget library on the server.** The React host's `library.json` is on the backend's classpath;
+   each entry gains `semanticTypes` (kpi, trend, comparison, composition, correlation, detail, narrative,
+   media, decoration), in both hosts' copies, which a test keeps equal. Composed gadgets use only these
+   types and are stored the way the hosts keep gadgets.
+4. **Jackson 3** in the agent module; `jackson-databind` is no longer declared. The schema constrained
+   property pass for `add_gadget` goes with that tool.
+5. **The harness** signs in as Alice and makes the fixture's board for real, so the INC-03 tools are
+   measured on real state.
+
+## Out of scope of 03b
+
+MCP authorization and help as MCP resources (03c); the panel showing and applying a composition, and the
+hosts calling the chat through their proxy so the assistant knows who is signed in (03d). Until 03d the
+in app assistant can answer and search help, but says it needs a sign in to read or change boards.
+
 ## Decisions taken
 
 1. **Split in five**, three backend and two UI parts, each with its own demo, to stay near the
@@ -158,3 +190,18 @@ docs, help, the spec, and the report 700); 03a2, the evaluation harness, about 3
     over the guideline: its domain, two storage adapters, API, and links have to land together to be
     demoable and tested end to end, and about a third of it is the teaching Javadoc the repository asks
     for. Splitting the PostgreSQL adapter off would leave the `postgres` profile unable to start.
+13. **Tools act as the person through `ActingAs`.** Method security checks the authentication on the
+    current thread, and a tool runs on the model client's thread, where there is none. `ActingAs` sets the
+    person by their user id for the length of the call, so the same `@PreAuthorize` rules and
+    `AccessPolicy` decide, and a person disabled meanwhile is refused.
+14. **The chat stays open to everyone.** Requiring a sign in would break the hosts' panel until 03d moves
+    the chat behind their proxy; instead a turn acts as whoever is signed in, and with nobody it can
+    still answer and search help.
+15. **Composed gadgets are stored as the hosts store gadgets** (`properties.gadget`, the library entry
+    with its values; SPEC-INC-01d decision 10), starting from the library's defaults, with only the
+    values for properties the gadget has. So a composed board renders in both hosts with no host change.
+16. **A gadget the proposal keeps without a type or properties keeps its own.** Leaving them out means
+    "unchanged", so moving a gadget never wipes its settings. This amends 03a's `BoardProposal`.
+17. **Help is searched by words, not meaning.** The catalog is small and hand written; a page found by
+    its words is easy to check, and the wrong page is worse than none. Help as MCP resources moves to
+    03c, with the rest of the MCP surface.

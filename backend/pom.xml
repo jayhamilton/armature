@@ -95,10 +95,6 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-restclient</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.fasterxml.jackson.core</groupId>
-            <artifactId>jackson-databind</artifactId>
-        </dependency>
         <!-- Module structure (ADR-0008) and hexagonal roles -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>
@@ -223,6 +219,16 @@
                     <exclude>**/application*.yaml</exclude>
                     <exclude>**/application*.properties</exclude>
                 </excludes>
+            </resource>
+            <!-- The gadget library the hosts show, so the assistant composes boards from the same entries
+                 (INC-03b). The React host's copy is the source; GadgetLibraryCopiesAgreeTest keeps the
+                 Angular host's copy the same. -->
+            <resource>
+                <directory>../web/hosts/react/public/assets/api</directory>
+                <targetPath>gadgets</targetPath>
+                <includes>
+                    <include>library.json</include>
+                </includes>
             </resource>
             <!-- The help catalog (docs/help) on the classpath, served at /help/<section>/<slug>. -->
             <resource>

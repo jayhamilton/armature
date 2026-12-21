@@ -4,6 +4,7 @@
     "title": "Bar Chart",
     "subtitle": "Vertical bar chart",
     "description": "Add a vertical bar chart to visualize categorical data.",
+    "semanticTypes": ["comparison"],
     "icon": "bar_chart",
     "instanceId": -1,
     "tags": [
@@ -253,6 +254,7 @@
     "title": "Area Chart",
     "subtitle": "Multi-series area chart",
     "description": "Add a smooth area chart to visualize trends over time.",
+    "semanticTypes": ["trend"],
     "icon": "area_chart",
     "instanceId": -1,
     "tags": [
@@ -541,6 +543,7 @@
     "title": "Pie Chart",
     "subtitle": "Proportional data chart",
     "description": "Add a pie chart to show proportional data.",
+    "semanticTypes": ["composition"],
     "icon": "pie_chart",
     "instanceId": -1,
     "tags": [
@@ -724,6 +727,7 @@
     "title": "Bubble Chart",
     "subtitle": "X/Y/size scatter chart",
     "description": "Add a bubble chart to visualize three-dimensional data.",
+    "semanticTypes": ["correlation"],
     "icon": "bubble_chart",
     "instanceId": -1,
     "tags": [
@@ -1001,6 +1005,7 @@
     "title": "Number Card",
     "subtitle": "KPI metric cards",
     "description": "Add number cards to display key performance indicators.",
+    "semanticTypes": ["kpi"],
     "icon": "dashboard",
     "instanceId": -1,
     "tags": [
@@ -1147,6 +1152,7 @@
     "title": "Line Chart",
     "subtitle": "Multi-series line chart",
     "description": "Add a line chart to visualize trends across multiple series.",
+    "semanticTypes": ["trend", "comparison"],
     "icon": "show_chart",
     "instanceId": -1,
     "tags": [
@@ -1424,6 +1430,7 @@
     "title": "Table",
     "subtitle": "Tabular data",
     "description": "Add a table to display rows of tabular data.",
+    "semanticTypes": ["detail"],
     "icon": "table_chart",
     "instanceId": -1,
     "tags": [
@@ -1559,6 +1566,7 @@
     "title": "Statistic",
     "subtitle": "Single metric",
     "description": "Add a single statistic with an icon and color theme.",
+    "semanticTypes": ["kpi"],
     "icon": "speed",
     "instanceId": -1,
     "tags": [
@@ -1740,6 +1748,7 @@
     "title": "Text",
     "subtitle": "Markdown text block",
     "description": "Add a block of markdown-formatted text for narrative content.",
+    "semanticTypes": ["narrative"],
     "icon": "notes",
     "instanceId": -1,
     "tags": [
@@ -1805,6 +1814,7 @@
     "title": "Video",
     "subtitle": "YouTube video player",
     "description": "Embed a YouTube video on the board.",
+    "semanticTypes": ["media"],
     "icon": "smart_display",
     "instanceId": -1,
     "tags": [
@@ -1881,6 +1891,7 @@
     "title": "Illustration",
     "subtitle": "unDraw illustration",
     "description": "Add a decorative unDraw illustration to the board.",
+    "semanticTypes": ["decoration"],
     "icon": "image",
     "instanceId": -1,
     "tags": [

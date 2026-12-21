@@ -6,18 +6,14 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Exposes {@link AgentToolRegistry}'s {@code @Tool} methods as a
- * {@link ToolCallbackProvider} bean, which is what the MCP server
- * autoconfiguration (ToolCallbackConverterAutoConfiguration) actually scans
- * for. A plain {@code @Component} with {@code @Tool} methods isn't picked up
- * on its own — without this bean the MCP server logs "No tool methods found
- * in the provided tool objects: []" at boot even though the methods exist.
+ * Exposes {@link AgentTools}' {@code @Tool} methods as a {@link ToolCallbackProvider} bean, which is what
+ * the MCP server autoconfiguration looks for; without it the tools exist but no MCP client sees them.
  */
 @Configuration
 public class AgentToolConfig {
 
     @Bean
-    public ToolCallbackProvider agentToolCallbackProvider(AgentToolRegistry toolRegistry) {
-        return MethodToolCallbackProvider.builder().toolObjects(toolRegistry).build();
+    public ToolCallbackProvider agentToolCallbackProvider(AgentTools tools) {
+        return MethodToolCallbackProvider.builder().toolObjects(tools).build();
     }
 }

@@ -151,7 +151,8 @@ class IdentitySecurityConfiguration {
         String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
         boolean bearer = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7);
         String path = request.getRequestURI().substring(request.getContextPath().length());
-        boolean protectedPath = path.equals("/logout") || SIGNED_IN_RESOURCES.stream()
+        // The assistant acts as whoever is signed in (INC-03b), so a chat on a session needs the token too.
+        boolean protectedPath = path.equals("/logout") || path.startsWith("/api/agent/") || SIGNED_IN_RESOURCES.stream()
                 .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
         return !safe && !bearer && protectedPath && request.getSession(false) != null;
     }

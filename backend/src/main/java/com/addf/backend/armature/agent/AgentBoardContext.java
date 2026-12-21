@@ -6,6 +6,8 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record AgentBoardContext(
         @Schema(description = "The board's id.", example = "1") Long boardId,
         @Schema(description = "The board's display title.", example = "Production Overview") String boardTitle,
-        @Schema(description = "The active tab within the board, if any.") String activeTab
+        @Schema(description = "The active tab within the board, if any.") String activeTab,
+        @Schema(description = "The board's href on the server (INC-03b), such as /board/{id}, when the host "
+                + "knows it; the assistant reads the board through it.") String boardHref
 ) {
 }

@@ -87,7 +87,7 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
                     seen, problems);
             List<ProposedGadget> gadgets = new ArrayList<>();
             for (int g = 0; g < row.gadgets().size(); g++) {
-                ProposedGadget gadget = row.gadgets().get(g);
+                ProposedGadget gadget = keptAsItIs(row.gadgets().get(g), base);
                 String gadgetPointer = rowPointer + "/gadgets/" + g;
                 if (gadget.type() == null || gadget.type().isBlank()) {
                     problems.add(new FieldProblem(gadgetPointer + "/@type", "a gadget needs a type."));
@@ -107,6 +107,20 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
             throw new InvalidRequestException(problems);
         }
         return new BoardProposal(title, description, resolvedRows);
+    }
+
+    /**
+     * A gadget on the board that the proposal names without a type or properties keeps its own
+     * (INC-03b): leaving them out means "unchanged", so moving a gadget never wipes its settings.
+     */
+    private static ProposedGadget keptAsItIs(ProposedGadget gadget, Board base) {
+        if (base == null || gadget.id() == null) {
+            return gadget;
+        }
+        return base.gadget(gadget.id()).map(existing -> new ProposedGadget(gadget.id(),
+                gadget.type() == null ? existing.type() : gadget.type(),
+                gadget.title() == null ? existing.title() : gadget.title(), gadget.column(),
+                gadget.properties() == null ? existing.properties() : gadget.properties())).orElse(gadget);
     }
 
     /** The id a row or gadget keeps, or a new one; an id must name something on the board, once. */
