@@ -150,6 +150,26 @@ MCP authorization and help as MCP resources (03c); the panel showing and applyin
 hosts calling the chat through their proxy so the assistant knows who is signed in (03d). Until 03d the
 in app assistant can answer and search help, but says it needs a sign in to read or change boards.
 
+## Scope of INC-03c
+
+Branch `inc/03c-mcp-authorization` from `41c42b6` (03b merged, PR #29).
+
+1. **The MCP endpoints need a token.** `/sse` and `/mcp/message` join the signed in resources: a bearer
+   token from Armature's issuer, or a session (with the CSRF token for a message sent on one).
+2. **Protected resource metadata** (RFC 9728) at `/.well-known/oauth-protected-resource`, from Spring
+   Security's own support, naming Armature's issuer; every 401 carries
+   `WWW-Authenticate: Bearer resource_metadata="..."`.
+3. **Tools as the token's person.** The MCP transport resolves the request's person on the request's
+   thread and puts them in the MCP transport context (`ActingAs.MCP_ACTOR`); `AgentTools` takes them from
+   there when the chat endpoint has not given one.
+4. **Help as MCP resources:** every help page at `help://<section>/<slug>`, as markdown.
+
+## Out of scope of 03c
+
+Dynamic client registration for MCP clients (they use the existing `armature-cli` public client: device
+flow, or authorization code with PKCE on a loopback address); the host's MCP Apps viewer signing in
+(nothing in the hosts reaches it since 03b removed `show_board_summary`; it returns with 03d if needed).
+
 ## Decisions taken
 
 1. **Split in five**, three backend and two UI parts, each with its own demo, to stay near the
@@ -205,3 +225,12 @@ in app assistant can answer and search help, but says it needs a sign in to read
 17. **Help is searched by words, not meaning.** The catalog is small and hand written; a page found by
     its words is easy to check, and the wrong page is worse than none. Help as MCP resources moves to
     03c, with the rest of the MCP surface.
+18. **MCP clients use the issuer's existing public client** (`armature-cli`) rather than dynamic client
+    registration. The metadata names the issuer and its discovery document lists the device flow and
+    PKCE; registering clients at run time waits until a client needs it.
+19. **The person is resolved on the request's thread** and carried in the MCP transport context, rather
+    than copying Spring Security's context to the tool's thread: the transport context is the MCP SDK's
+    own way to pass request data to a tool, and the tool still re-checks every permission through
+    `ActingAs`.
+20. **The whole MCP server needs a token,** the MCP Apps and the help resources included: what a client
+    may see starts with who it is, and there is no anonymous MCP client to serve.

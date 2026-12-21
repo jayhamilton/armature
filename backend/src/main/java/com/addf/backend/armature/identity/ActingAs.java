@@ -17,6 +17,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
  */
 public final class ActingAs {
 
+    /**
+     * Where an MCP request's transport context carries its {@link Actor} (INC-03c): resolved from the
+     * request's token on the request's own thread, for tools that run on another.
+     */
+    public static final String MCP_ACTOR = "armature.actor";
+
     private ActingAs() {
     }
 

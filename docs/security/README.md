@@ -55,8 +55,11 @@ the rule built in INC-01c2.
 | --- | --- | --- |
 | `/board/**`, `/gadgetInstance/**` | A browser session (sign in through the issuer) or a bearer token from this issuer with audience `armature` | Boards belong to an organization ([ADR-0022](../adr/0022-organizations-as-tenants.md)) |
 | `/roleAssignment/**`, `/user/**`, `/role/**` | The same | Sharing happens inside one organization (INC-01c3) |
+| `/boardComposition/**` | The same | A composition belongs to its author (INC-03a) |
+| `/sse`, `/mcp/message` (the MCP server) | The same; an MCP client sends a bearer token | MCP authorization (INC-03c): the tools act as the token's person, through `ActingAs` and the same `AccessPolicy` |
 | `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server |
-| `/api/agent/chat`, `/api/endpoints`, `/sse`, `/mcp/message`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing yet | The hosts use these today and cannot sign in until INC-01d; MCP clients get tokens in INC-07 (SPEC-INC-01c, decision 4) |
+| `/api/agent/chat` | Nothing, but it acts as whoever is signed in | Open so a host's panel keeps answering; with a session or token, the assistant's tools act as that person (INC-03b); a session needs the CSRF token |
+| `/api/endpoints`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
 
 - Cookie sessions get CSRF protection on changes (token in the `XSRF-TOKEN` cookie, sent back in
   `X-XSRF-TOKEN`); bearer requests do not need it. Every request that comes with a session sets the
@@ -67,6 +70,10 @@ the rule built in INC-01c2.
   The issuer sends the browser back only to addresses it knows: the backend's own and
   `armature.identity.web-redirect-uris` (`ARMATURE_WEB_REDIRECT_URIS`; by default React's 4200 and
   4173 and Angular's 4300 on localhost). A deployment sets it to where its hosts are served.
+- **Protected resource metadata (RFC 9728, INC-03c).** `/.well-known/oauth-protected-resource` names
+  Armature's issuer as the authorization server, and every 401 carries
+  `WWW-Authenticate: Bearer resource_metadata="<that address>"`, so an MCP client (or any other) learns
+  where to get a token, as MCP authorization asks.
 - Refusals are problems: `authentication-required` (401, with `WWW-Authenticate: Bearer`),
   `not-permitted` (403, also for a missing CSRF token), and, for addresses the firewall refuses,
   `invalid-request` (400).

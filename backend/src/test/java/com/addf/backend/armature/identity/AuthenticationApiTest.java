@@ -16,9 +16,10 @@ class AuthenticationApiTest extends ApiTest {
     @Test
     @ProducesProblem("authentication-required")
     void anAnonymousRequestToABoardResourceIsTheAuthenticationRequiredProblem() {
-        for (String path : new String[] { "/board", "/board/any-id", "/board/any-id/row", "/gadgetInstance" }) {
+        for (String path : new String[] { "/board", "/board/any-id", "/board/any-id/row", "/gadgetInstance", "/sse" }) {
             expectProblem(signedIn.anonymous().get().uri(path).exchange()
-                    .expectHeader().valueEquals(HttpHeaders.WWW_AUTHENTICATE, "Bearer"),
+                    .expectHeader().valueEquals(HttpHeaders.WWW_AUTHENTICATE,
+                            "Bearer resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\""),
                     ProblemType.AUTHENTICATION_REQUIRED);
         }
         expectProblem(signedIn.anonymous().post().uri("/board").contentType(MediaType.APPLICATION_JSON)
@@ -31,7 +32,8 @@ class AuthenticationApiTest extends ApiTest {
                 .header(HttpHeaders.AUTHORIZATION, "Bearer " + signedIn.token(SignedInClients.ALICE) + "x")
                 .exchange();
         expectProblem(forged.expectHeader().valueEquals(HttpHeaders.WWW_AUTHENTICATE,
-                "Bearer error=\"invalid_token\""), ProblemType.AUTHENTICATION_REQUIRED);
+                "Bearer error=\"invalid_token\", resource_metadata=\"http://localhost/.well-known/oauth-protected-resource\""),
+                ProblemType.AUTHENTICATION_REQUIRED);
     }
 
     @Test
