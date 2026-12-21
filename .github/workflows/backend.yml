@@ -43,4 +43,4 @@ jobs:
       - name: Test (Windows)
         if: runner.os == 'Windows'
         shell: cmd
-        run: mvnw.cmd -q test -DexcludedGroups=live-model,postgres
+        run: mvnw.cmd -q test -DexcludedGroups=live-model,tool-eval,postgres

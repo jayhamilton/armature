@@ -1,0 +1,539 @@
+{
+  "description": "Fixed prompt set for tool selection accuracy (SPEC-INC-03, scope 9). Each prompt lists, per tool set, every set of tools a correct answer may call; [] means no tool. null means the tool set has no correct answer (the request needs more than one change, and the intent tools allow one per message).",
+  "request": {
+    "boardContext": {
+      "boardId": 1,
+      "boardTitle": "Sales",
+      "activeTab": "Overview"
+    },
+    "boardGadgets": [
+      {
+        "instanceId": 1,
+        "title": "Revenue",
+        "componentType": "NumberCardComponent"
+      },
+      {
+        "instanceId": 2,
+        "title": "Monthly trend",
+        "componentType": "LineChartComponent"
+      },
+      {
+        "instanceId": 3,
+        "title": "Top accounts",
+        "componentType": "TableComponent"
+      },
+      {
+        "instanceId": 4,
+        "title": "Notes",
+        "componentType": "TextComponent"
+      }
+    ]
+  },
+  "prompts": [
+    {
+      "id": "list-boards",
+      "message": "What boards do I have?",
+      "expected": {
+        "intent": [
+          [
+            "list_boards"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "switch-board",
+      "message": "Switch to my other board.",
+      "expected": {
+        "intent": [
+          [
+            "list_boards"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "published-boards",
+      "message": "Which of my boards are published?",
+      "expected": {
+        "intent": [
+          [
+            "list_boards"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "whats-on-board",
+      "message": "What's on this board?",
+      "expected": {
+        "intent": [
+          [
+            "show_board_summary"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "show-my-board",
+      "message": "Show me my board.",
+      "expected": {
+        "intent": [
+          [
+            "show_board_summary"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "review-gadgets",
+      "message": "Which gadgets do I have here?",
+      "expected": {
+        "intent": [
+          [
+            "show_board_summary"
+          ]
+        ],
+        "inc03": [
+          [
+            "navigate_boards"
+          ],
+          []
+        ]
+      }
+    },
+    {
+      "id": "add-pie",
+      "message": "Add a pie chart.",
+      "expected": {
+        "intent": [
+          [
+            "add_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "add-table",
+      "message": "Put a table of our top customers on the board.",
+      "expected": {
+        "intent": [
+          [
+            "add_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "add-kpi",
+      "message": "Add a KPI card for revenue.",
+      "expected": {
+        "intent": [
+          [
+            "add_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "add-video",
+      "message": "Add a video about our product launch.",
+      "expected": {
+        "intent": [
+          [
+            "add_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "move-trend-right",
+      "message": "Move the Monthly trend chart to the right.",
+      "expected": {
+        "intent": [
+          [
+            "move_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "move-notes-up",
+      "message": "Move Notes up.",
+      "expected": {
+        "intent": [
+          [
+            "move_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "remove-notes",
+      "message": "Remove the Notes gadget.",
+      "expected": {
+        "intent": [
+          [
+            "remove_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "remove-table",
+      "message": "Get rid of the top accounts table.",
+      "expected": {
+        "intent": [
+          [
+            "remove_gadget"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "add-row",
+      "message": "Add a new row.",
+      "expected": {
+        "intent": [
+          [
+            "add_row"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "first-row-three",
+      "message": "Make the first row three columns.",
+      "expected": {
+        "intent": [
+          [
+            "change_row_layout"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "second-row-two",
+      "message": "Change the second row to two equal columns.",
+      "expected": {
+        "intent": [
+          [
+            "change_row_layout"
+          ]
+        ],
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "build-sales-board",
+      "message": "Build me a sales board with a revenue card, a monthly trend chart and a table of top accounts.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "new-support-board",
+      "message": "Create a new board for support tickets with a ticket count and a table of open tickets.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "replace-trend",
+      "message": "Replace the Monthly trend line chart with a bar chart.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two-cards",
+      "message": "Add two number cards, one for revenue and one for margin.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rename-board",
+      "message": "Rename this board to Q1 Sales.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "clear-board",
+      "message": "Delete everything on this board.",
+      "expected": {
+        "intent": null,
+        "inc03": [
+          [
+            "compose_board"
+          ],
+          [
+            "navigate_boards",
+            "compose_board"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "explain-412",
+      "message": "What does a 412 error mean?",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          [
+            "search_help"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "why-locked",
+      "message": "Why can't I edit this board? It says it is locked.",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          [
+            "search_help"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "how-share",
+      "message": "How do I share a board with a colleague?",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          [
+            "search_help"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "hello",
+      "message": "Hi there!",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          []
+        ]
+      }
+    },
+    {
+      "id": "thanks",
+      "message": "Thanks, that's all.",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          []
+        ]
+      }
+    },
+    {
+      "id": "what-can-you-do",
+      "message": "What can you do?",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          []
+        ]
+      }
+    },
+    {
+      "id": "joke",
+      "message": "Tell me a joke about dashboards.",
+      "expected": {
+        "intent": [
+          []
+        ],
+        "inc03": [
+          []
+        ]
+      }
+    }
+  ]
+}
