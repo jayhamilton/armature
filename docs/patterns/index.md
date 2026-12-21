@@ -77,9 +77,11 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`IndexedDbBoardStore`](../../web/packages/core/src/boards/indexeddb-board-store.ts) |  |
 | Adapter | Adapter | [`MemoryBoardStore`](../../web/packages/core/src/boards/memory-board-store.ts) |  |
 | Adapter | Target | [`BoardStore`](../../web/packages/core/src/boards/board-store.ts) | Liskov substitution: every adapter passes the same contract |
+| State | Context | [`createAssistantRunMachine`](../../web/packages/core/src/agent/assistant-run-machine.ts) | Open/Closed: hosts react to states, never to the AG-UI events themselves |
 | State | Context | [`createBoardEditingMachine`](../../web/packages/core/src/boards/board-editing-machine.ts) | Open/Closed: hosts react to states, never to what the board's state is called |
 | State | Context | [`createSyncMachine`](../../web/packages/core/src/boards/sync-machine.ts) | Open/Closed: hosts react to states, never to how a flush ended |
 | Strategy with registry | ConcreteStrategy | [`resolveA2uiCard`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
+| Strategy with registry | ConcreteStrategy | [`resolveBoardComposition`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveBoardList`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetMove`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetRemove`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
