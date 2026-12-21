@@ -1,5 +1,6 @@
 package com.addf.backend.armature.help;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.jmolecules.architecture.hexagonal.Port;
@@ -12,4 +13,7 @@ import org.jmolecules.architecture.hexagonal.Port;
 public interface HelpCatalog {
 
     Optional<HelpPage> page(String section, String slug);
+
+    /** Every page in the catalog, section by section (INC-03b: searched by the assistant, listed over MCP). */
+    List<HelpPage> pages();
 }

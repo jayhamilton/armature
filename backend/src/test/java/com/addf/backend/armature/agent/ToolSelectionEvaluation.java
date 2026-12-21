@@ -19,6 +19,18 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+
+import com.addf.backend.armature.board.Board;
+import com.addf.backend.armature.board.BoardDetails;
+import com.addf.backend.armature.board.BoardService;
+import com.addf.backend.armature.board.ExpectedVersion;
+import com.addf.backend.armature.board.GadgetInstance;
+import com.addf.backend.armature.board.RowLayout;
+import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.ActorResolver;
+import com.addf.backend.armature.identity.SignedInClients;
 
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -33,7 +45,8 @@ import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
@@ -45,7 +58,8 @@ import tools.jackson.databind.node.ObjectNode;
 /**
  * Measures how often the assistant's model picks the right tools, on a fixed prompt set (SPEC-INC-03,
  * scope 9; plan guardrail 8, "measured claims only"). It sends each prompt in
- * {@code agent/tool-selection/prompts.json} three times through the real {@code /api/agent/chat} path,
+ * {@code agent/tool-selection/prompts.json} three times through {@link AgentService}, signed in as Alice
+ * with the fixture's board made for real (INC-03b),
  * records every tool the model asks to call (including calls the one change per message cap turns away),
  * and writes the accuracy, the extra calls, and every miss to {@code target/tool-selection/}.
  *
@@ -58,8 +72,7 @@ import tools.jackson.databind.node.ObjectNode;
  * {@code ./mvnw test -Dgroups=tool-eval -DexcludedGroups= -Dtest=ToolSelectionEvaluation}.
  */
 @Tag("tool-eval")
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        classes = { com.addf.backend.armature.ArmatureApplication.class, ToolSelectionEvaluation.Recording.class })
+@SpringBootTest(classes = { com.addf.backend.armature.ArmatureApplication.class, ToolSelectionEvaluation.Recording.class })
 class ToolSelectionEvaluation {
 
     private static final int RUNS = Integer.getInteger("toolEval.runs", 3);
@@ -67,8 +80,17 @@ class ToolSelectionEvaluation {
     private static final Path LIBRARY = Path.of("../web/hosts/react/public/assets/api/library.json");
     private static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
 
-    @LocalServerPort
-    private int port;
+    @Autowired
+    private AgentService agent;
+
+    @Autowired
+    private BoardService boards;
+
+    @Autowired
+    private ActorResolver actors;
+
+    @Autowired
+    private WebApplicationContext context;
 
     @Autowired
     private Environment environment;
@@ -77,7 +99,6 @@ class ToolSelectionEvaluation {
     private List<ToolCallbackProvider> toolProviders;
 
     private final JsonMapper json = JsonMapper.builder().build();
-    private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
 
     /** Before the application starts, which would fail trying to reach a model that is not there. */
     @BeforeAll
@@ -90,6 +111,9 @@ class ToolSelectionEvaluation {
     void measureToolSelection() throws Exception {
         JsonNode prompts = json.readTree(getClass().getResourceAsStream("/agent/tool-selection/prompts.json"));
         JsonNode library = json.readTree(Files.readString(LIBRARY));
+        Actor alice = actors.resolve(new SignedInClients(context).userId(SignedInClients.ALICE), Map.of()).orElseThrow();
+        ObjectNode fixture = (ObjectNode) prompts.get("request");
+        ((ObjectNode) fixture.get("boardContext")).put("boardHref", "/board/" + salesBoard(alice, fixture).id());
         String toolSet = toolNames().contains("compose_board") ? "inc03" : "intent";
 
         List<Map<String, Object>> results = new ArrayList<>();
@@ -100,7 +124,7 @@ class ToolSelectionEvaluation {
         for (JsonNode prompt : prompts.get("prompts")) {
             JsonNode expected = prompt.at("/expected/" + toolSet);
             for (int run = 0; run < RUNS; run++) {
-                List<String> called = ask(prompts.get("request"), library, prompt.get("message").asString());
+                List<String> called = ask(alice, fixture, library, prompt.get("message").asString());
                 Set<String> distinct = new TreeSet<>(called);
                 boolean correct = !expected.isNull() && acceptable(expected).contains(distinct);
                 right += correct ? 1 : 0;
@@ -132,18 +156,46 @@ class ToolSelectionEvaluation {
         assertThat(runs).isEqualTo(prompts.get("prompts").size() * RUNS);
     }
 
-    /** One chat turn; the tools the model asked for, in order, from {@link Recording}. */
-    private List<String> ask(JsonNode fixture, JsonNode library, String message) throws IOException, InterruptedException {
+    /**
+     * One chat turn as the signed in Alice, straight through {@link AgentService}; the tools the model asked
+     * for, in order, from {@link Recording}.
+     */
+    private List<String> ask(Actor alice, JsonNode fixture, JsonNode library, String message) throws InterruptedException {
         ObjectNode body = ((ObjectNode) fixture.deepCopy()).put("message", message);
         body.set("gadgetLibrary", library);
         CALLS.clear();
-        HttpRequest request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/agent/chat"))
-                .timeout(Duration.ofMinutes(3)).header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(json.writeValueAsString(body))).build();
-        http.send(request, HttpResponse.BodyHandlers.ofString());
+        CountDownLatch done = new CountDownLatch(1);
+        SseEmitter emitter = new SseEmitter(0L) {
+            @Override
+            public synchronized void complete() {
+                done.countDown();
+            }
+
+            @Override
+            public synchronized void completeWithError(Throwable failure) {
+                done.countDown();
+            }
+        };
+        agent.chatStream(json.treeToValue(body, AgentRequest.class), alice, emitter);
+        done.await(3, TimeUnit.MINUTES);
         synchronized (CALLS) {
             return List.copyOf(CALLS);
         }
+    }
+
+    /** The fixture's board, made for Alice with its gadgets, so reading and reshaping it works for real. */
+    private Board salesBoard(Actor alice, JsonNode fixture) {
+        Board board = boards.create(alice, new BoardDetails(fixture.at("/boardContext/boardTitle").asString(), null,
+                null, null), List.of(RowLayout.TWO_COL_EQUAL, RowLayout.ONE_COL));
+        int index = 0;
+        for (JsonNode gadget : fixture.get("boardGadgets")) {
+            String row = board.rows().get(index < 2 ? 0 : 1).id();
+            board = boards.addGadgetInstance(alice, board.id(), new GadgetInstance(null, gadget.get("componentType").asString(),
+                    gadget.get("title").asString(), row, index < 2 ? index : 0, index, Map.of()), ExpectedVersion.any())
+                    .value().board();
+            index++;
+        }
+        return board;
     }
 
     private static Set<Set<String>> acceptable(JsonNode expected) {

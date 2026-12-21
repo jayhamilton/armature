@@ -1,6 +1,7 @@
 package com.addf.backend.armature.identity.internal;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springdoc.core.utils.SpringDocUtils;
 import org.springframework.context.annotation.Configuration;
@@ -37,16 +38,25 @@ class CurrentActorArgumentResolver implements HandlerMethodArgumentResolver, Web
         resolvers.add(this);
     }
 
+    /** {@code Actor}, or {@code Optional<Actor>} for an endpoint open to everyone that acts as whoever is signed in. */
     @Override
     public boolean supportsParameter(MethodParameter parameter) {
-        return parameter.getParameterType().equals(Actor.class);
+        return parameter.getParameterType().equals(Actor.class) || optionalActor(parameter);
     }
 
     @Override
-    public Actor resolveArgument(MethodParameter parameter, ModelAndViewContainer container, NativeWebRequest request,
+    public Object resolveArgument(MethodParameter parameter, ModelAndViewContainer container, NativeWebRequest request,
             WebDataBinderFactory binders) {
-        return Principals.actor(SecurityContextHolder.getContext().getAuthentication(), actors)
-                .orElseThrow(() -> new AuthenticationRequiredException(
+        Optional<Actor> actor = Principals.actor(SecurityContextHolder.getContext().getAuthentication(), actors);
+        if (optionalActor(parameter)) {
+            return actor;
+        }
+        return actor.orElseThrow(() -> new AuthenticationRequiredException(
                         "This request is signed in as someone Armature does not know, or whose account is disabled."));
+    }
+
+    private static boolean optionalActor(MethodParameter parameter) {
+        return parameter.getParameterType().equals(Optional.class)
+                && parameter.nested().getNestedParameterType().equals(Actor.class);
     }
 }

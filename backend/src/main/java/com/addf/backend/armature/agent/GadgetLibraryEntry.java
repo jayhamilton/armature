@@ -13,6 +13,9 @@ public record GadgetLibraryEntry(
         @Schema(description = "Display title, e.g. Pie Chart.") String title,
         @Schema(description = "Short subtitle.") String subtitle,
         @Schema(description = "Longer description of what the gadget does.") String description,
+        @Schema(description = "What kind of information the gadget shows (INC-03b), for example kpi, trend, "
+                + "comparison, composition, detail, narrative; the assistant chooses gadgets by these.")
+        List<String> semanticTypes,
         @Schema(description = "The gadget's configurable properties, used to derive a JSON Schema for "
                 + "structured-output population of add_gadget's data.")
         List<GadgetPropertyPage> propertyPages

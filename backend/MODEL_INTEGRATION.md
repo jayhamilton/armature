@@ -56,6 +56,13 @@ Model candidates worth benchmarking against the real tool set: Qwen3.5 4B, Nemot
 
 **Status: done**, and hardened past the original exit criteria. Real usage against qwen3.5:4b surfaced a reliability gap the exit criteria didn't cover: the model would sometimes call an extra, unrelated tool alongside the one actually requested (e.g. "remove the bar chart" also triggering `list_boards` or `add_row`, unprompted). Prompt instructions ("only call a tool that directly corresponds to what was asked") reduced but didn't eliminate this; disabling the model's extended thinking made it measurably worse, not better. What actually fixed it is a deterministic cap in `AgentToolCallRecorder`: at most one tool call is recorded per request regardless of how many the model attempts, with any further attempt returning a deflection message instead of silently acting. This trades away genuine multi-part requests in one message ("add a chart and remove another") for never doing something nobody asked for - see `AgentToolCallRecorder.canRecord()`'s javadoc.
 
+> **INC-03b changed Phase 1 and Phase 2.** The seven intent tools and their one change per message cap
+> are gone: the assistant has three tools that act on the server as the signed in person
+> (`navigate_boards`, `compose_board`, `search_help`; ADR-0029). The schema constrained property pass
+> below went with `add_gadget`: a composed gadget starts from its library defaults, with any values the
+> model gives for properties the gadget really has. Bringing structured output back for composed
+> gadgets is open; see the INC-03b report.
+
 ## Phase 2: Structured output as the correctness mechanism
 
 This is what makes a 4B model viable rather than merely cheap, and it deserves to be built early rather than bolted on.

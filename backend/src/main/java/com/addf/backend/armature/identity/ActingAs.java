@@ -1,0 +1,35 @@
+package com.addf.backend.armature.identity;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+/**
+ * Runs work as a person, outside the request they signed in with (INC-03b): an agent's tool runs on
+ * whatever thread the model's client calls it from, where Spring Security has no authentication, yet the
+ * services it calls check every permission against the person ({@code @PreAuthorize}, ADR-0024).
+ *
+ * <p>The person is named by their user id alone, so {@link ActorResolver} resolves them again, exactly as
+ * for a request: a person disabled since the request started is refused.
+ */
+public final class ActingAs {
+
+    private ActingAs() {
+    }
+
+    /** Runs {@code work} as {@code actor} on this thread, then puts back whatever was there before. */
+    public static <T> T actor(Actor actor, Supplier<T> work) {
+        SecurityContext previous = SecurityContextHolder.getContext();
+        SecurityContext acting = SecurityContextHolder.createEmptyContext();
+        acting.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(actor.userId(), null, List.of()));
+        SecurityContextHolder.setContext(acting);
+        try {
+            return work.get();
+        } finally {
+            SecurityContextHolder.setContext(previous);
+        }
+    }
+}

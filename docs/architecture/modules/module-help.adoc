@@ -10,4 +10,8 @@
 _Secondary adapters_
 
 * `c.a.b.a.h.HelpCatalog` (via `c.a.b.a.h.internal.ClasspathHelpCatalog`)
+
+_Services_
+
+* `c.a.b.a.h.HelpSearch`
 |===
