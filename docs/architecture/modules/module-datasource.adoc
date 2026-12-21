@@ -12,6 +12,10 @@ _Services_
 
 * `c.a.b.a.d.GadgetDataService`
 
+_Event listeners_
+
+* `c.a.b.a.d.GadgetWatch`
+
 _Others_
 
 * `c.a.b.a.d.DataSourceRegistry`
@@ -20,4 +24,6 @@ _Others_
 * `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.StaticJsonSource`)
 |Bean references
 |* `c.a.b.a.b.BoardService` (in Board)
+|Events listened to
+|* `c.a.b.a.d.ExternalDataChanged` 
 |===

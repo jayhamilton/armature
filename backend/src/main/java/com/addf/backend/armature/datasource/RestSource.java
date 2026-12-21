@@ -101,6 +101,18 @@ public class RestSource implements DataSourceStrategy {
         }
     }
 
+    /** A change under an address covers this source when the address it reads starts with it. */
+    @Override
+    public boolean covers(DataSourceSpec spec, String address) {
+        String read;
+        try {
+            read = connection(spec).address() + spec.text("path").orElse("");
+        } catch (DataSourceInvalidException e) {
+            return false;
+        }
+        return read.equals(address) || read.startsWith(address) && "/?#".indexOf(read.charAt(address.length())) >= 0;
+    }
+
     /** The address to read: the endpoint's address plus the source's {@code path}, checked against the allow list. */
     URI address(DataSourceSpec spec) {
         EndpointStore.Connection connection = connection(spec);

@@ -1,0 +1,39 @@
+@startuml
+title <size:24>Event stream</size>
+
+set separator none
+top to bottom direction
+
+<style>
+  root {
+    BackgroundColor: #ffffff
+    FontColor: #444444
+  }
+</style>
+
+!include <C4/C4>
+!include <C4/C4_Context>
+!include <C4/C4_Component>
+
+System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
+  Container_Boundary("ArmatureApplication.ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
+    Component(ArmatureApplication.ArmatureApplication.Board, "Board", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Datasource, "Data source", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Eventstream, "Event stream", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.Identity, "Identity", $techn="Module", $descr="", $tags="", $link="")
+  }
+
+}
+
+Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Board, "listens to", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Datasource, "listens to", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Datasource, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Identity, "depends on", $techn="", $tags="", $link="")
+
+SHOW_LEGEND(true)
+hide stereotypes
+@enduml
