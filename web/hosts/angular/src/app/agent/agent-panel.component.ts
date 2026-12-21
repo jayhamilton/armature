@@ -6,7 +6,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { from, interval, Observable, Subscription } from 'rxjs';
-import { applyA2uiAction, parsePayload, resolveUiPart, type ResolvedPart } from '@armature/core';
+import { applyA2uiAction, parsePayload, resolveUiPart, startAssistantRun, type ResolvedPart } from '@armature/core';
 import { AgentService, AgentUiPart, AgUiEvent } from './agent.service';
 import { AgentActionService } from './agent-action.service';
 import { EventService } from '../eventservice/event.service';
@@ -14,6 +14,7 @@ import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.mode
 import { A2uiNode } from './a2ui/a2ui.model';
 import { A2uiRendererComponent } from './a2ui/a2ui-renderer.component';
 import { McpAppViewerComponent } from './mcp-app-viewer.component';
+import { BoardCompositionCardComponent } from './board-composition-card.component';
 
 type ChatPart = ResolvedPart<IGadget>;
 
@@ -37,6 +38,7 @@ interface ChatMessage {
     MatIconModule,
     A2uiRendererComponent,
     McpAppViewerComponent,
+    BoardCompositionCardComponent,
   ],
   template: `
     <div class="agent-panel">
@@ -102,6 +104,10 @@ interface ChatMessage {
                         <p>No boards found yet.</p>
                       }
                     </div>
+                  }
+
+                  @if (part.type === 'component' && part.componentType === 'board-composition') {
+                    <app-board-composition-card [href]="part.compositionHref"></app-board-composition-card>
                   }
 
                   @if (part.type === 'component' && part.componentType === 'gadget-move') {
@@ -358,12 +364,13 @@ export class AgentPanelComponent implements OnDestroy {
 
   prompt = '';
   messages: ChatMessage[] = [];
-  sending = false;
 
-  // True from RUN_STARTED until TEXT_MESSAGE_START - distinguishes "model is
-  // still reasoning" (can run many seconds for a thinking-enabled local model,
-  // with no tokens to show yet) from generic "waiting", so the typing
-  // indicator reads as expected progress rather than an ambiguous stall.
+  // Core's assistant run machine (INC-03e): busy from sending until the
+  // reply's first text, and thinking from RUN_STARTED until then, which
+  // distinguishes "model is still reasoning" (many seconds for a thinking
+  // model, with no tokens to show yet) from a stall.
+  private readonly run = startAssistantRun();
+  sending = false;
   thinking = false;
 
   // The assistant message currently being filled in by an in-flight AG-UI run -
@@ -404,9 +411,24 @@ export class AgentPanelComponent implements OnDestroy {
         window.speechSynthesis.cancel();
       }
     });
+    // *Ask the assistant* on a problem anywhere in the app sends its question here.
+    this.askSubscription = this.eventService.listenForAskAssistantEvent().subscribe((event) => this.send(String(event.data)));
+    this.runSubscription = this.run.subscribe((view) => {
+      if (view.busy && !this.sending) this.startTypingAnimation();
+      if (!view.busy) this.stopTypingAnimation();
+      this.sending = view.busy;
+      this.thinking = view.thinking;
+      this.cdr.markForCheck();
+    });
   }
 
+  private readonly askSubscription: Subscription;
+  private readonly runSubscription: () => void;
+
   ngOnDestroy() {
+    this.askSubscription.unsubscribe();
+    this.runSubscription();
+    this.run.stop();
     this.recognition?.stop();
     if (this.voiceOutputSupported) {
       window.speechSynthesis.cancel();
@@ -463,22 +485,22 @@ export class AgentPanelComponent implements OnDestroy {
     window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
   }
 
-  send() {
-    if (!this.prompt.trim() || this.sending) return;
+  send(asked?: string) {
+    const text = (asked ?? this.prompt).trim();
+    const state = this.run.view().state;
+    if (!text || (state !== 'idle' && state !== 'failed')) return;
 
     const userMessage: ChatMessage = {
       id: Date.now(),
       role: 'user',
-      content: this.prompt.trim()
+      content: text
     };
 
-    // Synchronous, inside this click/keyup handler's own template — OnPush
-    // repaints this automatically without markForCheck().
     this.messages = [...this.messages, userMessage];
-    this.prompt = '';
-    this.sending = true;
-    this.thinking = false;
-    this.startTypingAnimation();
+    if (asked === undefined) this.prompt = '';
+    this.userIsNearBottom = true;
+    this.run.send();
+    this.cdr.markForCheck();
     this.scrollToBottom();
 
     this.agentService.chatStream(userMessage.content!).subscribe({
@@ -491,19 +513,12 @@ export class AgentPanelComponent implements OnDestroy {
   }
 
   private handleAgUiEvent(event: AgUiEvent) {
+    if (event.type !== 'RUN_ERROR') this.run.receive(event);
     switch (event.type) {
-      case 'RUN_STARTED': {
-        this.thinking = true;
-        this.cdr.markForCheck();
-        break;
-      }
       case 'TEXT_MESSAGE_START': {
         const assistantMessage: ChatMessage = { id: Date.now() + 1, role: 'assistant', content: '', parts: [] };
         this.currentAssistantMessage = assistantMessage;
         this.messages = [...this.messages, assistantMessage];
-        this.sending = false;
-        this.thinking = false;
-        this.stopTypingAnimation();
         this.cdr.markForCheck();
         break;
       }
@@ -531,11 +546,6 @@ export class AgentPanelComponent implements OnDestroy {
       case 'RUN_FINISHED': {
         const message = this.currentAssistantMessage;
         this.currentAssistantMessage = undefined;
-        // A run can finish without any text (for example a tool call only), so the
-        // typing indicator is cleared here too, not only on TEXT_MESSAGE_START.
-        this.sending = false;
-        this.thinking = false;
-        this.stopTypingAnimation();
         this.cdr.markForCheck();
         if (message) {
           this.speak(message.content ?? '');
@@ -554,9 +564,7 @@ export class AgentPanelComponent implements OnDestroy {
   }
 
   private showAssistantError() {
-    this.sending = false;
-    this.thinking = false;
-    this.stopTypingAnimation();
+    this.run.fail();
     this.messages = [
       ...this.messages,
       {

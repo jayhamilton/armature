@@ -11,7 +11,8 @@ export type AgUiFixture =
   | 'remove-missing-gadget'
   | 'add-row'
   | 'row-layout-missing-row'
-  | 'run-error';
+  | 'run-error'
+  | 'compose-board';
 
 /** What a host sent to `/api/agent/chat`. */
 export interface AgentChatRequest {
@@ -49,4 +50,59 @@ export async function stubAgentChat(page: Page, ...replies: AgUiFixture[]): Prom
     });
   });
   return requests;
+}
+
+/** The state of the composition `stubComposition` serves, and what the person did with it. */
+export interface StubbedComposition {
+  state: 'PROPOSED' | 'APPLIED' | 'REJECTED' | 'UNDONE';
+  taken: string[];
+}
+
+/**
+ * Serves the board composition the `compose-board` fixture points at, `/boardComposition/c-1`, on any
+ * origin, as the backend does: a new board with a row and two gadgets, and links for exactly what may be
+ * done in each state (apply or reject while proposed, undo once applied).
+ */
+export async function stubComposition(page: Page): Promise<StubbedComposition> {
+  const composition: StubbedComposition = { state: 'PROPOSED', taken: [] };
+  const href = '/boardComposition/c-1';
+  const links = (): Record<string, unknown> => {
+    const offered: Record<string, unknown> = { self: { href } };
+    const link = (action: string, title: string) => (offered[`arm:${action}`] = { href: `${href}/${action}`, title });
+    if (composition.state === 'PROPOSED') {
+      link('apply', 'Apply this composition to the board');
+      link('reject', 'Reject this composition');
+    }
+    if (composition.state === 'APPLIED') {
+      link('undo', 'Undo this composition');
+    }
+    return offered;
+  };
+  const body = () =>
+    JSON.stringify({
+      id: 'c-1',
+      href,
+      '@type': 'BoardComposition',
+      state: composition.state,
+      newBoard: true,
+      proposal: { title: 'Sales' },
+      changes: [
+        { op: 'retitleBoard', from: null, to: 'Sales' },
+        { op: 'addRow', row: 'r1', to: 'two_col_equal' },
+        { op: 'addGadget', gadget: 'g1', title: 'Revenue' },
+        { op: 'addGadget', gadget: 'g2', title: 'Deals by stage' },
+      ],
+      _links: links(),
+    });
+  const next: Record<string, StubbedComposition['state']> = { apply: 'APPLIED', reject: 'REJECTED', undo: 'UNDONE' };
+  await page.route(`**${href}**`, async (route) => {
+    const request = route.request();
+    const action = new URL(request.url()).pathname.split('/')[3];
+    if (request.method() === 'POST' && action && next[action]) {
+      composition.taken.push(action);
+      composition.state = next[action]!;
+    }
+    await route.fulfill({ status: 200, contentType: 'application/json', body: body() });
+  });
+  return composition;
 }

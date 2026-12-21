@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer, serveBoards, syncStatus, titlesOn } from '../support/board-server-stub';
+import { stubAgentChat } from '../support/agent-stub';
 import { addGadget, createBoard } from '../support/host';
 
 /**
@@ -71,4 +72,25 @@ test('@sync a backend that asks for sign in is offered on the login page', async
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Sign in' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Login' })).toHaveCount(0);
+});
+
+test('@sync Ask the assistant hands the problem to the assistant panel', async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  const requests = await stubAgentChat(page, 'reply-text');
+  await createBoard(page, 'Budget');
+  await expect.poll(() => titlesOn(server)).toContain('Budget');
+
+  const [boardId] = [...server.boards.keys()];
+  server.changeElsewhere(boardId!, 'Budget 2027');
+  await addGadget(page, 'Text');
+  await expect(syncStatus(page)).toContainText('Sync conflict');
+
+  await syncStatus(page).getByRole('button').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Ask the assistant' }).click();
+
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByText('I can build boards, add gadgets, and explain the current view.', { exact: true })).toBeVisible();
+  expect(requests[0]?.message).toContain('I got this problem with Board: Budget');
+  expect(requests[0]?.message).toContain('What does it mean, and what can I do about it?');
 });

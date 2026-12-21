@@ -7,5 +7,6 @@
   "/oauth2/authorization": { "target": "http://localhost:8080" },
   "/login/oauth2": { "target": "http://localhost:8080" },
   "/logout": { "target": "http://localhost:8080" },
-  "/help/problems": { "target": "http://localhost:8080" }
+  "/help/problems": { "target": "http://localhost:8080" },
+  "/api/agent": { "target": "http://localhost:8080" }
 }

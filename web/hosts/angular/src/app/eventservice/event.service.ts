@@ -40,6 +40,7 @@ export class EventService {
   private closeHelpPanelSubject: Subject<IEvent> = new Subject<IEvent>();
   private openAgentPanelSubject: Subject<IEvent> = new Subject<IEvent>();
   private closeAgentPanelSubject: Subject<IEvent> = new Subject<IEvent>();
+  private askAssistantSubject: Subject<IEvent> = new Subject<IEvent>();
 
 
   private subscribers: Array<Subject<string>> = [];
@@ -356,6 +357,17 @@ export class EventService {
 
   listenForCloseAgentPanelEvent(): Observable<IEvent> {
     return this.closeAgentPanelSubject.asObservable();
+  }
+
+  /** Opens the assistant panel and sends it a message, such as *Ask the assistant* on a problem (INC-03e). */
+  emitAskAssistantEvent(text: string) {
+    this.openAgentPanelSubject.next(this.emptyEvent);
+    this.askAssistantSubject.next({ data: text });
+    this.scheduleTick();
+  }
+
+  listenForAskAssistantEvent(): Observable<IEvent> {
+    return this.askAssistantSubject.asObservable();
   }
 }
 //emitScheduledEventDataChanged
