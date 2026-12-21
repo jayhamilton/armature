@@ -9,6 +9,7 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 
 import com.addf.backend.armature.problem.AuthenticationRequiredException;
@@ -21,6 +22,9 @@ import com.addf.backend.armature.problem.AuthenticationRequiredException;
 @Component
 class ProblemAuthenticationEntryPoint implements AuthenticationEntryPoint {
 
+    /** Where Spring Security serves this resource server's metadata (RFC 9728). */
+    static final String PROTECTED_RESOURCE_METADATA = "/.well-known/oauth-protected-resource";
+
     private final HandlerExceptionResolver resolvers;
 
     ProblemAuthenticationEntryPoint(@Qualifier("handlerExceptionResolver") HandlerExceptionResolver resolvers) {
@@ -31,7 +35,11 @@ class ProblemAuthenticationEntryPoint implements AuthenticationEntryPoint {
     public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException failure) {
         boolean badToken = failure instanceof OAuth2AuthenticationException;
         // RFC 6750: tell token clients how to authenticate, and whether the token they sent was the problem.
-        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, badToken ? "Bearer error=\"invalid_token\"" : "Bearer");
+        // RFC 9728: and where to learn which issuer gives tokens for this resource (INC-03c, MCP authorization).
+        String metadata = ServletUriComponentsBuilder.fromContextPath(request).path(PROTECTED_RESOURCE_METADATA)
+                .toUriString();
+        response.setHeader(HttpHeaders.WWW_AUTHENTICATE, (badToken ? "Bearer error=\"invalid_token\", " : "Bearer ")
+                + "resource_metadata=\"" + metadata + "\"");
         String detail = badToken
                 ? "The bearer token was refused: it has expired, or it was not issued by this Armature for this API. "
                         + "Get a new token and try again."

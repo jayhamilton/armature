@@ -82,9 +82,12 @@ class IdentitySecurityConfiguration {
     /** Every access token Armature issues names this audience; the resource server requires it. */
     static final String AUDIENCE = "armature";
 
-    /** Resources that need a signed in user: boards (INC-01c), sharing (INC-01c3), and compositions (INC-03a). */
+    /**
+     * Resources that need a signed in user: boards (INC-01c), sharing (INC-01c3), compositions (INC-03a), and
+     * the MCP server's SSE stream and message endpoint (INC-03c), whose tools act as the token's user.
+     */
     static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/boardComposition", "/gadgetInstance",
-            "/roleAssignment", "/user", "/role");
+            "/roleAssignment", "/user", "/role", "/sse", "/mcp");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()
@@ -124,7 +127,7 @@ class IdentitySecurityConfiguration {
     @Bean
     @Order(2)
     SecurityFilterChain armatureChain(HttpSecurity http, ProblemAuthenticationEntryPoint problems,
-            ProblemAccessDeniedHandler refusals) throws Exception {
+            ProblemAccessDeniedHandler refusals, @Value("${armature.identity.issuer}") String issuer) throws Exception {
         LinkedHashMap<RequestMatcher, AuthenticationEntryPoint> byClient = new LinkedHashMap<>();
         byClient.put(htmlRequests(), new LoginUrlAuthenticationEntryPoint(BFF_SIGN_IN));
         DelegatingAuthenticationEntryPoint signIn = new DelegatingAuthenticationEntryPoint(byClient);
@@ -133,7 +136,12 @@ class IdentitySecurityConfiguration {
                 .authorizeHttpRequests(requests -> requests.requestMatchers(SIGNED_IN_PATHS).authenticated()
                         .anyRequest().permitAll())
                 .oauth2Login(Customizer.withDefaults())
-                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()).authenticationEntryPoint(problems))
+                // RFC 9728 (INC-03c): /.well-known/oauth-protected-resource tells an MCP client, or any other,
+                // which issuer to get a token from; every 401 points at it (ProblemAuthenticationEntryPoint).
+                .oauth2ResourceServer(server -> server.jwt(Customizer.withDefaults()).authenticationEntryPoint(problems)
+                        .protectedResourceMetadata(metadata -> metadata.protectedResourceMetadataCustomizer(resource ->
+                                resource.authorizationServer(issuer).scope("openid").scope("profile")
+                                        .resourceName("Armature"))))
                 .exceptionHandling(errors -> errors.authenticationEntryPoint(signIn).accessDeniedHandler(refusals))
                 // A session cookie needs CSRF protection; a bearer token does not, and open paths have nothing to protect.
                 .csrf(csrf -> csrf.spa().requireCsrfProtectionMatcher(IdentitySecurityConfiguration::changesWithSession))

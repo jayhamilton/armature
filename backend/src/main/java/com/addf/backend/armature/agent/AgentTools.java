@@ -25,6 +25,7 @@ import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.problem.ProblemException;
 import org.springframework.ai.chat.model.ToolContext;
+import org.springframework.ai.mcp.McpToolUtils;
 import org.springframework.ai.tool.annotation.Tool;
 import org.springframework.ai.tool.annotation.ToolParam;
 import org.springframework.stereotype.Component;
@@ -283,8 +284,20 @@ public class AgentTools {
         return json.writeValueAsString(value);
     }
 
+    /**
+     * The person the tool acts for: put in the tool context by the chat endpoint, or, for an MCP call, in
+     * the MCP transport context from the request's token (INC-03c).
+     */
     private static Actor actor(ToolContext context) {
-        return context == null ? null : (Actor) context.getContext().get(ACTOR_KEY);
+        if (context == null) {
+            return null;
+        }
+        if (context.getContext().get(ACTOR_KEY) instanceof Actor actor) {
+            return actor;
+        }
+        return McpToolUtils.getMcpExchange(context)
+                .map(exchange -> exchange.transportContext().get(ActingAs.MCP_ACTOR))
+                .filter(Actor.class::isInstance).map(Actor.class::cast).orElse(null);
     }
 
     private static AgentToolCallRecorder recorder(ToolContext context) {
