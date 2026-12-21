@@ -1,0 +1,29 @@
+@startuml explain-an-error
+' Every error tells you what to do next (INC-03): any problem the ErrorPresenter shows can be handed to
+' the assistant, which reads the problem's own help page before it answers.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Explain an error: a sync conflict
+
+actor Alice
+participant "ErrorPresenter\n(React or Angular host)" as Presenter
+participant "explainProblemPrompt\n(@armature/core)" as Prompt
+participant "AgentPanel" as Panel
+participant "AgentController\nPOST /api/agent/chat" as Api
+participant "AgentService\n(model)" as Agent
+participant "AgentTools\nsearch_help" as Help
+
+Alice -> Presenter : Ask the assistant
+Presenter -> Prompt : problem (title, detail, type, code), "Board: Budget"
+Prompt --> Presenter : "I got this problem with Board: Budget: …\nWhat does it mean, and what can I do about it?"
+Presenter -> Presenter : close the dialog
+Presenter -> Panel : open, and send the question
+Panel -> Api : POST with the session
+Api -> Agent : chatStream(request, Alice)
+Agent -> Help : search_help("board version conflict")
+Help --> Agent : the problem's help page: what happened, what to do
+Agent --> Panel : the answer, in words, with the remedies the page names
+Panel --> Alice : reply in the panel
+@enduml

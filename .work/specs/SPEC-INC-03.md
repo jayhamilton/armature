@@ -193,6 +193,22 @@ Branch `inc/03d-assistant-panel` from `9da2c9d` (03c merged, PR #30).
 The Angular host (03e); the conformance scenario, which moves to 03e (decision 21); selecting a new
 board when its composition is applied.
 
+## Scope of INC-03e
+
+Branch `inc/03e-angular-assistant`, from 03d.
+
+1. **Angular on the same pieces:** the panel takes *busy* and *thinking* from core's assistant run
+   machine, sends its chat through `ng serve`'s proxy with the session (`/api/agent` joins
+   `proxy.conf.json`), and shows the same composition card (`app-board-composition-card`) with the
+   same labels as React. Its `ErrorPresenter` gains *Ask the assistant*.
+2. **Conformance in both hosts:** a proposed board shows its changes in plain words, Apply and Reject
+   while proposed, only Undo once applied, and nothing after an undo; *Ask the assistant* on a sync
+   conflict sends the problem to the panel.
+3. **The flaky move scenario:** it read the gadget's position before the assistant panel pushed the
+   board aside; it now opens the panel first and waits for the gadget to stop moving.
+4. **Sequences** *compose a board* and *explain an error*.
+5. **INC-03 summary** in the 03e report, with the tool selection numbers once the evaluation has a model.
+
 ## Decisions taken
 
 1. **Split in five**, three backend and two UI parts, each with its own demo, to stay near the

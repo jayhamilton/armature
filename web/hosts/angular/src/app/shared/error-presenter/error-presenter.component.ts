@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
-import { presentProblem, type Problem, type ProblemAction } from '@armature/core';
+import { explainProblemPrompt, presentProblem, type Problem, type ProblemAction } from '@armature/core';
+import { EventService } from '../../eventservice/event.service';
 
 /** What the dialog shows: the problem, what it is about, and the host's own remedies. */
 export interface ErrorPresenterData {
@@ -19,6 +20,7 @@ export interface ErrorPresenterData {
  * RFC 9457 problem, the same as the React host: title, detail, field errors, code, the host's remedies
  * first, then the problem's links. A link the host handles closes the dialog with its relation; any
  * other opens its page, so a new remedy from the server shows up with no change here.
+ * *Ask the assistant* (INC-03e) closes the dialog and asks the assistant panel what the problem means.
  */
 @Component({
   selector: 'app-error-presenter',
@@ -57,6 +59,7 @@ export interface ErrorPresenterData {
       @for (action of presented.actions; track action.relation) {
         <button mat-stroked-button (click)="follow(action)">{{ action.label }}</button>
       }
+      <button mat-stroked-button (click)="askAssistant()"><mat-icon>smart_toy</mat-icon>Ask the assistant</button>
       <button mat-button (click)="ref.close()">Close</button>
     </mat-dialog-actions>
   `,
@@ -65,6 +68,12 @@ export class ErrorPresenterComponent {
   readonly data = inject<ErrorPresenterData>(MAT_DIALOG_DATA);
   readonly ref = inject(MatDialogRef<ErrorPresenterComponent, string>);
   readonly presented = presentProblem(this.data.problem);
+  private readonly events = inject(EventService);
+
+  askAssistant() {
+    this.ref.close();
+    this.events.emitAskAssistantEvent(explainProblemPrompt(this.data.problem, this.data.subject));
+  }
 
   follow(action: ProblemAction) {
     if (this.data.handledLinks.includes(action.relation)) {

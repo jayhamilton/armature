@@ -1,0 +1,50 @@
+@startuml compose-a-board
+' One request builds a whole board (INC-03). The assistant proposes; nothing changes on a board until
+' the person applies the proposal, which the backend applies in one transaction. Undo is a new change.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Compose a board: "build me a sales board"
+
+actor Alice
+participant "AgentPanel\n(React or Angular host)" as Panel
+participant "AgentController\nPOST /api/agent/chat" as Api
+participant "AgentService\n(model)" as Agent
+participant "AgentTools\ncompose_board" as Tools
+participant "BoardCompositionService" as Compositions
+participant "CompositionClient\n(@armature/core)" as Client
+participant "BoardCompositionController\n/boardComposition" as Resource
+participant "HostSync\n(@armature/core)" as Sync
+
+Alice -> Panel : "Build me a sales board", Send
+Panel -> Api : POST with the session and its CSRF header
+Api -> Agent : chatStream(request, Alice)
+Agent -> Tools : compose_board(title, rows, gadgets)
+Tools -> Compositions : propose(as Alice, whole board)
+Compositions -> Compositions : diff against the board (none: a new board)\nstate PROPOSED
+Compositions --> Tools : composition c-1
+Tools --> Agent : "Proposed: 4 changes", link to c-1
+Agent --> Panel : TEXT … then CUSTOM ui-part { board-composition, href: /boardComposition/c-1 }
+Panel -> Client : load(/boardComposition/c-1)
+Client -> Resource : GET
+Resource --> Client : PROPOSED, changes, _links: arm:apply, arm:reject
+Panel -> Panel : card: the changes in plain words,\nApply and Reject (from the links)
+Alice -> Panel : Apply
+Panel -> Client : take(c-1, apply)
+Client -> Resource : POST /boardComposition/c-1/apply
+Resource -> Compositions : apply(as Alice)
+Compositions -> Compositions : board unchanged since the proposal?\nwrite the whole board in one transaction
+Resource --> Client : APPLIED, _links: arm:undo, arm:board
+Panel -> Sync : refresh()
+Sync -> Sync : pull: the new board appears in the list
+Alice -> Panel : Undo
+Panel -> Client : take(c-1, undo)
+Client -> Resource : POST /boardComposition/c-1/undo
+Resource --> Client : UNDONE, no actions left
+Panel -> Sync : refresh()
+note over Resource
+  If the board changed after the proposal, apply is refused:
+  409 composition-out-of-date, and the card shows its title and detail.
+end note
+@enduml

@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable, switchMap } from 'rxjs';
 import { buildAgentRequest, streamChat, type AgUiEvent } from '@armature/core';
-import { environment } from '../../environments/environment';
 import { BoardService } from '../board/board.service';
+import { SyncController } from '../board/sync-controller.service';
 import { LibraryService } from '../library/library.service';
 
 export type { AgentRequest, AgentUiPart, AgUiEvent } from '@armature/core';
@@ -11,15 +11,17 @@ export type { AgentRequest, AgentUiPart, AgUiEvent } from '@armature/core';
 export class AgentService {
   constructor(
     private boardService: BoardService,
-    private libraryService: LibraryService
+    private libraryService: LibraryService,
+    private syncController: SyncController
   ) {}
 
   /**
    * Streams the AG-UI events of one chat message, using the shared client in @armature/core.
    * Unsubscribing aborts the request.
    *
-   * The core client uses fetch, so the app's TokenInterceptor (which only sees HttpClient
-   * requests) does not add auth here; the same Authorization header is passed explicitly instead.
+   * Since INC-03e the chat goes through `ng serve`'s proxy with the session and its CSRF header, as
+   * the board resources do, so the assistant acts as the person signed in; someone not signed in can
+   * still chat.
    */
   chatStream(message: string): Observable<AgUiEvent> {
     return combineLatest([this.boardService.getLastSelectedBoard(), this.libraryService.getLibrary()]).pipe(
@@ -30,8 +32,8 @@ export class AgentService {
           const abort = new AbortController();
           (async () => {
             for await (const event of streamChat(request, {
-              baseUrl: environment.apihost,
-              headers: authHeaders,
+              baseUrl: this.syncController.sync.backendUrl,
+              headers: () => this.syncController.sync.headers('POST'),
               signal: abort.signal,
             })) {
               subscriber.next(event);
@@ -47,10 +49,4 @@ export class AgentService {
       })
     );
   }
-}
-
-/** The Authorization header TokenInterceptor would add: the raw session token, when signed in. */
-function authHeaders(): Record<string, string> {
-  const token = sessionStorage.getItem(environment.sessionToken);
-  return token ? { Authorization: token } : {};
 }

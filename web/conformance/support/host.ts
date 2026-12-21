@@ -92,6 +92,21 @@ export async function askAssistant(page: Page, message: string): Promise<void> {
   await expect(prompt).toBeEnabled();
 }
 
+/**
+ * The only gadget's horizontal position once it stops moving: opening a side panel pushes the board
+ * over with an animation, so a position read mid slide is neither the old place nor the new one.
+ */
+export async function settledGadgetX(page: Page): Promise<number> {
+  let last = await gadgetX(page);
+  for (let reads = 0; reads < 50; reads++) {
+    await page.waitForTimeout(100);
+    const now = await gadgetX(page);
+    if (now === last) return now;
+    last = now;
+  }
+  throw new Error('The gadget did not stop moving');
+}
+
 /** The horizontal position of the only gadget on the board, from its Remove button. */
 export async function gadgetX(page: Page): Promise<number> {
   const box = await page.getByRole('button', { name: 'Remove', exact: true }).boundingBox();

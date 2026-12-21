@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { stubAgentChat } from '../support/agent-stub';
+import { stubAgentChat, stubComposition } from '../support/agent-stub';
 import { stubBackend } from '../support/backend-stub';
-import { addGadget, askAssistant, createBoard, gadgetX, login } from '../support/host';
+import { addGadget, askAssistant, createBoard, gadgetX, login, settledGadgetX } from '../support/host';
 
 /**
  * INC-00e host parity: the assistant panel streams a reply, and every ui part
@@ -64,7 +64,10 @@ test('move and remove act on the gadget whose title matches, and an unmatched ti
   await login(page);
   await createBoard(page, 'Shift');
   await addGadget(page, 'Text');
-  const before = await gadgetX(page);
+  // Open the panel first: it pushes the board aside, which moves the gadget on screen too.
+  await page.getByRole('button', { name: 'Open assistant' }).click();
+  await expect(page.getByRole('textbox', { name: 'Ask the dashboard' })).toBeVisible();
+  const before = await settledGadgetX(page);
 
   await askAssistant(page, 'Move the text gadget right');
   await expect(page.getByText('Moved right ✓')).toBeVisible();
@@ -104,4 +107,32 @@ test('a run error shows the error reply and the assistant can be asked again', a
 
   await askAssistant(page, 'What can you do?');
   await expect(page.getByText('I can build boards, add gadgets, and explain the current view.', { exact: true })).toBeVisible();
+});
+
+test('a proposed board shows its changes, and applies and undoes only through its links', async ({ page }) => {
+  await stubBackend(page);
+  await stubAgentChat(page, 'compose-board');
+  const composition = await stubComposition(page);
+  await login(page);
+
+  await askAssistant(page, 'Build me a sales board');
+  const card = page.getByTestId('board-composition');
+  await expect(card).toContainText('Proposed new board');
+  await expect(card.getByRole('listitem')).toHaveText([
+    'Renames the board to "Sales"',
+    'Adds a row with two equal columns',
+    'Adds "Revenue"',
+    'Adds "Deals by stage"',
+  ]);
+  await expect(card.getByRole('button', { name: 'Undo' })).toHaveCount(0);
+
+  await card.getByRole('button', { name: 'Apply' }).click();
+  await expect(card).toContainText('Applied');
+  await expect(card.getByRole('button', { name: 'Apply' })).toHaveCount(0);
+  await expect(card.getByRole('button', { name: 'Reject' })).toHaveCount(0);
+
+  await card.getByRole('button', { name: 'Undo' }).click();
+  await expect(card).toContainText('Undone');
+  await expect(card.getByRole('button')).toHaveCount(0);
+  expect(composition.taken).toEqual(['apply', 'undo']);
 });
