@@ -1,0 +1,160 @@
+# SPEC-INC-03: Agent on real state
+
+Status: **decided on 2026-12-21 under [ADR-0025](../../docs/adr/0025-increments-proceed-without-approval.md).**
+The decisions below were taken as recommended. 03a ships as two pull requests (decision 12):
+`inc/03a-board-composition` (03a1) and `inc/03a2-tool-selection-harness`, both from `5372f49` (INC-02
+complete, PR #26).
+
+The plan's INC-03: "Agent tools call `BoardService` instead of returning intents; MCP surface secured
+with MCP authorization (OAuth protected resource metadata), tools run as the requesting user, and
+reduced to `navigate_boards` (HATEOAS traversal) plus `compose_board`; `BoardComposition` task resource
+(`PROPOSED`, `APPLIED`, `REJECTED`, `UNDONE`); XState *assistant run* machine for the panel; help
+catalog exposed as MCP resources plus `search_help`; *Ask the assistant* on any problem; semantic types
+on gadget library entries."
+
+Expected outcome (plan): "One request builds a full board, shown as a diff, applied atomically,
+undoable. Tool count drops from 7 to 3 or fewer; tool selection accuracy measured before and after on a
+fixed prompt set. Asking about an error returns an answer that cites its help page and offers its
+remediation links."
+
+## Goal and vision outcome
+
+**Agents are first class users of the same resources** (plan, vision): the assistant stops describing
+intents for the browser to guess at and acts on the server, as the person it works for, through the
+same `BoardService`, `AccessPolicy`, and links a person's client uses. **No assumptions:** the agent
+learns what it may do from links (`navigate_boards`), so fewer, more general tools replace one tool per
+action, and a rule removed on the server is a tool option removed for the agent. **A change is a
+proposal first:** a composition is shown as a diff, applied in one step, and can be undone.
+
+## Split (Decision 1)
+
+| Inc | Scope | Demo |
+| --- | --- | --- |
+| **03a** | Backend: the `BoardComposition` task resource with its lifecycle (`PROPOSED`, `APPLIED`, `REJECTED`, `UNDONE`) through `LifecycleEngine`; the diff; atomic apply, reject, undo, each with `If-Match` and links gated by state and `AccessPolicy`; in memory and PostgreSQL storage; a new problem, `composition-out-of-date`. The tool selection evaluation harness and its fixed prompt set, so the 7 tool baseline can be measured before any tool changes | `.http` walkthrough: propose a board, read its diff, apply, undo |
+| 03b | Agent on real state: tools `navigate_boards`, `compose_board`, `search_help` call `BoardService` and `BoardCompositionService` as the requesting user; the 7 intent tools are removed; help pages as MCP resources; semantic types on gadget library entries and a backend gadget library; the agent module moves to Jackson 3; ADR on the HATEOAS MCP pattern | Backend test: a scripted model calls `compose_board`, a `PROPOSED` composition exists for the signed in user; a Viewer's `navigate_boards` offers no `compose_board` target |
+| 03c | MCP authorization: `/mcp` needs a bearer token, `/.well-known/oauth-protected-resource` (RFC 9728) and `WWW-Authenticate` with `resource_metadata`; MCP tools run as the token's user | An MCP client without a token is refused with the metadata pointer; with a token, `navigate_boards` lists that user's boards only |
+| 03d | Core and React: the XState *assistant run* machine; the panel shows a composition's diff with Apply, Reject, and Undo from its links; *Ask the assistant* on any problem; conformance scenario | Conformance: ask for a board, see the diff, apply, undo |
+| 03e | Angular on the same machine and panel; sequences *compose a board* and *explain an error*; state SVGs for composition and assistant run; INC-03 summary report with the before and after tool selection numbers | Conformance passes in both hosts |
+
+Tool selection accuracy needs a model to run (decision 9): the "before" run is possible as soon as 03a
+merges, the "after" run once 03b merges.
+
+## Scope of INC-03a
+
+1. **The resource.** `/boardComposition` (TMF 630 style: `id`, `href`, `@type: BoardComposition`).
+   - `POST /boardComposition` with `{ board?: { id }, proposal: { title, description?, rows: [ { id?,
+     structure, gadgets: [ { id?, @type, title, column?, properties? } ] } ] } }` makes a `PROPOSED`
+     composition. With `board`, it proposes a new shape for that board, from the board's current
+     version (`baseVersion`); without, it proposes a new board.
+   - `GET /boardComposition/{id}` and `GET /boardComposition` (the actor's own, newest first; fields,
+     filtering, offset, limit as for boards).
+   - `POST /boardComposition/{id}/apply`, `/reject`, `/undo`: no body. The composition's state is the
+     precondition (decision 11), so no `If-Match` is needed. Each answers `200` with the composition
+     and its `ETag` (the composition's version).
+2. **The proposal is the whole board** (decision 2): its title, description, rows in order, and each
+   row's gadgets by column, top to bottom. A row or gadget that carries the `id` of one on the board is
+   that row or gadget, kept, moved, or changed; one without an `id` is new; one on the board that the
+   proposal leaves out is removed.
+3. **The diff.** Every representation carries `changes`, computed when proposed against the board at
+   `baseVersion`: `retitleBoard`, `addRow`, `changeRowLayout`, `removeRow`, `addGadget`, `moveGadget`,
+   `changeGadget` (title or properties), `removeGadget`, each with what it names (`row`, `gadget`,
+   `from`, `to`). A new board's diff is its rows and gadgets added.
+4. **Lifecycle.** `PROPOSED` accepts `apply` (to `APPLIED`) and `reject` (to `REJECTED`); `APPLIED`
+   accepts `undo` (to `UNDONE`); `REJECTED` and `UNDONE` accept nothing. Hand written State pattern
+   behind `LifecycleEngine` (ADR-0006), with a state diagram generated from it.
+5. **Apply is atomic.** One save of the board: details, rows, and gadgets replaced by the proposal,
+   version one higher, at `baseVersion` only. A board that has moved past `baseVersion` refuses with the
+   new problem `composition-out-of-date` (409), whose remediation links are `current` (the board) and
+   the composition. A new board is created by the apply, owned by the actor. The board's state must be
+   editable (`board-read-only` otherwise). The composition records the board as it was before
+   (`previous`) and the version the apply made (`appliedVersion`).
+6. **Undo** puts back the details, rows, and gadgets of `previous` as one more change (a new version,
+   not a rewind), only while the board is still at `appliedVersion` (`composition-out-of-date`
+   otherwise). Undoing a composition that made a new board removes that board.
+7. **Who may do what.** Proposing for an existing board needs `board:edit` on it; proposing a new board
+   needs only to be signed in, as `POST /board` does. A composition belongs to its author: anyone else
+   gets `resource-not-found` (ADR-0024). Apply, reject, and undo need `board:edit` on the board, and
+   undoing a new board needs `board:archive`. Links: `self`, `arm:board` (once there is one), and
+   `arm:apply`, `arm:reject`, `arm:undo`, each present only when the state accepts it and the actor may.
+8. **Storage.** In memory by default; PostgreSQL on the `postgres` profile (Flyway `V6`, the proposal,
+   changes, and previous board as JSONB). One port, both adapters pass one contract test.
+9. **Evaluation harness.** A fixed prompt set (`backend/src/test/resources/agent/tool-selection/
+   prompts.json`, 30 requests, each with the tools a correct answer calls for the intent tool set and
+   for the INC-03 tool set) and `ToolSelectionEvaluation`, tagged `tool-eval` and left out of every
+   default and CI run. It runs each prompt three times against whatever model the application is
+   configured with, records which tools the model called, and writes the accuracy, the extra tool
+   calls, and every miss to `target/tool-selection/`. `docs/agent/tool-selection.md` explains how to
+   run it and holds the recorded numbers.
+10. **Docs.** `docs/api/tmf630-conformance.md` (task resource), `docs/api/link-relations.md` and
+    relation pages for `arm:apply`, `arm:reject`, `arm:undo`, `arm:board`, the composition state diagram,
+    the help page for the new problem, the `.http` walkthrough.
+
+## Out of scope of 03a
+
+Anything the agent does (03b); MCP (03b, 03c); UI (03d, 03e); composition events (no listener needs
+them yet; they arrive with their first consumer); expiring old proposals; a composition that targets
+more than one board.
+
+## Files and modules touched (03a)
+
+| Area | Files |
+| --- | --- |
+| Board | `BoardComposition` (aggregate), `CompositionState` and its four records, `CompositionEvent`, `BoardCompositionLifecycle`, `BoardProposal`, `BoardChange`, `BoardDiff`, `BoardCompositionService`, `BoardCompositionController`, `BoardCompositionLinks`, `BoardCompositionRepository` with in memory and JDBC adapters; `Board.withShape` |
+| Persistence | `V6__board_composition.sql` |
+| Problem | `ProblemType.COMPOSITION_OUT_OF_DATE`, `docs/help/problems/composition-out-of-date.md` |
+| Help | `docs/help/relations/{apply,reject,undo,board}.md` |
+| Tests | lifecycle, diff, service, API, repository contract (both adapters), producing test for the problem, the evaluation harness |
+| Docs | conformance, link relations, state diagram, walkthrough, `docs/agent/tool-selection.md`, INC-03a report |
+
+## Tests that gate completion (03a)
+
+`cd backend && ./mvnw -q test` (PostgreSQL included in CI); `check-svg.sh`; the user guide build (new
+problem and relation pages); every other workflow green. The evaluation harness compiles in the default
+build and is skipped there.
+
+## Size
+
+03a, as built: about 2,500 changed lines in all, so it ships as two pull requests (decision 12):
+03a1, the composition resource, about 2,300 (production 1,150 with its teaching Javadoc, tests 460,
+docs, help, the spec, and the report 700); 03a2, the evaluation harness, about 300 plus the prompt set's JSON.
+
+## Decisions taken
+
+1. **Split in five**, three backend and two UI parts, each with its own demo, to stay near the
+   1,500 line guideline. The evaluation harness comes first so the baseline is measured on the tools as
+   they are today.
+2. **A composition proposes the whole board, not a list of edits.** The plan's outcome is "one request
+   builds a full board"; describing an end state is easier for a small model than ordering edits, and
+   the server derives the diff, so the person sees exactly what will change. Ids keep what stays.
+3. **Apply replaces the board's shape in one save** at the version the proposal was made from, so a
+   composition is applied whole or not at all, and never over a change it did not see.
+4. **A stale composition is its own problem, `composition-out-of-date` (409),** not
+   `board-version-conflict` (412): the caller sent no `If-Match` for the board, so a precondition
+   failure would point at the wrong header. The remedy is to read the board and propose again.
+5. **Undo is a new change, not a rewind.** Versions only ever go up (ADR-0021), so every client's sync
+   keeps working; undo is refused once anyone else has changed the board.
+6. **A composition is private to its author.** It is a person's (or their assistant's) draft; sharing
+   drafts can come later. Others get `resource-not-found`, as for an unreadable board.
+7. **Proposing needs `board:edit` on an existing board.** A proposal a person could never apply is
+   noise, and refusing early tells the agent at once.
+8. **No composition events yet** (decision 10 of SPEC-INC-02 applies: events arrive with a consumer).
+9. **The evaluation runs against the configured model, outside CI.** It needs a model that answers: by
+   default the local Ollama model (`qwen3.5:4b`, no cost, no key), or a hosted one with an API key.
+   CI has neither, and a model's answers vary, so the harness is tagged and excluded like `live-model`.
+   Running it is the step that waits on the owner: on their machine with Ollama, or with a key they
+   provide.
+10. **Each prompt counts as right only when the model calls exactly the expected tools** (no tool, for
+    a question that needs none), so an extra, unasked for tool call counts against it, which is the
+    failure MODEL_INTEGRATION.md describes. Three runs per prompt; the score is the share of runs that
+    are right.
+11. **A composition's transitions need no `If-Match`.** Its state is the precondition: `apply` works only
+    on a `PROPOSED` composition, `undo` only on an `APPLIED` one, and the board's own version is checked
+    against `baseVersion` or `appliedVersion`. Two transitions that race are settled by a compare and
+    set on the composition's version; the loser is answered `transition-not-allowed`, because by then
+    the composition is in another state. This keeps a third version conflict problem out of the
+    catalog.
+12. **03a ships as two pull requests.** Built, 03a came to about 2,500 lines. The harness has nothing in
+    common with the composition resource, so it goes on its own (03a2). The composition part stays
+    over the guideline: its domain, two storage adapters, API, and links have to land together to be
+    demoable and tested end to end, and about a third of it is the teaching Javadoc the repository asks
+    for. Splitting the PostgreSQL adapter off would leave the `postgres` profile unable to start.
