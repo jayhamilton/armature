@@ -14,7 +14,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
  *
  * <p>Where no Docker is available these tests are skipped, not failed. They are also tagged
  * {@code postgres}, so a machine whose Docker runs only Windows containers (the Windows CI runners)
- * leaves them out with {@code -DexcludedGroups=live-model,postgres}.
+ * leaves them out with {@code -DexcludedGroups=live-model,tool-eval,postgres}.
  */
 @Tag("postgres")
 @SpringBootTest(properties = "spring.ai.ollama.init.pull-model-strategy=never")
