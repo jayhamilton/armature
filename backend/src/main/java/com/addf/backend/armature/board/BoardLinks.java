@@ -67,7 +67,10 @@ public class BoardLinks {
         return links;
     }
 
-    /** A gadget instance's links: it can be configured or removed when its board can be changed. */
+    /**
+     * A gadget instance's links: it can be configured or removed when its board can be changed, and its
+     * data read when it has a data source.
+     */
     public Map<String, Object> gadget(Actor actor, Board board, GadgetInstance gadget) {
         String href = BoardRepresentations.gadgetHref(gadget.id());
         Map<String, Object> links = start(href);
@@ -75,6 +78,8 @@ public class BoardLinks {
                 && access.permits(actor, Permission.BOARD_EDIT, BoardScopedResources.protectedResource(board));
         offer(links, "arm:configure", href, "Change this gadget", changeable);
         offer(links, "arm:remove", href, "Remove this gadget", changeable);
+        // Reading the data needs only what reading the gadget needs; the data source module serves it (INC-04a).
+        offer(links, "arm:data", href + "/data", "Read this gadget's data", gadget.properties().get("dataSource") instanceof Map<?, ?>);
         return links;
     }
 

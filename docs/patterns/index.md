@@ -65,7 +65,11 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | State | [`CompositionState`](../../backend/src/main/java/com/addf/backend/armature/board/CompositionState.java) | Open/Closed: A new composition state is a new record. |
 | Strategy with registry | ConcreteStrategy | [`JsonPatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/JsonPatch.java) |  |
 | Strategy with registry | ConcreteStrategy | [`MergePatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/MergePatch.java) |  |
+| Strategy with registry | ConcreteStrategy | [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java) |  |
+| Strategy with registry | ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java) |  |
+| Strategy with registry | Registry | [`DataSourceRegistry`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceRegistry.java) | Open/Closed: Registering a data source is declaring its bean. |
 | Strategy with registry | Registry | [`PatchStrategies`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategies.java) |  |
+| Strategy with registry | Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) | Open/Closed: A new kind of data source is a new class registered by @type. |
 | Strategy with registry | Strategy | [`PatchStrategy`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategy.java) | Open/Closed: A new patch format is a new class. |
 <!-- java-catalog:end -->
 

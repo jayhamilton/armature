@@ -81,6 +81,25 @@ public class EndpointStore {
         return Optional.of(updated.toPublic());
     }
 
+    /**
+     * What {@link RestSource} needs to call the endpoint, its stored credential included. Package
+     * private: the credential never leaves this module, and never goes back to a browser.
+     */
+    Optional<Connection> connection(String id) {
+        return Optional.ofNullable(endpoints.get(id)).map(stored -> new Connection(stored.name(), stored.address(),
+                stored.authType(), stored.authHeaderName(), stored.credentialUser(), stored.credentialValue()));
+    }
+
+    /** An endpoint as {@link RestSource} calls it. */
+    record Connection(String name, String address, String authType, String authHeaderName, String credentialUser,
+            String credentialValue) {
+
+        @Override
+        public String toString() {
+            return "Connection[" + name + ", " + address + "]";
+        }
+    }
+
     public boolean delete(String id) {
         return endpoints.remove(id) != null;
     }

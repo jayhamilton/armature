@@ -61,6 +61,23 @@ Every TMF 630 resource accepts `PATCH` in two formats, chosen by `Content-Type`.
 Tests: [`PatchTest`](../../backend/src/test/java/com/addf/backend/armature/tmf/PatchTest.java)
 checks both formats against their RFCs' examples.
 
+## Fourth example: data sources (INC-04, backend)
+
+A gadget names its data source by `@type` in `properties.dataSource`, and the server reads it. The
+plan's measure for this seam is that `RestSource` was added without touching `StaticJsonSource` or
+anything that uses data sources;
+[`DataSourceOpenClosedTest`](../../backend/src/test/java/com/addf/backend/armature/datasource/DataSourceOpenClosedTest.java)
+keeps it true: no strategy refers to another, and nothing but the registry refers to any.
+
+| Role | In the backend |
+| --- | --- |
+| Registry | [`DataSourceRegistry`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceRegistry.java), built by Spring from every `DataSourceStrategy` bean; two beans with one `@type` stop startup |
+| Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) |
+| ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java), [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java); `McpToolSource` (INC-07) and an A2A source (INC-08) come next |
+| Client | [`GadgetDataService`](../../backend/src/main/java/com/addf/backend/armature/datasource/GadgetDataService.java), which also shapes every answer the same way (`select`, `map`), so strategies stay small |
+
+The `armature-add-data-source` skill walks through adding one.
+
 ## Class diagram
 
 ![Strategy with registry class diagram](strategy-registry.svg)

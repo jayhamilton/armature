@@ -1,0 +1,70 @@
+package com.addf.backend.armature.datasource;
+
+import java.time.Clock;
+import java.util.Map;
+import java.util.Optional;
+
+import com.addf.backend.armature.board.BoardService;
+import com.addf.backend.armature.board.GadgetInstance;
+import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.problem.ResourceNotFoundException;
+import org.springframework.stereotype.Service;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.json.JsonMapper;
+
+/**
+ * Reads a gadget's data: finds its data source, asks the {@link DataSourceRegistry} for the strategy,
+ * and shapes the answer. The only class that calls strategies.
+ */
+@Service
+public class GadgetDataService {
+
+    /** Where a gadget instance keeps its data source (SPEC-INC-04, decision 2). */
+    public static final String PROPERTY = "dataSource";
+
+    private final BoardService boards;
+    private final DataSourceRegistry registry;
+    private final DataShaping shaping;
+    private final JsonMapper json;
+    private final Clock clock = Clock.systemUTC();
+
+    public GadgetDataService(BoardService boards, DataSourceRegistry registry, DataShaping shaping, JsonMapper json) {
+        this.boards = boards;
+        this.registry = registry;
+        this.shaping = shaping;
+        this.json = json;
+    }
+
+    /** The gadget's data, read as this actor (who must be able to read the gadget's board). */
+    public GadgetData read(Actor actor, String gadgetId) {
+        BoardService.PlacedGadget placed = boards.gadgetInstance(actor, gadgetId);
+        DataSourceSpec spec = dataSource(placed.gadget())
+                .orElseThrow(() -> new ResourceNotFoundException("data source on gadget instance", gadgetId));
+        String href = GadgetDataController.gadgetHref(gadgetId);
+        try {
+            return new GadgetData(gadgetId, placed.board().id(), spec, value(spec), clock.instant());
+        } catch (DataSourceInvalidException e) {
+            throw e.forGadget(href);
+        } catch (DataSourceUnavailableException e) {
+            throw e.forGadget(href);
+        }
+    }
+
+    /** The data a source describes, shaped, without any gadget: for polling and previews. */
+    public JsonNode value(DataSourceSpec spec) {
+        return shaping.shape(registry.strategyFor(spec).fetch(spec), spec);
+    }
+
+    /** The gadget's data source, when it has one. */
+    public Optional<DataSourceSpec> dataSource(GadgetInstance gadget) {
+        return dataSource(gadget.properties());
+    }
+
+    private Optional<DataSourceSpec> dataSource(Map<String, Object> properties) {
+        Object source = properties.get(PROPERTY);
+        if (!(source instanceof Map<?, ?>)) {
+            return Optional.empty();
+        }
+        return Optional.of(new DataSourceSpec(json.valueToTree(source)));
+    }
+}
