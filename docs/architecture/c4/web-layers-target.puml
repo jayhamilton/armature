@@ -1,8 +1,7 @@
 @startuml web-layers-target
-' C4 level 2 detail: the plan's web layers ("Multi framework UI"). A target view: today only
-' web/hosts/angular, web/hosts/react, and web/packages/core exist; elements and the Svelte, Lit,
-' and vanilla hosts are planned. Both hosts use core for the assistant since INC-00e, and move
-' onto elements in INC-04.
+' C4 level 2 detail: the plan's web layers ("Multi framework UI"). A target view: today
+' web/hosts/angular, web/hosts/react, web/packages/core, and web/packages/elements (the built in
+' gadgets, INC-04) exist; the Svelte, Lit, and vanilla hosts and the other elements are planned.
 !pragma layout smetana
 !include <C4/C4_Container>
 
@@ -14,8 +13,8 @@ System_Boundary(web, "web/ (pnpm workspace)") {
   Container(react, "hosts/react", "React 19", "Reference application: every feature first")
   Container(angular, "hosts/angular", "Angular", "Full application at parity on conformance scenarios")
   Container(embed, "hosts/svelte, hosts/lit, hosts/vanilla", "Svelte, Lit, plain HTML (planned)", "Embedding hosts: a board and assistant in a small app")
-  Container(elements, "@armature/elements", "Lit (planned, INC-04)", "armature-board, armature-gadget-host, armature-assistant, armature-help, armature-problem, built in gadgets")
-  Container(core, "@armature/core", "TypeScript, no framework", "Today: TypeRegistry keyed by @type, AG-UI client and ui part resolvers, MCP Apps loader and bridge. Planned: HAL client, local first store and sync, XState machines, when clauses, RFC 9457")
+  Container(elements, "@armature/elements", "Lit, Chart.js", "Today: the built in gadgets (INC-04). Planned: armature-board, armature-gadget-host, armature-assistant, armature-help, armature-problem")
+  Container(core, "@armature/core", "TypeScript, no framework", "TypeRegistry keyed by @type, AG-UI client and ui part resolvers, MCP Apps loader and bridge, local first store and sync, XState machines, RFC 9457, gadget data and event stream clients. Planned: when clauses")
 }
 
 System_Ext(backend, "armature-ms", "REST (HAL), SSE, AG-UI")

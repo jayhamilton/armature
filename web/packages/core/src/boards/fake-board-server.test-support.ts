@@ -57,6 +57,12 @@ export class FakeBoardServer {
     this.save({ ...copy, board: { ...copy.board, state } });
   }
 
+  /** A gadget's properties changed straight on the server, as another device or the demo setup would (INC-04e). */
+  changeGadgetElsewhere(gadgetId: string, properties: Record<string, JsonValue>): void {
+    const boardId = this.boardHolding(gadgetId);
+    this.save(CHANGE_KINDS.changeGadget.apply(this.boards.get(boardId)!, { gadgetId, change: { properties } as never }, boardId));
+  }
+
   /** The board as the server sends it: with links when it offers them. */
   private sent(board: BoardResource): BoardResource {
     if (!this.offersLinks) {

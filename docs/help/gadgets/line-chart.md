@@ -11,7 +11,7 @@ Visualizes trends across multiple series as smooth connected lines — good for 
 - **Show Timeline** — adds a mini range-selector strip below the chart for zooming into a time range.
 - **Animations** — enables draw-in/transition animations.
 
-> **Note:** unlike Area/Bar charts, this chart has no Gradient Fill option — a line has no filled shape for a gradient to paint, so ngx-charts doesn't support it here.
+> **Note:** unlike Area/Bar charts, this chart has no Gradient Fill option — a line has no filled shape for a gradient to paint, so the chart offers it only for areas.
 
 ### Chart Data
 

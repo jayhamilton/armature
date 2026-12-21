@@ -46,6 +46,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             web/packages/core/package-lock.json
+            web/packages/elements/package-lock.json
             web/hosts/${{ matrix.host }}/package-lock.json
             web/conformance/package-lock.json
 
@@ -55,6 +56,13 @@ jobs:
 
       - name: Build @armature/core
         working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      # The gadget elements (INC-04e), installed by the host the same way as core.
+      - name: Build @armature/elements
+        working-directory: web/packages/elements
         run: |
           npm ci
           npm run build

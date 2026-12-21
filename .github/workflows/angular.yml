@@ -5,6 +5,7 @@ on:
     paths:
       - "web/hosts/angular/**"
       - "web/packages/core/**"
+      - "web/packages/elements/**"
       - "web/hosts/copy-gadget-help.mjs"
       - "docs/help/gadgets/**"
       - ".github/workflows/angular.yml"
@@ -12,6 +13,7 @@ on:
     paths:
       - "web/hosts/angular/**"
       - "web/packages/core/**"
+      - "web/packages/elements/**"
       - "web/hosts/copy-gadget-help.mjs"
       - "docs/help/gadgets/**"
       - ".github/workflows/angular.yml"
@@ -38,12 +40,20 @@ jobs:
           cache: npm
           cache-dependency-path: |
             web/packages/core/package-lock.json
+            web/packages/elements/package-lock.json
             web/hosts/angular/package-lock.json
 
       # The host installs @armature/core as a packed copy of its dist (install-links in .npmrc),
       # so core is built first.
       - name: Build @armature/core
         working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      # The gadget elements (INC-04e), installed by the host the same way as core.
+      - name: Build @armature/elements
+        working-directory: web/packages/elements
         run: |
           npm ci
           npm run build

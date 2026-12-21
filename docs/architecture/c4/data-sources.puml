@@ -1,0 +1,49 @@
+@startuml data-sources
+' C4 level 3 (INC-04): how a gadget gets its data. A gadget names its source by @type in
+' properties.dataSource; the server fetches and shapes it, and tells open boards when it changed.
+!pragma layout smetana
+!include <C4/C4_Component>
+
+title Armature: data sources (components)
+
+Person(customer, "Customer")
+
+Container_Boundary(web, "Web host (React or Angular)") {
+  Component(element, "Gadget element", "@armature/elements, Lit, Chart.js", "Draws config and data; the same element in every host")
+  Component(dataClient, "GadgetDataClient", "@armature/core", "Follows arm:data with the session, remembers ETags")
+  Component(stream, "BoardEventStream", "@armature/core", "One EventSource per open board, fans events out by gadget")
+}
+
+Container_Boundary(ms, "armature-ms") {
+  Component(dataController, "GadgetDataController", "datasource module", "GET /gadgetInstance/{id}/data")
+  Component(dataService, "GadgetDataService", "datasource module", "Finds the gadget's source, asks the registry, shapes the answer (select, map)")
+  Component(registry, "DataSourceRegistry", "Strategy with registry", "Every DataSourceStrategy, by @type")
+  Component(staticSource, "StaticJsonSource", "ConcreteStrategy", "value written in the gadget")
+  Component(restSource, "RestSource", "ConcreteStrategy", "GET from an endpoint; allow listed addresses; credential applied here")
+  Component(endpoints, "EndpointStore", "datasource module", "Endpoint definitions and credentials (SPEC-73)")
+  Component(watch, "GadgetWatch", "datasource module", "While a board is watched: push (ExternalDataChanged) and poll (every pollSeconds)")
+  Component(streamController, "EventStreamController", "stream module", "GET /eventStream?board=, SSE, replay by Last-Event-ID")
+  Component(log, "EventLog and Coalescer", "stream module", "Last 1,000 events; one notice per gadget per second")
+  Component(boards, "BoardService", "board module", "The gadget and its board, as the person asking")
+}
+
+System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo; a real deployment's systems instead")
+
+Rel(customer, element, "Looks at")
+Rel(element, dataClient, "Gets data through the host")
+Rel(dataClient, dataController, "GET arm:data", "HTTP, If-None-Match")
+Rel(stream, streamController, "Follows", "SSE")
+Rel(dataController, dataService, "read(actor, gadget)")
+Rel(dataService, boards, "gadgetInstance(actor, id)")
+Rel(dataService, registry, "strategyFor(@type)")
+Rel(registry, staticSource, "Selects")
+Rel(registry, restSource, "Selects")
+Rel(restSource, endpoints, "connection(id)")
+Rel(restSource, services, "GET", "HTTP")
+Rel(services, watch, "ExternalDataChanged", "in process event")
+Rel(streamController, watch, "watch(actor, board)")
+Rel(watch, log, "GadgetDataChanged")
+Rel(log, streamController, "gadget.data.changed")
+
+SHOW_LEGEND()
+@enduml

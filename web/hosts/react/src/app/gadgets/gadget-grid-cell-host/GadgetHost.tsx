@@ -21,11 +21,13 @@ export function GadgetHost({ gadgetData }: { gadgetData: IGadget }) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   // A different gadget instance was swapped into this host slot (e.g. board
-  // reload) — reset local state rather than merging into the old one.
+  // reload) — reset local state rather than merging into the old one. The
+  // same when the gadget's data source changed on the server (INC-04e), so
+  // the gadget follows its new data link.
   useEffect(() => {
     setLiveGadget(gadgetData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gadgetData.instanceId]);
+  }, [gadgetData.instanceId, gadgetData.dataLink?.href]);
 
   useEffect(() => {
     animationService.gadgetEnter(containerRef.current);

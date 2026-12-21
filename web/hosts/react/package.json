@@ -12,10 +12,11 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "core:refresh": "npm --prefix ../../packages/core run build && node -e \"require('fs').rmSync('node_modules/@armature/core',{recursive:true,force:true})\" && npm install"
+    "core:refresh": "npm --prefix ../../packages/core run build && npm --prefix ../../packages/elements run build && node -e \"for (const d of ['node_modules/@armature/core', 'node_modules/@armature/elements']) require('fs').rmSync(d,{recursive:true,force:true})\" && npm install"
   },
   "dependencies": {
     "@armature/core": "file:../../packages/core",
+    "@armature/elements": "file:../../packages/elements",
     "@dnd-kit/core": "^6.3.1",
     "@dnd-kit/sortable": "^10.0.0",
     "@dnd-kit/utilities": "^3.2.2",
@@ -38,7 +39,6 @@
     "react-ace": "^15.0.0",
     "react-dom": "^19.2.8",
     "react-router-dom": "^7.18.3",
-    "recharts": "^3.10.1",
     "rxjs": "^7.8.2",
     "zustand": "^5.0.15"
   },
