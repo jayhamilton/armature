@@ -50,4 +50,4 @@ registration; the person travels in the MCP transport context; the whole MCP ser
 03d starts from this merge: the hosts send their chat through their own address with the session, as
 the board resources already do, so the assistant knows who is signed in.
 
-Size: about 450 changed lines, under the 1,500 guideline.
+Size: about 340 changed lines, under the 1,500 guideline.
