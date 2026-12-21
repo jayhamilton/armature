@@ -1,0 +1,72 @@
+# The demo services (SPEC-INC-04, 04b): four mock systems a business customer uses (Fiber, 5G, Device
+# Management, Billing), and Alice's "Customer services" board that reads all four through RestSource.
+# Run the backend (./mvnw spring-boot:run), then send each request in order. Reading gadget data makes the
+# backend call its own /demo services over HTTP, so this file runs against a real server only;
+# DemoServicesTest checks the same steps in every build.
+
+@baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### The services need no sign in: they stand in for outside systems. Fiber's connection health:
+# @expect 200
+GET {{baseUrl}}/demo/fiber/service
+
+### Sign in as Alice, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser, exchange the device code for a token
+# @approve-device device alice@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### Alice's demo board
+# @name board
+# @expect 200
+GET {{baseUrl}}/board?title=Customer services
+Authorization: Bearer {{token}}
+
+### Its gadgets: each has an arm:data link
+# @name gadgets
+# @expect 200
+GET {{baseUrl}}/gadgetInstance?board.id={{board.response.body.$[0].id}}&sort=title
+Authorization: Bearer {{token}}
+
+### The data of Charges by service (second by title): read by the server from Billing, shaped into name and value
+# @expect 200
+GET {{baseUrl}}/gadgetInstance/{{gadgets.response.body.$[1].id}}/data
+Authorization: Bearer {{token}}
+
+### The fiber fails: the routers fail over to 5G and the usage spikes
+# @expect 200
+POST {{baseUrl}}/demo/scenario/outage
+
+### Read the 5G usage gadget (first by title): two new days, 18.4 and 21.7 GB
+# @expect 200
+GET {{baseUrl}}/gadgetInstance/{{gadgets.response.body.$[0].id}}/data
+Authorization: Bearer {{token}}
+
+### The bill is issued with an overage charge, then a credit posts
+# @expect 200
+POST {{baseUrl}}/demo/scenario/billed
+
+###
+# @expect 200
+POST {{baseUrl}}/demo/scenario/credited
+
+### Charges by service, now with the overage and the credit
+# @expect 200
+GET {{baseUrl}}/gadgetInstance/{{gadgets.response.body.$[1].id}}/data
+Authorization: Bearer {{token}}
+
+### Back to the start
+# @expect 200
+POST {{baseUrl}}/demo/scenario/normal

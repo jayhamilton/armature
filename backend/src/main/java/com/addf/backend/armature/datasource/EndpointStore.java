@@ -58,6 +58,18 @@ public class EndpointStore {
         return stored.toPublic();
     }
 
+    /**
+     * Creates or replaces an endpoint under an id the caller chose, for endpoints that other content
+     * refers to by id, such as the demo services' (INC-04b).
+     */
+    public Endpoint put(String id, EndpointWriteRequest request) {
+        StoredEndpoint stored = new StoredEndpoint(id, request.name(), request.address(), request.description(),
+                request.tags() != null ? request.tags() : List.of(), request.authType(), request.authHeaderName(),
+                request.credentialUser(), request.credentialValue());
+        endpoints.put(id, stored);
+        return stored.toPublic();
+    }
+
     public Optional<Endpoint> update(String id, EndpointWriteRequest request) {
         StoredEndpoint existing = endpoints.get(id);
         if (existing == null) {

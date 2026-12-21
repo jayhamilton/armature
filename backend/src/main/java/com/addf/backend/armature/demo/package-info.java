@@ -1,0 +1,11 @@
+/**
+ * Demo services (INC-04b): four mock systems with TMF shaped APIs (Fiber, 5G, Device Management,
+ * Billing) under {@code /demo}, one scenario that moves them together, their endpoints, and a
+ * <em>Customer services</em> board for the demo users. They stand in for a customer's portfolio, so they
+ * are open without sign in and reached over HTTP through {@code RestSource}, like any outside system.
+ * Switched off with {@code armature.demo.enabled=false}.
+ */
+@ApplicationModule(displayName = "Demo services", allowedDependencies = { "agent", "board", "datasource", "identity", "problem" })
+package com.addf.backend.armature.demo;
+
+import org.springframework.modulith.ApplicationModule;

@@ -1,0 +1,14 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.demo`
+|Spring components
+|* `c.a.b.a.d.DemoScenario`
+|Bean references
+|* `c.a.b.a.d.EndpointStore` (in Data source)
+* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.i.ActorResolver` (in Identity)
+* `c.a.b.a.a.GadgetLibrary` (in Agent)
+|Events listened to
+|* `c.a.b.a.i.DemoUserReady` 
+|===
