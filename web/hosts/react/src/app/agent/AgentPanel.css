@@ -282,3 +282,27 @@
 .a2ui-text {
   margin: 0;
 }
+
+/* A board the assistant proposed (INC-03d): its diff, then one button per link it offers. */
+.agent-panel-composition-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.agent-panel-composition-changes {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.agent-panel-composition-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agent-panel-composition-failure {
+  color: var(--app-error, #f44336);
+  margin-bottom: 0;
+}

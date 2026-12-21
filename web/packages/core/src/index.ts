@@ -26,11 +26,30 @@ export {
 export {
   applyA2uiAction,
   createUiPartResolvers,
+  resolveBoardComposition,
   resolveUiPart,
   type A2uiResolution,
   type ResolvedPart,
   type UiPartResolver,
 } from "./agent/ui-part-resolvers.js";
+
+export {
+  compositionActions,
+  CompositionClient,
+  describeChange,
+  type BoardChange,
+  type BoardCompositionResource,
+  type CompositionAction,
+  type CompositionClientOptions,
+} from "./agent/board-composition.js";
+export {
+  createAssistantRunMachine,
+  startAssistantRun,
+  type AssistantRunHandle,
+  type AssistantRunState,
+  type AssistantRunView,
+} from "./agent/assistant-run-machine.js";
+export { explainProblemPrompt } from "./agent/explain-problem.js";
 
 export { loadMcpApp, type McpApp, type McpAppClient } from "./mcp-apps/load-mcp-app.js";
 export { mountMcpApp, type MountMcpAppCallbacks } from "./mcp-apps/mount-mcp-app.js";

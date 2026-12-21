@@ -170,6 +170,29 @@ Dynamic client registration for MCP clients (they use the existing `armature-cli
 flow, or authorization code with PKCE on a loopback address); the host's MCP Apps viewer signing in
 (nothing in the hosts reaches it since 03b removed `show_board_summary`; it returns with 03d if needed).
 
+## Scope of INC-03d
+
+Branch `inc/03d-assistant-panel` from `9da2c9d` (03c merged, PR #30).
+
+1. **The XState assistant run machine** in core (`idle`, `waiting`, `thinking`, `replying`, `failed`),
+   driven by the turn's AG-UI events; the React panel takes *busy* and *thinking* from it instead of its
+   own flags. Its diagram, `docs/architecture/state/assistant-run.puml`, is written by its test.
+2. **The chat goes through the host's own address with the session** (`/api/agent/` joins the dev
+   server's proxy, with the CSRF header), so the assistant acts as the person signed in. Someone not
+   signed in can still chat (decision 14).
+3. **The board composition card.** A `board-composition` ui part resolves to the composition's link; the
+   card loads it, says each diff line in plain words (`describeChange`), and shows Apply, Reject, and Undo
+   only where the composition's links offer them. After Apply or Undo the host pulls the boards again.
+   A refusal, such as `composition-out-of-date`, shows as the problem's title and detail.
+4. **Ask the assistant** on every problem the `ErrorPresenter` shows: it closes the dialog, opens the
+   panel and sends the problem's title, detail, type, and code (`explainProblemPrompt`), so the
+   assistant can find the help page with `search_help`.
+
+## Out of scope of 03d
+
+The Angular host (03e); the conformance scenario, which moves to 03e (decision 21); selecting a new
+board when its composition is applied.
+
 ## Decisions taken
 
 1. **Split in five**, three backend and two UI parts, each with its own demo, to stay near the
@@ -234,3 +257,9 @@ flow, or authorization code with PKCE on a loopback address); the host's MCP App
     `ActingAs`.
 20. **The whole MCP server needs a token,** the MCP Apps and the help resources included: what a client
     may see starts with who it is, and there is no anonymous MCP client to serve.
+21. **The composition conformance scenario lands with the Angular card in 03e.** The suite runs every
+    host and allows no host specific branches, so a scenario only React passes would fail the Angular
+    job for one part; 03d's card is covered by core's tests and the React build.
+22. **Ask the assistant sends words, not the problem object.** The prompt is what the person saw plus the
+    type and code, so it reads naturally in the conversation and the agent needs no new request field;
+    the help search finds the page from the type's slug and title.
