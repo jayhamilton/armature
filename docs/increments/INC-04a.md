@@ -29,7 +29,10 @@ endpoint API is unchanged and still never returns the credential.
 ## 3. Diagrams changed
 
 The module diagrams: the data source module now depends on board, identity, patterns, and problem
-(`module-datasource`, `components`). The data source component C4 view comes with 04e, once the event
+(`module-datasource`, `components`). `ModuleDocumentationTest` now sorts the modules inside each diagram
+as it already sorted relationships, because the Documenter lists them in a different order on each run,
+which made the diagram check fail on files nobody changed; the module diagrams were rendered once more
+in the new order. The data source component C4 view comes with 04e, once the event
 stream and the demo services it shows exist.
 
 ## 4. Decisions

@@ -42,9 +42,14 @@ class ModuleDocumentationTest {
         }
     }
 
+    /** A relationship, or a module inside the system boundary: the lines the Documenter orders at random. */
+    private static boolean sortable(String line) {
+        return line.startsWith("Rel(") || line.stripLeading().startsWith("Component(");
+    }
+
     /**
-     * The Documenter emits relationships in no fixed order, which would change the committed files
-     * (and so the SVGs) on every run. Sorting each block of {@code Rel(...)} lines makes the output
+     * The Documenter emits relationships and modules in no fixed order, which would change the committed files
+     * (and so the SVGs) on every run. Sorting each block of {@code Rel(...)} and {@code Component(...)} lines makes the output
      * depend only on the module structure.
      */
     private static void sortRelationships(Path puml) throws IOException {
@@ -52,7 +57,7 @@ class ModuleDocumentationTest {
         int start = 0;
         while (start < lines.size()) {
             int end = start;
-            while (end < lines.size() && lines.get(end).startsWith("Rel(")) {
+            while (end < lines.size() && sortable(lines.get(end))) {
                 end++;
             }
             if (end > start) {
