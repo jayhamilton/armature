@@ -1,6 +1,6 @@
 ---
 title: "arm:apply"
-description: Apply a board composition: the board takes the proposed shape in one change.
+description: "Apply a board composition: the board takes the proposed shape in one change."
 ---
 
 # arm:apply

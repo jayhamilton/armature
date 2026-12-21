@@ -1,6 +1,6 @@
 ---
 title: "arm:undo"
-description: Undo an applied board composition: the board goes back to how it was before.
+description: "Undo an applied board composition: the board goes back to how it was before."
 ---
 
 # arm:undo

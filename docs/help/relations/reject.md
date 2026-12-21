@@ -1,6 +1,6 @@
 ---
 title: "arm:reject"
-description: Reject a board composition, leaving the board as it is.
+description: "Reject a board composition, leaving the board as it is."
 ---
 
 # arm:reject

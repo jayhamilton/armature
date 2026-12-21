@@ -1,6 +1,6 @@
 ---
 title: "arm:board"
-description: The board a composition changes.
+description: "The board a composition changes."
 ---
 
 # arm:board
