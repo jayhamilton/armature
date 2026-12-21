@@ -82,9 +82,9 @@ class IdentitySecurityConfiguration {
     /** Every access token Armature issues names this audience; the resource server requires it. */
     static final String AUDIENCE = "armature";
 
-    /** Resources that need a signed in user: boards (INC-01c) and sharing (INC-01c3). */
-    static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/gadgetInstance", "/roleAssignment", "/user",
-            "/role");
+    /** Resources that need a signed in user: boards (INC-01c), sharing (INC-01c3), and compositions (INC-03a). */
+    static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/boardComposition", "/gadgetInstance",
+            "/roleAssignment", "/user", "/role");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()

@@ -1,0 +1,91 @@
+# Board compositions (SPEC-INC-03, 03a): a whole board proposed, shown as a diff, applied in one
+# change, and undone. Run it like board-resources.http: sign in first (the device flow below), then
+# send each request in order. HttpFileTest replays this file in every build.
+
+@baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### Sign in, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser, exchange the device code for a token
+# @approve-device device alice@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### Propose a new board in one request: PROPOSED, with its diff in changes and arm:apply, arm:reject
+# @name proposal
+# @expect 201
+POST {{baseUrl}}/boardComposition
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "proposal": {
+    "title": "Sales overview",
+    "rows": [
+      { "structure": "two_col_equal", "gadgets": [
+        { "@type": "NumberCardComponent", "title": "Revenue", "column": 0 },
+        { "@type": "LineChartComponent", "title": "Monthly trend", "column": 1 } ] },
+      { "structure": "one_col", "gadgets": [ { "@type": "TableComponent", "title": "Top accounts" } ] }
+    ]
+  }
+}
+
+### Read it: nothing exists on the board side yet
+# @expect 200
+GET {{baseUrl}}/boardComposition/{{proposal.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Apply it: the board is made in one change; the composition offers arm:board and arm:undo
+# @expect 200
+POST {{baseUrl}}/boardComposition/{{proposal.response.body.$.id}}/apply
+Authorization: Bearer {{token}}
+
+### The board, with its three gadgets
+# @expect 200
+GET {{baseUrl}}/board/{{proposal.response.body.$.board.id}}
+Authorization: Bearer {{token}}
+
+### Undo it: the board it made is removed
+# @expect 200
+POST {{baseUrl}}/boardComposition/{{proposal.response.body.$.id}}/undo
+Authorization: Bearer {{token}}
+
+### The board is gone
+# @expect 404
+GET {{baseUrl}}/board/{{proposal.response.body.$.board.id}}
+Authorization: Bearer {{token}}
+
+### An UNDONE composition cannot be applied again: transition-not-allowed (409)
+# @expect 409
+POST {{baseUrl}}/boardComposition/{{proposal.response.body.$.id}}/apply
+Authorization: Bearer {{token}}
+
+### Your compositions, newest first, with only their state
+# @expect 200
+GET {{baseUrl}}/boardComposition?fields=state
+Authorization: Bearer {{token}}
+
+### Propose another board, then turn it down
+# @name second
+# @expect 201
+POST {{baseUrl}}/boardComposition
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "proposal": { "title": "Maybe later", "rows": [ { "structure": "one_col" } ] } }
+
+### Reject it: REJECTED, final, and no board was ever made
+# @expect 200
+POST {{baseUrl}}/boardComposition/{{second.response.body.$.id}}/reject
+Authorization: Bearer {{token}}

@@ -5,30 +5,37 @@
 |Spring components
 |_Primary adapters_
 
+* `c.a.b.a.b.BoardCompositionController`
 * `c.a.b.a.b.BoardController`
 * `c.a.b.a.b.BoardRowController`
 * `c.a.b.a.b.GadgetInstanceController`
 
 _Secondary adapters_
 
+* `c.a.b.a.b.BoardCompositionRepository` (via `c.a.b.a.b.internal.InMemoryBoardCompositionRepository`)
 * `c.a.b.a.b.BoardRepository` (via `c.a.b.a.b.internal.InMemoryBoardRepository`)
+* `c.a.b.a.b.BoardCompositionRepository` (via `c.a.b.a.b.internal.jdbc.JdbcBoardCompositionRepository`)
 * `c.a.b.a.b.BoardRepository` (via `c.a.b.a.b.internal.jdbc.JdbcBoardRepository`)
 
 _Services_
 
+* `c.a.b.a.b.BoardCompositionLifecycle`
+* `c.a.b.a.b.BoardCompositionService`
 * `c.a.b.a.b.BoardLifecycle`
 * `c.a.b.a.b.BoardService`
 
 _Others_
 
+* `c.a.b.a.b.BoardCompositionLinks`
 * `c.a.b.a.b.BoardLinks`
 * `c.a.b.a.b.BoardRepresentations`
 |Bean references
 |* `c.a.b.a.t.QueryEngine` (in TMF 630)
-* `c.a.b.a.t.PatchStrategies` (in TMF 630)
 * `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.t.PatchStrategies` (in TMF 630)
 |Aggregate roots
 |* `c.a.b.a.b.Board`
+* `c.a.b.a.b.BoardComposition`
 |Value types
 |* `c.a.b.a.b.Ownership`
 |Published events

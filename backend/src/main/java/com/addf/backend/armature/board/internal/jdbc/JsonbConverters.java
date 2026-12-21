@@ -15,7 +15,7 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Converts gadget property values to and from PostgreSQL's JSONB.
+ * Converts gadget property values, and any {@link JsonDocument}, to and from PostgreSQL's JSONB.
  *
  * <h2>Pattern</h2>
  * Adapter: Spring Data JDBC (the client) expects a column value; the domain has a map of property
@@ -42,7 +42,7 @@ final class JsonbConverters {
     }
 
     static List<Converter<?, ?>> all(JsonMapper mapper) {
-        return List.of(new Writing(mapper), new Reading(mapper));
+        return List.of(new Writing(mapper), new Reading(mapper), new WritingDocument(), new ReadingDocument());
     }
 
     @WritingConverter
@@ -67,6 +67,29 @@ final class JsonbConverters {
         public GadgetProperties convert(PGobject json) {
             Map<String, Object> values = json.getValue() == null ? Map.of() : mapper.readValue(json.getValue(), MAP);
             return new GadgetProperties(values);
+        }
+    }
+
+    @WritingConverter
+    record WritingDocument() implements Converter<JsonDocument, PGobject> {
+        @Override
+        public PGobject convert(JsonDocument document) {
+            PGobject json = new PGobject();
+            json.setType("jsonb");
+            try {
+                json.setValue(document.json());
+            } catch (SQLException impossible) {
+                throw new IllegalStateException(impossible);
+            }
+            return json;
+        }
+    }
+
+    @ReadingConverter
+    record ReadingDocument() implements Converter<PGobject, JsonDocument> {
+        @Override
+        public JsonDocument convert(PGobject json) {
+            return new JsonDocument(json.getValue());
         }
     }
 }

@@ -5,10 +5,11 @@ Armature UI, an MCP client, a peer agent) can read and change any resource. This
 rule, how Armature implements it, the tests that prove it, and the two places Armature deviates on
 purpose.
 
-Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`; and, for sharing
-(INC-01c3), `/roleAssignment`, `/user`, and `/role`. Every request in
-[`backend/http/board-resources.http`](../../backend/http/board-resources.http) and
-[`backend/http/sharing.http`](../../backend/http/sharing.http) runs one of these rules against a local backend.
+Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`; for sharing
+(INC-01c3), `/roleAssignment`, `/user`, and `/role`; and the task resource `/boardComposition` (INC-03a). Every request in
+[`backend/http/board-resources.http`](../../backend/http/board-resources.http),
+[`backend/http/sharing.http`](../../backend/http/sharing.http), and
+[`backend/http/board-composition.http`](../../backend/http/board-composition.http) runs one of these rules against a local backend.
 
 ## Rules
 
@@ -33,6 +34,7 @@ Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/b
 | Tenancy (Armature, not TMF 630) | Every board resource needs a signed in user (`401 authentication-required` otherwise), lists only the user's organization's boards, and answers `404` for another organization's board | identity module, `BoardService` | `AuthenticationApiTest`, `TenantIsolationApiTest` |
 | Lifecycle transitions (Armature, not TMF 630) | `POST /board/{id}/publish`, `/discard`, `/lock`, `/unlock`, `/archive` move a board between `DRAFT`, `PUBLISHED`, `LOCKED`, and `ARCHIVED`. Each requires `If-Match` and answers `200` with the board and its new `ETag`. An event the state does not allow is `409 transition-not-allowed`; any change to a `LOCKED` or `ARCHIVED` board is `409 board-read-only`. Both problems carry links to what the client can do instead | `BoardService.transition`, `BoardController` | `BoardLifecycleApiTest` |
 | Links (Armature, not TMF 630) | Every board and gadget instance carries `_links`: `self`, a `curies` entry for `arm`, and only the actions the actor may take now (`arm:configure`, `arm:remove`, `arm:share`, `arm:publish`, ...). Each relation is documented in the user guide. Responses stay `application/json` | `BoardLinks` ([ADR-0028](../adr/0028-links-assembled-in-house.md)) | `BoardLifecycleApiTest` |
+| Task resource (Armature, not TMF 630) | `POST /boardComposition` proposes a whole board (a new one, or a new shape for `board.id`) and answers `201` with the composition, `PROPOSED`, and its diff in `changes`. `POST .../apply`, `/reject`, `/undo` move it through its lifecycle; the state is the precondition, so no `If-Match`. Apply replaces the board's rows and gadgets in one change at `baseVersion`, undo puts them back while the board is still at `appliedVersion`; otherwise `409 composition-out-of-date`. A composition is visible to its author only. Lists, `fields`, filters, and paging as for boards | `BoardCompositionService`, `BoardCompositionController`, `BoardCompositionLinks` | `BoardCompositionApiTest`, `BoardDiffTest`, `BoardCompositionRepositoryContract` |
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 
 Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a row's
@@ -50,5 +52,4 @@ Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a
 
 - `If-None-Match` and `304 Not Modified` on reads: when the local first UI needs it (INC-01d).
 - The `application/hal+json` media type: links are sent in `application/json` until a client asks for more (SPEC-INC-02, decision 6).
-- Task resources for long operations (`/boardComposition`): INC-03.
 - The `/hub` event subscription resource: INC-09.

@@ -28,19 +28,23 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | --- | --- | --- | --- |
 | Adapter | Adapter | [`BoardScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/BoardScopedResources.java) |  |
 | Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
+| Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
 | Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
 | Adapter | Adapter | [`InMemoryRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryRoleAssignmentStore.java) |  |
+| Adapter | Adapter | [`JdbcBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
 | Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
 | Adapter | Adapter | [`JdbcRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
 | Adapter | Adapter | [`LocalActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/LocalActorResolver.java) |  |
 | Adapter | Target | [`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java) | Dependency inversion: Callers never see the provider's principal types. |
+| Adapter | Target | [`BoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionRepository.java) | Liskov substitution: Every adapter passes BoardCompositionRepositoryContract. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
 | Adapter | Target | [`RoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/RoleAssignmentStore.java) | Liskov substitution: Every adapter passes RoleAssignmentStoreContract. |
 | Adapter | Target | [`ScopedResources`](../../backend/src/main/java/com/addf/backend/armature/identity/ScopedResources.java) | Dependency inversion: Identity owns the question; the resource's module answers it. |
+| Builder | Builder | [`BoardCompositionLinks`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionLinks.java) | Single responsibility: The one place that decides a composition's links. |
 | Builder | Builder | [`BoardLinks`](../../backend/src/main/java/com/addf/backend/armature/board/BoardLinks.java) | Single responsibility: The one place that decides which links appear. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
@@ -54,9 +58,11 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | ConcreteState | [`Draft`](../../backend/src/main/java/com/addf/backend/armature/board/Draft.java) | Open/Closed: Draft allows only publish and discard. |
 | State | ConcreteState | [`Locked`](../../backend/src/main/java/com/addf/backend/armature/board/Locked.java) | Open/Closed: Locked allows only unlock. |
 | State | ConcreteState | [`Published`](../../backend/src/main/java/com/addf/backend/armature/board/Published.java) | Open/Closed: Published allows only lock and archive. |
+| State | Context | [`BoardCompositionLifecycle`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
 | State | Context | [`BoardLifecycle`](../../backend/src/main/java/com/addf/backend/armature/board/BoardLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
 | State | Context | [`LifecycleEngine`](../../backend/src/main/java/com/addf/backend/armature/lifecycle/LifecycleEngine.java) | Dependency inversion: Callers depend on this port, not on a lifecycle's concrete states. |
 | State | State | [`BoardState`](../../backend/src/main/java/com/addf/backend/armature/board/BoardState.java) | Open/Closed: A new board state is a new class; no existing state changes. |
+| State | State | [`CompositionState`](../../backend/src/main/java/com/addf/backend/armature/board/CompositionState.java) | Open/Closed: A new composition state is a new record. |
 | Strategy with registry | ConcreteStrategy | [`JsonPatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/JsonPatch.java) |  |
 | Strategy with registry | ConcreteStrategy | [`MergePatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/MergePatch.java) |  |
 | Strategy with registry | Registry | [`PatchStrategies`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategies.java) |  |
