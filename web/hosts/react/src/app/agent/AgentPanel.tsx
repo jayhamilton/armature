@@ -7,13 +7,15 @@ import {
   applyA2uiAction,
   buildAgentRequest,
   resolveUiPart,
+  startAssistantRun,
   streamChat,
   UI_PART_EVENT,
   type AgentUiPart,
   type AgUiEvent,
+  type AssistantRunView,
 } from '@armature/core';
-import { environment } from 'src/environments/environment';
 import { boardService } from '../board/board.service';
+import { syncController } from '../board/sync-controller';
 import { eventService } from '../eventservice/event.service';
 import { libraryService } from '../library/library.service';
 import { useEventEffect } from '../../lib/useEventEffect';
@@ -33,26 +35,27 @@ interface ChatMessage {
 
 const ERROR_REPLY = "Sorry, I couldn't reach the dashboard assistant. Please try again.";
 
-/** The Authorization header armature-ui's TokenInterceptor adds: the raw session token, when signed in. */
-function authHeaders(): Record<string, string> {
-  const token = sessionStorage.getItem(environment.sessionToken);
-  return token ? { Authorization: token } : {};
-}
-
 /**
  * The assistant panel, ported from armature-ui's AgentPanelComponent. The
- * streaming client, request builder, and part resolvers come from
- * @armature/core, shared with the Angular host; this component holds the
- * conversation state and renders it.
+ * streaming client, request builder, part resolvers, and the assistant run
+ * machine come from @armature/core, shared with the Angular host; this
+ * component holds the conversation and renders it.
+ *
+ * Since INC-03d the chat goes through the host's own address with the
+ * session, so the assistant acts as the person signed in and can propose
+ * whole boards; a person not signed in can still chat.
  */
 export function AgentPanel() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [prompt, setPrompt] = useState('');
-  const [sending, setSending] = useState(false);
-  // True from RUN_STARTED until TEXT_MESSAGE_START: a thinking model can
-  // reason for many seconds before any text, and this tells the user that
-  // is expected progress rather than a stall.
-  const [thinking, setThinking] = useState(false);
+  // Core's assistant run machine: busy from sending until the reply's first
+  // text, and thinking from RUN_STARTED until then, since a thinking model
+  // can reason for many seconds before any text and this tells the user
+  // that is expected progress rather than a stall.
+  const runRef = useRef(startAssistantRun());
+  const [run, setRun] = useState<AssistantRunView>({ state: 'idle', busy: false, thinking: false });
+  const sending = run.busy;
+  const thinking = run.thinking;
   const [newReplyAvailable, setNewReplyAvailable] = useState(false);
   const [typingDotScales, setTypingDotScales] = useState([0.5, 0.5, 0.5, 0.5]);
 
@@ -71,7 +74,13 @@ export function AgentPanel() {
   // microphone or a reply being read would keep going: stop both.
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => speech.stopAll());
 
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => {
+    const stopWatching = runRef.current.subscribe(setRun);
+    return () => {
+      stopWatching();
+      abortRef.current?.abort();
+    };
+  }, []);
 
   // Scale and opacity jump to random values on an interval, rather than a
   // repeating keyframe loop, so the motion never visibly cycles.
@@ -104,24 +113,19 @@ export function AgentPanel() {
 
   const showError = useCallback(() => {
     currentRef.current = undefined;
-    setSending(false);
-    setThinking(false);
+    runRef.current.fail();
     setMessages((current) => [...current, { id: Date.now() + 1, role: 'assistant', content: ERROR_REPLY }]);
     landReply();
   }, [landReply]);
 
   const handleEvent = useCallback(
     (event: AgUiEvent) => {
+      if (event.type !== 'RUN_ERROR') runRef.current.receive(event);
       switch (event.type) {
-        case 'RUN_STARTED':
-          setThinking(true);
-          break;
         case 'TEXT_MESSAGE_START': {
           const id = Date.now() + 1;
           currentRef.current = { id, content: '' };
           setMessages((current) => [...current, { id, role: 'assistant', content: '', parts: [] }]);
-          setSending(false);
-          setThinking(false);
           break;
         }
         case 'TEXT_MESSAGE_CONTENT': {
@@ -145,8 +149,6 @@ export function AgentPanel() {
         case 'RUN_FINISHED': {
           const current = currentRef.current;
           currentRef.current = undefined;
-          setSending(false);
-          setThinking(false);
           if (current) speech.speak(current.content);
           landReply();
           break;
@@ -160,14 +162,14 @@ export function AgentPanel() {
     [follow, landReply, showError, speech, updateMessage]
   );
 
-  async function send() {
-    const text = prompt.trim();
-    if (!text || sending) return;
+  async function send(asked?: string) {
+    const text = (asked ?? prompt).trim();
+    const state = runRef.current.view().state;
+    if (!text || (state !== 'idle' && state !== 'failed')) return;
 
     setMessages((current) => [...current, { id: Date.now(), role: 'user', content: text }]);
-    setPrompt('');
-    setSending(true);
-    setThinking(false);
+    if (asked === undefined) setPrompt('');
+    runRef.current.send();
     nearBottomRef.current = true;
     scrollToBottom();
 
@@ -180,8 +182,8 @@ export function AgentPanel() {
       ]);
       const request = buildAgentRequest(text, board, library);
       for await (const event of streamChat(request, {
-        baseUrl: environment.apihost,
-        headers: authHeaders,
+        baseUrl: syncController.backendUrl,
+        headers: () => syncController.headers('POST'),
         signal: abort.signal,
       })) {
         handleEvent(event);
@@ -190,6 +192,9 @@ export function AgentPanel() {
       if (!abort.signal.aborted) showError();
     }
   }
+
+  // *Ask the assistant* on a problem anywhere in the app sends its question here.
+  useEventEffect(eventService.listenForAskAssistantEvent(), (event) => void send(String(event.data)));
 
   function onComposerKeyDown(event: KeyboardEvent) {
     if (event.key === 'Enter' && !event.shiftKey) {

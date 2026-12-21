@@ -1,0 +1,21 @@
+@startuml assistant-run
+' Generated from Assistant run (core, INC-03d) by its diagram test; do not edit by hand.
+' One chat turn; STARTED, TEXT, FINISHED, and FAILED come from the turn's AG-UI events.
+!pragma layout smetana
+hide empty description
+
+title Assistant run (core, INC-03d)
+
+[*] --> idle
+idle --> waiting : SEND
+waiting --> thinking : STARTED
+waiting --> replying : TEXT
+waiting --> idle : FINISHED
+waiting --> failed : FAILED
+thinking --> replying : TEXT
+thinking --> idle : FINISHED
+thinking --> failed : FAILED
+replying --> idle : FINISHED
+replying --> failed : FAILED
+failed --> waiting : SEND
+@enduml

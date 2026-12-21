@@ -42,6 +42,7 @@ class EventServiceImpl {
   private closeHelpPanelSubject = new Subject<IEvent>();
   private openAgentPanelSubject = new Subject<IEvent>();
   private closeAgentPanelSubject = new Subject<IEvent>();
+  private askAssistantSubject = new Subject<IEvent>();
 
   private boardsChangedElsewhereSubject = new Subject<IEvent>();
 
@@ -256,6 +257,15 @@ class EventServiceImpl {
   }
   listenForCloseAgentPanelEvent(): Observable<IEvent> {
     return this.closeAgentPanelSubject.asObservable();
+  }
+
+  /** Opens the assistant panel and sends it a message, such as *Ask the assistant* on a problem (INC-03d). */
+  emitAskAssistantEvent(text: string) {
+    this.openAgentPanelSubject.next(this.emptyEvent);
+    this.askAssistantSubject.next({ data: text });
+  }
+  listenForAskAssistantEvent(): Observable<IEvent> {
+    return this.askAssistantSubject.asObservable();
   }
 }
 

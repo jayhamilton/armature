@@ -1,6 +1,5 @@
 import { readFileSync } from 'node:fs';
 import type { Page } from '@playwright/test';
-import { API_ORIGIN } from './backend-stub';
 
 /** The name of an AG-UI event sequence in `fixtures/agui/`. */
 export type AgUiFixture =
@@ -29,12 +28,14 @@ function fixture(name: AgUiFixture): unknown[] {
 /**
  * Answers the next chat requests with the given AG-UI fixtures, in order, as
  * the server sent events armature-ms sends (`data:{json}` frames, as Spring's
- * SseEmitter writes them). Call after `stubBackend`, so this route wins.
+ * SseEmitter writes them). Matched on any origin: since INC-03d the React host
+ * sends the chat through its own address with the session, and the Angular
+ * host follows in 03e. Call after `stubBackend`, so this route wins.
  * Returns the requests the host made, for checking what it sent.
  */
 export async function stubAgentChat(page: Page, ...replies: AgUiFixture[]): Promise<AgentChatRequest[]> {
   const requests: AgentChatRequest[] = [];
-  await page.route(`${API_ORIGIN}/api/agent/chat`, async (route) => {
+  await page.route('**/api/agent/chat', async (route) => {
     const request = route.request();
     requests.push(request.postDataJSON());
     const reply = replies[requests.length - 1];

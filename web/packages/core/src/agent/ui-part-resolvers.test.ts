@@ -24,6 +24,7 @@ describe("ui part resolvers", () => {
   it("registers one resolver for every componentType the backend sends", () => {
     assert.deepEqual(createUiPartResolvers().types(), [
       "a2ui-card",
+      "board-composition",
       "board-list",
       "gadget-move",
       "gadget-remove",

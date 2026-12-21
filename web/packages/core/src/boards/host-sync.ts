@@ -1,3 +1,4 @@
+import { CompositionClient } from "../agent/board-composition.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import { BoardApi } from "./board-api.js";
 import { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./backend-session.js";
@@ -92,6 +93,31 @@ export class HostSync {
     );
     this.machine?.send({ type: "SIGNED_OUT" });
     this.connection = "signed-out";
+  }
+
+  /** Whether this browser has a session with the backend; the assistant then acts as that person (INC-03d). */
+  get signedIn(): boolean {
+    return this.connection === "signed-in";
+  }
+
+  /** Where the backend is, for the host's own requests to it, such as the assistant's chat. */
+  get backendUrl(): string {
+    return this.baseUrl;
+  }
+
+  /** Headers for a request the host sends the backend itself: the CSRF token on a change. */
+  headers(method: string): Record<string, string> {
+    return this.credentials.headers(method);
+  }
+
+  /** Reads and acts on the assistant's board compositions with this session (INC-03d). */
+  compositions(): CompositionClient {
+    return new CompositionClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
+  }
+
+  /** Brings in a change the host made outside the sync engine, such as an applied composition. */
+  refresh(): Promise<void> {
+    return this.connection === "signed-in" ? this.pull() : Promise.resolve();
   }
 
   /** The board's own title, for saying which board is in conflict. */

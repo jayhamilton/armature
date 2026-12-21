@@ -13,6 +13,7 @@ import {
   RowLayoutCard,
   TextPart,
 } from './AgentPartCards';
+import { BoardCompositionCard } from './BoardCompositionCard';
 
 /** A resolved ui part, with this host's gadget type. */
 export type ChatPart = ResolvedPart<IGadget>;
@@ -41,6 +42,7 @@ export function partCardKey(part: ChatPart): string {
 export const partCards = new TypeRegistry<PartCard>('agent part card')
   .register('text', TextPart)
   .register('board-list', BoardListCard)
+  .register('board-composition', BoardCompositionCard)
   .register('gadget-move', GadgetMoveCard)
   .register('gadget-remove', GadgetRemoveCard)
   .register('row-add', RowAddCard)

@@ -3,7 +3,8 @@ import Dialog from '@mui/material/Dialog';
 import DialogActions from '@mui/material/DialogActions';
 import DialogContent from '@mui/material/DialogContent';
 import DialogTitle from '@mui/material/DialogTitle';
-import { presentProblem, type Problem, type ProblemAction } from '@armature/core';
+import { explainProblemPrompt, presentProblem, type Problem, type ProblemAction } from '@armature/core';
+import { eventService } from '../../eventservice/event.service';
 import { MatIcon } from '../mat-icon/MatIcon';
 
 /** A remedy the host offers beside the problem's own links, such as "Reapply my changes". */
@@ -17,6 +18,7 @@ export interface HostRemedy {
  * RFC 9457 problem. The title and detail, any field errors, and one button per remedy: the host's own
  * first, then the problem's links. A link the host knows how to carry out (`current`, say) goes to
  * `onLink`; any other opens its page, so a new remedy from the server shows up with no change here.
+ * *Ask the assistant* (INC-03d) closes the dialog and asks the assistant panel what the problem means.
  */
 export function ErrorPresenter({
   problem,
@@ -39,6 +41,12 @@ export function ErrorPresenter({
   function follow(action: ProblemAction) {
     if (onLink?.(action)) return;
     window.open(action.href, '_blank', 'noopener');
+  }
+
+  function askAssistant() {
+    if (!problem) return;
+    onClose();
+    eventService.emitAskAssistantEvent(explainProblemPrompt(problem, subject));
   }
 
   return (
@@ -72,6 +80,9 @@ export function ErrorPresenter({
             {action.label}
           </Button>
         ))}
+        <Button variant="outlined" startIcon={<MatIcon>smart_toy</MatIcon>} onClick={askAssistant}>
+          Ask the assistant
+        </Button>
         <Button onClick={onClose}>Close</Button>
       </DialogActions>
     </Dialog>
