@@ -35,6 +35,16 @@ public record Board(@Identity String id, Ownership ownership, BoardDetails detai
         return new Board(id, ownership, details, initialState, 1, now, now, rows, List.of());
     }
 
+    /**
+     * A new board with its rows and gadget instances already placed (INC-03a, a composition that makes a
+     * board). Placement follows the same rules as {@link #withShape}.
+     */
+    static Board create(String id, Ownership ownership, BoardDetails details, BoardState initialState,
+            List<BoardRow> rows, List<GadgetInstance> gadgets, Instant now) {
+        Board empty = new Board(id, ownership, details, initialState, 0, now, now, rows, List.of());
+        return empty.withShape(details, rows, gadgets, now);
+    }
+
     public Optional<BoardRow> row(String rowId) {
         return rows.stream().filter(row -> row.id().equals(rowId)).findFirst();
     }
@@ -126,6 +136,28 @@ public record Board(@Identity String id, Ownership ownership, BoardDetails detai
         }
         return new Board(id, ownership, details, state, version + 1, creationDate, now, rows,
                 gadgets.stream().filter(gadget -> !gadget.id().equals(gadgetId)).toList()).tidied();
+    }
+
+    /**
+     * The board with new details, rows, and gadget instances, as one change (INC-03a: applying or undoing
+     * a composition). Each gadget is placed at its row, column, and {@code order}; within a column the
+     * gadgets are kept in {@code order} and renumbered 0, 1, 2.
+     *
+     * @throws InvalidRequestException if a gadget names a row the new shape does not have, or a column
+     *         its row's layout does not have
+     */
+    Board withShape(BoardDetails newDetails, List<BoardRow> newRows, List<GadgetInstance> newGadgets, Instant now) {
+        Board shaped = new Board(id, ownership, newDetails, state, version + 1, creationDate, now, newRows, List.of());
+        for (int index = 0; index < newGadgets.size(); index++) {
+            GadgetInstance gadget = newGadgets.get(index);
+            BoardRow row = shaped.row(gadget.rowId()).orElseThrow(() -> invalid("/rows",
+                    "no row '" + gadget.rowId() + "' for gadget '" + gadget.id() + "'."));
+            if (gadget.column() < 0 || gadget.column() >= row.layout().columnCount()) {
+                throw invalid("/rows", "row '" + row.id() + "' has columns 0 to " + (row.layout().columnCount() - 1)
+                        + ", so gadget '" + gadget.id() + "' cannot be in column " + gadget.column() + ".");
+            }
+        }
+        return new Board(id, ownership, newDetails, state, version + 1, creationDate, now, newRows, newGadgets).tidied();
     }
 
     /** Renumbers {@code order} in every column to 0, 1, 2, keeping the relative order. */

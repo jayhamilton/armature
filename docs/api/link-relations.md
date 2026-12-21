@@ -1,6 +1,6 @@
 # Link relations
 
-Every board and gadget instance carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+Every board, gadget instance, and board composition carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
 [ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
 lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
 makes before it acts, so a client shows an action because its link is there and never decides from
@@ -23,10 +23,17 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:lock`](../help/relations/lock.md) | board | `PUBLISHED`, and `board:lock` | `POST`, no body, `If-Match` |
 | [`arm:unlock`](../help/relations/unlock.md) | board | `LOCKED`, and `board:lock` | `POST`, no body, `If-Match` |
 | [`arm:archive`](../help/relations/archive.md) | board | `PUBLISHED`, and `board:archive` | `POST`, no body, `If-Match` |
+| [`arm:board`](../help/relations/board.md) | board composition | the board exists and the caller may read it | `GET` |
+| [`arm:apply`](../help/relations/apply.md) | board composition | `PROPOSED`, and `board:edit` on the board (or a new board) | `POST`, no body |
+| [`arm:reject`](../help/relations/reject.md) | board composition | `PROPOSED`, and `board:edit` on the board (or a new board) | `POST`, no body |
+| [`arm:undo`](../help/relations/undo.md) | board composition | `APPLIED`, and `board:edit` on the board (`board:archive` for a new board) | `POST`, no body |
 
 Problems use links too: `board-read-only` and `transition-not-allowed` carry `current` (the board)
-and the transitions the caller may take instead, such as `arm:unlock`.
+and the transitions the caller may take instead, such as `arm:unlock`. `composition-out-of-date`
+carries `current` (the board), `composition`, and the composition's transitions still open, such as
+`arm:reject`.
 
-The rules live in `BoardLinks` (links) and `BoardLifecycle` (transitions); `BoardLifecycleApiTest`
+The rules live in `BoardLinks` and `BoardCompositionLinks` (links), and `BoardLifecycle` and
+`BoardCompositionLifecycle` (transitions); `BoardLifecycleApiTest`
 checks that each state offers exactly these links to the owner and none of the changing ones to a
 Viewer. A new relation is a new `offer` in `BoardLinks`, a page in `docs/help/relations/`, and a row here.

@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Replays each walkthrough in {@code backend/http} ({@code board-resources.http}, and
- * {@code sharing.http} from INC-01c3) against the application, request by request, and checks each
+ * {@code sharing.http} from INC-01c3, {@code board-composition.http} from INC-03a) against the application, request by request, and checks each
  * response's status against the request's {@code # @expect} comment. The files are the walkthroughs
  * a person runs by hand; this test keeps them true.
  *
@@ -47,7 +47,7 @@ class HttpFileTest extends ApiTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = { "http/board-resources.http", "http/sharing.http" })
+    @ValueSource(strings = { "http/board-resources.http", "http/sharing.http", "http/board-composition.http" })
     void everyRequestInTheHttpFileReturnsItsExpectedStatus(String file) throws Exception {
         Path path = Path.of(file);
         List<Request> requests = parse(Files.readString(path));

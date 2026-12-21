@@ -34,6 +34,8 @@ public enum ProblemType {
             "ARM-BOARD-409-READ-ONLY"),
     TRANSITION_NOT_ALLOWED("transition-not-allowed", "This change is not allowed in the current state", 409,
             "ARM-LIFECYCLE-409-NOT-ALLOWED"),
+    COMPOSITION_OUT_OF_DATE("composition-out-of-date", "The board changed after this composition was proposed", 409,
+            "ARM-COMPOSITION-409-OUT-OF-DATE"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */
