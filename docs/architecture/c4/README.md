@@ -8,6 +8,7 @@ one set of boards delivered anywhere is checked against what actually runs.
 | Context (current) | [`context.puml`](context.puml), [`context.svg`](context.svg) | Armature today, its users, and the model providers and clients it talks to |
 | Container (current) | [`container-current.puml`](container-current.puml), [`container-current.svg`](container-current.svg) | The deployables that exist today: `backend/`, the Angular and React hosts, browser storage |
 | Container (target) | [`container-target.puml`](container-target.puml), [`container-target.svg`](container-target.svg) | The plan's target: four facades over one domain layer, a capability registry, PostgreSQL |
+| Answers (INC-05) | [`answers.puml`](answers.puml), [`answers.svg`](answers.svg) | How the assistant answers from a data view: the tool, the data view catalog, the answer resource and its storage |
 | Data sources (INC-04) | [`data-sources.puml`](data-sources.puml), [`data-sources.svg`](data-sources.svg) | How a gadget gets its data: the element, core's data and stream clients, the data source strategies and registry, the demo services, and the event stream |
 | Web layers (target) | [`web-layers-target.puml`](web-layers-target.puml), [`web-layers-target.svg`](web-layers-target.svg) | Five hosts over `@armature/elements` and `@armature/core`; today only the Angular and React hosts and core's `@type` registry exist |
 

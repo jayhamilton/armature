@@ -7,6 +7,10 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import com.addf.backend.armature.answer.Answer;
+import com.addf.backend.armature.answer.AnswerGadget;
+import com.addf.backend.armature.answer.AnswerRepresentations;
+import com.addf.backend.armature.answer.AnswerService;
 import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardChange;
 import com.addf.backend.armature.board.BoardComposition;
@@ -19,6 +23,8 @@ import com.addf.backend.armature.board.BoardRepresentations;
 import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
+import com.addf.backend.armature.datasource.DataView;
+import com.addf.backend.armature.datasource.DataViewCatalog;
 import com.addf.backend.armature.help.HelpPage;
 import com.addf.backend.armature.help.HelpSearch;
 import com.addf.backend.armature.identity.ActingAs;
@@ -32,9 +38,10 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The assistant's three tools (SPEC-INC-03, 03b), down from seven: it reads boards by following their
- * links ({@code navigate_boards}), changes them by proposing a whole board ({@code compose_board}), and
- * explains errors from the help catalog ({@code search_help}). Each acts as the person the request is
+ * The assistant's four tools: it reads boards by following their links ({@code navigate_boards}), changes
+ * them by proposing a whole board ({@code compose_board}), explains errors from the help catalog
+ * ({@code search_help}) (SPEC-INC-03, 03b, down from seven), and answers questions with live data as a
+ * gadget the person can pin ({@code answer_with_gadget}, SPEC-INC-05, decision 4). Each acts as the person the request is
  * for, through {@link BoardService} and {@link BoardCompositionService}, so the assistant can do exactly
  * what that person could do, and a rule removed on the server is an option removed for the assistant.
  *
@@ -50,6 +57,8 @@ public class AgentTools {
 
     private static final Pattern BOARD = Pattern.compile("^/board/([^/?#]+)$");
     private static final Pattern COMPOSITION = Pattern.compile("^/boardComposition/([^/?#]+)$");
+    /** The most of an answer's data the model is given, in characters, so a large table cannot fill its context. */
+    private static final int MAX_DATA = 4_000;
     private static final String NOT_SIGNED_IN = "The person is not signed in, so no board can be read or "
             + "changed. Ask them to sign in to Armature first.";
 
@@ -59,16 +68,21 @@ public class AgentTools {
     private final BoardCompositionLinks compositionLinks;
     private final HelpSearch help;
     private final GadgetLibrary library;
+    private final DataViewCatalog views;
+    private final AnswerService answers;
     private final JsonMapper json;
 
     public AgentTools(BoardService boards, BoardLinks boardLinks, BoardCompositionService compositions,
-            BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, JsonMapper json) {
+            BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, DataViewCatalog views,
+            AnswerService answers, JsonMapper json) {
         this.boards = boards;
         this.boardLinks = boardLinks;
         this.compositions = compositions;
         this.compositionLinks = compositionLinks;
         this.help = help;
         this.library = library;
+        this.views = views;
+        this.answers = answers;
         this.json = json;
     }
 
@@ -177,6 +191,56 @@ public class AgentTools {
             found.add(entry);
         }
         return text(Map.of("pages", found, "cite", "Answer from these pages and give the href of the one you used."));
+    }
+
+    @Tool(name = "answer_with_gadget", description = "Answer a question about the person's services or bill "
+            + "with live data. Reads one data view now and shows the answer as a gadget, which the person can pin "
+            + "to a board to keep it current. Returns the data: answer from it in one or two sentences. Use it "
+            + "when the person asks what, how much, how many, or whether, about something a data view covers.")
+    public String answerWithGadget(
+            @ToolParam(description = "The person's question, in their words.") String question,
+            @ToolParam(description = "The data view to read: one of the view ids, such as fiber-connection.")
+            String view,
+            @ToolParam(required = false, description = "A title for the gadget; leave out to use the view's own.")
+            String title,
+            @ToolParam(required = false, description = "A gadget type to show it in instead of the view's own, "
+                    + "such as BarChartComponent; usually left out.") String type,
+            ToolContext context) {
+        Actor actor = actor(context);
+        if (actor == null) {
+            return NOT_SIGNED_IN;
+        }
+        AgentToolCallRecorder recorder = recorder(context);
+        DataView found = views.view(view).orElse(null);
+        if (found == null) {
+            return "There is no data view '" + view + "'. Use one of these ids:\n" + views.catalog();
+        }
+        String gadgetType = type == null || type.isBlank() ? found.gadgetType() : type.strip();
+        if (library.entry(gadgetType).isEmpty()) {
+            return "There is no gadget type '" + gadgetType + "'. Leave type out, or use one of these:\n"
+                    + library.catalog();
+        }
+        String gadgetTitle = title == null || title.isBlank() ? found.title() : title.strip();
+        Map<String, Object> properties = new LinkedHashMap<>(library.newGadget(gadgetType, gadgetTitle, found.values()));
+        properties.put("dataSource", found.dataSource());
+        try {
+            Answer answer = ActingAs.actor(actor, () -> answers.answer(actor, question,
+                    new AnswerGadget(gadgetType, gadgetTitle, properties)));
+            String href = AnswerRepresentations.href(answer.id());
+            recorder.record(new ToolCall("answer_with_gadget", text(Map.of("question", question == null ? "" : question,
+                    "view", found.id()))), new AgentUiPart(recorder.nextPartId(), "component", null, "answer",
+                            text(Map.of("href", href, "id", answer.id()))));
+            String data = text(answer.value());
+            Map<String, Object> result = new LinkedHashMap<>();
+            result.put("answer", href);
+            result.put("view", found.description());
+            result.put("data", data.length() > MAX_DATA ? data.substring(0, MAX_DATA) + "..." : data);
+            result.put("next", "Answer the question from this data in one or two sentences. The person sees the "
+                    + "data as a gadget below your reply and can pin it, so do not list the data back.");
+            return text(result);
+        } catch (ProblemException problem) {
+            return refused(problem);
+        }
     }
 
     /** Turns the model's rows into a proposal; gadget types the library lacks are collected, not proposed. */

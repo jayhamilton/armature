@@ -15,6 +15,8 @@ import com.addf.backend.armature.board.Created;
 import com.addf.backend.armature.board.ExpectedVersion;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.board.RowLayout;
+import com.addf.backend.armature.datasource.DataView;
+import com.addf.backend.armature.datasource.DataViewCatalog;
 import com.addf.backend.armature.datasource.EndpointStore;
 import com.addf.backend.armature.datasource.EndpointTag;
 import com.addf.backend.armature.datasource.EndpointWriteRequest;
@@ -29,9 +31,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * Sets the demo up: the four services' endpoints at startup, and a <em>Customer services</em> board for
- * Alice when the demo users are ready (SPEC-INC-04, decision 7). Each gadget on it reads one service
- * through {@code RestSource}, shaped with {@code select} and {@code map}, and asks to be told of changes
- * ({@code updateMode} {@code push}).
+ * Alice when the demo users are ready (SPEC-INC-04, decision 7). Each gadget on it shows one of the
+ * demo's {@link DemoDataViews data views} (SPEC-INC-05), the same queries the assistant answers from.
  *
  * <p>Both run again at every start and change nothing the second time: the endpoints have fixed ids,
  * and the board's id comes from Alice's, so a board kept in PostgreSQL is found rather than repeated.
@@ -52,12 +53,15 @@ class DemoSetup implements InitializingBean {
     private final BoardService boards;
     private final ActorResolver actors;
     private final GadgetLibrary library;
+    private final DataViewCatalog views;
 
-    DemoSetup(EndpointStore endpoints, BoardService boards, ActorResolver actors, GadgetLibrary library) {
+    DemoSetup(EndpointStore endpoints, BoardService boards, ActorResolver actors, GadgetLibrary library,
+            DataViewCatalog views) {
         this.endpoints = endpoints;
         this.boards = boards;
         this.actors = actors;
         this.library = library;
+        this.views = views;
     }
 
     @Override
@@ -90,48 +94,20 @@ class DemoSetup implements InitializingBean {
         }
         String top = created.value().rows().get(0).id();
         String bottom = created.value().rows().get(1).id();
-        place(customer, id, top, 0, "StatisticComponent", "Fiber connection",
-                Map.of("statLabel", "Main office fiber", "statCaption", "From the fiber service"),
-                source(FIBER_ENDPOINT, "/service", "/0", pointers("value", "/serviceCharacteristic/0/value", "label", "/name")));
-        place(customer, id, top, 1, "LineChartComponent", "5G data usage (GB)", Map.of(),
-                source(FIVE_G_ENDPOINT, "/usage", null, pointers("name", "/usageDate", "value", "/usageCharacteristic/0/value")));
-        place(customer, id, bottom, 0, "TableComponent", "Devices", Map.of("tableColumns", "name,connection,failover,firmware"),
-                source(DEVICES_ENDPOINT, "/resource", null, pointers("name", "/name", "connection",
-                        "/resourceCharacteristic/1/value", "failover", "/resourceCharacteristic/2/value", "firmware",
-                        "/resourceCharacteristic/0/value")));
-        place(customer, id, bottom, 1, "BarChartComponent", "Charges by service (USD)", Map.of(),
-                source(BILLING_ENDPOINT, "/appliedCustomerBillingRate", null, pointers("name", "/name", "value",
-                        "/taxExcludedAmount/value")));
+        place(customer, id, top, 0, DemoDataViews.FIBER);
+        place(customer, id, top, 1, DemoDataViews.FIVE_G);
+        place(customer, id, bottom, 0, DemoDataViews.DEVICES);
+        place(customer, id, bottom, 1, DemoDataViews.CHARGES);
     }
 
-    private void place(Actor customer, String boardId, String rowId, int column, String type, String title,
-            Map<String, Object> values, Map<String, Object> dataSource) {
-        Map<String, Object> properties = new LinkedHashMap<>(library.newGadget(type, title, values));
-        properties.put("dataSource", dataSource);
-        boards.addGadgetInstance(customer, boardId, new GadgetInstance(null, type, title, rowId, column, 0, properties),
-                ExpectedVersion.any());
-    }
-
-    private static Map<String, Object> source(String endpoint, String path, String select, Map<String, String> map) {
-        Map<String, Object> source = new LinkedHashMap<>();
-        source.put("@type", "RestSource");
-        source.put("endpoint", Map.of("id", endpoint));
-        source.put("path", path);
-        if (select != null) {
-            source.put("select", select);
-        }
-        source.put("map", map);
-        source.put("updateMode", "push");
-        return source;
-    }
-
-    /** A {@code map} in the order written, so shaped rows keep their columns in that order. */
-    private static Map<String, String> pointers(String... pairs) {
-        Map<String, String> map = new LinkedHashMap<>();
-        for (int i = 0; i < pairs.length; i += 2) {
-            map.put(pairs[i], pairs[i + 1]);
-        }
-        return map;
+    /** A gadget showing one of the demo's data views, so the board and the assistant read the same queries. */
+    private void place(Actor customer, String boardId, String rowId, int column, String viewId) {
+        DataView view = views.view(viewId).orElseThrow();
+        Map<String, Object> properties = new LinkedHashMap<>(library.newGadget(view.gadgetType(), view.title(),
+                view.values()));
+        properties.put("dataSource", view.dataSource());
+        boards.addGadgetInstance(customer, boardId, new GadgetInstance(null, view.gadgetType(), view.title(), rowId,
+                column, 0, properties), ExpectedVersion.any());
     }
 
     private void endpoint(String id, String name, String address, String description, String service) {

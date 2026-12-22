@@ -14,6 +14,7 @@ import com.addf.backend.armature.agent.agui.RunStarted;
 import com.addf.backend.armature.agent.agui.TextMessageContent;
 import com.addf.backend.armature.agent.agui.TextMessageEnd;
 import com.addf.backend.armature.agent.agui.TextMessageStart;
+import com.addf.backend.armature.datasource.DataViewCatalog;
 import com.addf.backend.armature.identity.Actor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,10 +37,13 @@ public class AgentService {
 
     private final ChatClient chatClient;
     private final GadgetLibrary library;
+    private final DataViewCatalog views;
 
-    public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library) {
+    public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
+            DataViewCatalog views) {
         this.chatClient = chatClientBuilder.defaultTools(tools).build();
         this.library = library;
+        this.views = views;
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -107,15 +111,20 @@ public class AgentService {
                   say what it would do, not that it is done.
                 - search_help finds Armature's help pages. Use it for any question about an error, a refusal, or
                   how something works, and cite the page's href.
+                - answer_with_gadget answers a question about the person's services or bill from one data view,
+                  and shows the data as a gadget they can pin. Answer from the data it returns.
                 Use no tool for small talk or questions you can answer without one. Do not call a tool the
                 request does not need.
 
                 Gadget types (type, what it shows, description):
                 %s
 
+                Data views for answer_with_gadget (id: what it tells, shown as):
+                %s
+
                 Keep replies short: two or three sentences.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
-                library.catalog());
+                library.catalog(), views.catalog());
     }
 
     private void send(SseEmitter emitter, AgUiEvent event) {

@@ -25,7 +25,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The assistant's three tools on real state (SPEC-INC-03, 03b), called as the model would call them: they
+ * The assistant's tools on real state (SPEC-INC-03, 03b), called as the model would call them: they
  * read and propose as the signed in person, and every refusal comes back as text the model can explain.
  */
 class AgentToolsTest extends ApiTest {
@@ -128,6 +128,17 @@ class AgentToolsTest extends ApiTest {
         JsonNode stale = json.readTree(tools.searchHelp("What does a 412 mean?", context(alice)));
         assertThat(stale.at("/pages/0/href").asString()).isEqualTo("/help/problems/board-version-conflict");
         assertThat(tools.searchHelp("hello", context(alice))).startsWith("No help page matches");
+    }
+
+    @Test
+    void answeringWithDataNamesAViewAndRefusesWhatItCannotDo() {
+        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, null, context(null)))
+                .contains("not signed in");
+        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-health", null, null, context(alice)))
+                .startsWith("There is no data view 'fiber-health'").contains("fiber-connection: ");
+        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, "PieChart", context(alice)))
+                .startsWith("There is no gadget type 'PieChart'");
+        assertThat(recorder.parts()).isEmpty();
     }
 
     private ToolContext context(Actor actor) {
