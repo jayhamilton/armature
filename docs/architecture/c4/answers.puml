@@ -1,5 +1,5 @@
 @startuml answers
-' C4 level 3 (INC-05): how an answer is made from a data view. 05b adds pinning and refresh.
+' C4 level 3 (INC-05): how an answer is made from a data view, pinned to a board, and kept current.
 !pragma layout smetana
 !include <C4/C4_Component>
 
@@ -16,6 +16,13 @@ Container_Boundary(ms, "armature-ms") {
   Component(answerController, "AnswerController", "answer module", "GET /answer, GET /answer/{id}")
   Component(repository, "AnswerRepository", "answer module, port", "In memory, or PostgreSQL (answer table)")
   Component(dataService, "GadgetDataService", "datasource module", "Fetches through the source's strategy and shapes it")
+  Component(pinController, "PinnedAnswerController", "answer module", "POST /answer/{id}/pin, /pinnedAnswer, arm:refresh")
+  Component(pins, "PinnedAnswerService", "answer module", "Pins (row and gadget on the board) and moves pinned answers through their lifecycle")
+  Component(lifecycle, "PinnedAnswerLifecycle", "State pattern", "FRESH, STALE, REFRESHING, FAILED")
+  Component(refresher, "PinnedAnswerRefresher", "answer module", "Refreshes on a pushed change, on age, and on request, as the owner")
+  Component(pinRepository, "PinnedAnswerRepository", "answer module, port", "In memory, or PostgreSQL (pinned_answer table)")
+  Component(boards, "BoardService", "board module", "Adds the row and the gadget, as the person pinning")
+  Component(stream, "EventStreamController", "stream module", "gadget.data.changed to open boards")
 }
 
 System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo")
@@ -30,6 +37,15 @@ Rel(dataService, services, "GET", "HTTP, RestSource")
 Rel(answers, repository, "save")
 Rel(customer, answerController, "Reads the answer", "HTTP")
 Rel(answerController, answers, "answer(actor, id)")
+Rel(customer, pinController, "Pins, reads, refreshes", "HTTP")
+Rel(pinController, pins, "pin(actor, answer, board)")
+Rel(pins, boards, "addRow, addGadgetInstance")
+Rel(pins, lifecycle, "fire(state, event)")
+Rel(pins, pinRepository, "save")
+Rel(services, refresher, "ExternalDataChanged", "in process event")
+Rel(refresher, dataService, "read(owner, gadget)")
+Rel(refresher, pins, "beginRefresh, succeed, fail")
+Rel(pins, stream, "GadgetDataChanged when the value changed")
 
 SHOW_LEGEND()
 @enduml

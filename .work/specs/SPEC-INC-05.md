@@ -67,7 +67,7 @@ Out of scope for 05a: pinning, refresh, any UI.
 ## Scope of INC-05b
 
 1. **Pinning.** `POST /answer/{id}/pin`, optional body `{ "board": { "id": "..." } }`. Adds a one column
-   row at the top of the board with one gadget made from the answer's gadget, then a `PinnedAnswer`
+   row at the bottom of the board with one gadget made from the answer's gadget, then a `PinnedAnswer`
    for it, in one transaction. Needs `answer:pin` on the board (Editors and owners have it,
    `docs/security/permissions.md`) and an editable board (`board-read-only` otherwise). Without a
    board: the board the actor last pinned to, if it still exists and may be changed, else a new board
@@ -104,7 +104,7 @@ Out of scope for 05a: pinning, refresh, any UI.
    (`dev.armature.answer.refresh-failed`, with the problem type): schemas in `contracts/events/`,
    catalog pages in `docs/api/events/`, recorded in the JDBC publication registry like board events.
 7. **Docs:** relations `pin`, `pinnedAnswer`, `refresh`, `answer` in `docs/api/link-relations.md` with
-   help pages; problem page `answer-already-pinned`; concept page *pinned answers*; state SVG
+   help pages; problem page `answer-already-pinned`; state SVG
    `docs/architecture/state/pinned-answer`; `.http` walkthrough.
 
 ## Scope of INC-05c

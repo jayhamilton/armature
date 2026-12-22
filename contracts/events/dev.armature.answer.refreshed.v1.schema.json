@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jayhamilton.github.io/armature/contracts/events/dev.armature.answer.refreshed.v1.schema.json",
+  "title": "dev.armature.answer.refreshed",
+  "description": "A pinned answer was refreshed: its gadget's data source answered, and it is FRESH. Published once per refresh that succeeds (SPEC-INC-05, 05b).",
+  "x-armature-type": "dev.armature.answer.refreshed",
+  "x-armature-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "time",
+    "subject",
+    "organization",
+    "board",
+    "gadgetInstance",
+    "changed"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The event's own id; a listener that sees it twice has seen it before. CloudEvents id."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change was saved. CloudEvents time."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The pinned answer's id. CloudEvents subject."
+    },
+    "organization": {
+      "type": "string",
+      "description": "The pinned answer's organization."
+    },
+    "board": {
+      "type": "string",
+      "description": "The id of the board the pinned gadget is on."
+    },
+    "gadgetInstance": {
+      "type": "string",
+      "description": "The id of the pinned gadget."
+    },
+    "changed": {
+      "type": "boolean",
+      "description": "Whether the value differs from the one read before."
+    }
+  }
+}

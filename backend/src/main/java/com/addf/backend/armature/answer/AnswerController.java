@@ -38,10 +38,10 @@ import tools.jackson.databind.JsonNode;
 public class AnswerController {
 
     private final AnswerService answers;
-    private final AnswerLinks links;
+    private final PinnedAnswerLinks links;
     private final QueryEngine queries;
 
-    public AnswerController(AnswerService answers, AnswerLinks links, QueryEngine queries) {
+    public AnswerController(AnswerService answers, PinnedAnswerLinks links, QueryEngine queries) {
         this.answers = answers;
         this.links = links;
         this.queries = queries;

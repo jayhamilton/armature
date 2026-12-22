@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jayhamilton.github.io/armature/contracts/events/dev.armature.answer.pinned.v1.schema.json",
+  "title": "dev.armature.answer.pinned",
+  "description": "An answer was pinned to a board as a gadget, and is kept current from now on. Published once per pin, in the same transaction (SPEC-INC-05, 05b).",
+  "x-armature-type": "dev.armature.answer.pinned",
+  "x-armature-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "time",
+    "subject",
+    "organization",
+    "actor",
+    "answer",
+    "board",
+    "gadgetInstance"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The event's own id; a listener that sees it twice has seen it before. CloudEvents id."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change was saved. CloudEvents time."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The pinned answer's id. CloudEvents subject."
+    },
+    "organization": {
+      "type": "string",
+      "description": "The pinned answer's organization."
+    },
+    "actor": {
+      "type": "string",
+      "description": "The id of the user who pinned it, who owns the pinned answer."
+    },
+    "answer": {
+      "type": "string",
+      "description": "The id of the answer that was pinned."
+    },
+    "board": {
+      "type": "string",
+      "description": "The id of the board it was pinned to."
+    },
+    "gadgetInstance": {
+      "type": "string",
+      "description": "The id of the gadget the answer became."
+    }
+  }
+}

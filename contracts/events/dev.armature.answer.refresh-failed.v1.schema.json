@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jayhamilton.github.io/armature/contracts/events/dev.armature.answer.refresh-failed.v1.schema.json",
+  "title": "dev.armature.answer.refresh-failed",
+  "description": "A pinned answer's refresh failed: its gadget's data source could not be read, and it is FAILED with the value it had. Published once per refresh that fails (SPEC-INC-05, 05b).",
+  "x-armature-type": "dev.armature.answer.refresh-failed",
+  "x-armature-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "time",
+    "subject",
+    "organization",
+    "board",
+    "gadgetInstance",
+    "problem"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The event's own id; a listener that sees it twice has seen it before. CloudEvents id."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the change was saved. CloudEvents time."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The pinned answer's id. CloudEvents subject."
+    },
+    "organization": {
+      "type": "string",
+      "description": "The pinned answer's organization."
+    },
+    "board": {
+      "type": "string",
+      "description": "The id of the board the pinned gadget is on."
+    },
+    "gadgetInstance": {
+      "type": "string",
+      "description": "The id of the pinned gadget."
+    },
+    "problem": {
+      "type": "string",
+      "description": "The slug of the problem the refresh ran into, such as data-source-unavailable; its help page is /help/problems/<slug>."
+    }
+  }
+}
