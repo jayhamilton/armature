@@ -127,6 +127,11 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
     return (await this.store.copy(boardId))?.board.title;
   }
 
+  /** The board's id on the server (its UUID), for a link that names a board, such as pinning an answer to it. */
+  serverIdOf(boardId: number): Promise<string | undefined> {
+    return this.run(async () => (await this.copyOf(boardId))?.board.id);
+  }
+
   getBoards(): Promise<HostBoard<G>[]> {
     return this.run(() => this.hostBoards());
   }

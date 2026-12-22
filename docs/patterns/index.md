@@ -94,6 +94,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | Context | [`createBoardEditingMachine`](../../web/packages/core/src/boards/board-editing-machine.ts) | Open/Closed: hosts react to states, never to what the board's state is called |
 | State | Context | [`createSyncMachine`](../../web/packages/core/src/boards/sync-machine.ts) | Open/Closed: hosts react to states, never to how a flush ended |
 | Strategy with registry | ConcreteStrategy | [`resolveA2uiCard`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
+| Strategy with registry | ConcreteStrategy | [`resolveAnswer`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveBoardComposition`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveBoardList`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetMove`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |

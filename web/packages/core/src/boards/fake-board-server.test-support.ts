@@ -63,6 +63,18 @@ export class FakeBoardServer {
     this.save(CHANGE_KINDS.changeGadget.apply(this.boards.get(boardId)!, { gadgetId, change: { properties } as never }, boardId));
   }
 
+  /**
+   * A gadget added straight on the server in a new one column row, as pinning an answer does (INC-05c).
+   * Returns the gadget's id.
+   */
+  addGadgetElsewhere(boardId: string, type: string, title: string, properties: Record<string, JsonValue>): string {
+    const rowId = crypto.randomUUID();
+    const id = crypto.randomUUID();
+    const withRow = CHANGE_KINDS.addRow.apply(this.boards.get(boardId)!, { rowId, structure: "one_col" }, boardId);
+    this.save(CHANGE_KINDS.placeGadget.apply(withRow, { gadget: { id, type, title, rowId, column: 0, properties } }, boardId));
+    return id;
+  }
+
   /** The board as the server sends it: with links when it offers them. */
   private sent(board: BoardResource): BoardResource {
     if (!this.offersLinks) {

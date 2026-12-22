@@ -14,6 +14,7 @@ import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.mode
 import { A2uiNode } from './a2ui/a2ui.model';
 import { A2uiRendererComponent } from './a2ui/a2ui-renderer.component';
 import { McpAppViewerComponent } from './mcp-app-viewer.component';
+import { AnswerCardComponent } from './answer-card.component';
 import { BoardCompositionCardComponent } from './board-composition-card.component';
 
 type ChatPart = ResolvedPart<IGadget>;
@@ -39,6 +40,7 @@ interface ChatMessage {
     A2uiRendererComponent,
     McpAppViewerComponent,
     BoardCompositionCardComponent,
+    AnswerCardComponent,
   ],
   template: `
     <div class="agent-panel">
@@ -108,6 +110,9 @@ interface ChatMessage {
 
                   @if (part.type === 'component' && part.componentType === 'board-composition') {
                     <app-board-composition-card [href]="part.compositionHref"></app-board-composition-card>
+                  }
+                  @if (part.type === 'component' && part.componentType === 'answer') {
+                    <app-answer-card [href]="part.answerHref"></app-answer-card>
                   }
 
                   @if (part.type === 'component' && part.componentType === 'gadget-move') {

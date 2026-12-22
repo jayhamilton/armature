@@ -306,3 +306,14 @@
   color: var(--app-error, #f44336);
   margin-bottom: 0;
 }
+
+/* An answer's gadget, drawn by its shared element (INC-05c). */
+.agent-panel-answer-gadget {
+  height: 180px;
+  margin: 8px 0;
+}
+
+.agent-panel-answer-pinned {
+  margin: 4px 0;
+  font-size: 0.85rem;
+}
