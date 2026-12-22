@@ -1,0 +1,35 @@
+@startuml answers
+' C4 level 3 (INC-05): how an answer is made from a data view. 05b adds pinning and refresh.
+!pragma layout smetana
+!include <C4/C4_Component>
+
+title Armature: answers (components)
+
+Person(customer, "Customer")
+
+Container_Boundary(ms, "armature-ms") {
+  Component(chat, "AgentService", "agent module", "One chat turn, streamed as AG-UI events")
+  Component(tools, "AgentTools", "agent module", "answer_with_gadget: a question, a data view, a gadget")
+  Component(views, "DataViewCatalog", "datasource module", "Every DataView by id: a data source and its query, described")
+  Component(demoViews, "DemoDataViews", "demo module", "One view per demo service")
+  Component(answers, "AnswerService", "answer module", "Reads the view once and keeps the answer")
+  Component(answerController, "AnswerController", "answer module", "GET /answer, GET /answer/{id}")
+  Component(repository, "AnswerRepository", "answer module, port", "In memory, or PostgreSQL (answer table)")
+  Component(dataService, "GadgetDataService", "datasource module", "Fetches through the source's strategy and shapes it")
+}
+
+System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo")
+
+Rel(customer, chat, "Asks", "POST /api/agent/chat")
+Rel(chat, tools, "Model calls")
+Rel(tools, views, "view(id)")
+Rel(demoViews, views, "Contributes")
+Rel(tools, answers, "answer(actor, question, gadget)")
+Rel(answers, dataService, "value(dataSource)")
+Rel(dataService, services, "GET", "HTTP, RestSource")
+Rel(answers, repository, "save")
+Rel(customer, answerController, "Reads the answer", "HTTP")
+Rel(answerController, answers, "answer(actor, id)")
+
+SHOW_LEGEND()
+@enduml

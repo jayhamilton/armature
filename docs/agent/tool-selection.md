@@ -54,3 +54,8 @@ and the misses). Copy the summary into the table below with the commit it was me
 
 The "intent" row is measured on any commit from INC-03a until INC-03b replaces the tools; the "inc03"
 row from INC-03b on.
+
+INC-05a added a fourth tool, `answer_with_gadget`, which answers a question about the person's services
+from a named data view (SPEC-INC-05, decision 4). The prompt set has no questions about service data yet,
+and the measurement was not run for INC-05: the owner asked on 2026-12-21 not to have work that needs a
+local model run for now. When it is run, add data questions to the prompt set and an `inc05` row.

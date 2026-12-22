@@ -1,0 +1,27 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.answer`
+|Spring components
+|_Primary adapters_
+
+* `c.a.b.a.a.AnswerController`
+
+_Secondary adapters_
+
+* `c.a.b.a.a.AnswerRepository` (via `c.a.b.a.a.internal.InMemoryAnswerRepository`)
+* `c.a.b.a.a.AnswerRepository` (via `c.a.b.a.a.internal.JdbcAnswerRepository`)
+
+_Services_
+
+* `c.a.b.a.a.AnswerService`
+
+_Others_
+
+* `c.a.b.a.a.AnswerLinks`
+|Bean references
+|* `c.a.b.a.t.QueryEngine` (in TMF 630)
+* `c.a.b.a.d.GadgetDataService` (in Data source)
+|Aggregate roots
+|* `c.a.b.a.a.Answer`
+|===

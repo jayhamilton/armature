@@ -6,7 +6,8 @@ rule, how Armature implements it, the tests that prove it, and the two places Ar
 purpose.
 
 Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/board/{id}/row`, `/gadgetInstance`; for sharing
-(INC-01c3), `/roleAssignment`, `/user`, and `/role`; and the task resource `/boardComposition` (INC-03a). Every request in
+(INC-01c3), `/roleAssignment`, `/user`, and `/role`; the task resource `/boardComposition` (INC-03a); and the
+assistant's answers, `/answer` (INC-05a). Every request in
 [`backend/http/board-resources.http`](../../backend/http/board-resources.http),
 [`backend/http/sharing.http`](../../backend/http/sharing.http), and
 [`backend/http/board-composition.http`](../../backend/http/board-composition.http) runs one of these rules against a local backend.
@@ -35,6 +36,7 @@ Resources so far (INC-01a, with concurrency control from INC-01b): `/board`, `/b
 | Lifecycle transitions (Armature, not TMF 630) | `POST /board/{id}/publish`, `/discard`, `/lock`, `/unlock`, `/archive` move a board between `DRAFT`, `PUBLISHED`, `LOCKED`, and `ARCHIVED`. Each requires `If-Match` and answers `200` with the board and its new `ETag`. An event the state does not allow is `409 transition-not-allowed`; any change to a `LOCKED` or `ARCHIVED` board is `409 board-read-only`. Both problems carry links to what the client can do instead | `BoardService.transition`, `BoardController` | `BoardLifecycleApiTest` |
 | Links (Armature, not TMF 630) | Every board and gadget instance carries `_links`: `self`, a `curies` entry for `arm`, and only the actions the actor may take now (`arm:configure`, `arm:remove`, `arm:share`, `arm:publish`, ...). Each relation is documented in the user guide. Responses stay `application/json` | `BoardLinks` ([ADR-0028](../adr/0028-links-assembled-in-house.md)) | `BoardLifecycleApiTest` |
 | Task resource (Armature, not TMF 630) | `POST /boardComposition` proposes a whole board (a new one, or a new shape for `board.id`) and answers `201` with the composition, `PROPOSED`, and its diff in `changes`. `POST .../apply`, `/reject`, `/undo` move it through its lifecycle; the state is the precondition, so no `If-Match`. Apply replaces the board's rows and gadgets in one change at `baseVersion`, undo puts them back while the board is still at `appliedVersion`; otherwise `409 composition-out-of-date`. A composition is visible to its author only. Lists, `fields`, filters, and paging as for boards | `BoardCompositionService`, `BoardCompositionController`, `BoardCompositionLinks` | `BoardCompositionApiTest`, `BoardDiffTest`, `BoardCompositionRepositoryContract` |
+| Answers (Armature, not TMF 630) | `/answer` lists and reads what the assistant answered with data: the question, the gadget that shows it (`gadget.properties.dataSource` is its data source and query), and the data when it was answered. The assistant's `answer_with_gadget` tool makes them, so there is no `POST`; answers never change, so no `PATCH` or `ETag`. An answer is visible to the person who asked only (`404` for anyone else). Lists, `fields`, filters, and paging as for boards | `AnswerService`, `AnswerController` | `AnswerApiTest`, `AnswerWithDataTest`, `AnswerRepositoryContract` |
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 
 Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a row's

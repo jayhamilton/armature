@@ -9,6 +9,7 @@
 * `c.a.b.a.b.BoardService` (in Board)
 * `c.a.b.a.i.ActorResolver` (in Identity)
 * `c.a.b.a.a.GadgetLibrary` (in Agent)
+* `c.a.b.a.d.DataViewCatalog` (in Data source)
 |Events listened to
 |* `c.a.b.a.i.DemoUserReady` 
 |===
