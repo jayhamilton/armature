@@ -13,11 +13,16 @@ commit, which is the outbox Kafka will read from later.
 | [`dev.armature.board.locked`](dev.armature.board.locked.md) | `BoardLocked` | A published board is locked |
 | [`dev.armature.board.unlocked`](dev.armature.board.unlocked.md) | `BoardUnlocked` | A locked board is unlocked |
 | [`dev.armature.board.archived`](dev.armature.board.archived.md) | `BoardArchived` | A published board is archived |
+| [`dev.armature.answer.pinned`](dev.armature.answer.pinned.md) | `AnswerPinned` | An answer is pinned to a board (INC-05b) |
+| [`dev.armature.answer.refreshed`](dev.armature.answer.refreshed.md) | `PinnedAnswerRefreshed` | A pinned answer's refresh succeeds |
+| [`dev.armature.answer.refresh-failed`](dev.armature.answer.refresh-failed.md) | `PinnedAnswerRefreshFailed` | A pinned answer's refresh fails |
 
 ## Shape
 
 Every board event carries the same fields; its JSON Schema in `contracts/events/` is the contract, and
-`BoardEventContractTest` fails when the record and the schema disagree.
+`BoardEventContractTest` fails when the record and the schema disagree. Pinned answer events have the
+same `id`, `time`, `subject` (the pinned answer's id), and `organization`, then fields of their own, and
+`AnswerEventContractTest` checks them the same way.
 
 | Field | Meaning | CloudEvents attribute |
 | --- | --- | --- |

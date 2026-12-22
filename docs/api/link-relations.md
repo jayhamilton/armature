@@ -1,6 +1,6 @@
 # Link relations
 
-Every board, gadget instance, and board composition carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+Every board, gadget instance, board composition, answer, and pinned answer carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
 [ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
 lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
 makes before it acts, so a client shows an action because its link is there and never decides from
@@ -28,6 +28,12 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:apply`](../help/relations/apply.md) | board composition | `PROPOSED`, and `board:edit` on the board (or a new board) | `POST`, no body |
 | [`arm:reject`](../help/relations/reject.md) | board composition | `PROPOSED`, and `board:edit` on the board (or a new board) | `POST`, no body |
 | [`arm:undo`](../help/relations/undo.md) | board composition | `APPLIED`, and `board:edit` on the board (`board:archive` for a new board) | `POST`, no body |
+| [`arm:pin`](../help/relations/pin.md) | answer | the answer is the caller's and not pinned yet | `POST`, optional body `{ "board": { "id" } }` |
+| [`arm:pinnedAnswer`](../help/relations/pinnedAnswer.md) | answer | the answer is pinned | `GET` |
+| [`arm:answer`](../help/relations/answer.md) | pinned answer | always | `GET` |
+| `arm:board` | pinned answer | the board exists and the caller may read it | `GET` |
+| [`arm:gadgetInstance`](../help/relations/gadgetInstance.md) | pinned answer | the pinned gadget is still on its board | `GET` |
+| [`arm:refresh`](../help/relations/refresh.md) | pinned answer | `FRESH`, `STALE`, or `FAILED` (no refresh running) | `POST`, no body |
 
 Problems use links too: `board-read-only` and `transition-not-allowed` carry `current` (the board)
 and the transitions the caller may take instead, such as `arm:unlock`. `composition-out-of-date`

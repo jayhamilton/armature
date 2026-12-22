@@ -265,6 +265,15 @@ public class BoardService {
     }
 
 
+    /**
+     * Whether the actor holds {@code permission} on the board, decided as the board's own links and
+     * endpoints decide it. For other modules that act on boards with a permission of their own, such as
+     * pinning an answer ({@code answer:pin}).
+     */
+    public boolean permits(Actor actor, Permission permission, Board board) {
+        return access.permits(actor, permission, BoardScopedResources.protectedResource(board));
+    }
+
     /** A gadget instance together with the board it sits on, which its representation needs. */
     public record PlacedGadget(Board board, GadgetInstance gadget) {
     }

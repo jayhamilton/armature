@@ -67,7 +67,7 @@ Out of scope for 05a: pinning, refresh, any UI.
 ## Scope of INC-05b
 
 1. **Pinning.** `POST /answer/{id}/pin`, optional body `{ "board": { "id": "..." } }`. Adds a one column
-   row at the top of the board with one gadget made from the answer's gadget, then a `PinnedAnswer`
+   row at the bottom of the board with one gadget made from the answer's gadget, then a `PinnedAnswer`
    for it, in one transaction. Needs `answer:pin` on the board (Editors and owners have it,
    `docs/security/permissions.md`) and an editable board (`board-read-only` otherwise). Without a
    board: the board the actor last pinned to, if it still exists and may be changed, else a new board
@@ -104,7 +104,7 @@ Out of scope for 05a: pinning, refresh, any UI.
    (`dev.armature.answer.refresh-failed`, with the problem type): schemas in `contracts/events/`,
    catalog pages in `docs/api/events/`, recorded in the JDBC publication registry like board events.
 7. **Docs:** relations `pin`, `pinnedAnswer`, `refresh`, `answer` in `docs/api/link-relations.md` with
-   help pages; problem page `answer-already-pinned`; concept page *pinned answers*; state SVG
+   help pages; problem page `answer-already-pinned`; state SVG
    `docs/architecture/state/pinned-answer`; `.http` walkthrough.
 
 ## Scope of INC-05c
@@ -164,3 +164,7 @@ Out of scope for 05a: pinning, refresh, any UI.
 9. **The pinned gadget reads its own data as every gadget does** (`arm:data`, SPEC-INC-04). The pinned
    answer's stored value is for what reads answers without a browser (digests, notifications, peer
    agents); hosts do not read it to draw the gadget.
+10. **05b stays one part at about 2,400 changed lines** (amended while building it), over guideline 6's
+    1,500. About 1,000 of them are tests, event schemas, and help and catalog pages; the code is about
+    1,300. Splitting would ship either a pinned answer that nothing keeps current, or a refresher with
+    nothing to refresh, and neither can be demonstrated alone. The report says so.

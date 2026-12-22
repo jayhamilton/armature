@@ -6,22 +6,45 @@
 |_Primary adapters_
 
 * `c.a.b.a.a.AnswerController`
+* `c.a.b.a.a.PinnedAnswerController`
 
 _Secondary adapters_
 
 * `c.a.b.a.a.AnswerRepository` (via `c.a.b.a.a.internal.InMemoryAnswerRepository`)
+* `c.a.b.a.a.PinnedAnswerRepository` (via `c.a.b.a.a.internal.InMemoryPinnedAnswerRepository`)
 * `c.a.b.a.a.AnswerRepository` (via `c.a.b.a.a.internal.JdbcAnswerRepository`)
+* `c.a.b.a.a.PinnedAnswerRepository` (via `c.a.b.a.a.internal.JdbcPinnedAnswerRepository`)
 
 _Services_
 
 * `c.a.b.a.a.AnswerService`
+* `c.a.b.a.a.PinnedAnswerLifecycle`
+* `c.a.b.a.a.PinnedAnswerService`
+
+_Event listeners_
+
+* `c.a.b.a.a.PinnedAnswerRefresher`
 
 _Others_
 
-* `c.a.b.a.a.AnswerLinks`
+* `c.a.b.a.a.PinnedAnswerLinks`
 |Bean references
 |* `c.a.b.a.t.QueryEngine` (in TMF 630)
 * `c.a.b.a.d.GadgetDataService` (in Data source)
+* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.d.DataSourceRegistry` (in Data source)
+* `c.a.b.a.i.ActorResolver` (in Identity)
 |Aggregate roots
 |* `c.a.b.a.a.Answer`
+* `c.a.b.a.a.PinnedAnswer`
+|Published events
+|* `c.a.b.a.a.AnswerPinned` created by:
+** `c.a.b.a.a.PinnedAnswerService.pin(…)`
+* `c.a.b.a.a.PinnedAnswerRefreshFailed` created by:
+** `c.a.b.a.a.PinnedAnswerService.fail(…)`
+* `c.a.b.a.a.PinnedAnswerRefreshed` created by:
+** `c.a.b.a.a.PinnedAnswerService.succeed(…)`
+
+|Events listened to
+|* `c.a.b.a.d.ExternalDataChanged` 
 |===
