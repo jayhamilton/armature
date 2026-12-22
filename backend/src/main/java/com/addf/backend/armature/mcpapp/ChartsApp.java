@@ -2,12 +2,24 @@ package com.addf.backend.armature.mcpapp;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.addf.backend.armature.agent.GadgetLibrary;
+import com.addf.backend.armature.answer.Answer;
+import com.addf.backend.armature.answer.AnswerGadget;
+import com.addf.backend.armature.answer.AnswerService;
+import com.addf.backend.armature.answer.PinnedAnswer;
+import com.addf.backend.armature.answer.PinnedAnswerRepresentations;
+import com.addf.backend.armature.answer.PinnedAnswerService;
+import com.addf.backend.armature.board.BoardService;
+import com.addf.backend.armature.identity.ActingAs;
+import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.mcpapp.ChartPresentationChoice.Presentation;
+import com.addf.backend.armature.problem.ProblemException;
 import io.modelcontextprotocol.spec.McpSchema.CallToolResult;
 import io.modelcontextprotocol.spec.McpSchema.ElicitResult;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
@@ -20,27 +32,19 @@ import org.springframework.ai.mcp.annotation.context.StructuredElicitResult;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
-// Armature's second MCP App (see BoardSummaryApp for the first, and its class
-// comment for the tool+ui:// resource pattern this follows). Renders bar,
-// area, and pie charts from data the caller supplies via Chart.js (MIT,
-// vendored inline in charts.html for the same "no base URL" reason
-// board-summary.html vendors the ext-apps SDK - see that file).
-//
-// Before rendering, this asks the calling client - via a real MCP elicitation
-// (ui/elicit), not a hand-rolled prompt - whether the chart is meant for the
-// Armature dashboard or just this conversation. What it deliberately does
-// NOT do with a "dashboard gadget" answer: actually add a gadget to the
-// board. AgentToolRegistry#addGadget only accepts a componentType (no chart
-// data - "the backend has no access to real board/gadget state") and reads
-// its AgentToolCallRecorder out of a ToolContext that AgentController wires
-// up per chat request; calling it from here, via the ext-apps SDK's
-// callServerTool, would hit a bare MCP tools/call with no recorder in
-// context and NPE. Making that path safe is real scope (Phase 5 territory
-// per MODEL_INTEGRATION.md), not a byproduct of adding a chart app. So the
-// dashboard-gadget answer only changes the rendered chrome and the
-// ui/request-display-mode hint sent to the host (pip instead of inline) -
-// an honest reflection of what a display-mode request actually is, not a
-// promise this can't keep.
+/**
+ * Armature's second MCP App (see {@link BoardSummaryApp} for the first, and the tool and {@code ui://}
+ * resource pattern it follows). Renders bar, area, and pie charts from data the caller supplies, with
+ * Chart.js vendored inline in {@code charts.html}.
+ *
+ * <p>Before rendering, it asks the calling client, through a real MCP elicitation, whether the chart is
+ * for the person's Armature dashboard or only this conversation. Since INC-05d a <em>dashboard gadget</em>
+ * answer does what it says (SPEC-INC-05, 05d): when the MCP request carries a signed in person (INC-03c),
+ * the chart becomes an answer whose data source is the chart's own data ({@code StaticJsonSource}), and
+ * the answer is pinned to that person's board, the one they last pinned to or a new <em>Pinned answers</em>
+ * board, through the same {@link PinnedAnswerService} the assistant panel's Pin uses. The result says
+ * where it went, or why it was not pinned; the chart is shown either way.
+ */
 @PrimaryAdapter
 @Component
 public class ChartsApp {
@@ -50,14 +54,32 @@ public class ChartsApp {
 
     private static final Set<String> VALID_CHART_TYPES = Set.of("bar", "area", "pie");
 
+    /** The gadget that shows each chart type on a board. */
+    private static final Map<String, String> GADGET_TYPES = Map.of("bar", "BarChartComponent", "area",
+            "AreaChartComponent", "pie", "PieChartComponent");
+
+    private final AnswerService answers;
+    private final PinnedAnswerService pinnedAnswers;
+    private final BoardService boards;
+    private final GadgetLibrary library;
+
+    public ChartsApp(AnswerService answers, PinnedAnswerService pinnedAnswers, BoardService boards,
+            GadgetLibrary library) {
+        this.answers = answers;
+        this.pinnedAnswers = pinnedAnswers;
+        this.boards = boards;
+        this.library = library;
+    }
+
     @McpTool(
             name = "present_chart",
             title = "Present chart",
-            description = "Render an interactive bar, area, or pie chart from data you supply - labels plus "
+            description = "Render an interactive bar, area, or pie chart from data you supply: labels plus "
                     + "one or more numeric series. Before rendering, asks the user (via elicitation) whether "
                     + "the chart should be pinned to their Armature dashboard as a gadget or just shown in "
-                    + "this conversation. Use this whenever the user asks to chart, plot, graph, or visualize "
-                    + "data, as opposed to a tool that changes the board directly.",
+                    + "this conversation; a dashboard gadget is pinned to their board, and the result says "
+                    + "which. Use this whenever the user asks to chart, plot, graph, or visualize data, as "
+                    + "opposed to a tool that changes the board directly.",
             metaProvider = ChartsUiMeta.class,
             // Same override as present_board_summary and for the same reason: this
             // never mutates board state, only asks a display-preference question and
@@ -99,13 +121,77 @@ public class ChartsApp {
         String presentationLabel = presentation == Presentation.DASHBOARD_GADGET
                 ? "as a dashboard gadget"
                 : "in this conversation";
+        String where = "";
+        if (presentation == Presentation.DASHBOARD_GADGET) {
+            Object pinned = pin(requestContext, resolvedType, title, labels, series);
+            if (pinned instanceof Map<?, ?> found) {
+                structuredContent.put("pinnedAnswer", found);
+                where = " It is pinned to the board \"" + ((Map<?, ?>) found.get("board")).get("title") + "\".";
+            } else {
+                structuredContent.put("pinRefused", pinned);
+                where = " It was not pinned: " + pinned;
+            }
+        }
         String textSummary = "Rendered a " + resolvedType + " chart, \"" + title + "\", with " + series.size()
-                + " series across " + labels.size() + " categories, presented " + presentationLabel + ".";
+                + " series across " + labels.size() + " categories, presented " + presentationLabel + "." + where;
 
         return CallToolResult.builder()
                 .addTextContent(textSummary)
                 .structuredContent(structuredContent)
                 .build();
+    }
+
+    /**
+     * Pins the chart as an answer for the signed in person: its pinned answer's {@code href} and board, as a
+     * map, or the reason it could not be pinned, as text.
+     */
+    private Object pin(McpSyncRequestContext requestContext, String chartType, String title, List<String> labels,
+            List<ChartSeries> series) {
+        Object found = requestContext == null ? null : requestContext.transportContext().get(ActingAs.MCP_ACTOR);
+        if (!(found instanceof Actor actor)) {
+            return "nobody is signed in to Armature on this connection.";
+        }
+        String gadgetType = GADGET_TYPES.get(chartType);
+        Map<String, Object> properties = new LinkedHashMap<>(library.newGadget(gadgetType, title, Map.of()));
+        properties.put("dataSource", Map.of("@type", "StaticJsonSource", "value", rows(chartType, labels, series)));
+        try {
+            return ActingAs.actor(actor, () -> {
+                Answer answer = answers.answer(actor, title, new AnswerGadget(gadgetType, title, properties));
+                PinnedAnswer pinned = pinnedAnswers.pin(actor, answer.id(), null);
+                String boardTitle = boards.board(actor, pinned.boardId()).details().title();
+                return Map.of("href", PinnedAnswerRepresentations.href(pinned.id()),
+                        "board", Map.of("id", pinned.boardId(), "title", boardTitle));
+            });
+        } catch (ProblemException refused) {
+            return refused.detail();
+        }
+    }
+
+    /**
+     * The chart's data as its gadget element reads it: {@code [{name, value}]} from the first series for
+     * bar and pie charts, and {@code [{name, series: [{name, value}]}]} for an area chart's series.
+     */
+    static List<Map<String, Object>> rows(String chartType, List<String> labels, List<ChartSeries> series) {
+        if (!chartType.equals("area")) {
+            return points(labels, series.isEmpty() ? List.of() : series.getFirst().values());
+        }
+        return series.stream().map(line -> {
+            Map<String, Object> row = new LinkedHashMap<>();
+            row.put("name", line.name());
+            row.put("series", points(labels, line.values()));
+            return row;
+        }).toList();
+    }
+
+    private static List<Map<String, Object>> points(List<String> labels, List<Double> values) {
+        List<Map<String, Object>> points = new ArrayList<>();
+        for (int i = 0; i < labels.size() && values != null && i < values.size(); i++) {
+            Map<String, Object> point = new LinkedHashMap<>();
+            point.put("name", labels.get(i));
+            point.put("value", values.get(i));
+            points.add(point);
+        }
+        return points;
     }
 
     // Defaults to CHAT_RESPONSE - the client not supporting elicitation, the user

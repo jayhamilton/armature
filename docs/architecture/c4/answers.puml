@@ -23,7 +23,10 @@ Container_Boundary(ms, "armature-ms") {
   Component(pinRepository, "PinnedAnswerRepository", "answer module, port", "In memory, or PostgreSQL (pinned_answer table)")
   Component(boards, "BoardService", "board module", "Adds the row and the gadget, as the person pinning")
   Component(stream, "EventStreamController", "stream module", "gadget.data.changed to open boards")
+  Component(charts, "ChartsApp", "mcpapp module", "present_chart: a chart meant for the dashboard is pinned as an answer")
 }
+
+System_Ext(mcpHost, "Outside MCP host", "Calls present_chart with a bearer token, answers its elicitation")
 
 System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo")
 
@@ -46,6 +49,9 @@ Rel(services, refresher, "ExternalDataChanged", "in process event")
 Rel(refresher, dataService, "read(owner, gadget)")
 Rel(refresher, pins, "beginRefresh, succeed, fail")
 Rel(pins, stream, "GadgetDataChanged when the value changed")
+Rel(mcpHost, charts, "present_chart, dashboard gadget", "MCP")
+Rel(charts, answers, "answer(actor, title, chart)")
+Rel(charts, pins, "pin(actor, answer)")
 
 SHOW_LEGEND()
 @enduml

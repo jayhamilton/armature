@@ -1,0 +1,59 @@
+@startuml ask-answer-pin
+' Ask, answer, pin, return (INC-05): the plan's example sequence, now real. The assistant answers from a
+' data view; Pin puts the answer's gadget on the board; the server keeps the pinned answer current, and
+' the gadget on the board reads its own data. present_chart from an outside MCP host is a second way in.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Ask, answer, pin, return: "is my fiber up?"
+
+actor Alice
+participant "AgentPanel\n(React or Angular host)" as Panel
+participant "AgentService\n(model)" as Agent
+participant "AgentTools\nanswer_with_gadget" as Tools
+participant "DataViewCatalog" as Views
+participant "AnswerService" as Answers
+participant "GadgetDataService" as Data
+participant "AnswerClient\n(@armature/core)" as Client
+participant "PinnedAnswerController\n/answer/{id}/pin" as Pin
+participant "PinnedAnswerService" as Pins
+participant "BoardService" as Boards
+participant "PinnedAnswerRefresher" as Refresher
+participant "Fiber service\n(demo)" as Fiber
+
+== Ask and answer ==
+Alice -> Panel : "Is my fiber up?", Send
+Panel -> Agent : POST /api/agent/chat (AG-UI stream)
+Agent -> Tools : answer_with_gadget(question, view: fiber-connection)
+Tools -> Views : view(fiber-connection)
+Tools -> Answers : answer(as Alice, question, StatisticComponent bound to the view's source)
+Answers -> Data : value(RestSource demo-fiber, select, map)
+Data -> Fiber : GET /demo/fiber/service
+Answers --> Tools : answer a-1 (value: Good)
+Tools --> Agent : the data, "answer from it"
+Agent --> Panel : TEXT "Your fiber is up." then CUSTOM ui-part { answer, href: /answer/a-1 }
+Panel -> Client : load(/answer/a-1)
+Client --> Panel : question, gadget, value, _links: arm:pin
+Panel -> Panel : card: the gadget's element with the value,\nPin to board (from the link)
+
+== Pin ==
+Alice -> Panel : Pin to board
+Panel -> Client : pin(a-1, board on screen)
+Client -> Pin : POST /answer/a-1/pin { board }
+Pin -> Pins : pin(as Alice, a-1, board)
+Pins -> Boards : answer:pin on the board? editable?\naddRow, addGadgetInstance
+Pins -> Pins : PinnedAnswer p-1, FRESH\nAnswerPinned
+Pin --> Client : 201 p-1, _links: arm:refresh, arm:board, arm:gadgetInstance
+Panel -> Panel : "Pinned to Customer services";\nsync: the gadget appears on the board
+
+== Return ==
+Fiber -> Refresher : ExternalDataChanged(/demo/fiber) (the outage)
+Refresher -> Pins : markStale, beginRefresh: STALE, REFRESHING
+Refresher -> Data : read(as Alice, the pinned gadget)
+Data -> Fiber : GET /demo/fiber/service
+Refresher -> Pins : succeed(value: Down): FRESH\nPinnedAnswerRefreshed(changed)
+Pins -> Panel : GadgetDataChanged, so gadget.data.changed on the board's stream
+Panel -> Panel : the pinned gadget reads arm:data again: Down
+note over Refresher : Also refreshes answers older than an hour,\nand on POST arm:refresh.
+@enduml

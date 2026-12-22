@@ -9,4 +9,8 @@
 * `c.a.b.a.m.ChartsApp`
 |Bean references
 |* `c.a.b.a.a.BoardSnapshotStore` (in Agent)
+* `c.a.b.a.a.AnswerService` (in Answer)
+* `c.a.b.a.a.PinnedAnswerService` (in Answer)
+* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.a.GadgetLibrary` (in Agent)
 |===

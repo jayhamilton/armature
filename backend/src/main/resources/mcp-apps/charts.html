@@ -173,8 +173,12 @@ function render(data) {
     && Array.isArray(data.series) && data.series.length);
 
   titleEl.textContent = (data && data.title) || "Chart";
+  // A dashboard gadget is pinned to a board (INC-05d): say where, or why it was not.
+  const where = data && data.pinnedAnswer
+    ? ` \u00b7 pinned to ${data.pinnedAnswer.board.title}`
+    : data && data.pinRefused ? ` \u00b7 not pinned: ${data.pinRefused}` : "";
   metaEl.textContent = hasData
-    ? `${data.series.length} series across ${data.labels.length} categories`
+    ? `${data.series.length} series across ${data.labels.length} categories${where}`
     : "Ask the assistant to chart something to see it here.";
 
   badgeEl.hidden = !hasData;
