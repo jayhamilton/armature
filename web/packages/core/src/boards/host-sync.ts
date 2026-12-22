@@ -1,3 +1,4 @@
+import { AnswerClient } from "../agent/answer.js";
 import { CompositionClient } from "../agent/board-composition.js";
 import { BoardEventStream, type EventSourceLike } from "../data/board-event-stream.js";
 import { GadgetDataClient } from "../data/gadget-data.js";
@@ -7,7 +8,7 @@ import { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } f
 import type { HostBoardRepository } from "./host-board-repository.js";
 
 /** What the controller needs of the repository. */
-export type SyncedBoards = Pick<HostBoardRepository, "connect" | "flush" | "pull" | "onChange" | "onAnswered" | "reload" | "reapply" | "titleOf">;
+export type SyncedBoards = Pick<HostBoardRepository, "connect" | "flush" | "pull" | "onChange" | "onAnswered" | "reload" | "reapply" | "titleOf" | "serverIdOf">;
 import { startSyncMachine, type SyncHandle, type SyncState, type SyncStatus } from "./sync-machine.js";
 
 /** What a host's sync status indicator shows. */
@@ -121,6 +122,11 @@ export class HostSync {
     return new CompositionClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
   }
 
+  /** Reads the assistant's answers and pins them with this session (INC-05c). */
+  answers(): AnswerClient {
+    return new AnswerClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
+  }
+
   /** Reads gadgets' data through their `arm:data` links with this session (INC-04). */
   gadgetData(): GadgetDataClient {
     this.dataClient ??= new GadgetDataClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
@@ -136,6 +142,11 @@ export class HostSync {
   /** Brings in a change the host made outside the sync engine, such as an applied composition. */
   refresh(): Promise<void> {
     return this.connection === "signed-in" ? this.pull() : Promise.resolve();
+  }
+
+  /** The server's id for the board with this number on screen, when this browser has it (INC-05c). */
+  boardIdOf(boardNumber: number): Promise<string | undefined> {
+    return this.repository.serverIdOf(boardNumber);
   }
 
   /** The board's own title, for saying which board is in conflict. */

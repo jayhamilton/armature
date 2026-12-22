@@ -30,6 +30,8 @@ export interface ResolvedPart<G extends AgentGadget = AgentGadget> extends Agent
   a2uiResolution?: A2uiResolution;
   /** For a `board-composition`: the proposal's href, which the host's card reads and acts on (INC-03d). */
   compositionHref?: string;
+  /** For an `answer`: the answer's href, which the host's card reads and pins from (INC-05c). */
+  answerHref?: string;
 }
 
 /** The outcome of a confirm or cancel on an `a2ui-card`. */
@@ -249,6 +251,22 @@ export async function resolveBoardComposition<G extends AgentGadget>(
   return payload?.href ? { ...part, compositionHref: payload.href } : { ...part };
 }
 
+/**
+ * `answer`: the assistant answered a question with data (`answer_with_gadget`, INC-05a). Nothing changes
+ * here: the host's card draws the answer's gadget and offers Pin from the answer's links.
+ *
+ * @pattern Strategy with registry
+ * @role ConcreteStrategy
+ * @principle Open/Closed: one part type, registered by its componentType.
+ */
+export async function resolveAnswer<G extends AgentGadget>(
+  part: AgentUiPart,
+  _actions: AgentActions<G>,
+): Promise<ResolvedPart<G>> {
+  const payload = parsePayload(part) as { href?: string } | undefined;
+  return payload?.href ? { ...part, answerHref: payload.href } : { ...part };
+}
+
 export function createUiPartResolvers(): TypeRegistry<UiPartResolver> {
   return new TypeRegistry<UiPartResolver>("ui part resolver")
     .register("gadget-suggestion", resolveGadgetSuggestion)
@@ -258,7 +276,8 @@ export function createUiPartResolvers(): TypeRegistry<UiPartResolver> {
     .register("gadget-remove", resolveGadgetRemove)
     .register("row-add", resolveRowAdd)
     .register("row-layout", resolveRowLayout)
-    .register("board-composition", resolveBoardComposition);
+    .register("board-composition", resolveBoardComposition)
+    .register("answer", resolveAnswer);
 }
 
 const defaultResolvers = createUiPartResolvers();

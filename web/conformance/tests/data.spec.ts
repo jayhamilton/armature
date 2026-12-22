@@ -1,5 +1,6 @@
-import { expect, test, type Page, type Route } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
+import { DataStub } from '../support/data-stub';
 import { addGadget, createBoard } from '../support/host';
 
 /**
@@ -10,41 +11,6 @@ import { addGadget, createBoard } from '../support/host';
  */
 
 const baseURL = () => test.info().project.use.baseURL!;
-
-/** The stand in for `/gadgetInstance/{id}/data` and `/eventStream`: a value, and events to send. */
-class DataStub {
-  value: unknown = [{ service: 'Fiber', health: 'Good' }];
-  private pending: string[] = [];
-  private nextId = 1;
-  readonly reads: string[] = [];
-
-  /** Tells the board that the gadget's data changed, on its next stream connection. */
-  changed(gadgetId: string): void {
-    this.pending.push(
-      `id: ${this.nextId++}\nevent: gadget.data.changed\ndata: ${JSON.stringify({
-        gadgetInstance: { id: gadgetId, href: `/gadgetInstance/${gadgetId}` },
-        _links: { data: { href: `/gadgetInstance/${gadgetId}/data` } },
-      })}\n\n`
-    );
-  }
-
-  async serve(page: Page): Promise<void> {
-    await page.context().route(/\/gadgetInstance\/[^/]+\/data$/, (route: Route) => {
-      this.reads.push(route.request().url());
-      return route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({ '@type': 'GadgetData', dataSource: { '@type': 'RestSource', updateMode: 'push' }, value: this.value }),
-      });
-    });
-    // Each answer ends the stream; `retry` brings the browser back at once, the way a long stream would
-    // deliver the next event.
-    await page.context().route(/\/eventStream\?/, (route: Route) => {
-      const events = this.pending.splice(0).join('');
-      return route.fulfill({ status: 200, contentType: 'text/event-stream', body: `retry: 200\n\n${events}` });
-    });
-  }
-}
 
 test('@sync a gadget bound to a data source shows its value and follows a change', async ({ browser }) => {
   const server = new FakeBoardServer();

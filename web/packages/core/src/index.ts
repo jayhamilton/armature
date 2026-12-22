@@ -26,6 +26,7 @@ export {
 export {
   applyA2uiAction,
   createUiPartResolvers,
+  resolveAnswer,
   resolveBoardComposition,
   resolveUiPart,
   type A2uiResolution,
@@ -42,6 +43,16 @@ export {
   type CompositionAction,
   type CompositionClientOptions,
 } from "./agent/board-composition.js";
+export {
+  answerConfig,
+  AnswerClient,
+  canPin,
+  canRefresh,
+  type AnswerClientOptions,
+  type AnswerResource,
+  type PinnedAnswerResource,
+  type ResourceRef,
+} from "./agent/answer.js";
 export {
   createAssistantRunMachine,
   startAssistantRun,

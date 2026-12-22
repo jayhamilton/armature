@@ -12,7 +12,8 @@ export type AgUiFixture =
   | 'add-row'
   | 'row-layout-missing-row'
   | 'run-error'
-  | 'compose-board';
+  | 'compose-board'
+  | 'answer-with-gadget';
 
 /** What a host sent to `/api/agent/chat`. */
 export interface AgentChatRequest {

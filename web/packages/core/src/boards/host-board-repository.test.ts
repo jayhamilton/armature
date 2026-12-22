@@ -68,6 +68,8 @@ describe("HostBoardRepository", () => {
     assert.deepEqual(await boards.flush(), { status: "synced" });
     const [boardId] = [...server.boards.keys()];
     assert.equal(await boards.titleOf(boardId!), "Offline first");
+    assert.equal(await boards.serverIdOf((await boards.getBoards())[0]!.id), boardId);
+    assert.equal(await boards.serverIdOf(42), undefined);
     server.changeElsewhere(boardId!, "Renamed elsewhere");
     assert.equal(await boards.pull(), true);
     assert.equal((await boards.getBoards())[0]!.title, "Renamed elsewhere");
