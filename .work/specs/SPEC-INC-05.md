@@ -164,3 +164,7 @@ Out of scope for 05a: pinning, refresh, any UI.
 9. **The pinned gadget reads its own data as every gadget does** (`arm:data`, SPEC-INC-04). The pinned
    answer's stored value is for what reads answers without a browser (digests, notifications, peer
    agents); hosts do not read it to draw the gadget.
+10. **05b stays one part at about 2,400 changed lines** (amended while building it), over guideline 6's
+    1,500. About 1,000 of them are tests, event schemas, and help and catalog pages; the code is about
+    1,300. Splitting would ship either a pinned answer that nothing keeps current, or a refresher with
+    nothing to refresh, and neither can be demonstrated alone. The report says so.

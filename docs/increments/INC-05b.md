@@ -33,7 +33,10 @@ overview, `agent`, `answer`.
 
 ## 4. Decisions
 
-Decisions 5 to 9 of the spec are carried out here; no ADR. One change from the spec as first written: the
+Decisions 5 to 9 of the spec are carried out here; no ADR. Decision 10 was added while building: this
+part is about 2,400 changed lines, over the guideline's 1,500, because splitting the pinned answer from
+what keeps it current would leave either half with nothing to show (about 1,000 lines are tests, schemas,
+and pages). One change from the spec as first written: the
 pin adds its row at the **bottom** of the board, not the top, because boards add rows at the end and
 moving every row down would change every row's position for a single pin. The spec says so now.
 
