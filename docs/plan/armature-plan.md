@@ -240,6 +240,12 @@ A CI job renders `.puml` to SVG (PlantUML jar or the `plantuml` Maven plugin) an
 
 ### Example sequence: ask, answer, pin, return
 
+Built in INC-05; the real sequence, drawn from the classes that run it, is
+[`docs/architecture/sequences/ask-answer-pin.puml`](../architecture/sequences/ask-answer-pin.svg). The
+sketch below is the plan as first written: the pin returns a pinned answer (which links its gadget) rather
+than the gadget, and the answer comes from a data view rather than from capability tools, which arrive in
+INC-06.
+
 ```text
 @startuml ask-answer-pin
 actor Customer
