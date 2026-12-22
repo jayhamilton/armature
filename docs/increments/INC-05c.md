@@ -31,7 +31,7 @@ pinned gadget on the board reads its own data (decision 9), so the board is live
 
 ## 5. Evidence
 
-- Core: 135 tests pass (answer client: pin through the link with the board on screen, refusal as a
+- Core: 133 tests pass (answer client: pin through the link with the board on screen, refusal as a
   problem, no pin without the link; the resolver; the element's config; the repository's server ids);
   the pattern catalog is up to date.
 - React: `npm run build` and `npm run lint` (no new warnings). Angular: `ng build`.
