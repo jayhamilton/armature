@@ -1,0 +1,69 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "billing",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Billing",
+  "description": "This month's bill and its charges by service, including overage and credits (demo, TMF678).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:bill",
+    "onAsk:billing",
+    "onAsk:charges"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-billing",
+        "name": "Billing (demo)",
+        "address": "/demo/billing",
+        "description": "Bills and charges by service"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "billing-charges",
+        "title": "Charges by service (USD)",
+        "description": "this month's bill charges by service in USD, including overage and credits (Billing)",
+        "gadgetType": "BarChartComponent",
+        "values": {},
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-billing"
+          },
+          "path": "/appliedCustomerBillingRate",
+          "map": {
+            "name": "/name",
+            "value": "/taxExcludedAmount/value"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "ChargesGadget",
+        "@baseType": "BarChartComponent",
+        "title": "Charges by service",
+        "subtitle": "This month, USD",
+        "description": "Compares this month's charges by service, so an overage or a credit stands out.",
+        "semanticTypes": [
+          "comparison"
+        ],
+        "dataSource": "billing-charges",
+        "help": "charges",
+        "icon": "receipt_long"
+      }
+    ],
+    "help": [
+      {
+        "slug": "charges",
+        "title": "Charges by service",
+        "path": "help/charges.md"
+      }
+    ]
+  }
+}

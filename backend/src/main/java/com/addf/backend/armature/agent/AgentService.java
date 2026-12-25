@@ -19,6 +19,7 @@ import com.addf.backend.armature.identity.Actor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
@@ -39,11 +40,14 @@ public class AgentService {
     private final GadgetLibrary library;
     private final DataViewCatalog views;
 
+    private final ApplicationEventPublisher events;
+
     public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
-            DataViewCatalog views) {
+            DataViewCatalog views, ApplicationEventPublisher events) {
         this.chatClient = chatClientBuilder.defaultTools(tools).build();
         this.library = library;
         this.views = views;
+        this.events = events;
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -53,6 +57,8 @@ public class AgentService {
         String messageId = UUID.randomUUID().toString();
         AgentToolCallRecorder recorder = new AgentToolCallRecorder();
         send(emitter, new RunStarted(threadId, runId));
+        // Before the prompt is built: a capability that activates on this question contributes its views to it.
+        events.publishEvent(new AssistantAsked(request.message()));
         recorder.setEventSink(event -> send(emitter, event));
 
         Map<String, Object> context = new LinkedHashMap<>();

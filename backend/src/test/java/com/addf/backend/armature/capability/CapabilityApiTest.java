@@ -134,6 +134,11 @@ class CapabilityApiTest extends ApiTest {
         ObjectNode manifest = (ObjectNode) JSON.readTree(Files.readString(EXAMPLE));
         manifest.put("id", capabilityId);
         manifest.put("version", version);
+        // Contributions are unique across capabilities (06b), so each copy names its own.
+        String suffix = capabilityId.replace("-", "");
+        ((ObjectNode) manifest.at("/contributes/dataSources/0")).put("id", capabilityId + "-today");
+        ((ObjectNode) manifest.at("/contributes/gadgets/0")).put("@type", "Weather" + suffix + "Gadget")
+                .put("dataSource", capabilityId + "-today");
         return manifest;
     }
 

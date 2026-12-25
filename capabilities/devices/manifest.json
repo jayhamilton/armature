@@ -1,0 +1,75 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "devices",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Device Management",
+  "description": "Routers and access points with their connection, failover state, and firmware (demo, TMF639).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:devices",
+    "onAsk:router"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-devices",
+        "name": "Device Management (demo)",
+        "address": "/demo/devices",
+        "description": "Routers and access points"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "devices",
+        "title": "Devices",
+        "description": "each router and access point with its connection, failover state, and firmware (Device Management)",
+        "gadgetType": "TableComponent",
+        "values": {
+          "tableColumns": "name,connection,failover,firmware"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-devices"
+          },
+          "path": "/resource",
+          "map": {
+            "name": "/name",
+            "connection": "/resourceCharacteristic/1/value",
+            "failover": "/resourceCharacteristic/2/value",
+            "firmware": "/resourceCharacteristic/0/value"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "DeviceStatusGadget",
+        "@baseType": "TableComponent",
+        "title": "Device status",
+        "subtitle": "Routers and access points",
+        "description": "Lists each router and access point with its connection, failover state, and firmware.",
+        "semanticTypes": [
+          "detail"
+        ],
+        "dataSource": "devices",
+        "values": {
+          "tableColumns": "name,connection,failover,firmware"
+        },
+        "help": "device-status",
+        "icon": "devices"
+      }
+    ],
+    "help": [
+      {
+        "slug": "device-status",
+        "title": "Device status",
+        "path": "help/device-status.md"
+      }
+    ]
+  }
+}

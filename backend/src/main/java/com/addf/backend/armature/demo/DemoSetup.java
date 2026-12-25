@@ -17,59 +17,45 @@ import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.board.RowLayout;
 import com.addf.backend.armature.datasource.DataView;
 import com.addf.backend.armature.datasource.DataViewCatalog;
-import com.addf.backend.armature.datasource.EndpointStore;
-import com.addf.backend.armature.datasource.EndpointTag;
-import com.addf.backend.armature.datasource.EndpointWriteRequest;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.ActorResolver;
 import com.addf.backend.armature.identity.DemoUserReady;
-import org.springframework.beans.factory.InitializingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
 /**
- * Sets the demo up: the four services' endpoints at startup, and a <em>Customer services</em> board for
- * Alice when the demo users are ready (SPEC-INC-04, decision 7). Each gadget on it shows one of the
- * demo's {@link DemoDataViews data views} (SPEC-INC-05), the same queries the assistant answers from.
+ * Sets the demo up: a <em>Customer services</em> board for Alice when the demo users are ready (SPEC-INC-04,
+ * decision 7). Each gadget on it shows one of the data views the four demo capabilities contribute
+ * (SPEC-INC-05; {@link DemoCapabilities}, SPEC-INC-06), the same queries the assistant answers from.
  *
- * <p>Both run again at every start and change nothing the second time: the endpoints have fixed ids,
- * and the board's id comes from Alice's, so a board kept in PostgreSQL is found rather than repeated.
+ * <p>It runs again at every start and changes nothing the second time: the board's id comes from Alice's, so
+ * a board kept in PostgreSQL is found rather than repeated.
  */
 @Component
 @ConditionalOnBooleanProperty(name = "armature.demo.enabled", matchIfMissing = true)
-class DemoSetup implements InitializingBean {
+class DemoSetup {
 
     /** The demo customer, who gets the board. */
     static final String CUSTOMER = "alice@example.com";
 
-    static final String FIBER_ENDPOINT = "demo-fiber";
-    static final String FIVE_G_ENDPOINT = "demo-5g";
-    static final String DEVICES_ENDPOINT = "demo-devices";
-    static final String BILLING_ENDPOINT = "demo-billing";
+    /** The data views the board shows, from the Fiber, 5G, Device Management, and Billing capabilities. */
+    static final String FIBER = "fiber-connection";
+    static final String FIVE_G = "5g-usage";
+    static final String DEVICES = "devices";
+    static final String CHARGES = "billing-charges";
 
-    private final EndpointStore endpoints;
     private final BoardService boards;
     private final ActorResolver actors;
     private final GadgetLibrary library;
     private final DataViewCatalog views;
 
-    DemoSetup(EndpointStore endpoints, BoardService boards, ActorResolver actors, GadgetLibrary library,
-            DataViewCatalog views) {
-        this.endpoints = endpoints;
+    DemoSetup(BoardService boards, ActorResolver actors, GadgetLibrary library, DataViewCatalog views) {
         this.boards = boards;
         this.actors = actors;
         this.library = library;
         this.views = views;
-    }
-
-    @Override
-    public void afterPropertiesSet() {
-        endpoint(FIBER_ENDPOINT, "Fiber (demo)", DemoData.FIBER, "Connection health and outages", "fiber");
-        endpoint(FIVE_G_ENDPOINT, "5G (demo)", DemoData.FIVE_G, "Failover lines and data usage", "5g");
-        endpoint(DEVICES_ENDPOINT, "Device Management (demo)", DemoData.DEVICES, "Routers and access points", "devices");
-        endpoint(BILLING_ENDPOINT, "Billing (demo)", DemoData.BILLING, "Bills and charges by service", "billing");
     }
 
     @EventListener
@@ -94,10 +80,10 @@ class DemoSetup implements InitializingBean {
         }
         String top = created.value().rows().get(0).id();
         String bottom = created.value().rows().get(1).id();
-        place(customer, id, top, 0, DemoDataViews.FIBER);
-        place(customer, id, top, 1, DemoDataViews.FIVE_G);
-        place(customer, id, bottom, 0, DemoDataViews.DEVICES);
-        place(customer, id, bottom, 1, DemoDataViews.CHARGES);
+        place(customer, id, top, 0, FIBER);
+        place(customer, id, top, 1, FIVE_G);
+        place(customer, id, bottom, 0, DEVICES);
+        place(customer, id, bottom, 1, CHARGES);
     }
 
     /** A gadget showing one of the demo's data views, so the board and the assistant read the same queries. */
@@ -108,10 +94,5 @@ class DemoSetup implements InitializingBean {
         properties.put("dataSource", view.dataSource());
         boards.addGadgetInstance(customer, boardId, new GadgetInstance(null, view.gadgetType(), view.title(), rowId,
                 column, 0, properties), ExpectedVersion.any());
-    }
-
-    private void endpoint(String id, String name, String address, String description, String service) {
-        endpoints.put(id, new EndpointWriteRequest(name, address, description,
-                List.of(new EndpointTag("service", service), new EndpointTag("", "demo")), "none", null, null, null));
     }
 }

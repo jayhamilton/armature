@@ -1,14 +1,30 @@
 # Capabilities
 
-Each directory here will be a service (the demo's Fiber, 5G, Device Management, and Billing first) that
-plugs into Armature through a manifest, proving that adding a service is a manifest and a small server,
-not a new portal ([ADR-0012](../docs/adr/0012-capability-manifests.md)).
+Each directory here is a service that plugs into Armature through a manifest, proving that adding a service
+is a manifest and a small server, not a new portal ([ADR-0012](../docs/adr/0012-capability-manifests.md)).
 
 **Boundary rule:** a capability may import only `contracts/`. It never imports `backend/` or
 `web/` code; it reaches Armature over MCP, A2A, or HTTP like any third party would.
 
-**What a capability is (INC-06a):** a manifest following
+**What a capability is:** a manifest following
 [`contracts/capabilities/capability-manifest.v1.schema.json`](../contracts/capabilities/capability-manifest.v1.schema.json),
-registered with `POST /capability` by a Capability Admin. Armature checks it whole, refuses one written for
-another version of Armature, and keeps its lifecycle (`INACTIVE`, `ACTIVE`, `FAILED`, `DISABLED`). The four
-demo services move here as manifests in INC-06b.
+registered with `POST /capability` by a Capability Admin (INC-06a). Armature checks it whole, refuses one
+written for another version of Armature, keeps its lifecycle (`INACTIVE`, `ACTIVE`, `FAILED`, `DISABLED`), and
+offers what it contributes while it is working: gadget types, data sources, endpoints, and help (INC-06b).
+
+## The demo's four capabilities (INC-06b)
+
+| Folder | Contributes | Activates on |
+| --- | --- | --- |
+| [`fiber/`](fiber/manifest.json) | Endpoint `demo-fiber`, data source `fiber-connection`, gadget type `ConnectionHealthGadget`, help *Connection health* | `onBoardOpen`, `onAsk:fiber` |
+| [`5g/`](5g/manifest.json) | Endpoint `demo-5g`, data source `5g-usage`, gadget type `UsageTrendGadget`, help *5G data usage* | `onAsk:5g`, `onAsk:usage` |
+| [`devices/`](devices/manifest.json) | Endpoint `demo-devices`, data source `devices`, gadget type `DeviceStatusGadget`, help *Device status* | `onAsk:devices`, `onAsk:router` |
+| [`billing/`](billing/manifest.json) | Endpoint `demo-billing`, data source `billing-charges`, gadget type `ChargesGadget`, help *Charges by service* | `onAsk:bill`, `onAsk:billing`, `onAsk:charges` |
+
+Every capability also activates when one of its data sources is first read. The services themselves are the
+backend's mock TMF APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
+through a relative endpoint address, exactly as it would reach a service of its own.
+
+A folder keeps its help pages as markdown files beside `manifest.json`, each named by a `path`; the build
+copies the folders to the backend's classpath, and the demo module registers them at startup with the pages
+inlined, as a manifest sent over HTTP must carry them.

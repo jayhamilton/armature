@@ -1,0 +1,76 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "fiber",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Fiber",
+  "description": "Connection health, outages, and repair tickets for the main office fiber line (demo, TMF638, TMF642, TMF621).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onBoardOpen",
+    "onAsk:fiber"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-fiber",
+        "name": "Fiber (demo)",
+        "address": "/demo/fiber",
+        "description": "Connection health and outages"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "fiber-connection",
+        "title": "Fiber connection",
+        "description": "whether the main office fiber connection is up or down now (Fiber service)",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Main office fiber",
+          "statCaption": "From the fiber service"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-fiber"
+          },
+          "path": "/service",
+          "select": "/0",
+          "map": {
+            "value": "/serviceCharacteristic/0/value",
+            "label": "/name"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "ConnectionHealthGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Connection health",
+        "subtitle": "Fiber line status",
+        "description": "Shows whether the main office fiber connection is good or down, from the fiber service.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "fiber-connection",
+        "values": {
+          "statLabel": "Main office fiber",
+          "statCaption": "From the fiber service"
+        },
+        "help": "connection-health",
+        "icon": "router"
+      }
+    ],
+    "help": [
+      {
+        "slug": "connection-health",
+        "title": "Connection health",
+        "path": "help/connection-health.md"
+      }
+    ]
+  }
+}

@@ -225,7 +225,7 @@ public class AgentTools {
         properties.put("dataSource", found.dataSource());
         try {
             Answer answer = ActingAs.actor(actor, () -> answers.answer(actor, question,
-                    new AnswerGadget(gadgetType, gadgetTitle, properties)));
+                    new AnswerGadget(library.componentType(gadgetType), gadgetTitle, properties)));
             String href = AnswerRepresentations.href(answer.id());
             recorder.record(new ToolCall("answer_with_gadget", text(Map.of("question", question == null ? "" : question,
                     "view", found.id()))), new AgentUiPart(recorder.nextPartId(), "component", null, "answer",
@@ -261,7 +261,7 @@ public class AgentTools {
                 } else {
                     properties = library.newGadget(gadget.type(), gadget.title(), gadget.values());
                 }
-                gadgets.add(new BoardProposal.ProposedGadget(gadget.id(), existing == null ? gadget.type() : null,
+                gadgets.add(new BoardProposal.ProposedGadget(gadget.id(), existing == null ? library.componentType(gadget.type()) : null,
                         gadget.title(), gadget.column(), properties));
             }
             proposedRows.add(new BoardProposal.ProposedRow(row.id(), row.layout() == null ? "one_col" : row.layout(),

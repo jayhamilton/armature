@@ -9,6 +9,7 @@ and `@principle`.
 | --- | --- |
 | Adapter | [adapter.md](adapter.md) |
 | Builder | [builder.md](builder.md) |
+| Composite | [composite.md](composite.md) |
 | Interpreter and Specification | [interpreter-specification.md](interpreter-specification.md) |
 | State | [state.md](state.md) |
 | Strategy with registry | [strategy-registry.md](strategy-registry.md) |
@@ -27,6 +28,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Pattern | Role | Type | Principle |
 | --- | --- | --- | --- |
 | Adapter | Adapter | [`BoardScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/BoardScopedResources.java) |  |
+| Adapter | Adapter | [`CapabilityContributions`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityContributions.java) | Dependency inversion: Implements ports owned by the modules it extends. |
 | Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
 | Adapter | Adapter | [`InMemoryAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
@@ -58,6 +60,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Builder | Builder | [`CapabilityLinks`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityLinks.java) | Single responsibility: The one place that decides a capability's links. |
 | Builder | Builder | [`PinnedAnswerLinks`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerLinks.java) | Single responsibility: The one place that decides an answer's links. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
+| Composite | Composite | [`CompositeHelpCatalog`](../../backend/src/main/java/com/addf/backend/armature/help/internal/CompositeHelpCatalog.java) | Liskov substitution: Answers as one catalog, whatever its parts. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |
 | Interpreter and Specification | Client | [`WhenClause`](../../backend/src/main/java/com/addf/backend/armature/capability/WhenClause.java) | Open/Closed: A new operator is a new expression node. |

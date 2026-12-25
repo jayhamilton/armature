@@ -1,0 +1,53 @@
+@startuml capabilities
+' C4 level 3 (INC-06): how a capability's manifest becomes gadget types, data views, help, and endpoints, and
+' how it activates. The extended modules own the ports; the capability module implements them.
+!pragma layout smetana
+!include <C4/C4_Component>
+
+title Armature: capabilities (components)
+
+Person(admin, "Capability Admin")
+Person(customer, "Customer")
+
+Container_Boundary(ms, "armature-ms") {
+  Component(controller, "CapabilityController", "capability module", "/capability: register, upgrade, activate, retry, disable, enable, unregister")
+  Component(registry, "CapabilityRegistry", "capability module", "Checks manifests (ManifestValidator, engines range, conflicts) and moves capabilities through their lifecycle")
+  Component(lifecycle, "CapabilityLifecycle", "State pattern", "DISCOVERED, VALIDATED, INACTIVE, ACTIVATING, ACTIVE, FAILED, DISABLED")
+  Component(repository, "CapabilityRepository", "capability module, port", "In memory, or PostgreSQL (capability table)")
+  Component(check, "ActivationCheck", "capability module", "Each endpoint's health path, read as a RestSource would")
+  Component(events, "ActivationEvents", "capability module", "onStartup, onBoardOpen, onAsk, onAsk:<word>")
+  Component(contributions, "CapabilityContributions", "capability module, adapter", "Data views, gadget types, help pages of live capabilities")
+  Component(guard, "CapabilityGuard", "capability module", "Activates on first use (onDataSource); refuses a gone capability")
+  Component(endpoints, "CapabilityEndpoints", "capability module", "Keeps contributed endpoints in the endpoint store")
+  Component(demo, "DemoCapabilities", "demo module", "Registers capabilities/*/manifest.json at startup")
+  Component(library, "GadgetLibrary", "agent module", "library.json plus GadgetTypeProvider types; GET /gadgetType")
+  Component(views, "DataViewCatalog", "datasource module", "DataViewProvider views, read on every lookup")
+  Component(help, "CompositeHelpCatalog", "help module, Composite", "docs/help plus HelpPageProvider pages; /help/capabilities/...")
+  Component(data, "GadgetDataService", "datasource module", "Asks every DataSourceGuard before a source is read")
+  Component(store, "EndpointStore", "datasource module", "Endpoints RestSource reads")
+  Component(agent, "AgentService", "agent module", "Publishes AssistantAsked")
+  Component(stream, "EventStreamController", "stream module", "Publishes BoardStreamOpened")
+}
+
+Rel(admin, controller, "Registers and manages", "HTTP")
+Rel(controller, registry, "register, activate, disable, ...")
+Rel(demo, registry, "install, upgrade")
+Rel(registry, lifecycle, "fire(state, event)")
+Rel(registry, repository, "save")
+Rel(registry, check, "endpoints(manifest)")
+Rel(registry, library, "isBuiltIn(type)")
+Rel(contributions, registry, "live capabilities")
+Rel(library, contributions, "gadgetTypes()", "GadgetTypeProvider")
+Rel(views, contributions, "dataViews()", "DataViewProvider")
+Rel(help, contributions, "helpPages()", "HelpPageProvider")
+Rel(data, guard, "check(source)", "DataSourceGuard")
+Rel(guard, registry, "activateIfInactive")
+Rel(endpoints, store, "put, delete")
+Rel(agent, events, "AssistantAsked", "in process event")
+Rel(stream, events, "BoardStreamOpened", "in process event")
+Rel(events, registry, "activateIfInactive")
+Rel(customer, library, "Library", "GET /gadgetType")
+Rel(customer, data, "Gadget data", "GET /gadgetInstance/{id}/data")
+
+SHOW_LEGEND()
+@enduml

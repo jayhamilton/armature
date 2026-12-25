@@ -1,6 +1,7 @@
 package com.addf.backend.armature.datasource;
 
 import java.time.Clock;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -26,9 +27,12 @@ public class GadgetDataService {
     private final DataSourceRegistry registry;
     private final DataShaping shaping;
     private final JsonMapper json;
+    private final List<DataSourceGuard> guards;
     private final Clock clock = Clock.systemUTC();
 
-    public GadgetDataService(BoardService boards, DataSourceRegistry registry, DataShaping shaping, JsonMapper json) {
+    public GadgetDataService(BoardService boards, DataSourceRegistry registry, DataShaping shaping, JsonMapper json,
+            List<DataSourceGuard> guards) {
+        this.guards = List.copyOf(guards);
         this.boards = boards;
         this.registry = registry;
         this.shaping = shaping;
@@ -52,6 +56,7 @@ public class GadgetDataService {
 
     /** The data a source describes, shaped, without any gadget: for polling and previews. */
     public JsonNode value(DataSourceSpec spec) {
+        guards.forEach(guard -> guard.check(spec));
         return shaping.shape(registry.strategyFor(spec).fetch(spec), spec);
     }
 

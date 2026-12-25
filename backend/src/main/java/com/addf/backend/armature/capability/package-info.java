@@ -5,8 +5,8 @@
  * contributes reaches the other modules through ports those modules own (INC-06b), so nothing depends on
  * this module. {@code capability.internal} holds the storage adapters.
  */
-@ApplicationModule(displayName = "Capability", allowedDependencies = { "board", "identity", "lifecycle", "patterns",
-        "problem", "tmf" })
+@ApplicationModule(displayName = "Capability", allowedDependencies = { "agent", "board", "datasource", "help", "identity",
+        "lifecycle", "patterns", "problem", "stream", "tmf" })
 package com.addf.backend.armature.capability;
 
 import org.springframework.modulith.ApplicationModule;

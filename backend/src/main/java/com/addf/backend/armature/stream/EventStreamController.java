@@ -22,6 +22,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.http.MediaType;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -52,7 +53,10 @@ class EventStreamController implements DisposableBean {
     private final ScheduledExecutorService keepAlive = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform()
             .name("stream-keep-alive").daemon().factory());
 
-    EventStreamController(BoardService boards, GadgetWatch watch, EventLog log) {
+    private final ApplicationEventPublisher events;
+
+    EventStreamController(BoardService boards, GadgetWatch watch, EventLog log, ApplicationEventPublisher events) {
+        this.events = events;
         this.boards = boards;
         this.watch = watch;
         this.log = log;
@@ -66,6 +70,7 @@ class EventStreamController implements DisposableBean {
             @RequestHeader(name = "Last-Event-ID", required = false) String lastEventIdHeader,
             @RequestParam(name = "lastEventId", required = false) String lastEventIdParam) {
         boards.board(actor, board);
+        events.publishEvent(new BoardStreamOpened(board));
         Long lastSeen = parse(lastEventIdHeader != null ? lastEventIdHeader : lastEventIdParam);
         SseEmitter emitter = new SseEmitter(STREAM_LIFETIME.toMillis());
         ExecutorService sender = Executors.newSingleThreadExecutor(Thread.ofVirtual().name("stream-" + board).factory());
