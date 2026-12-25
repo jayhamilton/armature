@@ -3,6 +3,8 @@ import type { Page, Route } from '@playwright/test';
 /** The stand in for `/gadgetInstance/{id}/data` and `/eventStream`: a value, and events to send. */
 export class DataStub {
   value: unknown = [{ service: 'Fiber', health: 'Good' }];
+  /** The data's `_links` beyond `self`, such as the commands the gadget offers now (INC-06d). */
+  links: Record<string, unknown> = {};
   private pending: string[] = [];
   private nextId = 1;
   readonly reads: string[] = [];
@@ -23,7 +25,12 @@ export class DataStub {
       return route.fulfill({
         status: 200,
         contentType: 'application/json',
-        body: JSON.stringify({ '@type': 'GadgetData', dataSource: { '@type': 'RestSource', updateMode: 'push' }, value: this.value }),
+        body: JSON.stringify({
+          '@type': 'GadgetData',
+          dataSource: { '@type': 'RestSource', updateMode: 'push' },
+          value: this.value,
+          _links: { self: { href: new URL(route.request().url()).pathname }, ...this.links },
+        }),
       });
     });
     // Each answer ends the stream; `retry` brings the browser back at once, the way a long stream would

@@ -11,6 +11,8 @@ import { ConfirmDialog } from 'src/app/shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from 'src/app/shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from 'src/app/shared/icons/TuneTwoRailIcon';
 import { useDragHandle } from 'src/app/board/DragHandleContext';
+import type { CommandLink } from '@armature/core';
+import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage, ITag } from '../gadget-base/gadget.model';
 import './GadgetHeader.css';
 
@@ -26,6 +28,8 @@ export interface GadgetHeaderProps {
   propertyChangeCallback: ((propertiesJSON: string) => void) | null;
   /** Slug matching a file under docs/help/gadgets/<helpTopic>.md (copied to public/assets/help), rendered in the help panel. */
   helpTopic?: string;
+  /** The commands the gadget offers now (INC-06d), shown as a menu when there are any. */
+  commands?: readonly CommandLink[];
   onRemove: () => void;
 }
 
@@ -46,8 +50,10 @@ export function GadgetHeader({
   gadgetTags,
   propertyChangeCallback,
   helpTopic = '',
+  commands = [],
   onRemove,
 }: GadgetHeaderProps) {
+  const [commandOutcome, setCommandOutcome] = useState('');
   const [menuLabel, setMenuLabel] = useState(inConfig ? 'Exit Configuration' : 'Configure');
   const locked = useObservableValue(boardService.locked$, () => boardService.isLocked());
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -139,13 +145,14 @@ export function GadgetHeader({
         ref={setHeaderRef}
         {...dragHandle?.attributes}
         {...dragHandle?.listeners}
-        className="gadget-header move-cursor"
+        className={['gadget-header move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
         avatar={!locked ? <MatIcon className="gadget-icon">{displayIcon}</MatIcon> : undefined}
         title={title}
         subheader={subtitle}
         action={
           !locked && (
             <>
+              <CommandMenu commands={commands} onOutcome={setCommandOutcome} />
               <Tooltip title="Help">
                 <IconButton className="help-button" aria-label="Help" onClick={openHelp} size="small">
                   <MatIcon>chat_bubble_outline</MatIcon>
@@ -176,6 +183,11 @@ export function GadgetHeader({
         }
       />
       {inConfig && <div className="config-mode-indicator">Configuration Mode</div>}
+      {commandOutcome && (
+        <div className="command-outcome" role="status" data-testid="command-outcome">
+          {commandOutcome}
+        </div>
+      )}
 
       <ConfirmDialog
         open={confirmOpen}

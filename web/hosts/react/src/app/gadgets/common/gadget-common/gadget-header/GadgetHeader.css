@@ -5,6 +5,7 @@
   width: 40px;
 }
 
+.command-button,
 .help-button,
 .configure-button,
 .remove-button {
@@ -27,6 +28,15 @@
 
 .help-button {
   right: 106px;
+}
+
+/* A capability's commands (INC-06d), shown only when the gadget offers some. */
+.command-button {
+  right: 154px;
+}
+
+.gadget-header.move-cursor.has-commands {
+  padding-right: 204px;
 }
 
 .config-mode-indicator {
@@ -69,4 +79,11 @@
 .gadget-header .MuiCardHeader-content {
   min-width: 0;
   overflow: hidden;
+}
+
+/* How the last command the person ran from the header went (INC-06d). */
+.command-outcome {
+  padding: 0 16px 4px;
+  font-size: 0.8125rem;
+  color: var(--app-text-secondary);
 }

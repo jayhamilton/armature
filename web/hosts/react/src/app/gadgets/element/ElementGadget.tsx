@@ -1,4 +1,5 @@
 import { createElement, useEffect, useMemo, useState } from 'react';
+import { commandsOf, type CommandLink } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { GadgetCard } from '../common/gadget-common/GadgetCard';
@@ -9,9 +10,13 @@ import type { IGadget } from '../common/gadget-common/gadget-base/gadget.model';
 /** Shorter cards for gadgets that show one value. */
 const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
 
-/** `BarChartComponent` -> `bar-chart`, the gadget's help page. */
-function helpTopicOf(componentType: string): string {
-  return componentType
+/**
+ * The gadget's help page: a contributed type's own topic on the server (INC-06d), else
+ * `BarChartComponent` -> `bar-chart`, the built in page.
+ */
+function helpTopicOf(gadget: IGadget): string {
+  if (gadget.helpTopic) return gadget.helpTopic;
+  return gadget.componentType
     .replace(/Component$/, '')
     .replace(/([a-z])([A-Z])/g, '$1-$2')
     .toLowerCase();
@@ -28,14 +33,22 @@ function configOf(gadget: IGadget): Record<string, unknown> {
   return config;
 }
 
+interface GadgetDataRead {
+  readonly value: unknown;
+  readonly commands: readonly CommandLink[];
+}
+
+const NO_DATA: GadgetDataRead = { value: undefined, commands: [] };
+
 /**
- * Its data source's value, read through `arm:data` with the session, and read again when the board's
- * event stream says it changed (INC-04e). `undefined` without a data source or a session.
+ * Its data source's value and the commands it offers with it, read through `arm:data` with the session,
+ * and read again when the board's event stream says it changed (INC-04e, INC-06d). Nothing without a
+ * data source or a session.
  */
-function useGadgetData(gadget: IGadget): unknown {
+function useGadgetData(gadget: IGadget): GadgetDataRead {
   const href = gadget.dataLink?.href;
   const boardId = gadget.dataLink?.boardId;
-  const [read, setRead] = useState<{ href: string; value: unknown } | undefined>(undefined);
+  const [read, setRead] = useState<{ href: string; value: unknown; commands: readonly CommandLink[] } | undefined>(undefined);
   useEffect(() => {
     if (!href || !boardId || !syncController.signedIn) return;
     let live = true;
@@ -44,7 +57,7 @@ function useGadgetData(gadget: IGadget): unknown {
         .gadgetData()
         .read(href)
         .then((resource) => {
-          if (live) setRead({ href, value: resource?.value });
+          if (live) setRead({ href, value: resource?.value, commands: commandsOf(resource) });
         })
         .catch(() => undefined);
     void fetchData();
@@ -56,7 +69,7 @@ function useGadgetData(gadget: IGadget): unknown {
       stop();
     };
   }, [href, boardId]);
-  return read && read.href === href ? read.value : undefined;
+  return read && read.href === href ? read : NO_DATA;
 }
 
 /**
@@ -67,7 +80,7 @@ export function ElementGadget({ gadget, onRemove, onPropertyChange }: GadgetComp
   const [inConfig, toggleConfigMode] = useGadgetConfigMode(gadget);
   const [tag, setTag] = useState<string | undefined>(undefined);
   const config = useMemo(() => configOf(gadget), [gadget]);
-  const data = useGadgetData(gadget);
+  const { value: data, commands } = useGadgetData(gadget);
 
   useEffect(() => {
     let live = true;
@@ -84,7 +97,8 @@ export function ElementGadget({ gadget, onRemove, onPropertyChange }: GadgetComp
       onPropertyChange={onPropertyChange}
       inConfig={inConfig}
       onToggleConfigMode={toggleConfigMode}
-      helpTopic={helpTopicOf(gadget.componentType)}
+      helpTopic={helpTopicOf(gadget)}
+      commands={commands}
       contentHeight={CONTENT_HEIGHT[gadget.componentType]}
     >
       {tag ? createElement(tag, { config, data, 'data-testid': 'gadget-element' }) : null}

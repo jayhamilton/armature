@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { CommandLink } from '@armature/core';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import { GadgetHeader } from './gadget-header/GadgetHeader';
@@ -20,12 +21,15 @@ export function GadgetCard({
   inConfig,
   onToggleConfigMode,
   helpTopic,
+  commands,
   contentHeight = 380,
   children,
 }: GadgetComponentProps & {
   inConfig: boolean;
   onToggleConfigMode: () => void;
   helpTopic: string;
+  /** The commands the gadget offers now, from its data's links (INC-06d). */
+  commands?: readonly CommandLink[];
   /** Most gadgets are 380px tall; a few (e.g. Statistic) are shorter. */
   contentHeight?: number;
   children: ReactNode;
@@ -52,6 +56,7 @@ export function GadgetCard({
         gadgetTags={gadget.tags}
         propertyChangeCallback={onPropertyChange}
         helpTopic={helpTopic}
+        commands={commands}
         onRemove={onRemove}
       />
       <CardContent

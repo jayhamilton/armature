@@ -1,4 +1,5 @@
 import { AnswerClient } from "../agent/answer.js";
+import { CapabilityClient } from "../capability/capability.js";
 import { CompositionClient } from "../agent/board-composition.js";
 import { BoardEventStream, type EventSourceLike } from "../data/board-event-stream.js";
 import { GadgetDataClient } from "../data/gadget-data.js";
@@ -125,6 +126,11 @@ export class HostSync {
   /** Reads the assistant's answers and pins them with this session (INC-05c). */
   answers(): AnswerClient {
     return new AnswerClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
+  }
+
+  /** Reads what capabilities contribute and acts on them with this session (INC-06d). */
+  capabilities(): CapabilityClient {
+    return new CapabilityClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
   }
 
   /** Reads gadgets' data through their `arm:data` links with this session (INC-04). */

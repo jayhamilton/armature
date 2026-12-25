@@ -7,6 +7,8 @@ export interface GadgetDataResource {
   readonly dataSource: { readonly "@type": string; readonly updateMode: "push" | "poll" | "none" };
   readonly value: unknown;
   readonly fetchedAt: string;
+  /** `self`, `gadgetInstance`, and the commands the gadget offers now (`arm:command`, INC-06c). */
+  readonly _links?: Readonly<Record<string, unknown>>;
 }
 
 export interface GadgetDataClientOptions {

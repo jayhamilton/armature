@@ -1,10 +1,27 @@
-<mat-card-header class="move-cursor">
+<mat-card-header class="move-cursor" [class.has-commands]="commands.length > 0 && !locked">
   @if (!locked) {
     <mat-icon mat-card-avatar class="gadget-icon">{{ displayIcon }}</mat-icon>
   }
   <mat-card-title>{{ title }}</mat-card-title>
   <mat-card-subtitle>{{ subtitle }}</mat-card-subtitle>
   <!--<mat-card-subtitle>{{description}}</mat-card-subtitle>-->
+    @if (!locked && commands.length > 0) {
+      <button
+        mat-icon-button
+        class="command-button"
+        matTooltip="Commands"
+        aria-label="Commands"
+        [disabled]="runningCommand"
+        [matMenuTriggerFor]="commandMenu"
+        >
+        <mat-icon>more_vert</mat-icon>
+      </button>
+      <mat-menu #commandMenu="matMenu">
+        @for (command of commands; track command.name) {
+          <button mat-menu-item (click)="runCommand(command)">{{ command.title }}</button>
+        }
+      </mat-menu>
+    }
     @if (!locked) {
       <button
         mat-icon-button
@@ -41,4 +58,7 @@
   </mat-card-header>
 @if (inConfig) {
   <div class="config-mode-indicator">Configuration Mode</div>
+}
+@if (commandOutcome) {
+  <div class="command-outcome" role="status" data-testid="command-outcome">{{ commandOutcome }}</div>
 }
