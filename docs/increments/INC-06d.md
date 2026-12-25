@@ -39,6 +39,10 @@ No new spec decisions. Two choices of detail:
 - **The command's outcome is a line under the header**, not a toast, so it stays with the gadget it is about
   and both hosts draw it with what they already have.
 
+The conformance scenario found one thing the builds did not: the Angular host is zoneless, so a data read or a
+command's answer that ends in a promise changes the gadget's commands without Angular drawing them. The element
+gadget and the header now mark their view for checking when either arrives.
+
 ## 5. Evidence
 
 - `capability.test.ts` (core, node:test): commands from links and none without them, only contributed types
