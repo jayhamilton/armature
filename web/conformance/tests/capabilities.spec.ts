@@ -23,7 +23,8 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
 
   await createBoard(page, 'Main office');
   await addGadget(page, 'Connection health');
-  await expect(page.getByText('Connection health', { exact: true })).toBeVisible();
+  // The gadget is on the board (the library's card for the type is out of sight in the closed panel).
+  await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
 
   // The new gadget reaches the server with the type's data source, and its data then offers a command.
   await expect.poll(() => [...server.boards.values()].flatMap((copy) => copy.gadgets).length).toBe(1);
