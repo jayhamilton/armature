@@ -12,3 +12,10 @@ the service reports a change, so you do not need to reload the board.
 
 The gadget comes from the **Fiber** capability. If an administrator disables it, the gadget stays on your
 board and says that its capability is not available.
+
+## Opening a repair ticket
+
+While the line is **Down**, the gadget's menu offers **Open a repair ticket**, if you may change the board. It
+opens a ticket with the Fiber service (TMF621) saying which line is down, with the severity a Capability Admin
+set in the Fiber capability's settings (major unless changed). The menu item is not offered while the line is
+good.

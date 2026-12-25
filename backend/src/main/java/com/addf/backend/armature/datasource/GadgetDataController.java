@@ -48,7 +48,12 @@ public class GadgetDataController {
     public ResponseEntity<Map<String, Object>> read(Actor actor, @PathVariable String id,
             @RequestHeader(name = HttpHeaders.IF_NONE_MATCH, required = false) String ifNoneMatch) {
         GadgetData read = data.read(actor, id);
-        String etag = etag(json.writeValueAsString(read.value()));
+        Map<String, Object> links = new LinkedHashMap<>();
+        links.put("self", Map.of("href", dataHref(id)));
+        links.put("gadgetInstance", Map.of("href", gadgetHref(id)));
+        links.putAll(data.links(actor, id, read.value()));
+        // The tag covers the links too: a command offered for this data (06c) can change with no change of data.
+        String etag = etag(json.writeValueAsString(read.value()) + json.writeValueAsString(links));
         if (ifNoneMatch != null && ifNoneMatch.contains(etag)) {
             return ResponseEntity.status(HttpStatus.NOT_MODIFIED).eTag(etag).build();
         }
@@ -58,7 +63,7 @@ public class GadgetDataController {
         body.put("dataSource", Map.of("@type", read.source().type(), "updateMode", read.source().updateMode().value()));
         body.put("value", read.value());
         body.put("fetchedAt", read.fetchedAt().toString());
-        body.put("_links", Map.of("self", Map.of("href", dataHref(id)), "gadgetInstance", Map.of("href", gadgetHref(id))));
+        body.put("_links", links);
         return ResponseEntity.ok().eTag(etag).body(body);
     }
 

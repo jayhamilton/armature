@@ -36,7 +36,7 @@ Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureA
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "listens to", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "uses", $techn="", $tags="", $link="")
-Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Board, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Datasource, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")

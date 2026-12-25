@@ -50,6 +50,9 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
     /** The member a contributed data source carries, naming its capability for {@link CapabilityGuard}. */
     public static final String CAPABILITY_MEMBER = "capability";
 
+    /** The member a contributed data source carries, naming its data view, for {@code when} clauses (06c). */
+    public static final String VIEW_MEMBER = "view";
+
     private final CapabilityRegistry registry;
 
     public CapabilityContributions(CapabilityRegistry registry) {
@@ -62,7 +65,7 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
         for (Capability capability : live()) {
             for (CapabilityManifest.DataSource source : capability.manifest().contributes().dataSources()) {
                 views.add(new DataView(source.id(), source.title(), source.description(), source.gadgetType(),
-                        source.values(), marked(capability.id(), source.source())));
+                        source.values(), marked(capability.id(), source.id(), source.source())));
             }
         }
         return views;
@@ -109,13 +112,14 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
             return Optional.empty();
         }
         return capability.manifest().contributes().dataSources().stream().filter(source -> source.id().equals(id))
-                .findFirst().map(source -> marked(capability.id(), source.source()));
+                .findFirst().map(source -> marked(capability.id(), source.id(), source.source()));
     }
 
-    /** The source as a gadget stores it, naming its capability, so a placed gadget knows whose it is. */
-    private static Map<String, Object> marked(String capabilityId, Map<String, Object> source) {
+    /** The source as a gadget stores it, naming its capability and view, so a placed gadget knows whose it is. */
+    private static Map<String, Object> marked(String capabilityId, String viewId, Map<String, Object> source) {
         Map<String, Object> marked = new LinkedHashMap<>(source);
         marked.put(CAPABILITY_MEMBER, capabilityId);
+        marked.put(VIEW_MEMBER, viewId);
         return marked;
     }
 }

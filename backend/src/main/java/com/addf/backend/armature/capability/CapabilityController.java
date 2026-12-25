@@ -1,7 +1,9 @@
 package com.addf.backend.armature.capability;
 
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.function.BiFunction;
 
 import com.addf.backend.armature.capability.CapabilityRepresentations.CapabilityResource;
@@ -20,6 +22,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -117,6 +120,36 @@ public class CapabilityController {
     public ResponseEntity<Void> unregister(Actor actor, @PathVariable String id) {
         registry.unregister(actor, id);
         return ResponseEntity.noContent().build();
+    }
+
+    @Operation(summary = "Read a capability's settings", description = "Its declared settings in the dynamic form's "
+            + "property shape, each value as it is now, and the values by key. Offered as arm:configuration. Needs "
+            + "capability:manage.")
+    @GetMapping(path = "/capability/{id}/configuration", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> settings(Actor actor, @PathVariable String id) {
+        return ResponseEntity.ok(settings(registry.settings(actor, id)));
+    }
+
+    @Operation(summary = "Change a capability's settings", description = "A JSON merge patch of values by key: a "
+            + "value sets the setting, null returns it to its default. Each value must fit its setting. Needs "
+            + "capability:manage.")
+    @PatchMapping(path = "/capability/{id}/configuration", consumes = { "application/merge-patch+json",
+            MediaType.APPLICATION_JSON_VALUE }, produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> configure(Actor actor, @PathVariable String id,
+            @RequestBody Map<String, Object> patch) {
+        return ResponseEntity.ok(settings(registry.configure(actor, id, patch)));
+    }
+
+    private static Map<String, Object> settings(Capability capability) {
+        CapabilityManifest.Configuration configuration = capability.manifest().contributes().configuration();
+        Map<String, Object> body = new LinkedHashMap<>();
+        body.put("@type", "CapabilityConfiguration");
+        body.put("capability", Map.of("id", capability.id(), "href", CapabilityRepresentations.href(capability.id())));
+        body.put("title", configuration == null ? capability.manifest().displayName() : configuration.title());
+        body.put("properties", CapabilitySettings.current(capability));
+        body.put("values", CapabilitySettings.effective(capability));
+        body.put("_links", Map.of("self", Map.of("href", CapabilityRepresentations.href(capability.id()) + "/configuration")));
+        return body;
     }
 
     private ResponseEntity<CapabilityResource> change(Actor actor, String id,

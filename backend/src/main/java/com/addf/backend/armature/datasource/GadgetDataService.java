@@ -1,6 +1,7 @@
 package com.addf.backend.armature.datasource;
 
 import java.time.Clock;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -9,6 +10,7 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -28,11 +30,14 @@ public class GadgetDataService {
     private final DataShaping shaping;
     private final JsonMapper json;
     private final List<DataSourceGuard> guards;
+    /** Looked up lazily: a contributor may itself read gadget data, as the capability commands do. */
+    private final ObjectProvider<GadgetDataLinks> links;
     private final Clock clock = Clock.systemUTC();
 
     public GadgetDataService(BoardService boards, DataSourceRegistry registry, DataShaping shaping, JsonMapper json,
-            List<DataSourceGuard> guards) {
+            List<DataSourceGuard> guards, ObjectProvider<GadgetDataLinks> links) {
         this.guards = List.copyOf(guards);
+        this.links = links;
         this.boards = boards;
         this.registry = registry;
         this.shaping = shaping;
@@ -52,6 +57,14 @@ public class GadgetDataService {
         } catch (DataSourceUnavailableException e) {
             throw e.forGadget(href);
         }
+    }
+
+    /** What contributors offer for this gadget given its data (06c), by relation; read as this actor. */
+    public Map<String, Object> links(Actor actor, String gadgetId, JsonNode value) {
+        BoardService.PlacedGadget placed = boards.gadgetInstance(actor, gadgetId);
+        Map<String, Object> all = new LinkedHashMap<>();
+        links.orderedStream().forEach(contributor -> all.putAll(contributor.links(actor, placed, value)));
+        return all;
     }
 
     /** The data a source describes, shaped, without any gadget: for polling and previews. */
