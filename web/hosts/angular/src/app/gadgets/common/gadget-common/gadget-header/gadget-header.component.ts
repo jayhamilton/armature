@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, OnInit, OnDestroy, Output, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, EventEmitter, Input, OnInit, OnDestroy, Output, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -52,7 +52,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     private dialog: MatDialog,
     private elementRef: ElementRef<HTMLElement>,
     private animationService: AnimationService,
-    private syncController: SyncController
+    private syncController: SyncController,
+    private changeDetectorRef: ChangeDetectorRef
   ) {
     this.title = '';
     this.subtitle = '';
@@ -163,6 +164,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
       this.commandOutcome = commandOutcome(command, { error });
     } finally {
       this.runningCommand = false;
+      // The command's answer arrives outside any event Angular sees (the app is zoneless).
+      this.changeDetectorRef.markForCheck();
     }
   }
 

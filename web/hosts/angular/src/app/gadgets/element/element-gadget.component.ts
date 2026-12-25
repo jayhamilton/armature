@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   ElementRef,
@@ -82,7 +83,8 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   constructor(
     private eventService: EventService,
     private boardService: BoardService,
-    private syncController: SyncController
+    private syncController: SyncController,
+    private changeDetectorRef: ChangeDetectorRef
   ) {
     super();
   }
@@ -149,6 +151,9 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
           this.data = resource?.value;
           this.commands = commandsOf(resource);
           this.render();
+          // A read ends outside any event Angular sees (the app is zoneless), so the header's menu is
+          // checked again here.
+          this.changeDetectorRef.markForCheck();
         })
         .catch(() => undefined);
     void read();
