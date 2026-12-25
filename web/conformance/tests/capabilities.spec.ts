@@ -37,7 +37,7 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
   data.changed(gadget.id);
 
-  await page.getByRole('button', { name: 'Commands' }).click();
+  await page.getByRole('button', { name: 'Commands', exact: true }).click();
   await page.getByRole('menuitem', { name: 'Open a repair ticket' }).click();
   await expect(page.getByTestId('command-outcome')).toHaveText('Open a repair ticket: done (TT-1)');
   expect(capability.commandsRun).toEqual([`/gadgetInstance/${gadget.id}/command/fiber.openTicket`]);
@@ -50,7 +50,7 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   data.links = {};
   data.value = { value: 'Good', label: 'Main office fiber' };
   data.changed(gadget.id);
-  await expect(page.getByRole('button', { name: 'Commands' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Commands', exact: true })).toHaveCount(0);
 
   // The capability goes: its type leaves the library the next time it opens.
   const libraryTitle = page.getByText(/^Add Tool \(\d+\)$/);
