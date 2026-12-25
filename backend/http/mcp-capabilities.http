@@ -1,0 +1,57 @@
+# MCP servers as capabilities (SPEC-INC-07). The demo's third party MCP server, Outage map, runs inside the
+# backend at /demo/mcp/outage-map, written with the MCP SDK alone. Armature registers it at startup from the two
+# lines in capabilities/outage-map/manifest.json, reading the rest from the server. Run the backend
+# (./mvnw spring-boot:run), then send each request in order. Armature reaches the server over HTTP, so this file
+# runs against a real server only; OutageMapCapabilityTest checks the same steps in every build.
+
+@baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### The server needs no Armature: any MCP client can list its tools. (Ask with an MCP client, such as the
+### MCP Inspector, pointed at {{baseUrl}}/demo/mcp/outage-map.)
+
+### Sign in as Erin, a Capability Admin, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser, exchange the device code for a token
+# @approve-device device erin@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### Outage map, registered from two lines: its publisher, version, name, and description come from the server's
+### initialize answer; manifest.contributes holds the server, its tools, and a gadget type for its MCP App
+# @expect 200
+GET {{baseUrl}}/capability/outage-map
+Authorization: Bearer {{token}}
+
+### Activating it proves the server answers
+# @expect 200
+POST {{baseUrl}}/capability/outage-map/activate
+Authorization: Bearer {{token}}
+
+### The same server under another id is refused: its app's gadget type, ShowOutageMapApp, is already contributed
+# @expect 422
+POST {{baseUrl}}/capability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id": "outage-copy",
+  "mcpServer": "/demo/mcp/outage-map" }
+
+### A server that does not answer is refused, mcp-server-unavailable, and nothing is stored
+# @expect 502
+POST {{baseUrl}}/capability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "id": "nowhere",
+  "mcpServer": "/demo/mcp/nowhere" }

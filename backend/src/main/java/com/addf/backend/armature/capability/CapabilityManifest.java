@@ -21,7 +21,8 @@ import tools.jackson.databind.JsonNode;
 @ValueObject
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record CapabilityManifest(String id, String publisher, String version, String displayName, String description,
-        Engines engines, List<String> activationEvents, List<String> capabilityDependencies, Contributes contributes) {
+        Engines engines, List<String> activationEvents, List<String> capabilityDependencies, String trust,
+        Contributes contributes) {
 
     public CapabilityManifest {
         activationEvents = activationEvents == null ? List.of() : List.copyOf(activationEvents);
@@ -29,19 +30,30 @@ public record CapabilityManifest(String id, String publisher, String version, St
         contributes = contributes == null ? Contributes.NONE : contributes;
     }
 
+    /** How far the capability's MCP Apps and tools are trusted (SPEC-INC-07, decision 3); {@code untrusted} unless it says. */
+    public Trust trustLevel() {
+        return Trust.parse(trust).orElse(Trust.UNTRUSTED);
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Engines(String armature) {
     }
 
-    /** Every contribution point (decision 2): the plan's, plus {@code endpoints}. */
+    /**
+     * Every contribution point (decision 2): the plan's, plus {@code endpoints}, and since SPEC-INC-07 the MCP
+     * servers it reaches and the tools it offers from them.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record Contributes(List<Endpoint> endpoints, List<DataSource> dataSources, List<Gadget> gadgets,
-            List<Command> commands, Map<String, List<MenuItem>> menus, Configuration configuration, List<Help> help) {
+    public record Contributes(List<Endpoint> endpoints, List<McpServer> mcpServers, List<ToolFilter> tools,
+            List<DataSource> dataSources, List<Gadget> gadgets, List<Command> commands, Map<String, List<MenuItem>> menus,
+            Configuration configuration, List<Help> help) {
 
-        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null);
+        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null);
 
         public Contributes {
             endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
+            mcpServers = mcpServers == null ? List.of() : List.copyOf(mcpServers);
+            tools = tools == null ? List.of() : List.copyOf(tools);
             dataSources = dataSources == null ? List.of() : List.copyOf(dataSources);
             gadgets = gadgets == null ? List.of() : List.copyOf(gadgets);
             commands = commands == null ? List.of() : List.copyOf(commands);
@@ -55,17 +67,56 @@ public record CapabilityManifest(String id, String publisher, String version, St
     public record Endpoint(String id, String name, String address, String description, String health) {
     }
 
+    /** An MCP server the capability reaches, by its streamable HTTP address (SPEC-INC-07, 07a). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record McpServer(String id, String name, String url, String description) {
+    }
+
+    /**
+     * Tools of one MCP server offered to the assistant: named {@code <prefix>_<tool>}, only those in {@code include}
+     * (all when it is absent) and not in {@code exclude} (SPEC-INC-07, 07b).
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record ToolFilter(String server, String prefix, List<String> include, List<String> exclude) {
+
+        public ToolFilter {
+            include = include == null ? null : List.copyOf(include);
+            exclude = exclude == null ? List.of() : List.copyOf(exclude);
+        }
+
+        /** Whether the filter lets this tool through. */
+        public boolean includes(String tool) {
+            return (include == null || include.contains(tool)) && !exclude.contains(tool);
+        }
+    }
+
     /** A data view (SPEC-INC-05, decision 2) with its source nested, exactly as a gadget stores a source. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record DataSource(String id, String title, String description, String gadgetType,
             Map<String, Object> values, Map<String, Object> source) {
     }
 
-    /** A gadget type drawn by a built in element ({@code @baseType}) with its own defaults (decision 10). */
+    /**
+     * A gadget type drawn by a built in element ({@code @baseType}) with its own defaults (decision 10), or, since
+     * SPEC-INC-07, by an MCP App ({@code app}): the service's own view of one of its tools.
+     */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Gadget(@JsonProperty("@type") String type, @JsonProperty("@baseType") String baseType, String title,
             String subtitle, String description, List<String> semanticTypes, String dataSource,
-            Map<String, Object> values, String help, String icon) {
+            Map<String, Object> values, String help, String icon, App app) {
+    }
+
+    /**
+     * The MCP App that draws a gadget: the tool whose {@code ui://} resource is the view and whose result is its
+     * data, the arguments it is called with, and the origins the view may reach beyond its own HTML.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record App(String server, String tool, Map<String, Object> arguments, List<String> origins) {
+
+        public App {
+            arguments = arguments == null ? Map.of() : Map.copyOf(arguments);
+            origins = origins == null ? List.of() : List.copyOf(origins);
+        }
     }
 
     /** An action in the service, sent as one HTTP request to one of the capability's endpoints. */

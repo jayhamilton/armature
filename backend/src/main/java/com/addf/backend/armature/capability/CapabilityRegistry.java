@@ -48,12 +48,14 @@ public class CapabilityRegistry {
     private final SemanticVersion engine;
     private final ActivationCheck check;
     private final GadgetLibrary library;
+    private final McpDiscovery discovery;
     private final Clock clock = Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
 
     public CapabilityRegistry(CapabilityRepository repository, CapabilityLifecycle lifecycle, ManifestValidator validator,
             AccessPolicy access, JsonMapper json, ApplicationEventPublisher events,
-            @Value("${armature.capability.engine-version:1.0.0}") String engineVersion, ActivationCheck check,
-            GadgetLibrary library) {
+            @Value("${armature.capability.engine-version:1.1.0}") String engineVersion, ActivationCheck check,
+            GadgetLibrary library, McpDiscovery discovery) {
+        this.discovery = discovery;
         this.check = check;
         this.library = library;
         this.repository = repository;
@@ -108,8 +110,10 @@ public class CapabilityRegistry {
      * @param fromFolder whether it was read from a capability folder, where help pages may be paths that the
      *        reader has already inlined
      */
-    public Capability install(JsonNode document, boolean fromFolder) {
-        CapabilityManifest manifest = checked(document, fromFolder);
+    public Capability install(JsonNode registered, boolean fromFolder) {
+        Checked checked = checked(registered, fromFolder);
+        CapabilityManifest manifest = checked.manifest();
+        JsonNode document = checked.document();
         if (repository.findById(manifest.id()).isPresent()) {
             throw new ProblemException(ProblemType.CAPABILITY_ALREADY_REGISTERED, "A capability named '" + manifest.id()
                     + "' is already registered. Upgrade it with a newer version instead.", List.of(),
@@ -133,9 +137,11 @@ public class CapabilityRegistry {
     }
 
     /** {@link #upgrade} with no person behind it, for capabilities that ship with a deployment. */
-    public Capability upgradeAsPlatform(String id, JsonNode document, boolean fromFolder) {
+    public Capability upgradeAsPlatform(String id, JsonNode registered, boolean fromFolder) {
         Capability current = capability(id);
-        CapabilityManifest newer = checked(document, fromFolder);
+        Checked checked = checked(registered, fromFolder);
+        CapabilityManifest newer = checked.manifest();
+        JsonNode document = checked.document();
         if (!newer.id().equals(id)) {
             throw new ManifestInvalidException(List.of(new FieldProblem("/id", "must stay '" + id + "'.")));
         }
@@ -227,7 +233,8 @@ public class CapabilityRegistry {
             return capability(current.id());
         }
         Optional<CapabilityFailure> failure = dependencies(activating.manifest())
-                .or(() -> check.endpoints(activating.manifest()));
+                .or(() -> check.endpoints(activating.manifest()))
+                .or(() -> check.mcpServers(activating.manifest()));
         if (failure.isEmpty()) {
             return transition(activating, CapabilityEvent.SUCCEED);
         }
@@ -260,7 +267,23 @@ public class CapabilityRegistry {
 
     // Checks ----------------------------------------------------------------------------------------------
 
-    private CapabilityManifest checked(JsonNode document, boolean fromFolder) {
+    /** A manifest that passed every check, and the document it was read from (expanded, when it was short). */
+    private record Checked(CapabilityManifest manifest, JsonNode document) {
+    }
+
+    /**
+     * Every check, in order: a short manifest's own members, then its expansion from its MCP server (SPEC-INC-07,
+     * decision 2), then the whole manifest, the {@code engines} range, and conflicts with other capabilities.
+     */
+    private Checked checked(JsonNode registered, boolean fromFolder) {
+        JsonNode document = registered;
+        if (ManifestValidator.isShort(registered)) {
+            List<FieldProblem> problems = validator.shortProblems(registered);
+            if (!problems.isEmpty()) {
+                throw new ManifestInvalidException(problems);
+            }
+            document = discovery.expand(registered, engine);
+        }
         List<FieldProblem> problems = validator.problems(document, fromFolder);
         if (!problems.isEmpty()) {
             throw new ManifestInvalidException(problems);
@@ -274,7 +297,7 @@ public class CapabilityRegistry {
         if (!conflicts.isEmpty()) {
             throw new ManifestInvalidException(conflicts);
         }
-        return manifest;
+        return new Checked(manifest, document);
     }
 
     /**
@@ -303,7 +326,7 @@ public class CapabilityRegistry {
                 problems.add(new FieldProblem("/contributes/gadgets/" + i + "/@type", "is a built in gadget type; give "
                         + "the contributed one a name of its own."));
             }
-            if (!library.isBuiltIn(gadget.baseType())) {
+            if (gadget.app() == null && !library.isBuiltIn(gadget.baseType())) {
                 problems.add(new FieldProblem("/contributes/gadgets/" + i + "/@baseType", "is not a built in gadget "
                         + "type, such as TableComponent or StatisticComponent."));
             }

@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import com.addf.backend.armature.datasource.DataSourceRegistry;
 import com.addf.backend.armature.datasource.DataSourceSpec;
+import com.addf.backend.armature.mcpclient.McpConnections;
 import com.addf.backend.armature.problem.ProblemException;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
@@ -14,17 +15,33 @@ import tools.jackson.databind.json.JsonMapper;
  * What activating a capability proves (SPEC-INC-06, 06b, decision 7): each endpoint that names a
  * {@code health} path answers it, read exactly as a {@code RestSource} would read it (the same endpoint, the
  * same address allow list), so a capability whose service is down fails once, at activation, rather than in
- * every gadget. Dependencies are the registry's to activate first.
+ * every gadget. Since SPEC-INC-07 each MCP server the capability declares must also answer {@code initialize}.
+ * Dependencies are the registry's to activate first.
  */
 @Component
 class ActivationCheck {
 
     private final DataSourceRegistry sources;
     private final JsonMapper json;
+    private final McpConnections mcp;
 
-    ActivationCheck(DataSourceRegistry sources, JsonMapper json) {
+    ActivationCheck(DataSourceRegistry sources, JsonMapper json, McpConnections mcp) {
         this.sources = sources;
         this.json = json;
+        this.mcp = mcp;
+    }
+
+    /** Why one of the capability's MCP servers is not answering, or empty when they all answer (SPEC-INC-07, 07a). */
+    Optional<CapabilityFailure> mcpServers(CapabilityManifest manifest) {
+        for (CapabilityManifest.McpServer server : manifest.contributes().mcpServers()) {
+            try {
+                mcp.describe(server.url());
+            } catch (ProblemException failed) {
+                return Optional.of(new CapabilityFailure(failed.type().slug(), failed.type().title(),
+                        "The MCP server '" + server.id() + "' did not answer: " + failed.detail()));
+            }
+        }
+        return Optional.empty();
     }
 
     /** Why the capability's endpoints are not working, or empty when they are. */

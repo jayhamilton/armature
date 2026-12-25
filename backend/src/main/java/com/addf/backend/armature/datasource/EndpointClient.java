@@ -107,7 +107,17 @@ public class EndpointClient {
 
     /** The address to call: the endpoint's address plus {@code path}, checked against the allow list. */
     URI address(String endpointId, String path) {
-        String text = written(endpointId, path);
+        return allowed(written(endpointId, path));
+    }
+
+    /**
+     * An address as written, checked against the same allow list as an endpoint's (SPEC-INC-07, 07a, so an MCP
+     * server is reached only where a REST endpoint could be): one starting with {@code /} is this backend's own,
+     * any other needs {@code http} or {@code https} and its host in {@code armature.datasource.allowed-hosts}.
+     *
+     * @throws DataSourceInvalidException when the address may not be reached
+     */
+    public URI allowed(String text) {
         if (text.startsWith("/") && !text.startsWith("//")) {
             return URI.create(localBase() + text);
         }

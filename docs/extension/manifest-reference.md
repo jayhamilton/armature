@@ -11,6 +11,25 @@ demo capabilities under [`capabilities/`](../../capabilities) are larger.
 (`capability-manifest-invalid`, each problem with a JSON Pointer), so a first registration shows everything to
 fix. Members not listed here are refused, so a misspelt member is an error, not something quietly ignored.
 
+## The short manifest (MCP servers)
+
+A service that is an MCP server can be registered with two lines (SPEC-INC-07):
+
+```json
+{ "id": "outage-map",
+  "mcpServer": "/demo/mcp/outage-map" }
+```
+
+`mcpServer` is the server's streamable HTTP address: absolute (its host on `armature.datasource.allowed-hosts`),
+or a path on Armature itself. Registering it reads the server and stores the whole manifest it stands for: the
+server's `serverInfo.name` as `publisher`, its version (or `0.0.0` when it is not a semantic version), its title
+as `displayName`, its `instructions` as `description`, the server under `contributes.mcpServers`, all its tools
+under `contributes.tools`, and a gadget type for each tool that ships an MCP App (`@type` from the tool's name,
+such as `ShowOutageMapApp`). A short manifest may also say `trust`, `displayName`, `description`, and
+`activationEvents`, which win over the server's; nothing else. A server that does not answer refuses the
+registration (`mcp-server-unavailable`) and nothing is stored. Registering the two lines again as an upgrade reads
+the server again.
+
 ## Top level
 
 | Member | Required | What it is |
@@ -24,6 +43,7 @@ fix. Members not listed here are refused, so a misspelt member is an error, not 
 | `engines.armature` | yes | A semver range of Armature contract versions (`^1.0.0`). A range that misses the running platform's version is refused (`capability-incompatible`). |
 | `activationEvents` | no | When to activate the capability ahead of use (below). Using one of its data sources or commands activates it anyway. |
 | `capabilityDependencies` | no | Ids of capabilities that must be `ACTIVE` before this one activates. A capability cannot depend on itself. |
+| `trust` | no | How far its MCP Apps and tools are trusted: `untrusted` (the default), `limited`, or `trusted` (SPEC-INC-07, decision 3). |
 | `contributes` | no | What it adds, by contribution point (below and in [`contribution-points.md`](contribution-points.md)). Every member is optional; a manifest may contribute only help. |
 
 ### Activation events
@@ -52,6 +72,29 @@ marked as the capability's, and goes when it goes.
 | `description` | no | A line for the Endpoints tab. |
 | `health` | no | A path, starting with `/`, that answers 2xx when the service is up. Activation reads it, and a failure leaves the capability `FAILED` with `capability-unavailable`. Without it, activation does not check the service. |
 
+## `contributes.mcpServers[]`
+
+MCP servers the capability reaches (SPEC-INC-07). Activation checks that each answers `initialize`, and a failure
+leaves the capability `FAILED` with `mcp-server-unavailable`.
+
+| Member | Required | What it is |
+| --- | --- | --- |
+| `id` | yes | Unique in this manifest; tools, data sources, and apps name it. |
+| `name` | no | What people read. |
+| `url` | yes | The server's streamable HTTP address, absolute (its host on `armature.datasource.allowed-hosts`) or a path on Armature itself. |
+| `description` | no | A line about the server. |
+
+## `contributes.tools[]`
+
+Which of a server's tools the capability offers, each named `<prefix>_<tool>` (SPEC-INC-07).
+
+| Member | Required | What it is |
+| --- | --- | --- |
+| `server` | yes | An MCP server id of this manifest. |
+| `prefix` | no | Letters, digits, and `_`; the capability's id with `-` as `_` when left out. |
+| `include` | no | Tool names to offer; every tool when left out. |
+| `exclude` | no | Tool names never to offer. |
+
 ## `contributes.dataSources[]`
 
 Data views the assistant can choose and gadgets can read.
@@ -74,7 +117,8 @@ data, and help; drawing something new needs a new element in `@armature/elements
 | Member | Required | What it is |
 | --- | --- | --- |
 | `@type` | yes | The type's name, UpperCamelCase (`ConnectionHealthGadget`), not a built in type's name and not another capability's. |
-| `@baseType` | yes | The built in componentType that draws it (`StatisticComponent`). |
+| `@baseType` | one of the two | The built in componentType that draws it (`StatisticComponent`). |
+| `app` | one of the two | The MCP App that draws it instead (SPEC-INC-07): `server` (an MCP server id of this manifest), `tool` (whose `ui://` resource is the view and whose result is its data), `arguments` for the tool, and `origins` the view may reach (`https://tiles.example.org`) when the trust level and the resource allow it. |
 | `title` | yes | The library card's title. |
 | `subtitle` | no | The card's second line. |
 | `description` | yes | What it shows. |

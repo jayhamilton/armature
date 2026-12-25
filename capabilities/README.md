@@ -21,6 +21,14 @@ offers what it contributes while it is working: gadget types, data sources, endp
 | [`devices/`](devices/manifest.json) | Endpoint `demo-devices`, data source `devices`, gadget type `DeviceStatusGadget`, help *Device status* | `onAsk:devices`, `onAsk:router` |
 | [`billing/`](billing/manifest.json) | Endpoint `demo-billing`, data source `billing-charges`, gadget type `ChargesGadget`, help *Charges by service* | `onAsk:bill`, `onAsk:billing`, `onAsk:charges` |
 
+## An MCP server in two lines (INC-07a)
+
+[`outage-map/`](outage-map/manifest.json) is a short manifest: an id and the address of an MCP server. The server,
+*Outage map*, is a third party service written with the MCP SDK alone (it runs inside the demo backend at
+`/demo/mcp/outage-map`, as the REST services run under `/demo`). Armature reads its name, version, tools, and MCP
+App from the server when it registers the folder, and skips it, with a line in the log, when the server cannot be
+reached.
+
 Every capability also activates when one of its data sources is first read. The services themselves are the
 backend's mock TMF APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
 through a relative endpoint address, exactly as it would reach a service of its own.

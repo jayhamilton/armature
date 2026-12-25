@@ -35,6 +35,9 @@ class ManifestSchemaTest {
         objects.put("engines", schema.at("/properties/engines"));
         objects.put("contributes", contributes);
         objects.put("endpoint", defs.get("endpoint"));
+        objects.put("mcpServer", defs.get("mcpServer"));
+        objects.put("toolFilter", defs.get("toolFilter"));
+        objects.put("app", defs.get("app"));
         objects.put("dataSource", defs.get("dataSource"));
         objects.put("gadget", defs.get("gadget"));
         objects.put("command", defs.get("command"));
@@ -49,6 +52,8 @@ class ManifestSchemaTest {
         objects.forEach((kind, object) -> assertThat(names(object.get("properties")))
                 .as(kind).isEqualTo(new TreeSet<>(ManifestValidator.MEMBERS.get(kind))));
         assertThat(names(contributes.at("/properties/menus/properties"))).isEqualTo(new TreeSet<>(ManifestValidator.MENU_LOCATIONS));
+        assertThat(names(defs.at("/shortManifest/properties"))).as("short manifest")
+                .isEqualTo(new TreeSet<>(ManifestValidator.SHORT_MEMBERS));
     }
 
     private static Set<String> names(JsonNode properties) {

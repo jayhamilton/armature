@@ -80,4 +80,51 @@ class ManifestValidatorTest {
     private static JsonNode read(String name) throws IOException {
         return JSON.readTree(Files.readString(EXAMPLES.resolve(name)));
     }
+
+    @Test
+    void mcpMembersAreChecked() {
+        JsonNode manifest = JSON.readTree("""
+                {"@type":"CapabilityManifest","id":"mcp","publisher":"p","version":"1.0.0","displayName":"Mcp",
+                 "engines":{"armature":"^1.1.0"},"trust":"somewhat",
+                 "contributes":{
+                   "mcpServers":[{"id":"maps","url":"ftp://maps.example.org/mcp"}],
+                   "tools":[{"server":"other","prefix":"9maps"}],
+                   "dataSources":[{"id":"o","title":"O","description":"O","gadgetType":"TableComponent",
+                     "source":{"@type":"McpToolSource","server":"maps"}}],
+                   "gadgets":[
+                     {"@type":"BothApp","@baseType":"TableComponent","title":"B","description":"B",
+                      "app":{"server":"maps","tool":"t"}},
+                     {"@type":"MapApp","title":"M","description":"M",
+                      "app":{"server":"elsewhere","tool":"show","origins":["https://tiles.example.org/path"]}}]}}""");
+        assertThat(validator.problems(manifest, false)).extracting(FieldProblem::pointer).containsExactlyInAnyOrder(
+                "/trust", "/contributes/mcpServers/0/url", "/contributes/tools/0/server", "/contributes/tools/0/prefix",
+                "/contributes/dataSources/0/source/tool", "/contributes/gadgets/0", "/contributes/gadgets/1/app/server",
+                "/contributes/gadgets/1/app/origins/0");
+    }
+
+    @Test
+    void aGadgetDrawnByAnMcpAppNeedsNoBaseType() {
+        JsonNode manifest = JSON.readTree("""
+                {"@type":"CapabilityManifest","id":"maps","publisher":"p","version":"1.0.0","displayName":"Maps",
+                 "engines":{"armature":"^1.1.0"},"trust":"limited",
+                 "contributes":{"mcpServers":[{"id":"maps","url":"/mcp/maps"}],
+                   "tools":[{"server":"maps","include":["list"],"exclude":["delete"]}],
+                   "gadgets":[{"@type":"MapApp","title":"Map","description":"A map",
+                     "app":{"server":"maps","tool":"show","arguments":{"zoom":3},"origins":["https://tiles.example.org"]}}]}}""");
+        assertThat(validator.problems(manifest, false)).isEmpty();
+    }
+
+    @Test
+    void aShortManifestHasOnlyItsOwnMembers() {
+        assertThat(validator.shortProblems(JSON.readTree("""
+                {"id":"maps","mcpServer":"https://maps.example.org/mcp","trust":"trusted","displayName":"Maps"}""")))
+                .isEmpty();
+        assertThat(validator.shortProblems(JSON.readTree("""
+                {"id":"Maps","mcpServer":"maps.example.org","trust":"total","version":"1.0.0"}""")))
+                .extracting(FieldProblem::pointer).containsExactlyInAnyOrder("/id", "/mcpServer", "/trust", "/version");
+        assertThat(validator.problems(JSON.readTree("""
+                {"@type":"CapabilityManifest","id":"maps","publisher":"p","version":"1.0.0","displayName":"Maps",
+                 "engines":{"armature":"^1.1.0"},"mcpServer":"/mcp"}"""), false))
+                .extracting(FieldProblem::pointer).containsExactly("/mcpServer");
+    }
 }

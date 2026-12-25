@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Outage map</title>
+<style>
+  body { margin: 0; font: 14px system-ui, sans-serif; color: #1f2933; background: transparent; }
+  .map { display: block; width: 100%; height: auto; background: #eef3f7; border-radius: 6px; }
+  .area { fill: #dbe5ee; stroke: #b7c7d6; }
+  .outage { fill: #d64545; stroke: #fff; stroke-width: 1.5; }
+  .label { font-size: 6px; fill: #1f2933; }
+  p { margin: 6px 2px; }
+  ul { margin: 4px 0 0; padding-left: 18px; }
+</style>
+</head>
+<body>
+<svg class="map" viewBox="0 0 100 70" role="img" aria-label="Map of open outages">
+  <rect class="area" x="6" y="8" width="40" height="26" rx="3"></rect>
+  <rect class="area" x="52" y="8" width="42" height="22" rx="3"></rect>
+  <rect class="area" x="6" y="38" width="56" height="26" rx="3"></rect>
+  <rect class="area" x="66" y="34" width="28" height="30" rx="3"></rect>
+  <g id="pins"></g>
+</svg>
+<p id="summary">Waiting for outages...</p>
+<ul id="list"></ul>
+<script>
+  // A minimal MCP Apps view (SEP-1865), written by hand as any third party might: initialize with the host, then
+  // draw each tool result the host sends. It asks the host for nothing else.
+  let nextId = 1;
+  const pending = new Map();
+  function send(message) { window.parent.postMessage(message, "*"); }
+  function request(method, params) {
+    const id = nextId++;
+    send({ jsonrpc: "2.0", id, method, params });
+    return new Promise((resolve) => pending.set(id, resolve));
+  }
+  function text(tag, value, attributes) {
+    const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attributes || {}).forEach(([name, v]) => element.setAttribute(name, v));
+    if (value) element.textContent = value;
+    return element;
+  }
+  function draw(result) {
+    const data = (result && result.structuredContent) || {};
+    const outages = Array.isArray(data.outages) ? data.outages : [];
+    const pins = document.getElementById("pins");
+    const list = document.getElementById("list");
+    pins.replaceChildren();
+    list.replaceChildren();
+    outages.forEach((outage) => {
+      pins.appendChild(text("circle", "", { class: "outage", cx: outage.x, cy: outage.y, r: 3 }));
+      pins.appendChild(text("text", outage.area, { class: "label", x: outage.x + 4, y: outage.y + 2 }));
+      const item = document.createElement("li");
+      item.textContent = outage.area + ": " + outage.cause;
+      list.appendChild(item);
+    });
+    document.getElementById("summary").textContent = data.summary
+      || (outages.length === 0 ? "No outages are open." : outages.length + " outages are open.");
+    send({ jsonrpc: "2.0", method: "ui/notifications/size-changed",
+      params: { width: document.body.scrollWidth, height: document.body.scrollHeight } });
+  }
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    const message = event.data;
+    if (!message || message.jsonrpc !== "2.0") return;
+    if (message.id !== undefined && pending.has(message.id)) {
+      pending.get(message.id)(message.result);
+      pending.delete(message.id);
+    } else if (message.method === "ui/notifications/tool-result") {
+      draw(message.params);
+    } else if (message.method === "ping" && message.id !== undefined) {
+      send({ jsonrpc: "2.0", id: message.id, result: {} });
+    }
+  });
+  request("ui/initialize", {
+    protocolVersion: "2026-01-26",
+    appInfo: { name: "outage-map", version: "1.0.0" },
+    appCapabilities: {},
+  }).then(() => send({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }));
+</script>
+</body>
+</html>

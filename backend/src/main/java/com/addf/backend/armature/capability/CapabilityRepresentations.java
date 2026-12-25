@@ -14,7 +14,7 @@ import tools.jackson.databind.JsonNode;
 public final class CapabilityRepresentations {
 
     public static final Set<String> ATTRIBUTES = Set.of("id", "href", "@type", "publisher", "version", "displayName",
-            "description", "state", "failure", "activationEvents", "capabilityDependencies", "contributes", "manifest",
+            "description", "state", "failure", "trust", "activationEvents", "capabilityDependencies", "contributes", "manifest",
             "registeredAt", "lastUpdate", "_links");
 
     private CapabilityRepresentations() {
@@ -24,11 +24,12 @@ public final class CapabilityRepresentations {
      * @param version the manifest's semantic version
      * @param contributes how many of each contribution it has, by contribution point
      * @param failure why the last activation failed; left out unless {@code FAILED}
+     * @param trust how far its MCP Apps and tools are trusted (SPEC-INC-07): untrusted, limited, or trusted
      */
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record CapabilityResource(String id, String href, @JsonProperty("@type") String type, String publisher,
             String version, String displayName, String description, String state, CapabilityFailure failure,
-            List<String> activationEvents, List<String> capabilityDependencies, Map<String, Integer> contributes,
+            String trust, List<String> activationEvents, List<String> capabilityDependencies, Map<String, Integer> contributes,
             JsonNode manifest, Instant registeredAt, Instant lastUpdate, @JsonProperty("_links") Map<String, Object> links) {
     }
 
@@ -36,7 +37,7 @@ public final class CapabilityRepresentations {
         CapabilityManifest manifest = capability.manifest();
         return new CapabilityResource(capability.id(), href(capability.id()), "Capability", manifest.publisher(),
                 manifest.version(), manifest.displayName(), manifest.description(), capability.state().name(),
-                capability.failure(), manifest.activationEvents(), manifest.capabilityDependencies(),
+                capability.failure(), manifest.trustLevel().value(), manifest.activationEvents(), manifest.capabilityDependencies(),
                 counts(manifest.contributes()), capability.document(), capability.registeredAt(), capability.lastUpdate(),
                 links);
     }
@@ -45,6 +46,7 @@ public final class CapabilityRepresentations {
     static Map<String, Integer> counts(CapabilityManifest.Contributes contributes) {
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("endpoints", contributes.endpoints().size());
+        counts.put("mcpServers", contributes.mcpServers().size());
         counts.put("dataSources", contributes.dataSources().size());
         counts.put("gadgets", contributes.gadgets().size());
         counts.put("commands", contributes.commands().size());
