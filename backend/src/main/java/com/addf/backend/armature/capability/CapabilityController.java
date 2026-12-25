@@ -1,0 +1,130 @@
+package com.addf.backend.armature.capability;
+
+import java.net.URI;
+import java.util.List;
+import java.util.function.BiFunction;
+
+import com.addf.backend.armature.capability.CapabilityRepresentations.CapabilityResource;
+import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.tmf.QueryEngine;
+import com.addf.backend.armature.tmf.QueryParameters;
+import com.addf.backend.armature.tmf.TmfResponses;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.util.MultiValueMap;
+import org.springframework.web.bind.annotation.CrossOrigin;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
+
+/**
+ * Capabilities over HTTP (SPEC-INC-06, 06a): {@code /capability}. Translates HTTP into
+ * {@link CapabilityRegistry} calls and nothing else.
+ */
+@PrimaryAdapter
+@RestController
+@CrossOrigin
+@Tag(name = "Capabilities", description = "Services described by a manifest, and what they contribute")
+@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
+        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
+public class CapabilityController {
+
+    private final CapabilityRegistry registry;
+    private final CapabilityLinks links;
+    private final QueryEngine queries;
+
+    public CapabilityController(CapabilityRegistry registry, CapabilityLinks links, QueryEngine queries) {
+        this.registry = registry;
+        this.links = links;
+        this.queries = queries;
+    }
+
+    @Operation(summary = "List capabilities", description = "Every registered capability, by id, with its state and "
+            + "how many of each contribution it has. Supports fields, filtering, sort, offset, and limit.")
+    @GetMapping(path = "/capability", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
+        List<CapabilityResource> all = registry.capabilities().stream().map(capability -> linked(actor, capability)).toList();
+        return TmfResponses.page(queries.apply(all, QueryParameters.parse(query), CapabilityRepresentations.ATTRIBUTES));
+    }
+
+    @Operation(summary = "Read a capability", description = "Its manifest, state, and why its last activation failed, "
+            + "if it did. Supports fields.")
+    @GetMapping(path = "/capability/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
+            @RequestParam MultiValueMap<String, String> query) {
+        return ResponseEntity.ok(queries.select(linked(actor, registry.capability(id)), QueryParameters.fieldsOnly(query),
+                CapabilityRepresentations.ATTRIBUTES));
+    }
+
+    @Operation(summary = "Register a capability", description = "The body is the manifest (capability-manifest.v1). "
+            + "It is checked whole and refused with every problem at once, or registered INACTIVE. Help pages must be "
+            + "inline. Needs capability:manage.")
+    @PostMapping(path = "/capability", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> register(Actor actor, @RequestBody JsonNode manifest) {
+        CapabilityResource created = linked(actor, registry.register(actor, manifest));
+        return ResponseEntity.created(URI.create(created.href())).body(created);
+    }
+
+    @Operation(summary = "Upgrade a capability", description = "The body is the new manifest, with the same id. It is "
+            + "checked as a registration is, and the capability returns to INACTIVE unless it is DISABLED. Needs "
+            + "capability:manage.")
+    @PutMapping(path = "/capability/{id}/manifest", consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> upgrade(Actor actor, @PathVariable String id, @RequestBody JsonNode manifest) {
+        return ResponseEntity.ok(linked(actor, registry.upgrade(actor, id, manifest)));
+    }
+
+    @Operation(summary = "Activate a capability now", description = "No body. Offered as arm:activate while INACTIVE.")
+    @PostMapping(path = "/capability/{id}/activate", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> activate(Actor actor, @PathVariable String id) {
+        return change(actor, id, registry::activate);
+    }
+
+    @Operation(summary = "Retry a failed activation", description = "No body. Offered as arm:retry while FAILED.")
+    @PostMapping(path = "/capability/{id}/retry", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> retry(Actor actor, @PathVariable String id) {
+        return change(actor, id, registry::retry);
+    }
+
+    @Operation(summary = "Disable a capability", description = "No body. Its contributions go; gadgets already on "
+            + "boards stay and say why they have no data. Offered as arm:disable.")
+    @PostMapping(path = "/capability/{id}/disable", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> disable(Actor actor, @PathVariable String id) {
+        return change(actor, id, registry::disable);
+    }
+
+    @Operation(summary = "Enable a disabled capability", description = "No body. Back to INACTIVE. Offered as arm:enable.")
+    @PostMapping(path = "/capability/{id}/enable", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<CapabilityResource> enable(Actor actor, @PathVariable String id) {
+        return change(actor, id, registry::enable);
+    }
+
+    @Operation(summary = "Remove a capability", description = "Only while it is not activating or active; offered as "
+            + "arm:unregister. Needs capability:manage.")
+    @DeleteMapping(path = "/capability/{id}")
+    public ResponseEntity<Void> unregister(Actor actor, @PathVariable String id) {
+        registry.unregister(actor, id);
+        return ResponseEntity.noContent().build();
+    }
+
+    private ResponseEntity<CapabilityResource> change(Actor actor, String id,
+            BiFunction<Actor, String, Capability> change) {
+        return ResponseEntity.ok(linked(actor, change.apply(actor, id)));
+    }
+
+    private CapabilityResource linked(Actor actor, Capability capability) {
+        return CapabilityRepresentations.resource(capability, links.capability(actor, capability));
+    }
+}

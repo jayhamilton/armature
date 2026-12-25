@@ -13,6 +13,7 @@ and the link relation catalog.
 
 | Folder | What | Since |
 | --- | --- | --- |
+| `capabilities/` | The capability manifest schema (`capability-manifest.v1.schema.json`) and examples; `ManifestSchemaTest` keeps it and the backend's `ManifestValidator` naming the same members | INC-06a |
 | `events/` | One JSON Schema per domain event, named `<type>.v<version>.schema.json`; `BoardEventContractTest` checks each board event against its schema. Catalog: [`docs/api/events`](../docs/api/events/README.md) | INC-02b |
 
 More arrives as resources, lifecycles, and link relations are defined.

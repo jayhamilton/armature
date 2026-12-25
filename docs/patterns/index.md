@@ -31,12 +31,14 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`InMemoryAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
+| Adapter | Adapter | [`InMemoryCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/InMemoryCapabilityRepository.java) |  |
 | Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
 | Adapter | Adapter | [`InMemoryPinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryPinnedAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JdbcAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/JdbcAnswerRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
+| Adapter | Adapter | [`JdbcCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/JdbcCapabilityRepository.java) |  |
 | Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
 | Adapter | Adapter | [`JdbcPinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/JdbcPinnedAnswerRepository.java) |  |
 | Adapter | Adapter | [`JdbcRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcRoleAssignmentStore.java) |  |
@@ -46,16 +48,19 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Target | [`AnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/AnswerRepository.java) | Liskov substitution: Every adapter passes AnswerRepositoryContract. |
 | Adapter | Target | [`BoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionRepository.java) | Liskov substitution: Every adapter passes BoardCompositionRepositoryContract. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
+| Adapter | Target | [`CapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityRepository.java) | Liskov substitution: Every adapter passes CapabilityRepositoryContract. |
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
 | Adapter | Target | [`PinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerRepository.java) | Liskov substitution: Every adapter passes PinnedAnswerRepositoryContract. |
 | Adapter | Target | [`RoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/RoleAssignmentStore.java) | Liskov substitution: Every adapter passes RoleAssignmentStoreContract. |
 | Adapter | Target | [`ScopedResources`](../../backend/src/main/java/com/addf/backend/armature/identity/ScopedResources.java) | Dependency inversion: Identity owns the question; the resource's module answers it. |
 | Builder | Builder | [`BoardCompositionLinks`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionLinks.java) | Single responsibility: The one place that decides a composition's links. |
 | Builder | Builder | [`BoardLinks`](../../backend/src/main/java/com/addf/backend/armature/board/BoardLinks.java) | Single responsibility: The one place that decides which links appear. |
+| Builder | Builder | [`CapabilityLinks`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityLinks.java) | Single responsibility: The one place that decides a capability's links. |
 | Builder | Builder | [`PinnedAnswerLinks`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerLinks.java) | Single responsibility: The one place that decides an answer's links. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |
+| Interpreter and Specification | Client | [`WhenClause`](../../backend/src/main/java/com/addf/backend/armature/capability/WhenClause.java) | Open/Closed: A new operator is a new expression node. |
 | Interpreter and Specification | NonterminalExpression | [`AllOf`](../../backend/src/main/java/com/addf/backend/armature/tmf/AllOf.java) |  |
 | Interpreter and Specification | Parser | [`FilterParser`](../../backend/src/main/java/com/addf/backend/armature/tmf/FilterParser.java) |  |
 | Interpreter and Specification | Specification | [`AccessRule`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessRule.java) | Open/Closed: A new access rule is a new record; existing rules do not change. |
@@ -67,9 +72,11 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | ConcreteState | [`Published`](../../backend/src/main/java/com/addf/backend/armature/board/Published.java) | Open/Closed: Published allows only lock and archive. |
 | State | Context | [`BoardCompositionLifecycle`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
 | State | Context | [`BoardLifecycle`](../../backend/src/main/java/com/addf/backend/armature/board/BoardLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
+| State | Context | [`CapabilityLifecycle`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
 | State | Context | [`LifecycleEngine`](../../backend/src/main/java/com/addf/backend/armature/lifecycle/LifecycleEngine.java) | Dependency inversion: Callers depend on this port, not on a lifecycle's concrete states. |
 | State | Context | [`PinnedAnswerLifecycle`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerLifecycle.java) | Open/Closed: Delegates every decision to the current state. |
 | State | State | [`BoardState`](../../backend/src/main/java/com/addf/backend/armature/board/BoardState.java) | Open/Closed: A new board state is a new class; no existing state changes. |
+| State | State | [`CapabilityState`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityState.java) | Open/Closed: A new capability state is a new record. |
 | State | State | [`CompositionState`](../../backend/src/main/java/com/addf/backend/armature/board/CompositionState.java) | Open/Closed: A new composition state is a new record. |
 | State | State | [`PinnedAnswerState`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerState.java) | Open/Closed: A new pinned answer state is a new record. |
 | Strategy with registry | ConcreteStrategy | [`JsonPatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/JsonPatch.java) |  |

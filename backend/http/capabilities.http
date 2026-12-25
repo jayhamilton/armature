@@ -1,0 +1,308 @@
+# Capabilities (SPEC-INC-06, 06a): register a service by its manifest, read it, and move it through its
+# lifecycle from its links. Sign in as Erin, the demo's Capability Admin, then send each request in order.
+# HttpFileTest replays this file in every build.
+
+@baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### Sign in, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser as erin@example.com, exchange the device code for a token
+# @approve-device device erin@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### Register the weather capability: INACTIVE, with arm:activate, arm:disable, and arm:unregister
+# @name weather
+# @expect 201
+POST {{baseUrl}}/capability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "@type": "CapabilityManifest",
+  "id": "weather-walkthrough",
+  "publisher": "example-team",
+  "version": "1.0.0",
+  "displayName": "Weather",
+  "description": "Today's weather at each office, as a statistic.",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:weather"
+  ],
+  "contributes": {
+    "dataSources": [
+      {
+        "id": "weather-today",
+        "title": "Weather today",
+        "description": "today's weather at the main office",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Main office"
+        },
+        "source": {
+          "@type": "StaticJsonSource",
+          "value": {
+            "value": "Sunny",
+            "label": "Main office"
+          }
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "WeatherGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Weather",
+        "description": "Today's weather at the main office.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "weather-today",
+        "help": "weather"
+      }
+    ],
+    "help": [
+      {
+        "slug": "weather",
+        "title": "Weather",
+        "markdown": "# Weather\n\nToday's weather at the main office."
+      }
+    ]
+  }
+}
+
+### Register it again: refused, capability-already-registered, with a link to the one registered
+# @expect 409
+POST {{baseUrl}}/capability
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "@type": "CapabilityManifest",
+  "id": "weather-walkthrough",
+  "publisher": "example-team",
+  "version": "1.0.0",
+  "displayName": "Weather",
+  "description": "Today's weather at each office, as a statistic.",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:weather"
+  ],
+  "contributes": {
+    "dataSources": [
+      {
+        "id": "weather-today",
+        "title": "Weather today",
+        "description": "today's weather at the main office",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Main office"
+        },
+        "source": {
+          "@type": "StaticJsonSource",
+          "value": {
+            "value": "Sunny",
+            "label": "Main office"
+          }
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "WeatherGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Weather",
+        "description": "Today's weather at the main office.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "weather-today",
+        "help": "weather"
+      }
+    ],
+    "help": [
+      {
+        "slug": "weather",
+        "title": "Weather",
+        "markdown": "# Weather\n\nToday's weather at the main office."
+      }
+    ]
+  }
+}
+
+### A manifest for another Armature is refused whole: capability-incompatible
+# @expect 422
+PUT {{baseUrl}}/capability/weather-walkthrough/manifest
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "@type": "CapabilityManifest",
+  "id": "weather-walkthrough",
+  "publisher": "example-team",
+  "version": "1.0.0",
+  "displayName": "Weather",
+  "description": "Today's weather at each office, as a statistic.",
+  "engines": {
+    "armature": "^9.0.0"
+  },
+  "activationEvents": [
+    "onAsk:weather"
+  ],
+  "contributes": {
+    "dataSources": [
+      {
+        "id": "weather-today",
+        "title": "Weather today",
+        "description": "today's weather at the main office",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Main office"
+        },
+        "source": {
+          "@type": "StaticJsonSource",
+          "value": {
+            "value": "Sunny",
+            "label": "Main office"
+          }
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "WeatherGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Weather",
+        "description": "Today's weather at the main office.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "weather-today",
+        "help": "weather"
+      }
+    ],
+    "help": [
+      {
+        "slug": "weather",
+        "title": "Weather",
+        "markdown": "# Weather\n\nToday's weather at the main office."
+      }
+    ]
+  }
+}
+
+### Every capability, with its state and contribution counts
+# @expect 200
+GET {{baseUrl}}/capability?fields=state,version,contributes
+Authorization: Bearer {{token}}
+
+### Activate it now: ACTIVE, and only arm:disable is offered
+# @expect 200
+POST {{baseUrl}}/capability/{{weather.response.body.$.id}}/activate
+Authorization: Bearer {{token}}
+
+### Enabling an active capability is refused: transition-not-allowed
+# @expect 409
+POST {{baseUrl}}/capability/{{weather.response.body.$.id}}/enable
+Authorization: Bearer {{token}}
+
+### Upgrade it to 1.1.0: back to INACTIVE with the new manifest
+# @expect 200
+PUT {{baseUrl}}/capability/{{weather.response.body.$.id}}/manifest
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "@type": "CapabilityManifest",
+  "id": "weather-walkthrough",
+  "publisher": "example-team",
+  "version": "1.1.0",
+  "displayName": "Weather",
+  "description": "Today's weather at each office, as a statistic.",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:weather"
+  ],
+  "contributes": {
+    "dataSources": [
+      {
+        "id": "weather-today",
+        "title": "Weather today",
+        "description": "today's weather at the main office",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Main office"
+        },
+        "source": {
+          "@type": "StaticJsonSource",
+          "value": {
+            "value": "Sunny",
+            "label": "Main office"
+          }
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "WeatherGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Weather",
+        "description": "Today's weather at the main office.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "weather-today",
+        "help": "weather"
+      }
+    ],
+    "help": [
+      {
+        "slug": "weather",
+        "title": "Weather",
+        "markdown": "# Weather\n\nToday's weather at the main office."
+      }
+    ]
+  }
+}
+
+### Disable it: its contributions go; arm:enable and arm:unregister are offered
+# @expect 200
+POST {{baseUrl}}/capability/{{weather.response.body.$.id}}/disable
+Authorization: Bearer {{token}}
+
+### Enable it again
+# @expect 200
+POST {{baseUrl}}/capability/{{weather.response.body.$.id}}/enable
+Authorization: Bearer {{token}}
+
+### Read it: version 1.1.0, INACTIVE
+# @expect 200
+GET {{baseUrl}}/capability/{{weather.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Remove it
+# @expect 204
+DELETE {{baseUrl}}/capability/{{weather.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Gone
+# @expect 404
+GET {{baseUrl}}/capability/weather-walkthrough
+Authorization: Bearer {{token}}

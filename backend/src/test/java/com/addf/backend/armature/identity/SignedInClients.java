@@ -41,6 +41,7 @@ public final class SignedInClients {
     public static final String BOB = "bob@example.com";
     public static final String CAROL = "carol@globex.example";
     public static final String DAVE = "dave@example.com";
+    public static final String ERIN = "erin@example.com";
 
     private final MockMvc mvc;
     private final IdentityStore identities;
