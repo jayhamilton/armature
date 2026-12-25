@@ -30,9 +30,12 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   await expect.poll(() => [...server.boards.values()].flatMap((copy) => copy.gadgets).length).toBe(1);
   const gadget = [...server.boards.values()].flatMap((copy) => copy.gadgets)[0]!;
   expect((gadget.properties as { dataSource?: { capability?: string } }).dataSource?.capability).toBe('fiber');
+  // The connection is down, so the data now links to the repair ticket command. A pull gives the gadget its
+  // data link if it has none yet; the stream's change makes it read the data again if it already has one.
   data.links = { 'arm:command': [CapabilityStub.openTicket(gadget.id)] };
   server.changeGadgetElsewhere(gadget.id, gadget.properties as Record<string, never>);
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  data.changed(gadget.id);
 
   await page.getByRole('button', { name: 'Commands' }).click();
   await page.getByRole('menuitem', { name: 'Open a repair ticket' }).click();
