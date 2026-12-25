@@ -41,7 +41,8 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:unregister`](../help/relations/unregister.md) | capability | not `ACTIVATING` or `ACTIVE`, and `capability:manage` | `DELETE` |
 
 Problems use links too: `capability-already-registered` carries [`capability`](../help/relations/capability.md),
-the capability already registered under that id.
+the capability already registered under that id, and `capability-unavailable` carries it while the capability is
+registered.
 
 Problems use links too: `board-read-only` and `transition-not-allowed` carry `current` (the board)
 and the transitions the caller may take instead, such as `arm:unlock`. `composition-out-of-date`

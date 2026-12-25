@@ -3,10 +3,13 @@ package com.addf.backend.armature.capability;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
 
+import com.addf.backend.armature.agent.GadgetLibrary;
 import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.Permission;
@@ -43,11 +46,16 @@ public class CapabilityRegistry {
     private final JsonMapper json;
     private final ApplicationEventPublisher events;
     private final SemanticVersion engine;
+    private final ActivationCheck check;
+    private final GadgetLibrary library;
     private final Clock clock = Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
 
     public CapabilityRegistry(CapabilityRepository repository, CapabilityLifecycle lifecycle, ManifestValidator validator,
             AccessPolicy access, JsonMapper json, ApplicationEventPublisher events,
-            @Value("${armature.capability.engine-version:1.0.0}") String engineVersion) {
+            @Value("${armature.capability.engine-version:1.0.0}") String engineVersion, ActivationCheck check,
+            GadgetLibrary library) {
+        this.check = check;
+        this.library = library;
         this.repository = repository;
         this.lifecycle = lifecycle;
         this.validator = validator;
@@ -188,9 +196,42 @@ public class CapabilityRegistry {
         return activate(current, CapabilityEvent.ACTIVATE);
     }
 
+    /**
+     * {@code ACTIVATING}, then the checks (decision 7): every dependency activated and {@code ACTIVE}, every
+     * endpoint's health path answering. Then {@code ACTIVE}, or {@code FAILED} with the first reason. When
+     * another activation of the same capability won the race to {@code ACTIVATING}, this one leaves it to that.
+     */
     private Capability activate(Capability current, CapabilityEvent start) {
-        Capability activating = transition(current, start);
-        return transition(activating, CapabilityEvent.SUCCEED);
+        Capability activating;
+        try {
+            activating = transition(current, start);
+        } catch (CapabilityChangedException raced) {
+            return capability(current.id());
+        }
+        Optional<CapabilityFailure> failure = dependencies(activating.manifest())
+                .or(() -> check.endpoints(activating.manifest()));
+        if (failure.isEmpty()) {
+            return transition(activating, CapabilityEvent.SUCCEED);
+        }
+        Capability failed = repository.save(activating.failed(lifecycle.fire(activating.state(), CapabilityEvent.FAIL),
+                failure.get(), clock.instant()));
+        events.publishEvent(new CapabilityStateChanged(failed.id(), activating.state().name(), failed.state().name()));
+        return failed;
+    }
+
+    private Optional<CapabilityFailure> dependencies(CapabilityManifest manifest) {
+        for (String dependency : manifest.capabilityDependencies()) {
+            String why = find(dependency).map(found -> {
+                Capability activated = activateIfInactive(dependency);
+                return activated.state() instanceof CapabilityState.Active ? null : "is " + activated.state().name();
+            }).orElse("is not registered");
+            if (why != null) {
+                return Optional.of(new CapabilityFailure(ProblemType.CAPABILITY_UNAVAILABLE.slug(),
+                        ProblemType.CAPABILITY_UNAVAILABLE.title(),
+                        "It needs the capability '" + dependency + "', which " + why + "."));
+            }
+        }
+        return Optional.empty();
     }
 
     private Capability transition(Capability current, CapabilityEvent event) {
@@ -211,7 +252,59 @@ public class CapabilityRegistry {
         if (!range.includes(engine)) {
             throw new CapabilityIncompatibleException(manifest.id(), range.toString(), engine);
         }
+        List<FieldProblem> conflicts = conflicts(manifest);
+        if (!conflicts.isEmpty()) {
+            throw new ManifestInvalidException(conflicts);
+        }
         return manifest;
+    }
+
+    /**
+     * What the manifest would contribute that something else already does (SPEC-INC-06, 06b): an endpoint,
+     * data source, or gadget type another capability contributes, a gadget type named like a built in one, and
+     * a gadget built on a type that is not built in. Refused here, so nothing is ever shadowed silently.
+     */
+    private List<FieldProblem> conflicts(CapabilityManifest manifest) {
+        List<FieldProblem> problems = new ArrayList<>();
+        CapabilityManifest.Contributes contributes = manifest.contributes();
+        for (Capability other : repository.findAll()) {
+            if (other.id().equals(manifest.id())) {
+                continue;
+            }
+            CapabilityManifest.Contributes theirs = other.manifest().contributes();
+            taken(problems, "endpoints", "id", ids(contributes.endpoints(), CapabilityManifest.Endpoint::id),
+                    ids(theirs.endpoints(), CapabilityManifest.Endpoint::id), other.id());
+            taken(problems, "dataSources", "id", ids(contributes.dataSources(), CapabilityManifest.DataSource::id),
+                    ids(theirs.dataSources(), CapabilityManifest.DataSource::id), other.id());
+            taken(problems, "gadgets", "@type", ids(contributes.gadgets(), CapabilityManifest.Gadget::type),
+                    ids(theirs.gadgets(), CapabilityManifest.Gadget::type), other.id());
+        }
+        for (int i = 0; i < contributes.gadgets().size(); i++) {
+            CapabilityManifest.Gadget gadget = contributes.gadgets().get(i);
+            if (library.isBuiltIn(gadget.type())) {
+                problems.add(new FieldProblem("/contributes/gadgets/" + i + "/@type", "is a built in gadget type; give "
+                        + "the contributed one a name of its own."));
+            }
+            if (!library.isBuiltIn(gadget.baseType())) {
+                problems.add(new FieldProblem("/contributes/gadgets/" + i + "/@baseType", "is not a built in gadget "
+                        + "type, such as TableComponent or StatisticComponent."));
+            }
+        }
+        return problems;
+    }
+
+    private static void taken(List<FieldProblem> problems, String point, String member, List<String> ours,
+            List<String> theirs, String otherId) {
+        for (int i = 0; i < ours.size(); i++) {
+            if (theirs.contains(ours.get(i))) {
+                problems.add(new FieldProblem("/contributes/" + point + "/" + i + "/" + ManifestValidator.escape(member),
+                        "is already contributed by the capability '" + otherId + "'."));
+            }
+        }
+    }
+
+    private static <T> List<String> ids(List<T> items, Function<T, String> id) {
+        return items.stream().map(id).toList();
     }
 
     private void requireManage(Actor actor, String id) {

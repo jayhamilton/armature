@@ -10,18 +10,23 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The gadget types a board can hold, as the hosts' {@code library.json} describes them (INC-03b): their
- * component types, what each shows ({@code semanticTypes}), and their properties with default values.
- * The assistant composes boards only from these, so every gadget it proposes can be rendered.
+ * The gadget types a board can hold, as the hosts' {@code library.json} describes them (INC-03b), and the
+ * types {@link GadgetTypeProvider}s contribute (INC-06b): their component types, what each shows
+ * ({@code semanticTypes}), and their properties with default values. The assistant composes boards only from
+ * these, so every gadget it proposes can be rendered.
  *
- * <p>Read once from {@code classpath:gadgets/library.json}, which the build copies from the React host.
- * Capability manifests contribute gadget types from INC-06; this class is where they will be added.
+ * <p>The built in types are read once from {@code classpath:gadgets/library.json}, which the build copies from
+ * the React host. A contributed type is its base type's entry with the contribution's name, words, and
+ * defaults, and {@code componentType} left as the base, so every host draws it with an element it already has
+ * (SPEC-INC-06, decision 10). Contributions are read on every lookup, so they come and go with their
+ * contributor; providers are looked up lazily, since a provider may itself ask which types are built in.
  */
 @Component
 public class GadgetLibrary {
@@ -29,37 +34,57 @@ public class GadgetLibrary {
     private static final TypeReference<List<Map<String, Object>>> RAW = new TypeReference<>() {
     };
 
-    private final List<GadgetLibraryEntry> entries;
-    private final Map<String, Map<String, Object>> raw = new LinkedHashMap<>();
+    private final Map<String, Map<String, Object>> builtIn = new LinkedHashMap<>();
     private final JsonMapper mapper;
+    private final ObjectProvider<GadgetTypeProvider> providers;
 
-    public GadgetLibrary(JsonMapper mapper) {
+    public GadgetLibrary(JsonMapper mapper, ObjectProvider<GadgetTypeProvider> providers) {
         this.mapper = mapper;
+        this.providers = providers;
         try (InputStream in = new ClassPathResource("gadgets/library.json").getInputStream()) {
-            List<Map<String, Object>> library = mapper.readValue(in, RAW);
-            library.forEach(entry -> raw.put(String.valueOf(entry.get("componentType")), entry));
-            this.entries = library.stream().map(entry -> mapper.convertValue(entry, GadgetLibraryEntry.class)).toList();
+            mapper.readValue(in, RAW).forEach(entry -> builtIn.put(String.valueOf(entry.get("componentType")), entry));
         } catch (IOException unreadable) {
             throw new UncheckedIOException(unreadable);
         }
     }
 
+    /** Every type, built in first, then contributed. */
     public List<GadgetLibraryEntry> entries() {
-        return entries;
+        return raw().values().stream().map(entry -> mapper.convertValue(entry, GadgetLibraryEntry.class)).toList();
     }
 
-    public Optional<GadgetLibraryEntry> entry(String componentType) {
-        return entries.stream().filter(entry -> entry.componentType().equals(componentType)).findFirst();
+    /** Every type as the hosts' library lists it, contributed ones with their {@code dataSource}. */
+    public List<Map<String, Object>> rawEntries() {
+        return raw().values().stream().map(this::copy).toList();
+    }
+
+    /** A type by its name: a built in {@code componentType} or a contributed {@code type}. */
+    public Optional<GadgetLibraryEntry> entry(String type) {
+        return Optional.ofNullable(type == null ? null : raw().get(type))
+                .map(entry -> mapper.convertValue(entry, GadgetLibraryEntry.class));
+    }
+
+    /** Whether {@code library.json} has this {@code componentType}: what a contributed type may build on. */
+    public boolean isBuiltIn(String componentType) {
+        return builtIn.containsKey(componentType);
+    }
+
+    /** The element that draws a type: itself when built in, its base when contributed. */
+    public String componentType(String type) {
+        Map<String, Object> entry = type == null ? null : raw().get(type);
+        return entry == null ? type : String.valueOf(entry.get("componentType"));
     }
 
     /**
      * A new gadget's {@code properties} as the hosts keep them: the library entry itself under
      * {@code gadget} (SPEC-INC-01d, decision 10), with its title and any property values given set on the
-     * matching properties. Values for keys the gadget does not have are dropped.
+     * matching properties, and, for a contributed type bound to a data source, that source as
+     * {@code dataSource}. Values for keys the gadget does not have are dropped.
      */
-    public Map<String, Object> newGadget(String componentType, String title, Map<String, Object> values) {
-        Map<String, Object> gadget = copy(raw.get(componentType));
+    public Map<String, Object> newGadget(String type, String title, Map<String, Object> values) {
+        Map<String, Object> gadget = copy(raw().get(type));
         gadget.remove("instanceId");
+        Object dataSource = gadget.remove("dataSource");
         if (title != null) {
             gadget.put("title", title);
         }
@@ -68,7 +93,12 @@ public class GadgetLibrary {
             wanted.putIfAbsent("title", title);
         }
         setValues(gadget, wanted);
-        return Map.of("gadget", gadget);
+        Map<String, Object> properties = new LinkedHashMap<>();
+        properties.put("gadget", gadget);
+        if (dataSource != null) {
+            properties.put("dataSource", dataSource);
+        }
+        return properties;
     }
 
     /** An existing gadget's {@code properties} with some of its property values changed. */
@@ -84,11 +114,50 @@ public class GadgetLibrary {
 
     /** One line per gadget type, for a tool description: {@code NumberCardComponent (kpi): Add number cards...}. */
     public String catalog() {
-        return entries.stream()
-                .map(entry -> "%s (%s): %s".formatted(entry.componentType(),
+        return entries().stream()
+                .map(entry -> "%s (%s): %s".formatted(entry.type() == null ? entry.componentType() : entry.type(),
                         entry.semanticTypes() == null ? "" : String.join(", ", entry.semanticTypes()),
                         entry.description()))
                 .collect(Collectors.joining("\n"));
+    }
+
+    /** Built in entries by {@code componentType}, then contributed ones by {@code type}; a contribution never hides a built in type. */
+    private Map<String, Map<String, Object>> raw() {
+        Map<String, Map<String, Object>> all = new LinkedHashMap<>(builtIn);
+        providers.orderedStream().flatMap(provider -> provider.gadgetTypes().stream()).forEach(contribution -> {
+            Map<String, Object> base = builtIn.get(contribution.baseType());
+            if (base != null && !all.containsKey(contribution.type())) {
+                all.put(contribution.type(), contributed(base, contribution));
+            }
+        });
+        return all;
+    }
+
+    private Map<String, Object> contributed(Map<String, Object> base, GadgetTypeContribution contribution) {
+        Map<String, Object> entry = copy(base);
+        entry.put("type", contribution.type());
+        entry.put("capability", contribution.source());
+        entry.put("title", contribution.title());
+        putIfGiven(entry, "subtitle", contribution.subtitle());
+        putIfGiven(entry, "description", contribution.description());
+        putIfGiven(entry, "icon", contribution.icon());
+        putIfGiven(entry, "helpTopic", contribution.helpTopic());
+        if (contribution.semanticTypes() != null && !contribution.semanticTypes().isEmpty()) {
+            entry.put("semanticTypes", List.copyOf(contribution.semanticTypes()));
+        }
+        Map<String, Object> values = new LinkedHashMap<>(contribution.values() == null ? Map.of() : contribution.values());
+        values.putIfAbsent("title", contribution.title());
+        setValues(entry, values);
+        if (contribution.dataSource() != null) {
+            entry.put("dataSource", copy(contribution.dataSource()));
+        }
+        return entry;
+    }
+
+    private static void putIfGiven(Map<String, Object> entry, String key, Object value) {
+        if (value != null) {
+            entry.put(key, value);
+        }
     }
 
     private void setValues(Map<String, Object> gadget, Map<String, Object> values) {

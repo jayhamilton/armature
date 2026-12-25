@@ -11,7 +11,7 @@ Container_Boundary(ms, "armature-ms") {
   Component(chat, "AgentService", "agent module", "One chat turn, streamed as AG-UI events")
   Component(tools, "AgentTools", "agent module", "answer_with_gadget: a question, a data view, a gadget")
   Component(views, "DataViewCatalog", "datasource module", "Every DataView by id: a data source and its query, described")
-  Component(demoViews, "DemoDataViews", "demo module", "One view per demo service")
+  Component(demoViews, "CapabilityContributions", "capability module", "The data views live capabilities contribute (INC-06b)")
   Component(answers, "AnswerService", "answer module", "Reads the view once and keeps the answer")
   Component(answerController, "AnswerController", "answer module", "GET /answer, GET /answer/{id}")
   Component(repository, "AnswerRepository", "answer module, port", "In memory, or PostgreSQL (answer table)")

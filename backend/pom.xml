@@ -230,6 +230,16 @@
                     <include>library.json</include>
                 </includes>
             </resource>
+            <!-- The demo's capability folders (INC-06b): each manifest with its help pages, registered at startup by
+                 the demo module. -->
+            <resource>
+                <directory>../capabilities</directory>
+                <targetPath>capabilities</targetPath>
+                <includes>
+                    <include>*/manifest.json</include>
+                    <include>*/help/*.md</include>
+                </includes>
+            </resource>
             <!-- The help catalog (docs/help) on the classpath, served at /help/<section>/<slug>. -->
             <resource>
                 <directory>../docs/help</directory>

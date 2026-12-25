@@ -5,7 +5,7 @@
  * are open without sign in and reached over HTTP through {@code RestSource}, like any outside system.
  * Switched off with {@code armature.demo.enabled=false}.
  */
-@ApplicationModule(displayName = "Demo services", allowedDependencies = { "agent", "board", "datasource", "identity", "problem" })
+@ApplicationModule(displayName = "Demo services", allowedDependencies = { "agent", "board", "capability", "datasource", "identity", "problem" })
 package com.addf.backend.armature.demo;
 
 import org.springframework.modulith.ApplicationModule;

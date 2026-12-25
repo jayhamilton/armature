@@ -12,5 +12,6 @@ Start at the generated [catalog](index.md). Each pattern has a page following th
 - [Adapter](adapter.md): board storage behind `BoardRepository`.
 - [Builder](builder.md): RFC 9457 problems from `ProblemBuilder`.
 - [Interpreter and Specification](interpreter-specification.md): TMF 630 filters.
+- [Composite](composite.md): one help catalog over the repository's pages and the pages capabilities contribute.
 
 More pages arrive with the patterns they describe (see the plan's "Initial catalog").

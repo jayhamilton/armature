@@ -47,6 +47,8 @@ public enum ProblemType {
             "ARM-CAPABILITY-422-INCOMPATIBLE"),
     CAPABILITY_ALREADY_REGISTERED("capability-already-registered", "A capability with this id is already registered",
             409, "ARM-CAPABILITY-409-ALREADY-REGISTERED"),
+    CAPABILITY_UNAVAILABLE("capability-unavailable", "The capability behind this is not available", 503,
+            "ARM-CAPABILITY-503-UNAVAILABLE"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */

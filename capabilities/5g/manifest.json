@@ -1,0 +1,68 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "5g",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "5G",
+  "description": "Failover lines and data usage on the 5G network (demo, TMF638, TMF635).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:5g",
+    "onAsk:usage"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-5g",
+        "name": "5G (demo)",
+        "address": "/demo/5g",
+        "description": "Failover lines and data usage"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "5g-usage",
+        "title": "5G data usage (GB)",
+        "description": "5G failover data used per day, in GB, including spikes during outages (5G service)",
+        "gadgetType": "LineChartComponent",
+        "values": {},
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-5g"
+          },
+          "path": "/usage",
+          "map": {
+            "name": "/usageDate",
+            "value": "/usageCharacteristic/0/value"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "UsageTrendGadget",
+        "@baseType": "LineChartComponent",
+        "title": "5G data usage",
+        "subtitle": "GB per day",
+        "description": "Shows 5G failover data used per day, so spikes during outages stand out.",
+        "semanticTypes": [
+          "trend"
+        ],
+        "dataSource": "5g-usage",
+        "help": "usage-trend",
+        "icon": "signal_cellular_alt"
+      }
+    ],
+    "help": [
+      {
+        "slug": "usage-trend",
+        "title": "5G data usage",
+        "path": "help/usage-trend.md"
+      }
+    ]
+  }
+}

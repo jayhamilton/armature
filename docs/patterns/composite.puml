@@ -1,0 +1,27 @@
+@startuml composite
+' Class diagram for docs/patterns/composite.md: one help catalog over the repository's pages and contributed ones.
+' Participant names match the classes in backend/src/main/java/com/addf/backend/armature/help.
+hide empty members
+skinparam classAttributeIconSize 0
+
+interface HelpCatalog <<Component>> {
+  + page(section, slug) : Optional<HelpPage>
+  + pages() : List<HelpPage>
+}
+
+class ClasspathHelpCatalog <<Leaf>>
+class CompositeHelpCatalog <<Composite>>
+
+interface HelpPageProvider <<Leaf source>> {
+  + helpPages() : List<HelpPage>
+}
+
+class CapabilityContributions
+note right of CapabilityContributions : capability module:\npages from each live manifest
+
+HelpCatalog <|.. ClasspathHelpCatalog
+HelpCatalog <|.. CompositeHelpCatalog
+CompositeHelpCatalog o--> ClasspathHelpCatalog
+CompositeHelpCatalog o--> "*" HelpPageProvider
+HelpPageProvider <|.. CapabilityContributions
+@enduml
