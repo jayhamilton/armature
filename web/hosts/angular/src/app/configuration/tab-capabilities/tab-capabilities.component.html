@@ -1,0 +1,73 @@
+@if (!signedIn) {
+  <p class="capabilities-empty">Sign in to see and manage capabilities.</p>
+} @else {
+  <div class="capabilities-tab">
+    <div class="section-label">Registered capabilities</div>
+    @if (capabilities === undefined) {
+      <p class="capabilities-empty">Loading…</p>
+    } @else if (capabilities.length === 0) {
+      <p class="capabilities-empty">No capabilities are registered.</p>
+    } @else {
+      <table class="capabilities-table" aria-label="Capabilities">
+        <thead>
+          <tr>
+            <th>Capability</th>
+            <th>State</th>
+            <th>Adds</th>
+            <th class="actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (capability of capabilities; track capability.id) {
+            <tr>
+              <td>
+                <div class="capability-name">{{ capability.displayName }}</div>
+                <div class="capability-meta">{{ capability.id }} {{ capability.version }}, {{ capability.publisher }}</div>
+              </td>
+              <td>
+                <span class="capability-state" [class]="'state-' + capability.state.toLowerCase()">{{ capability.state }}</span>
+                @if (capability.failure) {
+                  <div class="capability-meta">{{ capability.failure.detail ?? capability.failure.title }}</div>
+                }
+              </td>
+              <td>{{ summary(capability) }}</td>
+              <td class="actions">
+                @for (step of steps(capability); track step.relation) {
+                  <button mat-stroked-button [matTooltip]="step.title" [attr.aria-label]="step.label + ' ' + capability.displayName" (click)="follow(capability, step.relation)">
+                    {{ step.label }}
+                  </button>
+                }
+                @if (configurable(capability)) {
+                  <button mat-stroked-button [attr.aria-label]="'Settings for ' + capability.displayName" (click)="openSettings(capability)">Settings</button>
+                }
+                @if (removable(capability)) {
+                  <button mat-stroked-button color="warn" [attr.aria-label]="'Remove ' + capability.displayName" (click)="remove(capability)">Remove</button>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+    @if (message) {
+      <p class="capabilities-message" role="status" data-testid="capabilities-message">{{ message }}</p>
+    }
+
+    @if (settings) {
+      <section class="capability-settings" [attr.aria-label]="'Settings for ' + settings.capability.displayName">
+        <div class="section-label">Settings: {{ settings.capability.displayName }}</div>
+        <app-dynamic-form [propertyPages]="settings.pages" [instanceId]="-1" [gadgetTags]="[]" (updatePropertiesEvent)="saveSettings($event)"></app-dynamic-form>
+      </section>
+    }
+
+    <div class="section-label">Register a capability</div>
+    <mat-form-field appearance="fill" class="manifest-field">
+      <mat-label>Manifest</mat-label>
+      <textarea matInput class="capability-manifest" rows="6" spellcheck="false" [(ngModel)]="manifest"
+        placeholder='{ "@type": "CapabilityManifest", "id": "weather", ... }'></textarea>
+    </mat-form-field>
+    <div class="form-actions">
+      <button mat-flat-button color="primary" [disabled]="manifest.trim() === ''" (click)="register()">Register</button>
+    </div>
+  </div>
+}

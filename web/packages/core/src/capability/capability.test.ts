@@ -8,8 +8,11 @@ import {
   canUnregister,
   commandOutcome,
   commandsOf,
+  contributionSummary,
   isContributed,
   lifecycleSteps,
+  settingsChanges,
+  type CapabilityConfiguration,
   type CapabilityResource,
   type GadgetTypeResource,
 } from "./capability.js";
@@ -140,7 +143,7 @@ describe("capability contributions in a host", () => {
   });
 
   it("offers only the lifecycle steps the capability's links allow", () => {
-    assert.deepEqual(lifecycleSteps(fiber), [{ relation: "arm:disable", title: "Turn this capability off" }]);
+    assert.deepEqual(lifecycleSteps(fiber), [{ relation: "arm:disable", label: "Disable", title: "Turn this capability off" }]);
     assert.equal(canUnregister(fiber), false);
     assert.equal(canConfigure(fiber), true);
   });
@@ -170,5 +173,30 @@ describe("capability contributions in a host", () => {
     await assert.rejects(client.follow(disabled, "arm:disable"), /offers no arm:disable/);
     assert.deepEqual((await client.configure(fiber, { "fiber.ticketSeverity": "critical" })).values, { "fiber.ticketSeverity": "critical" });
     assert.equal(sent[1]?.headers["Content-Type"], "application/merge-patch+json");
+  });
+
+  it("sums up what a capability adds in a few words", () => {
+    assert.equal(contributionSummary(fiber), "1 gadget type, 1 command");
+    assert.equal(contributionSummary({ ...fiber, contributes: { help: 2, endpoints: 1, menus: 1 } }), "1 endpoint, 2 help pages");
+    assert.equal(contributionSummary({ ...fiber, contributes: {} }), "nothing yet");
+  });
+
+  it("sends only the settings the form changed, each as its type", () => {
+    const configuration: CapabilityConfiguration = {
+      "@type": "CapabilityConfiguration",
+      capability: { id: "fiber", href: "/capability/fiber" },
+      title: "Fiber",
+      properties: [
+        { key: "fiber.ticketSeverity", value: "major", controlType: "dropdown" },
+        { key: "fiber.retries", value: 3, controlType: "number", schema: { type: "number" } },
+        { key: "fiber.heading", controlType: "section" },
+      ],
+      values: { "fiber.ticketSeverity": "major", "fiber.retries": 3 },
+    };
+    assert.deepEqual(settingsChanges(configuration, { "fiber.ticketSeverity": "major", "fiber.retries": "3" }), {});
+    assert.deepEqual(settingsChanges(configuration, { "fiber.ticketSeverity": "critical", "fiber.retries": "5", "fiber.heading": "" }), {
+      "fiber.ticketSeverity": "critical",
+      "fiber.retries": 5,
+    });
   });
 });

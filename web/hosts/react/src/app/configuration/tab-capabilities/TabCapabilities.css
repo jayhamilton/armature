@@ -1,0 +1,44 @@
+.capabilities-empty,
+.capabilities-message {
+  color: var(--app-text-secondary);
+}
+
+.capability-name {
+  font-weight: 500;
+}
+
+.capability-meta {
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
+}
+
+.capability-actions {
+  white-space: nowrap;
+}
+
+.capability-actions .MuiButton-root {
+  margin-left: 6px;
+}
+
+.capability-state {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+}
+
+.capability-state.state-active {
+  color: var(--app-brand);
+}
+
+.capability-state.state-failed {
+  color: var(--app-error);
+}
+
+.capability-manifest {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}
+
+.capability-settings {
+  margin-top: 8px;
+}

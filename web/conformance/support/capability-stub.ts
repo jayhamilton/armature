@@ -12,6 +12,8 @@ export const CONNECTION_HEALTH_HELP = '# Connection health\n\nShows whether the 
 export class CapabilityStub {
   live = true;
   readonly commandsRun: string[] = [];
+  /** The manifests registered through the Capabilities tab (INC-06e). */
+  readonly registered: unknown[] = [];
 
   /** The command link a gadget's data carries while the connection is down. */
   static openTicket(gadgetId: string) {
@@ -27,6 +29,54 @@ export class CapabilityStub {
         ? route.fulfill({ status: 200, contentType: 'text/markdown', body: CONNECTION_HEALTH_HELP })
         : route.fulfill({ status: 404, contentType: 'application/problem+json', body: JSON.stringify({ type: 'resource-not-found', title: 'Not found', status: 404 }) })
     );
+    // The Capabilities tab: the list, Fiber's lifecycle links, and registering a manifest.
+    await page.context().route(/\/capability(\/[^?]*)?(\?.*)?$/, (route: Route) => {
+      const request = route.request();
+      const path = new URL(request.url()).pathname;
+      if (request.method() === 'GET' && path === '/capability') {
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([fiber(this.live)]) });
+      }
+      if (request.method() === 'POST' && path === '/capability/fiber/disable') {
+        this.live = false;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fiber(false)) });
+      }
+      if (request.method() === 'POST' && path === '/capability/fiber/enable') {
+        this.live = true;
+        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fiber(true)) });
+      }
+      if (request.method() === 'POST' && path === '/capability') {
+        const manifest = request.postDataJSON() as { id?: string; displayName?: string };
+        if (!manifest.displayName) {
+          return route.fulfill({
+            status: 422,
+            contentType: 'application/problem+json',
+            body: JSON.stringify({
+              type: 'https://jayhamilton.github.io/armature/problems/capability-manifest-invalid',
+              title: 'Capability manifest invalid',
+              status: 422,
+              errors: [{ pointer: '/displayName', detail: 'is required.' }],
+            }),
+          });
+        }
+        this.registered.push(manifest);
+        return route.fulfill({
+          status: 201,
+          contentType: 'application/json',
+          body: JSON.stringify({
+            id: manifest.id,
+            href: `/capability/${manifest.id}`,
+            '@type': 'Capability',
+            publisher: 'conformance',
+            version: '1.0.0',
+            displayName: manifest.displayName,
+            state: 'INACTIVE',
+            contributes: { help: 1 },
+            _links: { 'arm:activate': { href: `/capability/${manifest.id}/activate`, title: 'Activate this capability now' } },
+          }),
+        });
+      }
+      return route.fulfill({ status: 404, contentType: 'application/problem+json', body: JSON.stringify({ type: 'resource-not-found', title: 'Not found', status: 404 }) });
+    });
     await page.context().route(/\/gadgetInstance\/[^/]+\/command\/[^/]+$/, (route: Route) => {
       this.commandsRun.push(new URL(route.request().url()).pathname);
       return route.fulfill({
@@ -36,6 +86,23 @@ export class CapabilityStub {
       });
     });
   }
+}
+
+/** Fiber as `/capability` lists it: active with a Disable link, or disabled with an Enable link. */
+function fiber(live: boolean) {
+  return {
+    id: 'fiber',
+    href: '/capability/fiber',
+    '@type': 'Capability',
+    publisher: 'armature-demo',
+    version: '1.1.0',
+    displayName: 'Fiber',
+    state: live ? 'ACTIVE' : 'DISABLED',
+    contributes: { endpoints: 1, dataSources: 1, gadgets: 1, commands: 1, menus: 1, configuration: 1, help: 1 },
+    _links: live
+      ? { 'arm:disable': { href: '/capability/fiber/disable', title: 'Turn this capability off' }, 'arm:configuration': { href: '/capability/fiber/configuration' } }
+      : { 'arm:enable': { href: '/capability/fiber/enable', title: 'Turn this capability on again' }, 'arm:configuration': { href: '/capability/fiber/configuration' } },
+  };
 }
 
 const PIE = { id: 'PieChartComponent', href: '/gadgetType/PieChartComponent', '@type': 'GadgetType', componentType: 'PieChartComponent', title: 'Pie Chart' };

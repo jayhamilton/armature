@@ -251,3 +251,8 @@ Out of scope for 06a: anything a capability contributes.
     is about 2,200, much of it the validator and the lifecycle's states. Splitting the registry from its
     validation would ship a registry that stores any manifest, which cannot be demonstrated honestly. The
     report says so.
+16. **The Capabilities page is a tab of the Configuration dialog** (amended while building 06e), beside
+    Endpoints, not a page of its own in the sidenav. Both hosts have no routed pages but home and login, the
+    dialog is where administrators already change endpoints (which capabilities now contribute), and the
+    Angular dev proxy matches by prefix, so a `/capabilities` route would have been sent to the backend's
+    `/capability`. The tab shows to anyone signed in; what each person may do comes from the links.
