@@ -12,6 +12,8 @@ Angular, React, and the embedding hosts only render it (plan, "Multi framework U
 | [`problem/`](src/problem) | RFC 9457 problems: `readProblem`, `ProblemError`, and `presentProblem`, the framework free half of `ErrorPresenter` | INC-01d1 |
 | [`json-patch/`](src/json-patch) | `applyPatch`, RFC 6902 written in house, tested with the RFC's own examples | INC-01d1 |
 | [`boards/`](src/boards) | The local first board engine: `BoardApi` over the board resources, the `BoardStore` port with `MemoryBoardStore` and `IndexedDbBoardStore`, `BoardSync` with its outbox, and the XState *sync* machine; `host-boards.ts` maps the hosts' board model (numeric ids, tabs, whole gadget objects) onto it and moves boards out of the old `localStorage` blob; `backend-session.ts` finds the backend and signs requests in; `HostBoardRepository` and `HostSync` are the board repository and sync controller every host wraps | INC-01d1 to INC-01d4a |
+| [`data/`](src/data) | `GadgetDataClient` (a gadget's data through `arm:data`, with its `ETag`) and `BoardEventStream` (a board's `gadget.data.changed` events) | INC-04 |
+| [`capability/`](src/capability) | `CapabilityClient`: contributed gadget types for the library, a gadget's commands from its data's `arm:command` links (`commandsOf`, `commandOutcome`), contributed help, and a capability's lifecycle links and settings | INC-06d |
 
 The HAL client and the rest arrive in later increments.
 

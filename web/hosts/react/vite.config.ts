@@ -13,12 +13,13 @@ import { defineConfig } from 'vite'
 const backend = process.env.ARMATURE_BACKEND_URL ?? 'http://localhost:8080'
 const proxy = Object.fromEntries(
   [
-    '^/(board|boardComposition|gadgetInstance|roleAssignment|user|role|eventStream)(/|\\?|$)',
+    '^/(board|boardComposition|gadgetInstance|gadgetType|capability|roleAssignment|user|role|eventStream)(/|\\?|$)',
     '^/api/agent/',
     '^/oauth2/authorization/',
     '^/login/oauth2/',
     '^/logout$',
     '^/help/problems/',
+    '^/help/capabilities/',
   ].map((path) => [path, { target: backend }])
 )
 

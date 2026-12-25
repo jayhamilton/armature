@@ -62,6 +62,24 @@ export {
 } from "./agent/assistant-run-machine.js";
 export { explainProblemPrompt } from "./agent/explain-problem.js";
 
+export {
+  CapabilityClient,
+  canConfigure,
+  canUnregister,
+  commandOutcome,
+  commandsOf,
+  isContributed,
+  LIFECYCLE_RELATIONS,
+  lifecycleSteps,
+  type CapabilityClientOptions,
+  type CapabilityConfiguration,
+  type CapabilityResource,
+  type CommandLink,
+  type CommandResult,
+  type GadgetTypeResource,
+  type LifecycleRelation,
+} from "./capability/capability.js";
+
 export { GadgetDataClient, type GadgetDataClientOptions, type GadgetDataResource } from "./data/gadget-data.js";
 export {
   BoardEventStream,

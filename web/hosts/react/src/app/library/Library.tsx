@@ -8,7 +8,8 @@ import { appConfigService } from '../app-config/app-config.service';
 import { eventService } from '../eventservice/event.service';
 import { useObservableValue } from 'src/lib/useObservable';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
-import { libraryService } from './library.service';
+import { libraryKeyOf, libraryService } from './library.service';
+import { syncController, type SyncView } from '../board/sync-controller';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './Library.css';
 
@@ -26,8 +27,11 @@ const COLORS = [
  * library here is a plain scrolling list rather than a virtualized one
  * (library.json holds ~11 gadgets, well within "just render them all").
  */
-export function Library() {
-  const [library, setLibrary] = useState<IGadget[]>([]);
+export function Library({ open = false }: { open?: boolean }) {
+  const [builtIn, setBuiltIn] = useState<IGadget[]>([]);
+  const [contributed, setContributed] = useState<IGadget[]>([]);
+  const view = useObservableValue(syncController.view$, (): SyncView => ({ kind: 'standalone' }));
+  const library = [...builtIn, ...contributed].sort((a, b) => a.title.localeCompare(b.title));
   const collapsed = useObservableValue(
     appConfigService.libraryPanelCollapsed$,
     () => appConfigService.libraryPanelCollapsed
@@ -36,9 +40,19 @@ export function Library() {
 
   useEffect(() => {
     libraryService.getLibrary().subscribe((libraryData) => {
-      setLibrary([...libraryData].sort((a, b) => a.title.localeCompare(b.title)));
+      setBuiltIn(libraryData);
     });
   }, []);
+
+  // What capabilities contribute comes and goes on the server, so it is read again each time the panel
+  // opens and when the person signs in or out (INC-06d).
+  useEffect(() => {
+    let live = true;
+    void libraryService.contributedTypes().then((types) => live && setContributed(types));
+    return () => {
+      live = false;
+    };
+  }, [open, view.kind]);
 
   function addGadget(gadgetData: IGadget) {
     const now = Date.now();
@@ -85,7 +99,7 @@ export function Library() {
         {collapsed ? (
           <div className="library-icon-rail">
             {library.map((gadget, index) => (
-              <Tooltip key={gadget.componentType} title={gadget.title} placement="left">
+              <Tooltip key={libraryKeyOf(gadget)} title={gadget.title} placement="left">
                 <IconButton
                   className="library-icon-button"
                   onClick={() => addGadget(gadget)}
@@ -100,8 +114,9 @@ export function Library() {
           <div className="library-viewport">
             {library.map((gadget, index) => (
               <Card
-                key={gadget.componentType}
+                key={libraryKeyOf(gadget)}
                 className="library-card"
+                data-capability={gadget.capability}
                 style={{ borderTopColor: COLORS[index % COLORS.length] }}
               >
                 <Tooltip title={`Add ${gadget.title}`}>

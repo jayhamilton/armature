@@ -220,7 +220,7 @@ export function Sidenav() {
           .filter(Boolean)
           .join(' ')}
       >
-        <Library />
+        <Library open={openPanel === 'library'} />
       </div>
 
       <div className={['side-panel-slot', openPanel === 'help' ? 'open' : ''].filter(Boolean).join(' ')}>

@@ -1,6 +1,8 @@
 {
   "/board": { "target": "http://localhost:8080" },
   "/gadgetInstance": { "target": "http://localhost:8080" },
+  "/gadgetType": { "target": "http://localhost:8080" },
+  "/capability": { "target": "http://localhost:8080" },
   "/eventStream": { "target": "http://localhost:8080" },
   "/roleAssignment": { "target": "http://localhost:8080" },
   "/user": { "target": "http://localhost:8080" },
@@ -9,5 +11,6 @@
   "/login/oauth2": { "target": "http://localhost:8080" },
   "/logout": { "target": "http://localhost:8080" },
   "/help/problems": { "target": "http://localhost:8080" },
+  "/help/capabilities": { "target": "http://localhost:8080" },
   "/api/agent": { "target": "http://localhost:8080" }
 }

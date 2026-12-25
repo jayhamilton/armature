@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { CdkDrag } from '@angular/cdk/drag-drop';
 import { MatCard, MatCardContent } from '@angular/material/card';
+import { commandsOf, type CommandLink } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { BoardService } from 'src/app/board/board.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
@@ -42,6 +43,7 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
         [gadgetTags]="tags"
         [propertyChangeCallback]="propertyChangeEvent.bind(this)"
         [helpTopic]="helpTopic"
+        [commands]="commands"
         (toggleConfigModeEvent)="toggleConfigMode()">
       </app-gadget-header>
       <mat-card-content class="element-content" [style.height.px]="contentHeight">
@@ -68,6 +70,8 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   @ViewChild('body', { static: true }) private body!: ElementRef<HTMLElement>;
 
   helpTopic = '';
+  /** The commands the gadget offers with its data now (INC-06d). */
+  commands: readonly CommandLink[] = [];
   contentHeight = 380;
   private element: GadgetElementNode | undefined;
   private dataLink: { readonly href: string; readonly boardId: string } | undefined;
@@ -86,7 +90,8 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   override initializeConfiguration(gadgetData: IGadget) {
     super.initializeConfiguration(gadgetData);
     this.componentType = gadgetData.componentType;
-    this.helpTopic = gadgetData.componentType
+    // A contributed type's own topic on the server (INC-06d), else the built in page by componentType.
+    this.helpTopic = gadgetData.helpTopic ?? gadgetData.componentType
       .replace(/Component$/, '')
       .replace(/([a-z])([A-Z])/g, '$1-$2')
       .toLowerCase();
@@ -142,6 +147,7 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
         .then((resource) => {
           if (this.destroyed) return;
           this.data = resource?.value;
+          this.commands = commandsOf(resource);
           this.render();
         })
         .catch(() => undefined);

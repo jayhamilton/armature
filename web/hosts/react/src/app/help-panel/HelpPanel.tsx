@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import IconButton from '@mui/material/IconButton';
 import { eventService } from '../eventservice/event.service';
+import { syncController } from '../board/sync-controller';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { renderMarkdown } from '../shared/markdown-prose/renderMarkdown';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
@@ -10,6 +11,21 @@ import './HelpPanel.css';
 interface IHelpPanelData {
   title: string;
   helpTopic: string;
+}
+
+/** Where a contributed gadget type's help lives: on the server, under `capabilities/` (INC-06d). */
+const CONTRIBUTED = 'capabilities/';
+
+/** A built in gadget's page from the host's own assets, or a contributed type's page from the server. */
+async function markdownOf(helpTopic: string): Promise<string> {
+  if (helpTopic.startsWith(CONTRIBUTED)) {
+    const markdown = syncController.signedIn ? await syncController.capabilities().help(helpTopic) : undefined;
+    if (markdown === undefined) throw new Error('not found');
+    return markdown;
+  }
+  const res = await fetch(`/assets/help/${helpTopic}.md`);
+  if (!res.ok) throw new Error('not found');
+  return res.text();
 }
 
 /** Ported from armature-ui's HelpPanelComponent. */
@@ -42,11 +58,7 @@ export function HelpPanel() {
     setLoading(true);
     setRenderedHtml('');
 
-    fetch(`/assets/help/${helpTopic}.md`)
-      .then((res) => {
-        if (!res.ok) throw new Error('not found');
-        return res.text();
-      })
+    markdownOf(helpTopic)
       .then((markdown) => {
         if (thisRequestId !== requestId.current) return;
         setRenderedHtml(renderMarkdown(markdown));

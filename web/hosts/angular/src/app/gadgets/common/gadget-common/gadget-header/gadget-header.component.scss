@@ -8,6 +8,7 @@
     width: 40px;
 }
 
+.command-button,
 .help-button,
 .configure-button,
 .remove-button {
@@ -41,6 +42,19 @@
     position: absolute;
     top: 5px;
     right: 106px;
+}
+
+// A capability's commands (INC-06d), shown only when the gadget offers some.
+.command-button {
+    position: absolute;
+    top: 5px;
+    right: 154px;
+}
+
+.command-outcome {
+    padding: 0 16px 4px;
+    font-size: 0.8125rem;
+    color: var(--app-text-secondary);
 }
 
 .config-mode-indicator {
@@ -85,6 +99,10 @@ mat-card-subtitle {
     // help-button's right edge is now at 106px + 40px width = 146px.
     padding-right: 156px;
     box-sizing: border-box;
+
+    &.has-commands {
+        padding-right: 204px;
+    }
 }
 
 /* MatCardHeader wraps title/subtitle in its own internal

@@ -5,11 +5,15 @@ import {
   OnInit,
   QueryList,
   ViewChildren,
-  ChangeDetectionStrategy
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Input,
+  effect
 } from '@angular/core';
 import { EventService } from '../eventservice/event.service';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
-import { LibraryService } from './library.service';
+import { LibraryService, libraryKeyOf } from './library.service';
+import { SyncController } from '../board/sync-controller.service';
 import { AppConfigService } from '../app-config/app-config.service';
 import { CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf } from '@angular/cdk/scrolling';
 import { MatCard, MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatCardContent } from '@angular/material/card';
@@ -47,10 +51,28 @@ export class LibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   constructor(
     private libraryService: LibraryService,
     private eventService: EventService,
-    private appConfigService: AppConfigService
-  ) {}
+    private appConfigService: AppConfigService,
+    private syncController: SyncController,
+    private changeDetectorRef: ChangeDetectorRef
+  ) {
+    // What capabilities contribute comes and goes on the server, so it is read again when the person
+    // signs in or out, and each time the panel opens (INC-06d).
+    effect(() => {
+      this.syncController.view();
+      this.readContributed();
+    });
+  }
 
+  /** Whether the panel is open; opening it reads the contributed types again. */
+  @Input() set open(open: boolean) {
+    if (open) this.readContributed();
+  }
+
+  readonly keyOf = libraryKeyOf;
+  readonly trackByKey = (_index: number, gadget: IGadget) => libraryKeyOf(gadget);
   library!: IGadget[];
+  private builtIn: IGadget[] = [];
+  private contributed: IGadget[] = [];
   ngOnInit(): void {
     this.getLibrary();
     this.collapsedSub = this.appConfigService.libraryPanelCollapsed$.subscribe((value) => {
@@ -94,8 +116,21 @@ export class LibraryComponent implements OnInit, AfterViewInit, OnDestroy {
 
   getLibrary() {
     this.libraryService.getLibrary().subscribe((libraryData) => {
-      this.library = [...libraryData].sort((a, b) => a.title.localeCompare(b.title));
+      this.builtIn = libraryData;
+      this.show();
     });
+  }
+
+  private readContributed(): void {
+    void this.libraryService.contributedTypes().then((types) => {
+      this.contributed = types;
+      this.show();
+    });
+  }
+
+  private show(): void {
+    this.library = [...this.builtIn, ...this.contributed].sort((a, b) => a.title.localeCompare(b.title));
+    this.changeDetectorRef.markForCheck();
   }
 
   private lastAddTime = 0;

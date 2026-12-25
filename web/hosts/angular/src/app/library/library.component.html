@@ -18,7 +18,7 @@
   <div class="library-panel-body">
     @if (collapsed) {
       <div class="library-icon-rail">
-        @for (gadget of library; track gadget.componentType) {
+        @for (gadget of library; track keyOf(gadget)) {
           <button mat-icon-button class="library-icon-button"
             [matTooltip]="gadget.title" matTooltipPosition="left"
             [attr.aria-label]="'Add ' + gadget.title"
@@ -30,11 +30,12 @@
     } @else {
       <cdk-virtual-scroll-viewport itemSize="160" class="library-viewport">
         <mat-card class="library-card"
-          *cdkVirtualFor="let gadget of library; let idx = index"
+          *cdkVirtualFor="let gadget of library; let idx = index; trackBy: trackByKey"
+          [attr.data-capability]="gadget.capability"
           [ngStyle]="{'border-top-color': colors[idx]}">
           <button mat-icon-button class="library-card-add-btn" (click)="addGadget(gadget)"
             [matTooltip]="'Add ' + gadget.title" [attr.aria-label]="'Add ' + gadget.title">
-            <mat-icon>{{ gadget.actions[0].name }}</mat-icon>
+            <mat-icon>{{ gadget.actions[0]?.name ?? 'add' }}</mat-icon>
           </button>
           <mat-card-header>
             <mat-icon mat-card-avatar class="library-icon">{{ gadget.icon }}</mat-icon>

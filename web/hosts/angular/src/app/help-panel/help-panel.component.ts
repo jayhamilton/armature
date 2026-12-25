@@ -1,11 +1,15 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Subject } from 'rxjs';
+import { from, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { marked } from 'marked';
 import { EventService } from '../eventservice/event.service';
+import { SyncController } from '../board/sync-controller.service';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
+
+/** Where a contributed gadget type's help lives: on the server, under `capabilities/` (INC-06d). */
+const CONTRIBUTED = 'capabilities/';
 
 export interface IHelpPanelData {
   title: string;
@@ -32,7 +36,8 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
   constructor(
     private eventService: EventService,
     private http: HttpClient,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
+    private syncController: SyncController
   ) {}
 
   ngOnInit(): void {
@@ -62,7 +67,7 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
     this.renderedHtml = '';
     this.changeDetectorRef.detectChanges();
 
-    this.http.get(`assets/help/${helpTopic}.md`, { responseType: 'text' })
+    this.markdownOf(helpTopic)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (markdown) => {
@@ -78,6 +83,20 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
           this.changeDetectorRef.detectChanges();
         }
       });
+  }
+
+  /** A built in gadget's page from the host's own assets, or a contributed type's page from the server. */
+  private markdownOf(helpTopic: string): Observable<string> {
+    if (!helpTopic.startsWith(CONTRIBUTED)) {
+      return this.http.get(`assets/help/${helpTopic}.md`, { responseType: 'text' });
+    }
+    return from(
+      (async () => {
+        const markdown = this.syncController.sync.signedIn ? await this.syncController.sync.capabilities().help(helpTopic) : undefined;
+        if (markdown === undefined) throw new Error('not found');
+        return markdown;
+      })()
+    );
   }
 
   private clearPanel(): void {

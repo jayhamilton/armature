@@ -10,6 +10,12 @@ export interface IGadget {
   tags: ITag[];
   propertyPages: IPropertyPage[];
   actions: IAction[];
+  /** A contributed type's own name, e.g. ConnectionHealthGadget (INC-06); absent for built in types. */
+  type?: string;
+  /** The capability that contributes the type, absent for built in types. */
+  capability?: string;
+  /** Where its help is: a contributed type's `capabilities/<page>` on the server; else derived from componentType. */
+  helpTopic?: string;
   /** The gadget's data source, as the server keeps it (INC-04). */
   dataSource?: JsonValue;
   /** Where its data is read and which board's stream reports changes, when it has a data source. */

@@ -9,6 +9,9 @@ import { MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle } from '@an
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { commandOutcome, type CommandLink } from '@armature/core';
+import { SyncController } from 'src/app/board/sync-controller.service';
 import { IPropertyPage, ITag } from '../gadget-base/gadget.model';
 import { AnimationService } from 'src/app/animation/animation.service';
 
@@ -17,7 +20,7 @@ import { AnimationService } from 'src/app/animation/animation.service';
     templateUrl: './gadget-header.component.html',
     styleUrls: ['./gadget-header.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatIconButton, MatIcon, MatTooltip]
+    imports: [MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatIconButton, MatIcon, MatTooltip, MatMenu, MatMenuItem, MatMenuTrigger]
 })
 export class GadgetHeaderComponent implements OnInit, OnDestroy {
   @Output() removeEvent: EventEmitter<any> = new EventEmitter();
@@ -34,6 +37,11 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   // src/assets/help at install and build), rendered in the help panel. Set as a literal per gadget component (see its .html),
   // since componentType isn't populated on GadgetBase instances.
   @Input() helpTopic: string = '';
+  /** The commands the gadget offers now, from its data's `arm:command` links (INC-06d). */
+  @Input() commands: readonly CommandLink[] = [];
+  /** How the last command the person ran from this header went. */
+  commandOutcome = '';
+  runningCommand = false;
   menuLabel = 'Configure';
   locked = false;
   private destroy$ = new Subject<void>();
@@ -43,7 +51,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     private boardService: BoardService,
     private dialog: MatDialog,
     private elementRef: ElementRef<HTMLElement>,
-    private animationService: AnimationService
+    private animationService: AnimationService,
+    private syncController: SyncController
   ) {
     this.title = '';
     this.subtitle = '';
@@ -143,6 +152,17 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     } else {
       // Just exited config mode via this gadget's own menu — close it.
       this.eventService.emitCloseConfigPanelEvent();
+    }
+  }
+
+  async runCommand(command: CommandLink): Promise<void> {
+    this.runningCommand = true;
+    try {
+      this.commandOutcome = commandOutcome(command, { result: await this.syncController.sync.capabilities().run(command) });
+    } catch (error) {
+      this.commandOutcome = commandOutcome(command, { error });
+    } finally {
+      this.runningCommand = false;
     }
   }
 
