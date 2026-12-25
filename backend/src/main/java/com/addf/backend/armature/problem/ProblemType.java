@@ -49,6 +49,9 @@ public enum ProblemType {
             409, "ARM-CAPABILITY-409-ALREADY-REGISTERED"),
     CAPABILITY_UNAVAILABLE("capability-unavailable", "The capability behind this is not available", 503,
             "ARM-CAPABILITY-503-UNAVAILABLE"),
+    COMMAND_NOT_OFFERED("command-not-offered", "This command is not offered here now", 409,
+            "ARM-COMMAND-409-NOT-OFFERED"),
+    COMMAND_FAILED("command-failed", "The service did not carry out the command", 502, "ARM-COMMAND-502-FAILED"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */

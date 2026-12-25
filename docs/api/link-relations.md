@@ -1,6 +1,6 @@
 # Link relations
 
-Every board, gadget instance, board composition, answer, pinned answer, and capability carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+Every board, gadget instance, gadget's data, board composition, answer, pinned answer, and capability carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
 [ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
 lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
 makes before it acts, so a client shows an action because its link is there and never decides from
@@ -39,6 +39,8 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:disable`](../help/relations/disable.md) | capability | `INACTIVE`, `ACTIVE`, or `FAILED`, and `capability:manage` | `POST`, no body |
 | [`arm:enable`](../help/relations/enable.md) | capability | `DISABLED`, and `capability:manage` | `POST`, no body |
 | [`arm:unregister`](../help/relations/unregister.md) | capability | not `ACTIVATING` or `ACTIVE`, and `capability:manage` | `DELETE` |
+| [`arm:configuration`](../help/relations/configuration.md) | capability | it declares settings, and `capability:manage` | `GET`; `PATCH` with a JSON merge patch |
+| [`arm:command`](../help/relations/command.md) | gadget data | a live capability places the command on the gadget's header, its `when` clause holds, and `board:edit`; one link per command, with `name` | `POST`, no body |
 
 Problems use links too: `capability-already-registered` carries [`capability`](../help/relations/capability.md),
 the capability already registered under that id, and `capability-unavailable` carries it while the capability is

@@ -162,6 +162,24 @@ public class CapabilityRegistry {
         return !(capability.state() instanceof CapabilityState.Activating || capability.state() instanceof CapabilityState.Active);
     }
 
+    // Settings ---------------------------------------------------------------------------------------------
+
+    /** A capability's settings, for those who may manage it. */
+    public Capability settings(Actor actor, String id) {
+        requireManage(actor, id);
+        return capability(id);
+    }
+
+    /** Changes settings with a merge patch, each value checked against its declared property (06c). */
+    public Capability configure(Actor actor, String id, Map<String, Object> patch) {
+        requireManage(actor, id);
+        Capability current = capability(id);
+        Capability configured = repository.save(current.configured(CapabilitySettings.patched(current, patch),
+                clock.instant()));
+        events.publishEvent(new CapabilityStateChanged(id, current.state().name(), configured.state().name()));
+        return configured;
+    }
+
     // Lifecycle -------------------------------------------------------------------------------------------
 
     public Capability activate(Actor actor, String id) {

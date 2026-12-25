@@ -62,6 +62,9 @@ public class CapabilityLinks {
                 links.put("arm:" + event.pathName(), link(href + "/" + event.pathName(), title));
             }
         });
+        if (capability.manifest().contributes().configuration() != null) {
+            links.put("arm:configuration", link(href + "/configuration", "Read and change this capability's settings"));
+        }
         if (CapabilityRegistry.mayUnregister(capability)) {
             links.put("arm:unregister", link(href, "Remove this capability"));
         }
