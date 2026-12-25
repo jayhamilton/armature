@@ -41,6 +41,12 @@ public enum ProblemType {
     DATA_SOURCE_UNAVAILABLE("data-source-unavailable", "The data source did not answer", 502,
             "ARM-DATA-502-SOURCE-UNAVAILABLE"),
     ANSWER_ALREADY_PINNED("answer-already-pinned", "This answer is already pinned", 409, "ARM-ANSWER-409-PINNED"),
+    CAPABILITY_MANIFEST_INVALID("capability-manifest-invalid", "The capability manifest is not valid", 422,
+            "ARM-CAPABILITY-422-MANIFEST-INVALID"),
+    CAPABILITY_INCOMPATIBLE("capability-incompatible", "The capability needs another version of Armature", 422,
+            "ARM-CAPABILITY-422-INCOMPATIBLE"),
+    CAPABILITY_ALREADY_REGISTERED("capability-already-registered", "A capability with this id is already registered",
+            409, "ARM-CAPABILITY-409-ALREADY-REGISTERED"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */

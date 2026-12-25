@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component;
 
 import com.addf.backend.armature.identity.DemoUserReady;
 import com.addf.backend.armature.identity.Role;
+import com.addf.backend.armature.identity.Scope;
 
 /**
  * Creates the demo users at startup (decision 3 of SPEC-INC-01c): Alice (Org Admin), Bob (no role),
@@ -53,7 +54,9 @@ class DemoUsers implements ApplicationRunner {
         add("bob@example.com", "Bob", Organization.DEFAULT, null);
         add("carol@globex.example", "Carol", GLOBEX, Role.ORG_ADMIN);
         add("dave@example.com", "Dave", Organization.DEFAULT, Role.SUPPORT_AGENT);
-        log.warn("Demo users are on (alice@example.com, bob@example.com, carol@globex.example, dave@example.com). "
+        add("erin@example.com", "Erin", Organization.DEFAULT, Role.CAPABILITY_ADMIN);
+        log.warn("Demo users are on (alice@example.com, bob@example.com, carol@globex.example, dave@example.com, "
+                + "erin@example.com). "
                 + "Set armature.identity.demo-users.enabled=false for anything but a demo.");
     }
 
@@ -65,7 +68,8 @@ class DemoUsers implements ApplicationRunner {
         }
         if (role != null) {
             UserAccount user = store.userByEmail(email).orElseThrow();
-            assignments.assign(new RoleAssignment(user.id(), role, organization.id()));
+            assignments.assign(role.scope() == Scope.PLATFORM ? RoleAssignment.onPlatform(user.id(), role)
+                    : new RoleAssignment(user.id(), role, organization.id()));
         }
         events.publishEvent(new DemoUserReady(store.userByEmail(email).orElseThrow().id(), email));
     }

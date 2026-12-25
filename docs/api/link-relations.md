@@ -1,6 +1,6 @@
 # Link relations
 
-Every board, gadget instance, board composition, answer, and pinned answer carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+Every board, gadget instance, board composition, answer, pinned answer, and capability carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
 [ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
 lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
 makes before it acts, so a client shows an action because its link is there and never decides from
@@ -34,13 +34,21 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | `arm:board` | pinned answer | the board exists and the caller may read it | `GET` |
 | [`arm:gadgetInstance`](../help/relations/gadgetInstance.md) | pinned answer | the pinned gadget is still on its board | `GET` |
 | [`arm:refresh`](../help/relations/refresh.md) | pinned answer | `FRESH`, `STALE`, or `FAILED` (no refresh running) | `POST`, no body |
+| [`arm:activate`](../help/relations/activate.md) | capability | `INACTIVE`, and `capability:manage` | `POST`, no body |
+| [`arm:retry`](../help/relations/retry.md) | capability | `FAILED`, and `capability:manage` | `POST`, no body |
+| [`arm:disable`](../help/relations/disable.md) | capability | `INACTIVE`, `ACTIVE`, or `FAILED`, and `capability:manage` | `POST`, no body |
+| [`arm:enable`](../help/relations/enable.md) | capability | `DISABLED`, and `capability:manage` | `POST`, no body |
+| [`arm:unregister`](../help/relations/unregister.md) | capability | not `ACTIVATING` or `ACTIVE`, and `capability:manage` | `DELETE` |
+
+Problems use links too: `capability-already-registered` carries [`capability`](../help/relations/capability.md),
+the capability already registered under that id.
 
 Problems use links too: `board-read-only` and `transition-not-allowed` carry `current` (the board)
 and the transitions the caller may take instead, such as `arm:unlock`. `composition-out-of-date`
 carries `current` (the board), `composition`, and the composition's transitions still open, such as
 `arm:reject`.
 
-The rules live in `BoardLinks` and `BoardCompositionLinks` (links), and `BoardLifecycle` and
+The rules live in `BoardLinks`, `BoardCompositionLinks`, `PinnedAnswerLinks`, and `CapabilityLinks` (links), and `BoardLifecycle` and
 `BoardCompositionLifecycle` (transitions); `BoardLifecycleApiTest`
 checks that each state offers exactly these links to the owner and none of the changing ones to a
 Viewer. A new relation is a new `offer` in `BoardLinks`, a page in `docs/help/relations/`, and a row here.

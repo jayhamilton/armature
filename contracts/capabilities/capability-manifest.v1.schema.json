@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jayhamilton.github.io/armature/contracts/capabilities/capability-manifest.v1.schema.json",
+  "title": "Armature capability manifest, version 1",
+  "description": "A service described for Armature: who it is, which Armature it works with, when it activates, and what it contributes (SPEC-INC-06; modeled on the VS Code extension manifest, ADR-0012). Armature checks every rule here, and a few this schema cannot say (references between contributions, when clauses), when the manifest is registered.",
+  "type": "object",
+  "required": ["@type", "id", "publisher", "version", "displayName", "engines"],
+  "additionalProperties": false,
+  "properties": {
+    "@type": { "const": "CapabilityManifest" },
+    "id": { "$ref": "#/$defs/id", "description": "The capability's name, unique in an Armature, such as fiber-insights." },
+    "publisher": { "type": "string", "minLength": 1, "description": "Who publishes it, such as a team or company." },
+    "version": {
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(-[0-9A-Za-z-]+(\\.[0-9A-Za-z-]+)*)?(\\+[0-9A-Za-z-.]+)?$",
+      "description": "Its semantic version; registering a higher one upgrades it."
+    },
+    "displayName": { "type": "string", "minLength": 1 },
+    "description": { "type": "string", "minLength": 1 },
+    "engines": {
+      "type": "object",
+      "required": ["armature"],
+      "additionalProperties": false,
+      "properties": {
+        "armature": { "type": "string", "minLength": 1, "description": "A semver range of Armature contract versions, such as ^1.0.0. A manifest whose range misses the platform's version is refused." }
+      }
+    },
+    "activationEvents": {
+      "type": "array",
+      "description": "When to activate it ahead of use. Using one of its data sources or commands activates it too.",
+      "items": {
+        "type": "string",
+        "pattern": "^(onStartup|onBoardOpen|onAsk|onAsk:[A-Za-z0-9][A-Za-z0-9-]*|onDataSource:[a-z0-9]+(-[a-z0-9]+)*|onCommand:[a-z0-9-]+\\.[a-z][A-Za-z0-9]*)$"
+      }
+    },
+    "capabilityDependencies": {
+      "type": "array",
+      "description": "Capabilities that must be active before this one activates.",
+      "items": { "$ref": "#/$defs/id" }
+    },
+    "contributes": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "endpoints": { "type": "array", "items": { "$ref": "#/$defs/endpoint" } },
+        "dataSources": { "type": "array", "items": { "$ref": "#/$defs/dataSource" } },
+        "gadgets": { "type": "array", "items": { "$ref": "#/$defs/gadget" } },
+        "commands": { "type": "array", "items": { "$ref": "#/$defs/command" } },
+        "menus": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "gadget/header": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } }
+          }
+        },
+        "configuration": { "$ref": "#/$defs/configuration" },
+        "help": { "type": "array", "items": { "$ref": "#/$defs/help" } }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$" },
+    "typeName": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]*$" },
+    "path": { "type": "string", "pattern": "^/" },
+    "endpoint": {
+      "type": "object",
+      "description": "Where the service answers. A relative address reaches the Armature backend itself; any other host must be on the deployment's allow list.",
+      "required": ["id", "address"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "address": { "type": "string", "minLength": 1 },
+        "description": { "type": "string" },
+        "health": { "$ref": "#/$defs/path", "description": "A path read when the capability activates; any answer but 2xx fails the activation." }
+      }
+    },
+    "dataSource": {
+      "type": "object",
+      "description": "A data view: a named question the assistant can answer and gadgets can show.",
+      "required": ["id", "title", "description", "gadgetType", "source"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "type": "string" },
+        "description": { "type": "string", "description": "What it tells a person, for the assistant to choose by." },
+        "gadgetType": { "$ref": "#/$defs/typeName" },
+        "values": { "type": "object", "description": "Property values for that gadget type." },
+        "source": {
+          "type": "object",
+          "description": "The data source exactly as a gadget stores it: @type (RestSource, StaticJsonSource), endpoint, path, select, map, updateMode.",
+          "required": ["@type"],
+          "properties": {
+            "@type": { "type": "string" },
+            "endpoint": { "type": "object", "required": ["id"], "properties": { "id": { "type": "string" } } }
+          }
+        }
+      }
+    },
+    "gadget": {
+      "type": "object",
+      "description": "A gadget type drawn by a built in gadget element with its own defaults.",
+      "required": ["@type", "@baseType", "title", "description"],
+      "additionalProperties": false,
+      "properties": {
+        "@type": { "$ref": "#/$defs/typeName" },
+        "@baseType": { "$ref": "#/$defs/typeName", "description": "The built in gadget type that draws it, such as TableComponent." },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "description": { "type": "string" },
+        "semanticTypes": { "type": "array", "items": { "type": "string" } },
+        "dataSource": { "$ref": "#/$defs/id", "description": "A data source of this manifest that new gadgets of this type read." },
+        "values": { "type": "object" },
+        "help": { "$ref": "#/$defs/id", "description": "A help page of this manifest." },
+        "icon": { "type": "string" }
+      }
+    },
+    "command": {
+      "type": "object",
+      "required": ["command", "title", "request"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*\\.[a-z][A-Za-z0-9]*$", "description": "<capability id>.<name>" },
+        "title": { "type": "string" },
+        "request": {
+          "type": "object",
+          "required": ["method", "endpoint", "path"],
+          "additionalProperties": false,
+          "properties": {
+            "method": { "enum": ["POST", "PUT", "PATCH"] },
+            "endpoint": { "$ref": "#/$defs/id" },
+            "path": { "$ref": "#/$defs/path" },
+            "body": { "description": "Any JSON; text may hold ${data.x}, ${gadget.x}, and ${config.x} placeholders." }
+          }
+        }
+      }
+    },
+    "menuItem": {
+      "type": "object",
+      "required": ["command"],
+      "additionalProperties": false,
+      "properties": {
+        "command": { "type": "string" },
+        "when": { "type": "string", "description": "A when clause, such as gadget.type == ConnectionHealthGadget && data.value == Down." },
+        "group": { "type": "string" }
+      }
+    },
+    "configuration": {
+      "type": "object",
+      "required": ["title", "properties"],
+      "additionalProperties": false,
+      "properties": {
+        "title": { "type": "string" },
+        "properties": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "A setting, in the dynamic form's property shape.",
+            "required": ["key", "label", "controlType"],
+            "additionalProperties": false,
+            "properties": {
+              "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*$" },
+              "label": { "type": "string" },
+              "controlType": { "enum": ["textbox", "textarea", "number", "checkbox", "dropdown", "section"] },
+              "value": { "description": "The default value." },
+              "required": { "type": "boolean" },
+              "order": { "type": "number" },
+              "options": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["key", "value"],
+                  "additionalProperties": false,
+                  "properties": { "key": { "type": "string" }, "value": { "type": "string" } }
+                }
+              },
+              "schema": {
+                "type": "object",
+                "properties": { "type": { "enum": ["string", "number", "boolean"] } }
+              }
+            }
+          }
+        }
+      }
+    },
+    "help": {
+      "type": "object",
+      "description": "A help page: inline markdown, or in a capability folder a path to a markdown file beside the manifest.",
+      "required": ["slug", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "slug": { "$ref": "#/$defs/id" },
+        "title": { "type": "string" },
+        "markdown": { "type": "string" },
+        "path": { "type": "string" }
+      }
+    }
+  }
+}

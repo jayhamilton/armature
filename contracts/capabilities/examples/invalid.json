@@ -1,0 +1,14 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "Not An Id",
+  "version": "one",
+  "displayName": "Broken",
+  "engines": { "armature": "^1.0.0" },
+  "activationEvents": ["onCustomerService:fiber"],
+  "contributes": {
+    "commands": [
+      { "command": "broken.doIt", "title": "Do it", "request": { "method": "GET", "endpoint": "nowhere", "path": "do" } }
+    ],
+    "menus": { "gadget/header": [{ "command": "broken.other", "when": "gadget.type ==" }] }
+  }
+}

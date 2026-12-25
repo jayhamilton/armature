@@ -77,8 +77,8 @@ the rule built in INC-01c2.
 - Refusals are problems: `authentication-required` (401, with `WWW-Authenticate: Bearer`),
   `not-permitted` (403, also for a missing CSRF token), and, for addresses the firewall refuses,
   `invalid-request` (400).
-- Demo users (`alice@example.com`, Org Admin, `bob@example.com`, no role of his own, and `dave@example.com`,
-  Support Agent, in Default; `carol@globex.example`, Org Admin of Globex; password
+- Demo users (`alice@example.com`, Org Admin, `bob@example.com`, no role of his own, `dave@example.com`,
+  Support Agent, and `erin@example.com`, Capability Admin (a platform role), in Default; `carol@globex.example`, Org Admin of Globex; password
   `armature-demo`) are on by default. Set `armature.identity.demo-users.enabled=false`, and a real
   `ARMATURE_BFF_SECRET`, for anything but a demo.
 - The issuer's signing key is generated at startup, so tokens and sessions end with the process.

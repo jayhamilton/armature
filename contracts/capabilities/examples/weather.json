@@ -1,0 +1,36 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "weather",
+  "publisher": "example-team",
+  "version": "1.0.0",
+  "displayName": "Weather",
+  "description": "Today's weather at each office, as a statistic.",
+  "engines": { "armature": "^1.0.0" },
+  "activationEvents": ["onAsk:weather"],
+  "contributes": {
+    "dataSources": [
+      {
+        "id": "weather-today",
+        "title": "Weather today",
+        "description": "today's weather at the main office",
+        "gadgetType": "StatisticComponent",
+        "values": { "statLabel": "Main office" },
+        "source": { "@type": "StaticJsonSource", "value": { "value": "Sunny", "label": "Main office" } }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "WeatherGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Weather",
+        "description": "Today's weather at the main office.",
+        "semanticTypes": ["kpi"],
+        "dataSource": "weather-today",
+        "help": "weather"
+      }
+    ],
+    "help": [
+      { "slug": "weather", "title": "Weather", "markdown": "# Weather\n\nToday's weather at the main office." }
+    ]
+  }
+}
