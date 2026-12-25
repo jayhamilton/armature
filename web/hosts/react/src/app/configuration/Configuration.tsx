@@ -9,9 +9,10 @@ import Tabs from '@mui/material/Tabs';
 import { TabApplication } from './tab-application/TabApplication';
 import { TabBoards } from './tab-boards/TabBoards';
 import { TabEndpoints } from './tab-endpoints/TabEndpoints';
+import { TabCapabilities } from './tab-capabilities/TabCapabilities';
 import './Configuration.css';
 
-const TABS = ['Application', 'Boards', 'Endpoints'];
+const TABS = ['Application', 'Boards', 'Endpoints', 'Capabilities'];
 
 /** Ported from armature-ui's ConfigurationComponent (the "Board settings" dialog). */
 export function Configuration({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -36,6 +37,7 @@ export function Configuration({ open, onClose }: { open: boolean; onClose: () =>
           {tabIndex === 0 && <TabApplication />}
           {tabIndex === 1 && <TabBoards onBoardAdd={onClose} />}
           {tabIndex === 2 && <TabEndpoints />}
+          {tabIndex === 3 && <TabCapabilities />}
         </div>
       </DialogContent>
       <DialogActions className="configuration-actions">

@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
 import { CapabilityStub, CONNECTION_HEALTH_HELP } from '../support/capability-stub';
 import { DataStub } from '../support/data-stub';
-import { addGadget, createBoard } from '../support/host';
+import { addGadget, createBoard, openSettings } from '../support/host';
 
 /**
  * INC-06d: what a capability contributes shows in every host while the capability is live, and goes when
@@ -60,4 +60,36 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   capability.live = false;
   await page.getByRole('button', { name: 'Gadget library', exact: true }).click();
   await expect(libraryTitle).toHaveText(`Add Tool (${before - 1})`);
+});
+
+test('@sync the Capabilities tab offers what each capability\'s links allow and registers a manifest', async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  const capability = new CapabilityStub();
+  await capability.serve(page);
+
+  const dialog = await openSettings(page, 'Capabilities');
+  const table = dialog.getByRole('table', { name: 'Capabilities' });
+  await expect(table.getByText('Fiber', { exact: true })).toBeVisible();
+  await expect(table.getByText('ACTIVE', { exact: true })).toBeVisible();
+  await expect(table.getByText('1 endpoint, 1 data view, 1 gadget type, 1 command, 1 setting, 1 help page')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Enable Fiber' })).toHaveCount(0);
+
+  await dialog.getByRole('button', { name: 'Disable Fiber' }).click();
+  await expect(dialog.getByTestId('capabilities-message')).toHaveText('Fiber is disabled.');
+  await expect(table.getByText('DISABLED', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Disable Fiber' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Enable Fiber' })).toBeVisible();
+
+  // A manifest with a problem is refused with where the problem is; a good one is registered.
+  const manifestBox = dialog.getByRole('textbox', { name: 'Manifest' });
+  await manifestBox.fill(JSON.stringify({ '@type': 'CapabilityManifest', id: 'weather' }));
+  await dialog.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(page.getByText('/displayName')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await manifestBox.fill(JSON.stringify({ '@type': 'CapabilityManifest', id: 'weather', displayName: 'Weather' }));
+  await dialog.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(dialog.getByTestId('capabilities-message')).toHaveText('Weather is registered.');
+  await expect(dialog.getByRole('button', { name: 'Activate Weather' })).toBeVisible();
+  expect(capability.registered).toHaveLength(1);
 });

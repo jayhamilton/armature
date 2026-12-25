@@ -1,0 +1,67 @@
+.section-label {
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--app-brand);
+  margin: 16px 0 8px;
+}
+
+.capabilities-empty,
+.capabilities-message {
+  color: var(--app-text-secondary);
+}
+
+.capabilities-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    text-align: left;
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--app-border);
+    vertical-align: top;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+
+    button {
+      margin-left: 6px;
+    }
+  }
+}
+
+.capability-name {
+  font-weight: 500;
+}
+
+.capability-meta {
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
+}
+
+.capability-state {
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.4px;
+
+  &.state-active {
+    color: var(--app-brand);
+  }
+
+  &.state-failed {
+    color: var(--app-error);
+  }
+}
+
+.manifest-field {
+  width: 100%;
+}
+
+.capability-manifest {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.85rem;
+}

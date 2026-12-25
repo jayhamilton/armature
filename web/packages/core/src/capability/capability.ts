@@ -102,12 +102,65 @@ export function commandOutcome(command: CommandLink, outcome: { readonly result:
   return error instanceof ProblemError ? `${command.title} did not work: ${error.problem.title}` : `${command.title} did not work.`;
 }
 
-/** The lifecycle steps the capability allows now, each with its link's title. */
-export function lifecycleSteps(capability: CapabilityResource): { relation: LifecycleRelation; title: string }[] {
+/** The words on a lifecycle step's button, the same in every host. */
+const STEP_LABELS: Readonly<Record<LifecycleRelation, string>> = {
+  "arm:activate": "Activate",
+  "arm:retry": "Retry",
+  "arm:disable": "Disable",
+  "arm:enable": "Enable",
+};
+
+/**
+ * The lifecycle steps the capability allows now: each with a short `label` for its button and its link's
+ * `title`, which says what it does.
+ */
+export function lifecycleSteps(capability: CapabilityResource): { relation: LifecycleRelation; label: string; title: string }[] {
   return LIFECYCLE_RELATIONS.filter((relation) => linkOf(capability._links, relation) !== undefined).map((relation) => ({
     relation,
-    title: linkOf(capability._links, relation)?.title ?? relation.slice("arm:".length),
+    label: STEP_LABELS[relation],
+    title: linkOf(capability._links, relation)?.title ?? STEP_LABELS[relation],
   }));
+}
+
+/** How each contribution point reads in a summary, one and many. */
+const POINT_WORDS: Readonly<Record<string, readonly [string, string]>> = {
+  endpoints: ["endpoint", "endpoints"],
+  dataSources: ["data view", "data views"],
+  gadgets: ["gadget type", "gadget types"],
+  commands: ["command", "commands"],
+  configuration: ["setting", "settings"],
+  help: ["help page", "help pages"],
+};
+
+/** What the capability adds, in a few words (`1 gadget type, 1 command, 2 help pages`); menus are left out. */
+export function contributionSummary(capability: CapabilityResource): string {
+  const parts = Object.entries(POINT_WORDS)
+    .map(([point, [one, many]]) => {
+      const count = capability.contributes[point] ?? 0;
+      return count === 0 ? undefined : `${count} ${count === 1 ? one : many}`;
+    })
+    .filter((part): part is string => part !== undefined);
+  return parts.length === 0 ? "nothing yet" : parts.join(", ");
+}
+
+/**
+ * The merge patch that takes the settings from what the server has to what the form shows: only the keys
+ * whose value changed, each as its setting's type (a form gives text for a number).
+ */
+export function settingsChanges(configuration: CapabilityConfiguration, shown: Readonly<Record<string, unknown>>): Record<string, unknown> {
+  const changes: Record<string, unknown> = {};
+  for (const property of configuration.properties) {
+    if (!(property.key in shown) || property["controlType"] === "section") continue;
+    const type = (property["schema"] as { type?: string } | undefined)?.type;
+    const raw = shown[property.key];
+    const value = type === "number" && typeof raw === "string" && raw.trim() !== "" && !Number.isNaN(Number(raw))
+      ? Number(raw)
+      : type === "boolean" && typeof raw === "string"
+        ? raw === "true"
+        : raw;
+    if (JSON.stringify(value) !== JSON.stringify(configuration.values[property.key])) changes[property.key] = value;
+  }
+  return changes;
 }
 
 /** Whether the capability may be removed now (`arm:unregister`). */
