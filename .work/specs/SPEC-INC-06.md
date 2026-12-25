@@ -246,3 +246,8 @@ Out of scope for 06a: anything a capability contributes.
     and permitted keeps hosts free of a second evaluator, and a host shows exactly the links it gets.
 14. **Running a command needs `board:edit`** on the gadget's board: a command acts in the outside service on
     behalf of the board's people, which is more than reading it.
+15. **06a stays one part at about 3,900 changed lines** (amended while building it), over guideline 6's
+    1,500. About 1,150 are the spec, the schema, the walkthrough, and help pages, and 600 are tests; the code
+    is about 2,200, much of it the validator and the lifecycle's states. Splitting the registry from its
+    validation would ship a registry that stores any manifest, which cannot be demonstrated honestly. The
+    report says so.

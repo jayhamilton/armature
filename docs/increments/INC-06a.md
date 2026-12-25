@@ -37,6 +37,10 @@ library**. The schema is the contract other teams read; the backend checks the s
 `ManifestSchemaTest` fails if the two name different members. A validator library would remove that test,
 but the dependency policy lists none.
 
+**Size (decision 15, amended):** about 3,900 changed lines, over the 1,500 guideline: about 2,200 of code,
+600 of tests, and 1,150 of spec, schema, walkthrough, and help pages. The validator could not be split off
+without shipping a registry that stores any manifest.
+
 `ENABLE` and unregistering (decision 5) are additions to the plan's lifecycle: the plan has no way back
 from `DISABLED`.
 
