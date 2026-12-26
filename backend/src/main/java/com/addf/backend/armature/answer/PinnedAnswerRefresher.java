@@ -87,7 +87,7 @@ public class PinnedAnswerRefresher implements DisposableBean {
      * Refreshes one pinned answer now and returns it as it ended: {@code FRESH}, {@code FAILED}, or as it
      * was when another refresh is already running. Empty when its gadget is gone and it was forgotten.
      */
-    public Optional<PinnedAnswer> refresh(PinnedAnswer answer) {
+    public Optional<PinnedAnswer> refresh(PinnedAnswer answer, RefreshCause cause) {
         Optional<PinnedAnswer> started;
         try {
             started = service.beginRefresh(answer.id());
@@ -105,7 +105,7 @@ public class PinnedAnswerRefresher implements DisposableBean {
         }
         try {
             GadgetData read = ActingAs.actor(owner.get(), () -> data.read(owner.get(), refreshing.gadgetId()));
-            return Optional.of(service.succeed(refreshing, read.value()));
+            return Optional.of(service.succeed(refreshing, read.value(), cause));
         } catch (ResourceNotFoundException gone) {
             service.forget(refreshing);
             return Optional.empty();
@@ -122,7 +122,7 @@ public class PinnedAnswerRefresher implements DisposableBean {
             for (PinnedAnswer answer : pinned.findAll()) {
                 if (covers(answer, change.address())) {
                     service.markStale(answer.id());
-                    refreshInBackground(answer);
+                    refreshInBackground(answer, RefreshCause.PUSHED);
                 }
             }
         });
@@ -141,7 +141,7 @@ public class PinnedAnswerRefresher implements DisposableBean {
                                         + stuckAfter.toSeconds() + " seconds."));
                     }
                 } else if (due(answer, now)) {
-                    refreshInBackground(answer);
+                    refreshInBackground(answer, RefreshCause.DUE);
                 }
             }
         } catch (RuntimeException e) {
@@ -158,13 +158,13 @@ public class PinnedAnswerRefresher implements DisposableBean {
         return !last.plus(refreshAfter).isAfter(now);
     }
 
-    private void refreshInBackground(PinnedAnswer answer) {
+    private void refreshInBackground(PinnedAnswer answer, RefreshCause cause) {
         if (!running.add(answer.id())) {
             return;
         }
         refreshes.submit(() -> {
             try {
-                refresh(answer);
+                refresh(answer, cause);
             } catch (RuntimeException e) {
                 log.warn("Refreshing pinned answer {} failed", answer.id(), e);
             } finally {

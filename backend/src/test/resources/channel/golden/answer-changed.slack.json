@@ -1,0 +1,32 @@
+{
+  "text" : "Your pinned answer changed: “Is my fiber up?” now reads Down.",
+  "blocks" : [ {
+    "type" : "header",
+    "text" : {
+      "type" : "plain_text",
+      "text" : "Your pinned answer changed"
+    }
+  }, {
+    "type" : "section",
+    "text" : {
+      "type" : "mrkdwn",
+      "text" : "“Is my fiber up?” now reads Down."
+    }
+  }, {
+    "type" : "section",
+    "fields" : [ {
+      "type" : "mrkdwn",
+      "text" : "*Main office fiber*\nDown"
+    } ]
+  }, {
+    "type" : "actions",
+    "elements" : [ {
+      "type" : "button",
+      "url" : "https://armature.example.com/board/4b8f0a52",
+      "text" : {
+        "type" : "plain_text",
+        "text" : "Open Pinned answers"
+      }
+    } ]
+  } ]
+}

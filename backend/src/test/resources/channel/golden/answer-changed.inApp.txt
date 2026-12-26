@@ -1,0 +1,7 @@
+Your pinned answer changed
+
+“Is my fiber up?” now reads Down.
+
+- Main office fiber: Down
+
+Open Pinned answers: https://armature.example.com/board/4b8f0a52

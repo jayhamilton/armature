@@ -28,7 +28,7 @@ class AnswerEventContractTest {
     static Stream<PinnedAnswerFact> facts() {
         return Stream.of(
                 new AnswerPinned(UUID.randomUUID(), TIME, "p-1", "org-1", "user-1", "a-1", "b-1", "g-1"),
-                new PinnedAnswerRefreshed(UUID.randomUUID(), TIME, "p-1", "org-1", "b-1", "g-1", true),
+                new PinnedAnswerRefreshed(UUID.randomUUID(), TIME, "p-1", "org-1", "b-1", "g-1", true, "pushed"),
                 new PinnedAnswerRefreshFailed(UUID.randomUUID(), TIME, "p-1", "org-1", "b-1", "g-1",
                         "data-source-unavailable"));
     }
