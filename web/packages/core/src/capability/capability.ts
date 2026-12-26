@@ -231,6 +231,19 @@ export class CapabilityClient {
     return this.send<CapabilityResource[]>("GET", "/capability");
   }
 
+  /**
+   * Every capability the person may see, and whether they may register one: the list carries the `arm:register`
+   * relation in its `Link` header (RFC 8288) only for someone who may (SPEC-INC-10, 10c). A host shows its Register
+   * form from that, never from a role.
+   */
+  async catalog(): Promise<{ capabilities: CapabilityResource[]; canRegister: boolean }> {
+    const response = await this.fetchFrom("GET", "/capability");
+    return {
+      capabilities: (await response.json()) as CapabilityResource[],
+      canRegister: hasLinkRelation(response.headers.get("Link"), "arm:register"),
+    };
+  }
+
   /** Registers a manifest; the new capability starts `REGISTERED`. */
   async register(manifest: unknown): Promise<CapabilityResource> {
     return this.send<CapabilityResource>("POST", "/capability", manifest);
@@ -270,6 +283,13 @@ export class CapabilityClient {
   }
 
   private async send<T>(method: string, href: string, body?: unknown): Promise<T> {
+    const response = await this.fetchFrom(method, href, body);
+    if (response.status === 204) return undefined as T;
+    return (await response.json()) as T;
+  }
+
+  /** The answer to one request, or a {@link ProblemError} when it is not a success. */
+  private async fetchFrom(method: string, href: string, body?: unknown): Promise<Response> {
     const doFetch = this.options.fetch ?? globalThis.fetch.bind(globalThis);
     const response = await doFetch(`${this.options.baseUrl}${href}`, {
       method,
@@ -282,9 +302,22 @@ export class CapabilityClient {
       credentials: "same-origin",
     });
     if (!response.ok) throw new ProblemError(await readProblem(response));
-    if (response.status === 204) return undefined as T;
-    return (await response.json()) as T;
+    return response;
   }
+}
+
+/**
+ * Whether an RFC 8288 `Link` header holds a link with this relation, such as
+ * `</capability>; rel="arm:register"; title="Register a capability"`.
+ */
+export function hasLinkRelation(header: string | null | undefined, relation: string): boolean {
+  if (!header) return false;
+  return header.split(/,(?=\s*<)/).some((link) =>
+    link.split(";").slice(1).some((parameter) => {
+      const [name, value] = parameter.split("=", 2).map((part) => part.trim());
+      return name?.toLowerCase() === "rel" && (value ?? "").replace(/^"|"$/g, "").split(/\s+/).includes(relation);
+    }),
+  );
 }
 
 function linkOf(links: Readonly<Record<string, unknown>> | undefined, relation: string): { href?: string; title?: string } | undefined {

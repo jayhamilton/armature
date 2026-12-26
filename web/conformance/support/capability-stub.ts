@@ -15,6 +15,9 @@ export class CapabilityStub {
   /** The manifests registered through the Capabilities tab (INC-06e). */
   readonly registered: unknown[] = [];
 
+  /** Whether the list offers arm:register, as the backend does only for capability:manage (INC-10c). */
+  canRegister = true;
+
   /** The command link a gadget's data carries while the connection is down. */
   static openTicket(gadgetId: string) {
     return { href: `/gadgetInstance/${gadgetId}/command/fiber.openTicket`, name: 'fiber.openTicket', title: 'Open a repair ticket' };
@@ -34,7 +37,12 @@ export class CapabilityStub {
       const request = route.request();
       const path = new URL(request.url()).pathname;
       if (request.method() === 'GET' && path === '/capability') {
-        return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([fiber(this.live)]) });
+        return route.fulfill({
+          status: 200,
+          contentType: 'application/json',
+          headers: this.canRegister ? { Link: '</capability>; rel="arm:register"; title="Register a capability"' } : {},
+          body: JSON.stringify([fiber(this.live)]),
+        });
       }
       if (request.method() === 'POST' && path === '/capability/fiber/disable') {
         this.live = false;

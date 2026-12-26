@@ -22,7 +22,8 @@ Content-Type: application/json
 | `callback` | Where Armature delivers. Its host must be on `armature.datasource.allowed-hosts` (or it is a path on Armature itself), as for any address Armature reaches, so a subscription cannot point Armature at an internal address. Checked again at every delivery. |
 | `query` | `eventType=<type>,<type>`: the types to deliver. Empty or absent means every type. An unknown type is refused (`invalid-request`, pointer `/query`). |
 
-The answer is 201 with the subscription and its `secret` (`whsec_...`), which is never shown again. `GET /hub` lists the
+Subscribing needs the `hub:subscribe` permission (Org Admin, Platform Admin; INC-10c), since it sends the
+organization's events to another system. The answer is 201 with the subscription and its `secret` (`whsec_...`), which is never shown again. `GET /hub` lists the
 caller's own subscriptions, `GET /hub/{id}` reads one with its `lastDelivery` (event, type, time, the callback's last
 status, how many tries), and `DELETE /hub/{id}` stops deliveries at once. Anyone else's subscription is not found.
 

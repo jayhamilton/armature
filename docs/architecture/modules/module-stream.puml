@@ -27,7 +27,7 @@ System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="")
 
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
-Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Board, "listens to", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Datasource, "listens to", $techn="", $tags="", $link="")

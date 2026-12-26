@@ -15,6 +15,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
@@ -50,6 +51,7 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.csrf.CsrfFilter;
+import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.security.web.firewall.RequestRejectedHandler;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -94,7 +96,17 @@ class IdentitySecurityConfiguration {
      * agent card at {@code /.well-known/agent-card.json} stays open: it is how a peer learns how to sign in.
      */
     static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/boardComposition", "/gadgetInstance",
-            "/roleAssignment", "/user", "/role", "/sse", "/mcp", "/eventStream", "/a2a");
+            "/roleAssignment", "/user", "/role", "/sse", "/mcp", "/eventStream", "/a2a",
+            // Added by the penetration test (SPEC-INC-10, 10c): these always needed a person, but the controllers
+            // asked, so a refusal lacked WWW-Authenticate and a change with the session cookie needed no CSRF token.
+            "/answer", "/pinnedAnswer", "/hub", "/notification", "/notificationPreference", "/digest", "/auditEvent",
+            "/capability");
+
+    /**
+     * Open to read but changed only by someone signed in: their changes need the CSRF token with a session too
+     * (SPEC-INC-10, 10c). The hosts read the endpoints before sign in.
+     */
+    static final List<String> OPEN_TO_READ_RESOURCES = List.of("/api/endpoints");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()
@@ -156,7 +168,19 @@ class IdentitySecurityConfiguration {
                 // Row level security (SPEC-INC-10, 10b): a request with nobody signed in sees no organization's rows.
                 .addFilterBefore(TenantOfThisThread::markRequest, CsrfFilter.class)
                 .logout(Customizer.withDefaults())
+                // Security headers (SPEC-INC-10, 10c): no referrer leaves Armature, and a JSON answer can run and
+                // frame nothing. HTML pages (the API docs, the sign in page) keep their own needs.
+                .headers(headers -> headers.referrerPolicy(referrer -> referrer.policy(ReferrerPolicy.NO_REFERRER))
+                        .addHeaderWriter(IdentitySecurityConfiguration::lockDownJson))
                 .build();
+    }
+
+    /** The answer's content security policy, when it is JSON: nothing may load or frame it. */
+    static void lockDownJson(HttpServletRequest request, HttpServletResponse response) {
+        String type = response.getContentType();
+        if (type != null && type.contains("json") && !response.containsHeader("Content-Security-Policy")) {
+            response.setHeader("Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'; sandbox");
+        }
     }
 
     /**
@@ -169,8 +193,9 @@ class IdentitySecurityConfiguration {
         boolean bearer = authorization != null && authorization.regionMatches(true, 0, "Bearer ", 0, 7);
         String path = request.getRequestURI().substring(request.getContextPath().length());
         // The assistant acts as whoever is signed in (INC-03b), so a chat on a session needs the token too.
-        boolean protectedPath = path.equals("/logout") || path.startsWith("/api/agent/") || SIGNED_IN_RESOURCES.stream()
-                .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
+        boolean protectedPath = path.equals("/logout") || path.startsWith("/api/agent/")
+                || Stream.concat(SIGNED_IN_RESOURCES.stream(), OPEN_TO_READ_RESOURCES.stream())
+                        .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
         return !safe && !bearer && protectedPath && request.getSession(false) != null;
     }
 

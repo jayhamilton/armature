@@ -118,7 +118,7 @@ class EventStreamTest {
         });
         service.start();
         try {
-            String endpoint = body(alice.post().uri("/api/endpoints").contentType(MediaType.APPLICATION_JSON)
+            String endpoint = body(signedIn.as(SignedInClients.ERIN).post().uri("/api/endpoints").contentType(MediaType.APPLICATION_JSON)
                     .body("{\"name\":\"Counter\",\"address\":\"http://127.0.0.1:" + service.getAddress().getPort()
                             + "\",\"authType\":\"none\"}").exchange()).get("id").asString();
             JsonNode board = body(alice.post().uri("/board").contentType(MediaType.APPLICATION_JSON)

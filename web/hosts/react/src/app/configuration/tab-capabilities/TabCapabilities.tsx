@@ -56,11 +56,15 @@ export function TabCapabilities() {
   const [settings, setSettings] = useState<{ capability: CapabilityResource; configuration: CapabilityConfiguration } | undefined>(undefined);
   const [removing, setRemoving] = useState<CapabilityResource | undefined>(undefined);
   const [message, setMessage] = useState('');
+  const [canRegister, setCanRegister] = useState(false);
   const signedIn = syncController.signedIn;
 
   async function load() {
     try {
-      setCapabilities(await syncController.capabilities().list());
+      // The Register form shows only when the list offers arm:register (SPEC-INC-10, 10c), never from a role.
+      const catalog = await syncController.capabilities().catalog();
+      setCapabilities(catalog.capabilities);
+      setCanRegister(catalog.canRegister);
     } catch (error) {
       setCapabilities([]);
       setProblem({ problem: problemOf(error, 'The capabilities could not be read'), subject: 'Capabilities' });
@@ -218,22 +222,26 @@ export function TabCapabilities() {
         </section>
       )}
 
-      <div className="section-label">Register a capability</div>
-      <TextField
-        label="Manifest"
-        multiline
-        minRows={6}
-        fullWidth
-        value={manifest}
-        onChange={(event) => setManifest(event.target.value)}
-        placeholder='{ "@type": "CapabilityManifest", "id": "weather", ... }'
-        slotProps={{ htmlInput: { spellCheck: false, className: 'capability-manifest' } }}
-      />
-      <div className="form-actions">
-        <Button variant="contained" color="primary" onClick={() => void register()} disabled={manifest.trim() === ''}>
-          Register
-        </Button>
-      </div>
+      {canRegister && (
+        <>
+          <div className="section-label">Register a capability</div>
+          <TextField
+            label="Manifest"
+            multiline
+            minRows={6}
+            fullWidth
+            value={manifest}
+            onChange={(event) => setManifest(event.target.value)}
+            placeholder='{ "@type": "CapabilityManifest", "id": "weather", ... }'
+            slotProps={{ htmlInput: { spellCheck: false, className: 'capability-manifest' } }}
+          />
+          <div className="form-actions">
+            <Button variant="contained" color="primary" onClick={() => void register()} disabled={manifest.trim() === ''}>
+              Register
+            </Button>
+          </div>
+        </>
+      )}
 
       <ErrorPresenter problem={problem?.problem} subject={problem?.subject} onClose={() => setProblem(undefined)} />
       <ConfirmDialog

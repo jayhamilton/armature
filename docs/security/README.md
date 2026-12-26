@@ -79,6 +79,12 @@ On PostgreSQL every table that belongs to an organization has a row level securi
 carries the organization its work is for, so a query that forgets to filter still returns only the caller's rows.
 The application must connect as a role that is not a superuser: [row-level-security.md](row-level-security.md).
 
+## The penetration test (INC-10c)
+
+REST, MCP, A2A, and the webhooks services send were attacked on purpose, as automated tests that run in every build;
+six findings were fixed and three stay with their reasons: [penetration-test.md](penetration-test.md). API answers
+carry `Referrer-Policy: no-referrer`, and JSON answers a content security policy that lets them load and frame nothing.
+
 ## What needs sign in (INC-01c)
 
 | Path | Needs | Why |
@@ -91,7 +97,9 @@ The application must connect as a role that is not a superuser: [row-level-secur
 | `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server; the A2A agent card, `/.well-known/agent-card.json`, is open too, since it is how a peer learns how to get a token |
 | `/auditEvent` | A session or bearer token, and `audit:read` | Who did what in an organization ([audit.md](audit.md), INC-10a) |
 | `/api/agent/chat` | Nothing, but it acts as whoever is signed in | Open so a host's panel keeps answering; with a session or token, the assistant's tools act as that person (INC-03b); a session needs the CSRF token |
-| `/api/endpoints`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
+| `/answer/**`, `/pinnedAnswer/**`, `/hub/**`, `/notification/**`, `/notificationPreference/**`, `/digest/**`, `/capability/**` | A session or bearer token; `/hub` subscriptions also need `hub:subscribe`, and changing capabilities `capability:manage` | They always needed a person; since the penetration test (INC-10c) the request rules say so too, so a refusal carries `WWW-Authenticate` and a change with the session cookie needs the CSRF token |
+| `/api/endpoints` | Nothing to read; a session or token and `capability:manage` to change | The hosts read endpoints before sign in; they are the platform's, shared by every organization, so changing one is a capability administrator's (INC-10c) |
+| `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
 
 - Cookie sessions get CSRF protection on changes (token in the `XSRF-TOKEN` cookie, sent back in
   `X-XSRF-TOKEN`); bearer requests do not need it. Every request that comes with a session sets the

@@ -10,6 +10,7 @@ import static com.addf.backend.armature.identity.Permission.BOARD_PUBLISH;
 import static com.addf.backend.armature.identity.Permission.BOARD_READ;
 import static com.addf.backend.armature.identity.Permission.BOARD_SHARE;
 import static com.addf.backend.armature.identity.Permission.CAPABILITY_MANAGE;
+import static com.addf.backend.armature.identity.Permission.HUB_SUBSCRIBE;
 import static com.addf.backend.armature.identity.Permission.ORG_MANAGE;
 
 import java.util.Arrays;
@@ -28,7 +29,7 @@ public enum Role {
     OWNER("board-owner", "Owner", Scope.BOARD, EnumSet.of(BOARD_READ, BOARD_EDIT, BOARD_PUBLISH, BOARD_LOCK,
             BOARD_SHARE, BOARD_ARCHIVE, AGENT_COMPOSE, ANSWER_PIN)),
     ORG_ADMIN("org-admin", "Org Admin", Scope.ORGANIZATION, EnumSet.of(BOARD_READ, BOARD_EDIT, BOARD_PUBLISH,
-            BOARD_LOCK, BOARD_SHARE, BOARD_ARCHIVE, ORG_MANAGE, AUDIT_READ)),
+            BOARD_LOCK, BOARD_SHARE, BOARD_ARCHIVE, ORG_MANAGE, AUDIT_READ, HUB_SUBSCRIBE)),
     SUPPORT_AGENT("support-agent", "Support Agent", Scope.ORGANIZATION, EnumSet.of(BOARD_READ, AUDIT_READ)),
     CAPABILITY_ADMIN("capability-admin", "Capability Admin", Scope.PLATFORM, EnumSet.of(CAPABILITY_MANAGE)),
     PLATFORM_ADMIN("platform-admin", "Platform Admin", Scope.PLATFORM, EnumSet.allOf(Permission.class));
