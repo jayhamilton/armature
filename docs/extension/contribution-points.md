@@ -19,6 +19,8 @@ clear. A gadget left on a board after its capability goes stays there and says w
 | Point | What it adds | Where you see it | Port (module) |
 | --- | --- | --- | --- |
 | `endpoints` | Endpoints, marked with the capability | Configuration, Endpoints; data sources and commands reach the service through them | `CapabilityEndpoints` keeps the `EndpointStore` (datasource) in step |
+| `mcpServers` | MCP servers the capability reaches (INC-07) | Checked at activation; `McpToolSource` data sources, `tools`, and app gadgets name them | `McpConnections` (mcpclient) |
+| `tools` | A server's tools, prefixed and filtered (INC-07) | The assistant's tools for a signed in person (read only ones unless the capability is `trusted`); `GET /capability/{id}/tool` | `ContributedToolProvider` (agent) |
 | `dataSources` | Data views, each a data source a gadget stores | The assistant chooses among them to answer (`answer_with_gadget`, `compose_board`); gadgets read them through `arm:data` | `DataViewProvider` (datasource) |
 | `gadgets` | Gadget types on a built in element, with defaults, a data source, and help | The library in both hosts (`GET /gadgetType`); the gadgets the assistant places | `GadgetTypeProvider` (agent) |
 | `commands` and `menus` | Actions a gadget offers when a `when` clause holds | The gadget header's *Commands* menu; `arm:command` links on the gadget's data; `POST /gadgetInstance/{id}/command/{command}` | `GadgetDataLinks` (datasource) |

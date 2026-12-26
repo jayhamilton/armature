@@ -55,3 +55,14 @@ Content-Type: application/json
 
 { "id": "nowhere",
   "mcpServer": "/demo/mcp/nowhere" }
+
+### Outage map's tools (07b): the name the assistant calls each by, whether it only reads, and whether the
+### assistant is offered it. report_outage changes things, so an untrusted capability does not offer it.
+# @expect 200
+GET {{baseUrl}}/capability/outage-map/tool
+Authorization: Bearer {{token}}
+
+### Only the tools the assistant is offered
+# @expect 200
+GET {{baseUrl}}/capability/outage-map/tool?offered=true
+Authorization: Bearer {{token}}

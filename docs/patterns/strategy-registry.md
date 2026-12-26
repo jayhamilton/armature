@@ -73,7 +73,7 @@ keeps it true: no strategy refers to another, and nothing but the registry refer
 | --- | --- |
 | Registry | [`DataSourceRegistry`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceRegistry.java), built by Spring from every `DataSourceStrategy` bean; two beans with one `@type` stop startup |
 | Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) |
-| ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java), [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java); `McpToolSource` (INC-07) and an A2A source (INC-08) come next |
+| ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java), [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java), [`McpToolSource`](../../backend/src/main/java/com/addf/backend/armature/capability/McpToolSource.java) (INC-07b, in the capability module, since the servers it names are a manifest's); an A2A source (INC-08) comes next |
 | Client | [`GadgetDataService`](../../backend/src/main/java/com/addf/backend/armature/datasource/GadgetDataService.java), which also shapes every answer the same way (`select`, `map`), so strategies stay small |
 
 The `armature-add-data-source` skill walks through adding one.

@@ -1,7 +1,9 @@
 package com.addf.backend.armature.agent;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,6 +21,7 @@ import com.addf.backend.armature.identity.Actor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
+import org.springframework.ai.tool.ToolCallback;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
@@ -41,13 +44,15 @@ public class AgentService {
     private final DataViewCatalog views;
 
     private final ApplicationEventPublisher events;
+    private final List<ContributedToolProvider> contributedTools;
 
     public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
-            DataViewCatalog views, ApplicationEventPublisher events) {
+            DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools) {
         this.chatClient = chatClientBuilder.defaultTools(tools).build();
         this.library = library;
         this.views = views;
         this.events = events;
+        this.contributedTools = List.copyOf(contributedTools);
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -69,9 +74,11 @@ public class AgentService {
         // TEXT_MESSAGE_START waits for the first real text, so the panel keeps its typing indicator while
         // the model is still choosing tools, instead of showing an empty bubble.
         AtomicBoolean textStarted = new AtomicBoolean(false);
+        List<ToolCallback> contributed = contributedTools(actor);
         chatClient.prompt()
-                .system(systemPrompt(request, actor))
+                .system(systemPrompt(request, actor, contributed))
                 .user(request.message())
+                .toolCallbacks(contributed)
                 .toolContext(context)
                 .stream()
                 .content()
@@ -99,8 +106,18 @@ public class AgentService {
                         });
     }
 
+    /** The capabilities' tools for this turn (SPEC-INC-07, 07b): only for someone signed in. */
+    List<ToolCallback> contributedTools(Actor actor) {
+        if (actor == null) {
+            return List.of();
+        }
+        List<ToolCallback> tools = new ArrayList<>();
+        contributedTools.forEach(provider -> tools.addAll(provider.tools(actor)));
+        return tools;
+    }
+
     /** What the model is told about Armature, the person, and the board on screen. */
-    String systemPrompt(AgentRequest request, Actor actor) {
+    String systemPrompt(AgentRequest request, Actor actor, List<ToolCallback> contributed) {
         AgentBoardContext board = request.boardContext();
         String onScreen = board == null || board.boardTitle() == null ? "no board in particular"
                 : "the board \"%s\"%s".formatted(board.boardTitle(),
@@ -119,6 +136,7 @@ public class AgentService {
                   how something works, and cite the page's href.
                 - answer_with_gadget answers a question about the person's services or bill from one data view,
                   and shows the data as a gadget they can pin. Answer from the data it returns.
+                %s
                 Use no tool for small talk or questions you can answer without one. Do not call a tool the
                 request does not need.
 
@@ -130,7 +148,21 @@ public class AgentService {
 
                 Keep replies short: two or three sentences.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
-                library.catalog(), views.catalog());
+                contributedCatalog(contributed), library.catalog(), views.catalog());
+    }
+
+    /** One line per contributed tool, under a heading, or nothing when there are none. */
+    static String contributedCatalog(List<ToolCallback> contributed) {
+        if (contributed.isEmpty()) {
+            return "";
+        }
+        StringBuilder lines = new StringBuilder("- Tools from connected services, each named for its service:");
+        for (ToolCallback tool : contributed) {
+            String description = tool.getToolDefinition().description();
+            lines.append("\n  ").append(tool.getToolDefinition().name())
+                    .append(description == null || description.isBlank() ? "" : ": " + description.strip());
+        }
+        return lines.toString();
     }
 
     private void send(SseEmitter emitter, AgUiEvent event) {

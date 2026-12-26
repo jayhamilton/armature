@@ -302,8 +302,9 @@ public class CapabilityRegistry {
 
     /**
      * What the manifest would contribute that something else already does (SPEC-INC-06, 06b): an endpoint,
-     * data source, or gadget type another capability contributes, a gadget type named like a built in one, and
-     * a gadget built on a type that is not built in. Refused here, so nothing is ever shadowed silently.
+     * data source, gadget type, or tool prefix (SPEC-INC-07, 07b) another capability contributes, a gadget type
+     * named like a built in one, and a gadget built on a type that is not built in. Refused here, so nothing is
+     * ever shadowed silently.
      */
     private List<FieldProblem> conflicts(CapabilityManifest manifest) {
         List<FieldProblem> problems = new ArrayList<>();
@@ -319,6 +320,8 @@ public class CapabilityRegistry {
                     ids(theirs.dataSources(), CapabilityManifest.DataSource::id), other.id());
             taken(problems, "gadgets", "@type", ids(contributes.gadgets(), CapabilityManifest.Gadget::type),
                     ids(theirs.gadgets(), CapabilityManifest.Gadget::type), other.id());
+            taken(problems, "tools", "prefix", ids(contributes.tools(), filter -> filter.effectivePrefix(manifest.id())),
+                    ids(theirs.tools(), filter -> filter.effectivePrefix(other.id())), other.id());
         }
         for (int i = 0; i < contributes.gadgets().size(); i++) {
             CapabilityManifest.Gadget gadget = contributes.gadgets().get(i);
