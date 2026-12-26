@@ -114,7 +114,15 @@ test('each row takes its own width, or follows the board', async ({ page }) => {
   const boardWidth = page.getByRole('group', { name: 'Board width' });
   const rowWidth = page.getByRole('group', { name: 'Row 2 width' });
   await expect(rowWidth.getByRole('button', { name: 'Board default' })).toHaveAttribute('aria-pressed', 'true');
-  const normal = await inset(0);
+  // The inset is a share of the board's width, which changes until the panel has finished sliding in.
+  let normal = -1;
+  await expect
+    .poll(async () => {
+      const before = normal;
+      normal = await inset(0);
+      return normal === before;
+    }, { intervals: [250] })
+    .toBe(true);
 
   // Only the selected row changes.
   await rowWidth.getByRole('button', { name: 'Narrow' }).click();
