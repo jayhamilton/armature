@@ -1,0 +1,130 @@
+// Writes the developer guide's REST API reference topics from the committed OpenAPI description
+// (contracts/openapi/armature.openapi.yaml, ADR-0034): one reference topic per tag, and one for the schemas.
+// The output (docs/developer/api/reference) is generated on every build and start, and is not committed, so the
+// reference can never disagree with the description, which can never disagree with the code.
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+
+// The YAML parser Docusaurus already brings (no dependency of our own, SPEC-DOCS-01 decision 9).
+const require = createRequire(import.meta.url);
+const validation = createRequire(require.resolve('@docusaurus/utils-validation/package.json'));
+const yaml = validation('js-yaml');
+
+const SPEC = fileURLToPath(new URL('../../../contracts/openapi/armature.openapi.yaml', import.meta.url));
+const OUT = fileURLToPath(new URL('../../developer/api/reference/', import.meta.url));
+const SOURCE = 'https://github.com/jayhamilton/armature/blob/main/contracts/openapi/armature.openapi.yaml';
+const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
+
+const spec = yaml.load(readFileSync(SPEC, 'utf8'));
+const slug = (text) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const cell = (text) => String(text ?? '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+const deref = (object) => {
+  if (!object?.$ref) return object;
+  const path = object.$ref.replace(/^#\//, '').split('/');
+  return path.reduce((node, key) => node?.[key], spec);
+};
+
+/** A schema in one line: a link to a named schema, or its type. */
+function typeOf(schema) {
+  if (!schema) return '';
+  if (schema.$ref) {
+    const name = schema.$ref.split('/').pop();
+    return `[${name}](schemas.md#${slug(name)})`;
+  }
+  if (schema.type === 'array') return `array of ${typeOf(schema.items)}`;
+  if (schema.enum) return schema.enum.map((value) => `\`${value}\``).join(', ');
+  return schema.format ? `${schema.type} (${schema.format})` : schema.type ?? 'any';
+}
+
+function security(operation) {
+  const requirements = operation.security ?? spec.security ?? [];
+  if (requirements.length === 0) return 'Open: no sign in needed.';
+  const names = requirements.flatMap((requirement) => Object.keys(requirement));
+  return `Signed in: ${names.map((name) => `\`${name}\``).join(', or ')} ([how to sign in](../rest-conventions.md#signing-in)).`;
+}
+
+function operationTopic(path, method, operation) {
+  const lines = [`## ${operation.summary ?? `${method.toUpperCase()} ${path}`}`, ''];
+  lines.push(`\`${method.toUpperCase()} ${path}\` · operation id \`${operation.operationId}\``, '');
+  if (operation.description) lines.push(operation.description.trim(), '');
+  lines.push(security(operation), '');
+  const parameters = (operation.parameters ?? []).map(deref);
+  if (parameters.length) {
+    lines.push('| Parameter | In | Required | Type | Description |', '| --- | --- | --- | --- | --- |');
+    for (const parameter of parameters) {
+      lines.push(`| \`${parameter.name}\` | ${parameter.in} | ${parameter.required ? 'yes' : 'no'} | ${cell(typeOf(parameter.schema))} | ${cell(parameter.description)} |`);
+    }
+    lines.push('');
+  }
+  const body = operation.requestBody;
+  if (body?.content) {
+    lines.push(`**Request body**${body.required ? '' : ' (optional)'}:`, '');
+    for (const [type, media] of Object.entries(body.content)) lines.push(`- \`${type}\`: ${typeOf(media.schema)}`);
+    lines.push('');
+  }
+  lines.push('| Answer | Means | Body | Headers |', '| --- | --- | --- | --- |');
+  for (const [status, reference] of Object.entries(operation.responses ?? {})) {
+    const response = deref(reference);
+    const content = Object.entries(response.content ?? {})
+      .map(([type, media]) => `\`${type}\` ${typeOf(media.schema)}`).join('; ');
+    const headers = Object.keys(response.headers ?? {}).map((name) => `\`${name}\``).join(', ');
+    lines.push(`| \`${status}\` | ${cell(response.description)} | ${cell(content)} | ${headers} |`);
+  }
+  lines.push('');
+  return lines.join('\n');
+}
+
+// Group operations by their first tag.
+const byTag = new Map();
+for (const [path, item] of Object.entries(spec.paths ?? {})) {
+  for (const method of METHODS) {
+    const operation = item[method];
+    if (!operation) continue;
+    const tag = operation.tags?.[0] ?? 'Other';
+    if (!byTag.has(tag)) byTag.set(tag, []);
+    byTag.get(tag).push({ path, method, operation });
+  }
+}
+
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(OUT, { recursive: true });
+const tags = new Map((spec.tags ?? []).map((tag) => [tag.name, tag.description]));
+const header = (title, description) => [
+  '---', `title: ${JSON.stringify(title)}`, `description: ${JSON.stringify(description)}`, 'topic: reference', '---', '',
+  `<!-- Generated by docs/site/scripts/api-reference.mjs from ${SOURCE}; do not edit. -->`, '', `# ${title}`, '',
+].join('\n');
+
+const index = [header('API reference', 'Every REST operation, generated from the committed OpenAPI description.'),
+  `Generated from [\`armature.openapi.yaml\`](${SOURCE}), version ${spec.info.version}, which is generated from the`,
+  'code. Read the [REST conventions](../rest-conventions.md) first: they hold for every operation below.', '',
+  '| Area | Operations | About |', '| --- | --- | --- |'];
+for (const tag of [...byTag.keys()].sort()) {
+  const operations = byTag.get(tag).sort((a, b) => a.path.localeCompare(b.path) || METHODS.indexOf(a.method) - METHODS.indexOf(b.method));
+  const description = tags.get(tag) ?? '';
+  index.push(`| [${tag}](${slug(tag)}.md) | ${operations.length} | ${cell(description)} |`);
+  const page = [header(tag, description || `The ${tag} operations.`), description ? `${description}.\n` : ''];
+  for (const { path, method, operation } of operations) page.push(operationTopic(path, method, operation));
+  writeFileSync(`${OUT}${slug(tag)}.md`, page.join('\n'));
+}
+index.push('| [Schemas](schemas.md) | | Every request and answer body |', '');
+writeFileSync(`${OUT}index.md`, index.join('\n'));
+
+const schemas = [header('Schemas', 'The request and answer bodies the REST operations use.')];
+for (const [name, schema] of Object.entries(spec.components?.schemas ?? {})) {
+  schemas.push(`## ${name}`, '');
+  if (schema.description) schemas.push(schema.description.trim(), '');
+  const required = new Set(schema.required ?? []);
+  const properties = Object.entries(schema.properties ?? {});
+  if (properties.length) {
+    schemas.push('| Member | Type | Required | Description |', '| --- | --- | --- | --- |');
+    for (const [member, property] of properties) {
+      schemas.push(`| \`${member}\` | ${cell(typeOf(property))} | ${required.has(member) ? 'yes' : ''} | ${cell(property.description)} |`);
+    }
+    schemas.push('');
+  } else {
+    schemas.push(`Type: ${typeOf(schema)}.`, '');
+  }
+}
+writeFileSync(`${OUT}schemas.md`, schemas.join('\n'));
+console.log(`API reference: ${byTag.size} areas, ${Object.keys(spec.components?.schemas ?? {}).length} schemas.`);

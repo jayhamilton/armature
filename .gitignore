@@ -11,3 +11,6 @@
 
 # Build tool caches (PlantUML jar used by docs/architecture/render.sh)
 .cache/
+
+# The developer guide's API reference, generated from contracts/openapi on every site build (SPEC-DOCS-01)
+docs/developer/api/reference/

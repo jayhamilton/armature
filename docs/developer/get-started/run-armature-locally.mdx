@@ -1,0 +1,49 @@
+---
+title: Run Armature locally
+description: Start the backend and the React host, sign in as a demo user, and try the API.
+topic: task
+---
+
+import RunBackend from '../_snippets/run-backend.mdx';
+
+# Run Armature locally
+
+## Before you start
+
+Java 25, Node 24, and git. Optionally [Ollama](https://ollama.com) with `qwen3.5:4b` for the assistant, and Docker
+for the PostgreSQL profile and its tests.
+
+## Steps
+
+1. Clone the repository: `git clone https://github.com/jayhamilton/armature`.
+2. Start the backend:
+
+<RunBackend />
+
+3. Build the shared web packages once, then start the React host (the reference host):
+
+   ```bash
+   (cd web/packages/core && npm ci && npm run build)
+   (cd web/packages/elements && npm ci && npm run build)
+   cd web/hosts/react && npm ci && npm run dev    # http://localhost:4200
+   ```
+
+   The Angular host is the same app on port 4300 (`web/hosts/angular`, `npm start`).
+4. Open http://localhost:4200, select **Sign in**, and sign in as `alice@example.com` with `armature-demo`.
+5. Browse the API at http://localhost:8080/swagger-ui.html, or run the walkthroughs in
+   [`backend/http`](https://github.com/jayhamilton/armature/blob/main/backend/http) from an editor that runs `.http` files.
+
+## Result
+
+You have a signed in browser on a local backend, with the demo's boards, capabilities, and users. The user guide's
+[Explore the demo](/tasks/explore-the-demo) takes it from there.
+
+## Tests
+
+| Stack | Command |
+| --- | --- |
+| Backend | `cd backend && ./mvnw -q test` (add `-DexcludedGroups=live-model,tool-eval,postgres` without a model or Docker) |
+| React host | `cd web/hosts/react && npm run build` |
+| Angular host | `cd web/hosts/angular && npx ng build && npx ng test --watch=false --browsers=ChromeHeadless` |
+| Diagrams | `docs/architecture/check-svg.sh` |
+| This site | `cd docs/site && npm ci && npm run build` |

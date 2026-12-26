@@ -1,0 +1,28 @@
+---
+title: Developer guide
+description: Start here to understand how Armature is built and how to extend it.
+topic: concept
+slug: /
+---
+
+# Developer guide
+
+Armature is a runtime for interfaces that are described rather than built. The server says what is possible (as
+links), behavior arrives as new classes or manifests found by type, and every client, a person's browser or another
+agent, follows the same rules.
+
+This guide is deliberately short. Read it in order the first time:
+
+1. [Run Armature locally](get-started/run-armature-locally.mdx): the backend, a web host, and the demo.
+2. [Architecture overview](architecture/overview.md): the containers and how a request flows.
+3. Four topics on the rules every part follows: [backend modules](architecture/backend-modules.md),
+   [resources, links, and problems](architecture/resources-links-and-problems.mdx),
+   [identity and access](architecture/identity-and-access.md), and
+   [web hosts and sync](architecture/web-hosts-and-sync.md).
+4. [Ways to extend Armature](extend/ways-to-extend.md), then the task for what you are adding.
+5. The [REST API](api/rest-conventions.md) and its reference, generated from the
+   [OpenAPI description](https://github.com/jayhamilton/armature/blob/main/contracts/openapi/armature.openapi.yaml).
+
+When you need depth, the repository holds it: the [plan](https://github.com/jayhamilton/armature/blob/main/docs/plan/armature-plan.md) (the source of truth), the
+[architecture decision records](https://github.com/jayhamilton/armature/blob/main/docs/adr), the [C4 diagrams](https://github.com/jayhamilton/armature/blob/main/docs/architecture), and one
+[report per increment](https://github.com/jayhamilton/armature/blob/main/docs/increments).

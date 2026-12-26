@@ -1,8 +1,15 @@
 // @ts-check
 /**
- * The Armature user guide (ADR-0014, INC-01d5): `docs/help` built as a static site. Problem pages are
- * published at exactly the paths their `type` URIs use, https://jayhamilton.github.io/armature/problems/<slug>,
- * which is why `url` and `baseUrl` are GitHub Pages' and `trailingSlash` is false.
+ * The Armature guides (ADR-0014, INC-01d5, SPEC-DOCS-01), as one static site with two audiences:
+ *
+ * - the **user guide**, `docs/help` (the help catalog the backend, the help panel, and the assistant also read),
+ *   at the site's root: concept and task topics, and the gadget, problem, and link relation reference;
+ * - the **developer guide**, `docs/developer`, at `/developer`: architecture, extending Armature, and the REST API
+ *   reference generated from `contracts/openapi/armature.openapi.yaml`.
+ *
+ * Problem pages are published at exactly the paths their `type` URIs use,
+ * https://jayhamilton.github.io/armature/problems/<slug>, which is why `url` and `baseUrl` are GitHub Pages' and
+ * `trailingSlash` is false.
  */
 const { themes } = require('prism-react-renderer');
 
@@ -51,13 +58,27 @@ module.exports = {
       }),
     ],
   ],
+  plugins: [
+    [
+      '@docusaurus/plugin-content-docs',
+      /** @type {import('@docusaurus/plugin-content-docs').Options} */
+      ({
+        id: 'developer',
+        path: '../developer',
+        routeBasePath: 'developer',
+        sidebarPath: require.resolve('./sidebars-developer.js'),
+      }),
+    ],
+  ],
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
       navbar: {
         title: 'Armature',
         items: [
-          { type: 'docSidebar', sidebarId: 'help', position: 'left', label: 'Help' },
+          { type: 'docSidebar', sidebarId: 'user', position: 'left', label: 'User guide' },
+          { type: 'docSidebar', sidebarId: 'developer', docsPluginId: 'developer', position: 'left', label: 'Developer guide' },
+          { to: '/developer/api/reference', position: 'left', label: 'API reference' },
           { href: 'https://github.com/jayhamilton/armature', label: 'GitHub', position: 'right' },
         ],
       },

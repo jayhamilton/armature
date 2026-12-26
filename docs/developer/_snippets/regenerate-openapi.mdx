@@ -1,0 +1,9 @@
+After any change to a controller, regenerate the committed description and read its diff:
+
+```bash
+cd backend
+./mvnw -q test -Dtest=OpenApiContractTest -Dopenapi.write=true
+git diff ../contracts/openapi/armature.openapi.yaml
+```
+
+The build fails while the committed file and the running application differ.

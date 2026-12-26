@@ -1,0 +1,36 @@
+---
+title: Web hosts and sync
+description: How the web hosts share core and elements, keep boards in IndexedDB, and sync with the server.
+topic: concept
+---
+
+# Web hosts and sync
+
+A host is a thin app shell. What a host does that matters is in two packages every host installs:
+
+- **`@armature/core`**, framework free TypeScript: the board store, sync, links, problems, capabilities, and the
+  assistant's cards. Behavior written here is written once for every host.
+- **`@armature/elements`**, Lit custom elements, one per gadget. An element draws from two properties, `config` and
+  `data`, and nothing else, so every host renders it unchanged.
+
+## Local first
+
+The host works on a copy in IndexedDB. A change is applied to the copy at once and queued in an outbox; `BoardSync`
+sends queued changes one at a time as `PATCH`, `POST`, or `DELETE` with `If-Match`, and applies the server's
+answer. A sync state machine (XState) reports On this device, Sign in to sync, Syncing, Synced, Offline, Sync conflict,
+or Sync error. A `412` is a conflict the person resolves; nothing is overwritten silently.
+
+The host pulls on start, focus, and reconnect. Gadget data and lifecycle changes arrive at once over one Server Sent
+Events stream per board (`/eventStream?board={id}`), as thin events with links to follow.
+
+## Hosts
+
+React is the reference host; Angular must match it, and a shared Playwright conformance suite runs the same
+scenarios against both. A new host wraps core and elements and passes that suite.
+
+## Related topics
+
+- [Architecture overview](overview.md)
+- [Add a gadget element](../extend/add-a-gadget-element.md)
+- [ADR-0010: local first UI](https://github.com/jayhamilton/armature/blob/main/docs/adr/0010-local-first-ui.md)
+- [ADR-0027: the sync protocol](https://github.com/jayhamilton/armature/blob/main/docs/adr/0027-local-first-sync-protocol.md)
