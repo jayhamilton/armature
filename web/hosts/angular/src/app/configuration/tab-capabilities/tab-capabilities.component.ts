@@ -44,6 +44,8 @@ export class TabCapabilitiesComponent implements OnInit {
   capabilities: CapabilityResource[] | undefined;
   manifest = '';
   message = '';
+  /** Whether the list offered arm:register (SPEC-INC-10, 10c); the Register form shows only then. */
+  canRegister = false;
   settings: { capability: CapabilityResource; configuration: CapabilityConfiguration; pages: IPropertyPage[] } | undefined;
   readonly steps = lifecycleSteps;
   readonly summary = contributionSummary;
@@ -70,7 +72,9 @@ export class TabCapabilitiesComponent implements OnInit {
 
   async load(): Promise<void> {
     try {
-      this.capabilities = await this.client.list();
+      const catalog = await this.client.catalog();
+      this.capabilities = catalog.capabilities;
+      this.canRegister = catalog.canRegister;
     } catch (error) {
       this.capabilities = [];
       this.show(problemOf(error, 'The capabilities could not be read'), 'Capabilities');

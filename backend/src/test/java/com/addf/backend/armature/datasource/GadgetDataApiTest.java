@@ -148,7 +148,8 @@ class GadgetDataApiTest extends ApiTest {
         String body = "{\"name\":\"Usage service\",\"address\":\"" + address + "\",\"authType\":\"" + authType + "\""
                 + (header == null ? "" : ",\"authHeaderName\":\"" + header + "\"")
                 + (secret == null ? "" : ",\"credentialValue\":\"" + secret + "\"") + "}";
-        return body(client.post().uri("/api/endpoints").contentType(MediaType.APPLICATION_JSON).body(body).exchange())
+        // Endpoints are the platform's: Erin, a Capability Admin, adds them (SPEC-INC-10, 10c).
+        return body(signedIn.as(SignedInClients.ERIN).post().uri("/api/endpoints").contentType(MediaType.APPLICATION_JSON).body(body).exchange())
                 .get("id").asString();
     }
 

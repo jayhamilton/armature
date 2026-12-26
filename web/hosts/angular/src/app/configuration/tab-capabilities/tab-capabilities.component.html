@@ -60,14 +60,16 @@
       </section>
     }
 
-    <div class="section-label">Register a capability</div>
-    <mat-form-field appearance="fill" class="manifest-field">
-      <mat-label>Manifest</mat-label>
-      <textarea matInput class="capability-manifest" rows="6" spellcheck="false" [(ngModel)]="manifest"
-        placeholder='{ "@type": "CapabilityManifest", "id": "weather", ... }'></textarea>
-    </mat-form-field>
-    <div class="form-actions">
-      <button mat-flat-button color="primary" [disabled]="manifest.trim() === ''" (click)="register()">Register</button>
-    </div>
+    @if (canRegister) {
+      <div class="section-label">Register a capability</div>
+      <mat-form-field appearance="fill" class="manifest-field">
+        <mat-label>Manifest</mat-label>
+        <textarea matInput class="capability-manifest" rows="6" spellcheck="false" [(ngModel)]="manifest"
+          placeholder='{ "@type": "CapabilityManifest", "id": "weather", ... }'></textarea>
+      </mat-form-field>
+      <div class="form-actions">
+        <button mat-flat-button color="primary" [disabled]="manifest.trim() === ''" (click)="register()">Register</button>
+      </div>
+    }
   </div>
 }

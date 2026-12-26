@@ -69,6 +69,7 @@ export {
   commandOutcome,
   commandsOf,
   contributionSummary,
+  hasLinkRelation,
   isContributed,
   LIFECYCLE_RELATIONS,
   lifecycleSteps,

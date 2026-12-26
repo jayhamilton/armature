@@ -12,9 +12,13 @@ import java.util.UUID;
 
 import com.addf.backend.armature.datasource.EndpointClient;
 import com.addf.backend.armature.datasource.WebhookSignature;
+import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
+import com.addf.backend.armature.identity.ProtectedResource;
 import com.addf.backend.armature.problem.FieldProblem;
 import com.addf.backend.armature.problem.InvalidRequestException;
+import com.addf.backend.armature.problem.NotPermittedException;
 import com.addf.backend.armature.problem.ProblemException;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 import org.springframework.stereotype.Service;
@@ -32,9 +36,12 @@ public class HubService {
     private final HubSubscriptionRepository subscriptions;
     private final EndpointClient endpoints;
     private final List<HubAudience<?>> audiences;
+    private final AccessPolicy access;
     private final Clock clock = Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
 
-    public HubService(HubSubscriptionRepository subscriptions, EndpointClient endpoints, List<HubAudience<?>> audiences) {
+    public HubService(HubSubscriptionRepository subscriptions, EndpointClient endpoints, List<HubAudience<?>> audiences,
+            AccessPolicy access) {
+        this.access = access;
         this.subscriptions = subscriptions;
         this.endpoints = endpoints;
         this.audiences = List.copyOf(audiences);
@@ -54,6 +61,13 @@ public class HubService {
      * @throws InvalidRequestException naming {@code /callback} or {@code /query}
      */
     public HubSubscription subscribe(Actor actor, String callback, String query) {
+        ProtectedResource organization = new ProtectedResource("Hub", actor.organizationId(), actor.organizationId(),
+                null, null);
+        if (!access.permits(actor, Permission.HUB_SUBSCRIBE, organization)) {
+            throw new NotPermittedException("Subscribing at /hub sends your organization's events to another system, "
+                    + "so it needs the 'hub:subscribe' permission, which you do not have. Ask an admin of your "
+                    + "organization for it.");
+        }
         List<FieldProblem> problems = new ArrayList<>();
         if (callback == null || callback.isBlank()) {
             problems.add(new FieldProblem("/callback", "is required: the address Armature delivers events to."));

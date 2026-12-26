@@ -93,3 +93,16 @@ test('@sync the Capabilities tab offers what each capability\'s links allow and 
   await expect(dialog.getByRole('button', { name: 'Activate Weather' })).toBeVisible();
   expect(capability.registered).toHaveLength(1);
 });
+
+test('@sync the Capabilities tab offers Register only when the list offers arm:register', async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  const capability = new CapabilityStub();
+  capability.canRegister = false;
+  await capability.serve(page);
+
+  const dialog = await openSettings(page, 'Capabilities');
+  await expect(dialog.getByRole('table', { name: 'Capabilities' }).getByText('Fiber', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Manifest' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Register', exact: true })).toHaveCount(0);
+});

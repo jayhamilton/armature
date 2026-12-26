@@ -16,6 +16,7 @@ import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.util.MultiValueMap;
@@ -54,11 +55,21 @@ public class CapabilityController {
     }
 
     @Operation(summary = "List capabilities", description = "Every registered capability, by id, with its state and "
-            + "how many of each contribution it has. Supports fields, filtering, sort, offset, and limit.")
+            + "how many of each contribution it has. Supports fields, filtering, sort, offset, and limit. For someone "
+            + "who may register a capability, the Link header offers arm:register.")
     @GetMapping(path = "/capability", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<CapabilityResource> all = registry.capabilities().stream().map(capability -> linked(actor, capability)).toList();
-        return TmfResponses.page(queries.apply(all, QueryParameters.parse(query), CapabilityRepresentations.ATTRIBUTES));
+        ResponseEntity<List<JsonNode>> page = TmfResponses.page(queries.apply(all, QueryParameters.parse(query),
+                CapabilityRepresentations.ATTRIBUTES));
+        if (!registry.mayManage(actor)) {
+            return page;
+        }
+        // A JSON array has no _links, so the collection's own link travels in the Link header (RFC 8288, SPEC-INC-10,
+        // 10c): a host shows its Register form only when it is there.
+        return ResponseEntity.status(page.getStatusCode()).headers(page.getHeaders())
+                .header(HttpHeaders.LINK, "</capability>; rel=\"arm:register\"; title=\"Register a capability\"")
+                .body(page.getBody());
     }
 
     @Operation(summary = "Read a capability", description = "Its manifest, state, and why its last activation failed, "

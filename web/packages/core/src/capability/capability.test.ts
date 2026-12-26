@@ -9,6 +9,7 @@ import {
   commandOutcome,
   commandsOf,
   contributionSummary,
+  hasLinkRelation,
   isContributed,
   lifecycleSteps,
   settingsChanges,
@@ -198,5 +199,31 @@ describe("capability contributions in a host", () => {
       "fiber.ticketSeverity": "critical",
       "fiber.retries": 5,
     });
+  });
+});
+
+describe("hasLinkRelation", () => {
+  it("finds a relation among the links of a Link header, quoted or not", () => {
+    assert.equal(hasLinkRelation('</capability>; rel="arm:register"; title="Register a capability"', "arm:register"), true);
+    assert.equal(hasLinkRelation("</a>; rel=next, </capability>; rel=arm:register", "arm:register"), true);
+    assert.equal(hasLinkRelation('</capability>; rel="self arm:register"', "arm:register"), true);
+    assert.equal(hasLinkRelation('</capability>; rel="arm:registered"', "arm:register"), false);
+    assert.equal(hasLinkRelation(null, "arm:register"), false);
+  });
+});
+
+describe("CapabilityClient.catalog", () => {
+  it("lists the capabilities and says whether the list offers arm:register", async () => {
+    const sent: Sent[] = [];
+    const offered = new CapabilityClient({
+      baseUrl: "",
+      fetch: fakeFetch({ "GET /capability": () => new Response("[]", { status: 200, headers: { Link: '</capability>; rel="arm:register"' } }) }, sent),
+    });
+    assert.deepEqual(await offered.catalog(), { capabilities: [], canRegister: true });
+    const notOffered = new CapabilityClient({
+      baseUrl: "",
+      fetch: fakeFetch({ "GET /capability": () => new Response("[]", { status: 200 }) }, sent),
+    });
+    assert.deepEqual(await notOffered.catalog(), { capabilities: [], canRegister: false });
   });
 });

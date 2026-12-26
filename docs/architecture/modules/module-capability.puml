@@ -73,7 +73,7 @@ Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.Arma
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.TMF630, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
-Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Eventstream, ArmatureApplication.ArmatureApplication.Board, "listens to", $techn="", $tags="", $link="")

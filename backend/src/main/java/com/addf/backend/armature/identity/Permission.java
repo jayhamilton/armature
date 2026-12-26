@@ -19,7 +19,9 @@ public enum Permission {
     ANSWER_PIN("answer:pin"),
     CAPABILITY_MANAGE("capability:manage"),
     ORG_MANAGE("org:manage"),
-    AUDIT_READ("audit:read");
+    AUDIT_READ("audit:read"),
+    /** Subscribing at {@code /hub} sends an organization's events to another system (SPEC-INC-10, 10c). */
+    HUB_SUBSCRIBE("hub:subscribe");
 
     private final String code;
 
