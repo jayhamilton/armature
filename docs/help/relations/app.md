@@ -17,4 +17,4 @@ tool's result, which a host hands the view.
 | Offered when | The gadget's data source is a capability's MCP App tool, and you may read the board. |
 
 A host shows the HTML in an iframe with `sandbox="allow-scripts"` and no `allow-same-origin`, and refuses any
-message from the view whose method is not in `allowedMethods` ([ADR-0030](../../adr/0030-mcp-app-trust-model.md)).
+message from the view whose method is not in `allowedMethods` (ADR-0030, the MCP App trust model).
