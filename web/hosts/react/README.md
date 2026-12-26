@@ -1,32 +1,59 @@
-# React + TypeScript + Vite
+# Armature: React host
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Armature's reference web host, built with React, MUI, and Vite. It is a thin app shell: the behavior is in
+[`@armature/core`](../../packages/core/README.md) and the gadgets are in
+[`@armature/elements`](../../packages/elements/README.md), both shared with the [Angular host](../angular/README.md).
 
-Currently, two official plugins are available:
+![A board in the React host](documentation/dashboard-overview.jpg)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+What you can do on a board is beside its title (add a gadget, change the layout, publish, and a menu with the rest).
+What concerns the whole app is in the top bar. Each row has its own columns and, if you choose, its own width:
 
-## React Compiler
+![The Board Layouts panel](documentation/board-layouts-panel.jpg)
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The [user guide](../../../docs/help/README.md) explains each function.
 
-## Expanding the Oxlint configuration
+## Run it
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+Build the shared packages once, then install and start the host:
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+(cd ../../packages/core && npm ci && npm run build)
+(cd ../../packages/elements && npm ci && npm run build)
+npm ci
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+It opens on `http://localhost:4200`. No backend is needed: boards are kept in this browser. With the
+[backend](../../../backend/README.md) running on port 8080, select **Sign in to sync** to sync them, and the assistant
+can answer.
+
+| Setting | What it does | Default |
+| --- | --- | --- |
+| `ARMATURE_BACKEND_URL` | The backend the dev server and `vite preview` pass requests to | `http://localhost:8080` |
+| `VITE_HELP_URL` | Where the top bar's **Help** opens | `http://localhost:3000/armature/` (the [guides site](../../../docs/site/README.md)) |
+
+After changing `core` or `elements`, run `npm run core:refresh`, then start again with `npm run dev -- --force`. The
+host installs its own copy of both, and Vite keeps another.
+
+## Build and check
+
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Checks the types and builds into `dist/` |
+| `npm run lint` | Runs Oxlint |
+
+The [conformance suite](../../conformance/README.md) runs the same scenarios against this host and the Angular one.
+
+## Where things are
+
+| Folder in `src/app/` | What it holds |
+| --- | --- |
+| `menu`, `board-banner`, `sidenav` | The top bar, the board's bar, and the list of boards |
+| `board`, `layout`, `library` | The board on screen, its layout panel, and the gadget library |
+| `gadgets` | The registry and the card around each gadget element |
+| `config-panel`, `dynamic-form`, `help-panel` | A gadget's configuration form and help |
+| `agent` | The assistant panel and its cards |
+| `configuration` | Settings: application, boards, endpoints, capabilities |
+
+[`PORTING_STATUS.md`](PORTING_STATUS.md) records how this host was ported from the Angular one.

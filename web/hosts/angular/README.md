@@ -8,7 +8,7 @@ Gadgets, their configuration forms, and board layouts are all defined as data an
 
 An armature is the internal skeleton a sculptor builds around, shaped to hold a form nobody has committed to yet. That is the idea here. The framework holds the structure and makes no assumptions about what gets attached to it, or when, or by whom. Increasingly that "whom" includes an AI agent composing an interface on request, which works for the same reason a person configuring a board works: every board, gadget, and configuration form is JSON rather than code.
 
-While Armature is implemented with Angular and Angular Material, the strategy it implements is technology stack agnostic. See the following [blog post](https://jaystevenhamilton.medium.com/one-conversation-instead-of-twelve-portals-fb756573207b?postPublishedType=repub).
+This is Armature's Angular and Angular Material host. The strategy does not depend on either: the [React host](../react/README.md) offers the same functions from the same shared packages. See the following [blog post](https://jaystevenhamilton.medium.com/one-conversation-instead-of-twelve-portals-fb756573207b?postPublishedType=repub).
 
 ![Dashboard overview](documentation/dashboard-overview.jpg)
 
@@ -34,15 +34,11 @@ Each instance is identified by a generated `instanceId` and stores its own copy 
 
 ### Data is configured, not wired
 
-The framework this project is based on had a notion of data sources backed by REST API endpoints. **That is not exposed in this version.** Data is instead defined as JSON and entered directly into each gadget instance's data control, using the embedded editor in its configuration panel. This keeps the runtime self-contained and makes it possible to build and share a complete board without standing up a backend.
-
-> **Planned:** support for REST API endpoints as a data source. It will be *supplementary to* — not a replacement for — manually configured JSON, so existing boards continue to work and either approach can be chosen per gadget instance.
+A gadget's data comes from a **data source** chosen in its configuration panel, never from code written for that gadget. It can be JSON typed into the panel's editor, which needs no backend, or a REST endpoint the backend reads (see [Connect a gadget to data](../../../docs/help/tasks/connect-a-gadget-to-data.md)). A registered capability adds gadgets that arrive with their data source already set.
 
 ### Local-first, with an optional backend
 
-The UI is fully self-contained — boards, layouts, and gadget data all live in `localStorage`, so the dashboard runs standalone with no backend at all. A companion [microservice](../../../backend/README.md) (Spring Boot) exists alongside this project and currently backs authentication and the agentic assistant's chat endpoint. It's optional today, but as AI functionality grows, more of the experience will come to depend on it running.
-
-> **Planned:** move toward a true local-first architecture, where `localStorage` stays the source of truth for instant, offline-capable use and changes sync to the backend automatically in the background, rather than the backend being required up front.
+Boards are kept in the browser, in IndexedDB, and a change is applied there at once. With no backend the dashboard still runs, on that device only. Signed in to the [backend](../../../backend/README.md), the same boards sync in the background, work offline, and follow you to another device; a change made in two places is shown as a conflict to resolve, never overwritten silently. See [Web hosts and sync](../../../docs/developer/architecture/web-hosts-and-sync.md).
 
 ### Toward report-style boards
 
@@ -51,9 +47,10 @@ Most of the gadgets below are chart/data widgets, but the framework is growing t
 ## Built With
 
 * JSON driven — gadgets and their property pages come from a library definition
+* [`@armature/core`](../../packages/core/README.md) and [`@armature/elements`](../../packages/elements/README.md) — the behavior and the gadgets every host shares
 * [Angular Dynamic Components](https://angular.io/guide/dynamic-component-loader) — gadgets are instantiated at runtime via a signal-based, lazily-loaded registry
 * [Angular Dynamic Forms](https://angular.io/guide/dynamic-form) — configuration forms are generated from each gadget's JSON
-* [NGX Charts](https://swimlane.github.io/ngx-charts/#/ngx-charts/bar-vertical) — charting gadgets
+* [Chart.js](https://www.chartjs.org) — charts, inside the shared gadget elements
 * [marked](https://marked.js.org/) — renders markdown content (Text gadget, gadget help panel) to HTML
 * Angular Material 3 theming with light and dark modes
 
@@ -67,25 +64,20 @@ Most of the gadgets below are chart/data widgets, but the framework is growing t
 
 ### Agentic Assistant
 
-The dashboard includes a conversational assistant opened from the top bar. It opens as a side panel and supports a chat-style flow for requests such as creating boards, adding widgets, moving or removing gadgets, or explaining the current view. Replies stream in as the model actually generates them — real token-by-token text over a hand-rolled AG-UI event protocol (`RUN_STARTED`, `TEXT_MESSAGE_*`, `TOOL_CALL_*`, `RUN_FINISHED`) served over SSE, not a simulated reveal — with a non-deterministic typing indicator shown until the first token arrives.
+**Assistant**, in the top bar, opens a side panel. Ask it a question or ask it for a board, and it answers with text, streamed as the model writes it, and with cards:
 
-Suggestions render as real, actionable cards rather than raw data: a suggested gadget is added to the board directly, with no confirmation click (that was tried and found to add unwanted friction in practice), and a board list offers a "Switch" button per board. To keep the assistant from acting on things nobody asked for, at most one board-affecting action is taken per message — a request implying more than one gets the model asking to be asked again for the rest. The panel also supports voice, via the browser's built-in Web Speech API — a mic button transcribes spoken requests into the composer, and replies can optionally be read aloud, toggled from the header.
+- **Proposed board**: a new board, or changes to the one on screen, listed in plain words. Nothing changes until you select **Apply**, and **Undo** takes it back.
+- **Answer**: live data shown as a gadget, which you can pin to a board to keep it current.
 
-The backend defaults to a local Ollama model, with an Anthropic-backed alternative available behind an environment variable for comparison — see the [microservice README](../../../backend/README.md#model-provider). A2UI-style declarative component rendering is built (`AgentUiPart`'s `a2ui-card` type, a generic Card/Text/Button renderer) but not currently wired to any live flow.
+It acts with your permissions and no more. The panel also takes voice input and can read replies aloud, through the browser's own speech support.
+
+The backend uses a local Ollama model unless told otherwise; see [Model provider](../../../backend/README.md#model-provider).
 
 ![Agentic assistant panel](documentation/agentic-panel.jpg)
 
-#### MCP Apps in the panel
+#### App gadgets
 
-Asking the assistant to *change* the board (add/move/remove a gadget, change a layout) gets a plain reply and an actionable card, same as always. Asking it to *show* the board instead ("show board summary", "what's on my board") renders something different: a real [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) (SEP-1865) — an interactive view served by `armature-ms` over MCP and rendered inline in a sandboxed iframe, not a canned UI part. `McpAppService` is a genuine MCP client (`@modelcontextprotocol/sdk`) that discovers the tool's `ui://` resource from its own metadata and fetches it live; `McpAppViewerComponent` renders it with the official `AppBridge` (`@modelcontextprotocol/ext-apps`), the same mechanism a dedicated MCP host like Claude Desktop uses. Both directions live in the same conversation, so the contrast is visible in one thread:
-
-![MCP App rendered in the assistant panel, next to a mutation reply](documentation/mcp-app-panel.jpg)
-
-The rendered app is genuinely interactive, not a static card — clicking a gadget row expands it in place, driven entirely inside the sandboxed iframe:
-
-![Expanded gadget detail inside the MCP App](documentation/mcp-app-detail.jpg)
-
-See the [microservice README](../../../backend/README.md#mcp-apps) for how the tool/resource pair is built on the backend.
+A capability can supply a gadget it draws itself, as an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview). It runs in a sandboxed iframe on the board, and may call its service's tools only as far as the capability is trusted. See [MCP App](../../../docs/help/gadgets/mcp-app.md).
 
 ### Boards
 
@@ -109,11 +101,11 @@ Removing a row relocates its gadgets into the first remaining row rather than di
 
 ![Board layouts panel](documentation/board-layouts-panel.jpg)
 
-Available layouts: one column, two equal, two narrow/wide, two wide/narrow, and three equal, one full width, and masonry. Gadgets can be dragged between columns and between rows.
+Available layouts: one column, two equal, two narrow/wide, two wide/narrow, three equal, one full width, and masonry. Gadgets can be dragged between columns and between rows.
 
 ### Gadget Library
 
-Gadgets are added from a side panel driven entirely by the library JSON. Each card shows a colored accent matching its gadget type and lifts off the panel background with a soft shadow rather than a hard outline.
+**Add gadget** opens a side panel listing the built in gadgets, from the library JSON, and any that registered capabilities contribute. Each card shows a colored accent matching its gadget type and lifts off the panel background with a soft shadow rather than a hard outline.
 
 ![Gadget library](documentation/gadget-library.jpg)
 
@@ -145,7 +137,7 @@ Each gadget's header carries three icons — **Help**, **Configure**, and **Remo
 
 ![Gadget configuration](documentation/gadget-configuration.jpg)
 
-Supported form controls: `textbox`, `number`, `checkbox`, `dropdown`, `dropdown-ms`, `date`, `textarea`, `upload`, `hidden`, `section`, `icon-picker`, `ace-editor`, `json-forms`, and `markdown`. Gadget data is edited as JSON in an embedded Ace editor.
+Supported form controls: `textbox`, `number`, `checkbox`, `dropdown`, `dropdown-ms`, `date`, `textarea`, `upload`, `hidden`, `section`, `icon-picker`, `ace-editor`, `json-forms`, and `markdown`. Manual gadget data is edited as JSON in an embedded Ace editor; `endpoint-picker` and `illustration-picker` choose a data endpoint and an illustration.
 
 The `markdown` control (used by the Text gadget's content field) is aimed at people who don't already know markdown syntax: a small toolbar inserts the right syntax at the cursor — bold, italic, headings, lists, quotes, inline code, links — and a live preview sits next to the raw text so the effect of each edit is immediately visible.
 
@@ -165,65 +157,37 @@ Selecting **Help** opens a side panel with that gadget's own documentation — i
 
 **Pause editing**, in the menu beside the board's title, makes the board read-only on your screen; nothing changes on the server, and **Resume editing** takes its place beside the title. (Locking a board for everyone is a [board state](../../../docs/help/concepts/board-states.md).) While paused, gadget headers shrink to bare content — no Configure/Help/Remove icons, no title, subtitle, or icon — drag-and-drop is disabled, and **Settings**, **Add gadget**, and **Layout** hide. Useful for a shared or kiosk display where accidental edits aren't welcome.
 
-![Board with editing paused](documentation/board-locked.jpg)
+![Board with editing paused](documentation/editing-paused.jpg)
 
 ### Application Configuration
 
 Application-wide settings, independent of any single board:
 
-- **Application title** — shown in the top bar, persisted locally, with a reset back to the built-in default.
+- **Application title** — shown in the top bar, kept in this browser, with a reset back to the built-in default.
 - **Transparent card backgrounds** — a toggle that drops the card fill and shadow from every gadget on the board, so gadgets sit directly on the page background instead of inside their own card.
 
 ![Application configuration](documentation/application-configuration.jpg)
 
 ### Light and Dark Themes
 
-**Switch to dark mode**, in the **Account** menu, switches the entire app — Material components, chart text, side panels, and gadgets — between light and dark. The choice is persisted across sessions.
+**Switch to dark mode**, in the **Account** menu, switches the entire app (Material components, chart text, side panels, and gadgets) between light and dark. The choice is kept in the browser.
 
-![Light theme](documentation/light-theme.jpg)
+![Dark theme](documentation/dark-theme.jpg)
 
 ### Persistence
 
-Boards, layouts, gadget instances, and their configured property values are stored in `localStorage`, so a board survives a reload without any backend. See [Gadgets are templates; boards hold instances](#gadgets-are-templates-boards-hold-instances) for how instance data is captured.
+Boards, their rows, and their gadgets are kept in IndexedDB, so they survive a reload with no backend, and sync to the backend once you sign in. Preferences such as the theme and the application title stay in `localStorage`, in this browser only.
 
 ---
 
-## Developers Guide — Creating A Gadget
+## Developers Guide: Creating A Gadget
 
-### 1. Define the component, service, and view
+Most new gadgets need no code in this host. A capability's manifest can contribute one that reuses an existing element, and a new way of drawing data is a custom element in [`@armature/elements`](../../packages/elements/README.md), which every host renders unchanged. Follow [Add a gadget element](../../../docs/developer/extend/add-a-gadget-element.md). The parts in this host are:
 
-* Bar Chart Component [bar-chart.component.ts](src/app/gadgets/bar-chart/bar-chart.component.ts)
-* Bar Chart View [bar-chart.component.html](src/app/gadgets/bar-chart/bar-chart.component.html)
-* Optionally add a service to call a REST endpoint for the gadget's data
-
-Gadgets extend `GadgetBase`, which supplies the title, subtitle, icon, instance id, property pages, and configuration-mode state.
-
-### 2. Define the gadget's model
-
-Add an entry to the library array in [library.json](src/assets/api/library.json). This entry drives both the library panel card and the generated configuration form.
-
-Production builds read `library-prod.json`, so add the entry to both files.
-
-### 3. Register it with the gadget registry
-
-Add a `componentType -> dynamic import()` entry to [gadget-registry.ts](src/app/gadgets/gadget-registry.ts):
-
-```ts
-MyNewGadgetComponent: () =>
-  import('./my-new-gadget/my-new-gadget.component').then((m) => m.MyNewGadgetComponent),
-```
-
-`GadgetGridCellHostComponent` takes `gadgetData` as a signal input; a constructor `effect()` reacts to it, looks up the loader by `componentType`, and creates the resolved component via `ViewContainerRef.createComponent()`. Because each entry is a dynamic import rather than a static one, the bundler code-splits every gadget into its own chunk — a gadget type is only downloaded the first time a board actually renders one.
-
-### 4. Gadget icons
-
-Set `icon` to a [Material Icons](https://fonts.google.com/icons?icon.set=Material+Icons) ligature name (e.g. `"bar_chart"`) — no image file needed. It renders as a `<mat-icon>` in both the gadget header and the library panel, so it themes correctly in light and dark mode.
-
-Boards use the same convention. The icon picker's list lives in [icon-options.ts](src/app/shared/icon-picker/icon-options.ts) — add entries there to extend it. `IconPickerComponent` is a standard `ControlValueAccessor`, so it can be used in any reactive form.
-
-### 5. Help content
-
-Add a markdown file at `docs/help/gadgets/<componentType-slug>.md` in the repository root (copied into `src/assets/help` by `npm run help:copy`, which runs on install and build) (e.g. `bar-chart.md`) describing the gadget's purpose, its configuration options, and the JSON shape its data control expects. It's rendered in the gadget's Help side panel — see [Gadget Help](#gadget-help) above.
+- **The library entry**, in both [library.json](src/assets/api/library.json) and `library-prod.json` (which production builds read). It drives the library card and the generated configuration form; an example is below.
+- **The registry**, [gadget-registry.ts](src/app/gadgets/gadget-registry.ts), which maps each `componentType` to a lazily loaded component. Elements registered in `GADGET_ELEMENTS` are picked up from there. Only Text and App gadgets have components of their own here.
+- **Icons**: `icon` is a [Material Icons](https://fonts.google.com/icons?icon.set=Material+Icons) name, such as `"bar_chart"`. The icon picker's list is in [icon-options.ts](src/app/shared/icon-picker/icon-options.ts).
+- **Help**: a page in `docs/help/gadgets/` at the root of the repository, copied into `src/assets/help` on install and build.
 
 ### JSON Definition
 
@@ -283,26 +247,26 @@ Add a markdown file at `docs/help/gadgets/<componentType-slug>.md` in the reposi
 
 ## Development
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli).
+This host uses the [Angular CLI](https://angular.dev/tools/cli). Build the shared packages once before installing it:
+
+```bash
+(cd ../../packages/core && npm ci && npm run build)
+(cd ../../packages/elements && npm ci && npm run build)
+npm ci
+```
+
+After changing either package, run `npm run core:refresh` here and restart the dev server.
 
 ### Development server
 
-Run `ng serve` for a dev server, then navigate to `http://localhost:4200/`. The app reloads automatically when source files change.
+Run `npm start`, then open `http://localhost:4300/`. The app reloads when source files change.
 
-Log in with username `admin` and password `admin`.
+The opening page's form is filled in for you and opens the boards kept in this browser. To sync, select **Sign in to sync** and sign in as one of the [demo users](../../../backend/README.md#signing-in), with the backend running.
 
 ### Build
 
 Run `ng build` to build the project. Artifacts are written to `dist/`.
 
-### Unit tests
+### Tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
-
-### Code scaffolding
-
-Run `ng generate component component-name` to generate a new component. You can also use `ng generate directive|pipe|service|class|guard|interface|enum|module`.
-
-### Further help
-
-Run `ng help` or see the [Angular CLI Overview and Command Reference](https://angular.io/cli).
+`npx ng test --watch=false --browsers=ChromeHeadless` runs the unit tests. The [conformance suite](../../conformance/README.md) runs the same scenarios against this host and the React one.

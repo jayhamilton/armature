@@ -2,9 +2,7 @@
 
 # armature-ms
 
-This is the backend service for Armature, the Angular UI runtime, in this monorepo at:
-
-[../web/hosts/angular](../web/hosts/angular)
+This is Armature's backend: board resources, sign in and permissions, the assistant, capabilities, and the MCP and A2A servers. The [React](../web/hosts/react/README.md) and [Angular](../web/hosts/angular/README.md) hosts use it.
 
 The service is built with Spring Boot 4.1.0 and targets Java 25.
 
@@ -76,7 +74,7 @@ last read (ADR-0021); `backend/http/board-resources.http` shows each step.
 
 The board resources (`/board`, `/gadgetInstance`) and the sharing resources (`/roleAssignment`,
 `/user`, `/role`) need a signed in user (INC-01c, INC-01c3, ADR-0011).
-armature-ms is its own OIDC issuer, and four demo users are created at startup, all with the
+armature-ms is its own OIDC issuer, and five demo users are created at startup, all with the
 password `armature-demo`:
 
 | User | Organization | Role (INC-01c2) | Sees |
@@ -85,6 +83,7 @@ password `armature-demo`:
 | `bob@example.com` | Default | none | Only the boards he created and the boards shared with him |
 | `dave@example.com` | Default | Support Agent | Every Default board, and may change none (`403`) |
 | `carol@globex.example` | Globex | Org Admin | Only Globex boards |
+| `erin@example.com` | Default | Capability Admin | Registers and manages capabilities; sees only their own boards and boards shared with them |
 
 Nobody sees another organization's boards (ADR-0022), and a board you may not read answers `404`
 (ADR-0024). The full table is `docs/security/permissions.md`.
@@ -112,7 +111,7 @@ export ANTHROPIC_API_KEY=<your key>
 ./mvnw spring-boot:run
 ```
 
-Only one provider is ever active at a time — Spring AI's autoconfiguration for each is mutually exclusive on `spring.ai.model.chat`, not a fallback chain, so this is a manual toggle for comparison rather than automatic failover. The schema-constrained structured-output call used to auto-populate `add_gadget`'s property values is Ollama-specific and quietly skips itself when a different provider is active.
+To have one provider answer when another fails, name them in order in `ARMATURE_MODEL_CHAIN`, for example `ollama,anthropic`. Anthropic joins only when it is named and `ANTHROPIC_API_KEY` is set. See [`model-fallback.md`](../docs/agent/model-fallback.md) for how it falls back and how to see that it did.
 
 ## API documentation
 
@@ -123,21 +122,16 @@ Only one provider is ever active at a time — Spring AI's autoconfiguration for
 
 ## Currently exposed endpoints
 
-Everything below is live on `http://localhost:8080` today (confirmed against `/actuator/mappings`). It'll drift as the agent phases land, so treat this as a snapshot rather than a contract.
+The [OpenAPI description](../contracts/openapi/armature.openapi.yaml) lists every REST resource, and a test keeps it equal to the code. These are the addresses beside it:
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/hello` | Sanity-check endpoint |
-| POST | `/api/agent/chat` | Chat with the dashboard assistant — streams a hand-rolled AG-UI event sequence over SSE (see [Model provider](#model-provider)) rather than returning one JSON response; see [Swagger UI](#api-documentation) for the request/event shape |
-| GET | `/swagger-ui.html` | Redirects to the Swagger UI |
-| GET | `/openapi` | OpenAPI spec, JSON |
-| GET | `/openapi.yaml` | OpenAPI spec, YAML |
-| GET | `/actuator` | Actuator index |
-| GET | `/actuator/health` | Liveness/readiness check |
-| GET | `/actuator/info` | App name, description, version |
-| GET | `/sse` | Spring AI MCP server transport (SSE) — exposes 7 tools to MCP clients: 6 board-mutation `@Tool` methods (`list_boards`, `add_gadget`, `move_gadget`, `remove_gadget`, `add_row`, `change_row_layout`) plus `present_board_summary`, a read-only `@McpTool` that renders as an MCP App (see below) |
-| POST | `/mcp/message` | Companion MCP transport endpoint to `/sse` |
-| GET, POST, PATCH, DELETE | `/board`, `/board/{id}/row`, `/gadgetInstance` | TMF 630 board resources; need a signed in user (see [Signing in](#signing-in)) |
+| POST | `/api/agent/chat` | The dashboard assistant, streamed as AG-UI events over SSE |
+| GET, POST | `/sse`, `/mcp/message` | The MCP server; needs a bearer token or a session (see [MCP](#mcp)) |
+| POST | `/a2a` | The A2A agent; its card is at `/.well-known/agent-card.json` |
+| GET | `/eventStream?board={id}` | A board's changes, as server sent events |
+| GET | `/swagger-ui.html`, `/openapi`, `/openapi.yaml` | API documentation |
+| GET | `/actuator/health`, `/actuator/info` | Health, and the application's name and version |
 | GET | `/.well-known/openid-configuration`, `/oauth2/jwks` | The issuer's discovery document and signing keys |
 | POST | `/oauth2/device_authorization`, `/oauth2/token` | Device flow and token endpoint |
 | GET | `/oauth2/authorize`, `/login`, `/userinfo`, `/logout` | Browser sign in and sign out |
@@ -152,41 +146,33 @@ This microservice uses the following core dependencies:
 - Jackson and JSON Path for JSON processing and payload handling
 - Spring REST Docs support for API documentation tests
 
-## Agent and model integration status
+## Agent and model integration
 
-The conversational assistant is real, not a stub: Ollama-backed tool-calling (`list_boards`, `add_gadget`, `move_gadget`, `remove_gadget`, `add_row`, `change_row_layout`) and schema-constrained structured output are both done, and `/api/agent/chat` streams real AG-UI events as the model actually generates them rather than returning one blocking response. An Anthropic-backed alternative is wired in for comparison (see [Model provider](#model-provider)), though only as a manual toggle — automatic fallback is not yet built.
+The assistant works through four tools, which the MCP server offers too:
 
-See [`MODEL_INTEGRATION.md`](MODEL_INTEGRATION.md) for the full phased plan with a status note on each phase, and [`AGENTIC_PROTOCOLS.md`](AGENTIC_PROTOCOLS.md) for MCP/A2A/AG-UI protocol specifics.
+| Tool | What it does |
+| --- | --- |
+| `navigate_boards` | Reads boards and proposals by following links |
+| `compose_board` | Proposes a new board or changes to one; nothing changes until the person applies it |
+| `answer_with_gadget` | Answers with live data as a gadget that can be pinned |
+| `search_help` | Finds the help page for a question or an error |
 
-## MCP Apps
+See [`MODEL_INTEGRATION.md`](MODEL_INTEGRATION.md) for the plan these came from, phase by phase.
 
-`present_board_summary` is Armature's first [MCP App](https://modelcontextprotocol.io/extensions/apps/overview) — [SEP-1865](https://modelcontextprotocol.io/seps/1865-mcp-apps-interactive-user-interfaces-for-mcp), final since 2026-01-26. Where a normal MCP tool call returns text or JSON, an MCP App tool also declares a `ui://` resource: an interactive HTML view that the *host* (not Armature) renders inline, sandboxed in an iframe, communicating back over a JSON-RPC/postMessage bridge.
+## MCP
 
-Armature already exposes 6 board-mutation tools over MCP (`list_boards`, `add_gadget`, `move_gadget`, `remove_gadget`, `add_row`, `change_row_layout`) — all plain text/JSON-intent replies. `present_board_summary` is deliberately different: it's read-only (never changes the board) and renders as a clickable, expandable gadget list instead of text. Calling both from the same MCP client side by side is the point — it demonstrates the tool-type distinction, not just that MCP Apps work in isolation.
+The MCP server is at `http://localhost:8080/sse`. Since INC-03c it needs a bearer token from Armature's issuer, and its tools act as that person; `http/board-resources.http` shows how to get one with the device flow.
 
-**How it's built:** `com.addf.backend.armature.mcpapp.BoardSummaryApp` pairs an `@McpTool` with a `@McpResource` (`spring-ai-mcp-annotations`, on the classpath transitively via `spring-ai-starter-mcp-server-webmvc` since Spring AI 2.0.0-M3) — a separate registration path from the `@Tool`/`ToolCallbackProvider` mechanism the other 6 tools use, though both compose onto the same MCP server without conflict. The UI resource (`src/main/resources/mcp-apps/board-summary.html`) is a single self-contained file — a `ui://` resource has no base URL for a relative `<script src>` to resolve against once a host loads it — with the official [`@modelcontextprotocol/ext-apps`](https://github.com/modelcontextprotocol/ext-apps) browser SDK inlined as a base64 `data:` URI rather than hand-rolled, so it speaks the real postMessage protocol.
+Besides the four tools above, it has two that answer with an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview), an interactive view the client draws in a sandboxed iframe:
 
-**Data source:** boards only ever lived in the browser's `localStorage` (see [Currently exposed endpoints](#currently-exposed-endpoints) — there's no board persistence in this service). `BoardSnapshotStore` caches the `boardGadgets` list `armature-ui` already sends with every `/api/agent/chat` message, in memory, keyed by board id. **This means a board must be chatted with at least once from Armature's own panel before an external MCP client can see it** — the tool shows "no board synced yet" until then.
+- **`present_board_summary`** lists the gadgets on a board. It reads the board last sent with a message to the assistant, kept in memory, so it is empty until someone has used the assistant panel.
+- **`present_chart`** draws a bar, area, or pie chart from data the client gives it, and can pin it to the person's board.
 
-**Try it:**
-
-1. Start this service (`./mvnw spring-boot:run`) and `armature-ui`, then send at least one chat message from Armature's assistant panel so a board snapshot exists.
-2. Point any [MCP Apps-capable host](https://modelcontextprotocol.io/extensions/client-matrix) — Claude, Claude Desktop, VS Code GitHub Copilot, Goose, Postman, MCPJam, Archestra.AI — at `http://localhost:8080/sse` as a remote MCP server (check that host's own docs for the exact config syntax for a URL-based server).
-3. Ask it to mutate the board ("add a bar chart") — a plain reply. Then ask it to show the board ("what's on my dashboard?") — `present_board_summary` renders inline.
-
-For quick protocol-level testing without a full host, the [MCP Inspector CLI](https://github.com/modelcontextprotocol/inspector) works without any config:
-
-```bash
-npx @modelcontextprotocol/inspector --cli http://localhost:8080/sse --method tools/list
-npx @modelcontextprotocol/inspector --cli http://localhost:8080/sse --method tools/call --tool-name present_board_summary
-npx @modelcontextprotocol/inspector --cli http://localhost:8080/sse --method resources/read --uri "ui://armature/board-summary.html"
-```
-
-**Not yet built:** consuming a third-party server's MCP App (Armature as an MCP *client*), and rendering any MCP App — Armature's own or a third party's — inside Armature's own chat panel (needs `armature-ui` to become an MCP Apps *host*). See `MODEL_INTEGRATION.md`'s Phase 4.5 section for the full account, including bugs hit along the way worth knowing about before extending this.
+Any [client that supports MCP Apps](https://modelcontextprotocol.io/extensions/client-matrix) and can send the token shows them. Armature is also an MCP client: another server's tools and App can become a capability's data and gadgets (INC-07, [`capabilities/README.md`](../capabilities/README.md)).
 
 ## Notes
 
-- The Angular frontend and the Spring Boot backend are typically run separately during development.
+- A web host and the backend are typically run separately during development.
 - If you are serving the compiled frontend from the backend, copy the frontend build output into `src/main/resources/static/` before packaging.
 
 

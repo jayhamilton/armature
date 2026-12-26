@@ -35,11 +35,19 @@ designed for clicking.
 
 ## Where it stands
 
-**Working today:** a board runtime with 11 gadgets (Angular reference UI, React port in progress),
-an assistant that edits boards through tool calls on Ollama or Anthropic, and an MCP server with 7
-board tools, one rendered as an MCP App. **Next:** shared boards, state gated links, live data from
-capability services, pinned answers, then manifests, A2A, and channels
-(see [`ROADMAP.md`](ROADMAP.md)).
+**Working today:**
+
+- **Boards** in two hosts with the same functions, React (the reference) and Angular: 11 built in gadgets, rows with
+  their own columns and width, offline work, and sync between devices.
+- **Sign in, roles, and sharing**, with a board lifecycle (draft, published, locked, archived) offered through links.
+- **An assistant** that proposes whole boards to apply or undo, and answers with live gadgets you can pin. It runs on
+  Ollama or Anthropic.
+- **Capabilities**: a service joins with a manifest, or as an MCP server, and brings its gadgets, data, commands, and
+  help. Six are included for the demo.
+- **Other agents and channels**: an MCP server, an A2A agent, and board digests by channel.
+
+[`ROADMAP.md`](ROADMAP.md) lists the increments, and [`docs/increments/`](docs/increments/) reports what each one built
+and left out. [The side by side demo](docs/demo/README.md) measures Armature against four separate portals.
 
 See [`docs/README.md`](docs/README.md) for the documentation index and
 [`docs/plan/armature-plan.md`](docs/plan/armature-plan.md) for the full architecture.
@@ -50,11 +58,12 @@ See [`docs/README.md`](docs/README.md) for the documentation index and
 armature/
   backend/          armature-ms (Maven, Spring Boot)
   web/
-    packages/       core, elements (framework free; arrive in INC-00c / INC-04)
-    hosts/          angular (reference UI today), react (in progress)
-  contracts/        lifecycles, schemas, link relations (arrive from INC-01 onward)
-  capabilities/     mock capability services (arrive from INC-04 onward)
-  docs/             plan, principles, ADRs, increment reports, architecture (C4), help
+    packages/       core, elements (framework free, shared by every host)
+    hosts/          react (the reference), angular, portals (for the demo)
+    conformance/    one Playwright suite, run against every host
+  contracts/        capability manifest, event, and OpenAPI descriptions
+  capabilities/     the demo's capabilities, one manifest each
+  docs/             plan, principles, ADRs, increment reports, architecture (C4), user and developer guides
   .work/specs/      per-increment specs
 ```
 
@@ -73,19 +82,14 @@ Runs on `http://localhost:8080`. Defaults to a local Ollama model with no API ke
 
 Tests: `cd backend && ./mvnw -q test`
 
-### Angular host (`web/hosts/angular/`)
+### Shared web packages (`web/packages/`)
+
+Both hosts install these, so build them first:
 
 ```bash
-cd web/hosts/angular
-npm ci
-npm start
+(cd web/packages/core && npm ci && npm run build)
+(cd web/packages/elements && npm ci && npm run build)
 ```
-
-Runs on `http://localhost:4200` and talks to the backend at `http://localhost:8080` (see
-`src/environments/environment.ts`). The UI is fully self-contained (boards persist to
-`localStorage`); the backend is optional unless you want the agentic assistant.
-
-Build: `npx ng build` &nbsp;&middot;&nbsp; Tests: `npx ng test --watch=false --browsers=ChromeHeadless`
 
 ### React host (`web/hosts/react/`)
 
@@ -95,10 +99,28 @@ npm ci
 npm run dev
 ```
 
-An in-progress port of the Angular host to React; see
-[`web/hosts/react/PORTING_STATUS.md`](web/hosts/react/PORTING_STATUS.md) for what's done.
+Runs on `http://localhost:4200`. Boards are kept in the browser, so the backend is optional; with it, they sync once
+you sign in, and the assistant can answer. More in [`web/hosts/react/README.md`](web/hosts/react/README.md).
 
 Build: `npm run build`
+
+### Angular host (`web/hosts/angular/`)
+
+```bash
+cd web/hosts/angular
+npm ci
+npm start
+```
+
+Runs on `http://localhost:4300`, with the same functions. More in
+[`web/hosts/angular/README.md`](web/hosts/angular/README.md).
+
+Build: `npx ng build` &nbsp;&middot;&nbsp; Tests: `npx ng test --watch=false --browsers=ChromeHeadless`
+
+### Guides (`docs/site/`)
+
+The user and developer guides, on `http://localhost:3000/armature/`, where the hosts' **Help** opens. See
+[`docs/site/README.md`](docs/site/README.md).
 
 ### Diagrams (`docs/architecture/`)
 
