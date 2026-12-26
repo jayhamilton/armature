@@ -11,8 +11,6 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.http.MediaType;
@@ -35,8 +33,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Capabilities", description = "Services described by a manifest, and what they contribute")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 public class CapabilityToolController {
 
     static final Set<String> ATTRIBUTES = Set.of("id", "href", "@type", "name", "server", "title", "description",

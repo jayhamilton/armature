@@ -11,6 +11,8 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -36,8 +38,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Pinned answers", description = "Answers pinned to boards as gadgets, kept current")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 public class PinnedAnswerController {
 
     private final PinnedAnswerService pinnedAnswers;
@@ -56,6 +56,7 @@ public class PinnedAnswerController {
     @Operation(summary = "Pin an answer to a board", description = "Puts the answer's gadget on the board in a new "
             + "one column row and keeps the answer current. The body names the board; without one, the board last "
             + "pinned to, else a new 'Pinned answers' board. Needs answer:pin on the board. An answer is pinned once.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
     @PostMapping(path = "/answer/{id}/pin", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PinnedAnswerResource> pin(Actor actor, @PathVariable String id,
             @RequestBody(required = false) PinRequest request) {
@@ -67,6 +68,8 @@ public class PinnedAnswerController {
 
     @Operation(summary = "List your pinned answers", description = "Newest first. Supports fields, filtering, sort, "
             + "offset, and limit.")
+    @ApiResponse(responseCode = "200", description = "OK. Each with the fields asked for.",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = PinnedAnswerResource.class))))
     @GetMapping(path = "/pinnedAnswer", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<PinnedAnswerResource> all = pinnedAnswers.pinnedAnswers(actor).stream()
@@ -77,6 +80,8 @@ public class PinnedAnswerController {
     @Operation(summary = "Read a pinned answer", description = "Its state (FRESH, STALE, REFRESHING, FAILED), the "
             + "value of its last refresh, and why the last refresh failed, if it did. Supports fields. Only the "
             + "person who pinned it can read it.")
+    @ApiResponse(responseCode = "200", description = "OK, with the fields asked for.",
+            content = @Content(schema = @Schema(implementation = PinnedAnswerResource.class)))
     @GetMapping(path = "/pinnedAnswer/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
             @RequestParam MultiValueMap<String, String> query) {

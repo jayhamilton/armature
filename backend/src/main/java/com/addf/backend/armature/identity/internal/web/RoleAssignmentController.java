@@ -32,6 +32,8 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -47,8 +49,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Sharing", description = "Role assignments: who holds which role on which board")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 @RequestMapping(path = "/roleAssignment", produces = MediaType.APPLICATION_JSON_VALUE)
 public class RoleAssignmentController {
 
@@ -62,6 +62,8 @@ public class RoleAssignmentController {
 
     @Operation(summary = "List role assignments", description = "Assignments on the boards you may read. "
             + "Supports fields, filtering (for example scope.id=, user.id=, role.id=), sort, offset, and limit.")
+    @ApiResponse(responseCode = "200", description = "OK. Each with the fields asked for.",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = RoleAssignmentResource.class))))
     @GetMapping
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<RoleAssignmentResource> all = sharing.visibleTo(actor).stream().map(RoleAssignmentController::resource).toList();
@@ -71,6 +73,7 @@ public class RoleAssignmentController {
 
     @Operation(summary = "Share a board", description = "Gives a member of the board's organization a board role "
             + "(board-viewer, board-editor, or board-owner). Needs board:share on the board.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RoleAssignmentResource> share(Actor actor, @RequestBody RoleAssignmentCreate request) {
         List<FieldProblem> problems = new ArrayList<>();
@@ -92,6 +95,8 @@ public class RoleAssignmentController {
     }
 
     @Operation(summary = "Read a role assignment", description = "Supports fields.")
+    @ApiResponse(responseCode = "200", description = "OK, with the fields asked for.",
+            content = @Content(schema = @Schema(implementation = RoleAssignmentResource.class)))
     @GetMapping("/{id}")
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
             @RequestParam MultiValueMap<String, String> query) {

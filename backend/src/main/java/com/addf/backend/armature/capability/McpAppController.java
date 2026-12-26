@@ -8,8 +8,6 @@ import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.problem.FieldProblem;
 import com.addf.backend.armature.problem.InvalidRequestException;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.http.MediaType;
@@ -31,8 +29,6 @@ import tools.jackson.databind.json.JsonMapper;
 @RestController
 @CrossOrigin
 @Tag(name = "MCP Apps", description = "Gadgets drawn by a capability's own MCP App")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 public class McpAppController {
 
     private final CapabilityApps apps;

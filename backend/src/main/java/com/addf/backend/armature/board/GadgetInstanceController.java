@@ -16,7 +16,6 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
@@ -46,8 +45,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Gadget instances", description = "Gadgets placed on boards, TMF 630 style")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 @RequestMapping(path = "/gadgetInstance", produces = MediaType.APPLICATION_JSON_VALUE)
 public class GadgetInstanceController {
 
@@ -77,6 +74,8 @@ public class GadgetInstanceController {
 
     @Operation(summary = "Place a gadget on a board", description = "Names the board, row, and column; "
             + "order is the position in the column, last when omitted.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
+    @ApiResponse(responseCode = "200", description = "The same create again (the same id): the resource as it is.", useReturnTypeSchema = true)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<GadgetInstanceResource> create(Actor actor, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
             @RequestBody GadgetInstanceWrite request) {
