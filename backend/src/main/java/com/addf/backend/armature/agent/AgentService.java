@@ -106,6 +106,42 @@ public class AgentService {
                         });
     }
 
+    /**
+     * One assistant turn without streaming (the plan's {@code AgentRuntime}, SPEC-INC-08, 08c): for a caller that
+     * wants the whole answer at once, such as an A2A peer asking in words. The same prompt, tools, and contributed
+     * tools as a chat turn, acting as {@code actor}; the turn's proposal or answer comes back as its parts.
+     *
+     * @param hint one more line for the system prompt, such as the skill a peer named, or null
+     */
+    public AssistantTurn run(String message, Actor actor, String hint) {
+        AgentToolCallRecorder recorder = new AgentToolCallRecorder();
+        events.publishEvent(new AssistantAsked(message));
+        Map<String, Object> context = new LinkedHashMap<>();
+        context.put(AgentTools.RECORDER_KEY, recorder);
+        if (actor != null) {
+            context.put(AgentTools.ACTOR_KEY, actor);
+        }
+        List<ToolCallback> contributed = contributedTools(actor);
+        String system = systemPrompt(new AgentRequest(message, null, null, null), actor, contributed)
+                + (hint == null || hint.isBlank() ? "" : "\n\n" + hint.strip());
+        String reply = chatClient.prompt()
+                .system(system)
+                .user(message)
+                .toolCallbacks(contributed)
+                .toolContext(context)
+                .call()
+                .content();
+        return new AssistantTurn(reply == null ? "" : reply, recorder.parts());
+    }
+
+    /** What one turn came to: the assistant's reply, and the parts its tools recorded (a proposal, an answer). */
+    public record AssistantTurn(String reply, List<AgentUiPart> parts) {
+
+        public AssistantTurn {
+            parts = List.copyOf(parts);
+        }
+    }
+
     /** The capabilities' tools for this turn (SPEC-INC-07, 07b): only for someone signed in. */
     List<ToolCallback> contributedTools(Actor actor) {
         if (actor == null) {

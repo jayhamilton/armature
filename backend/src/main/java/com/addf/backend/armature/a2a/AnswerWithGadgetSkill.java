@@ -1,19 +1,13 @@
 package com.addf.backend.armature.a2a;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 import com.addf.backend.armature.agent.AgentActions;
-import com.addf.backend.armature.answer.AnswerRepresentations;
-import com.addf.backend.armature.answer.PinnedAnswerLinks;
-import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.Permission;
 import io.a2a.spec.AgentSkill;
 import org.springframework.stereotype.Component;
-import tools.jackson.core.type.TypeReference;
-import tools.jackson.databind.json.JsonMapper;
 
 /**
  * {@code answer-with-gadget}: reads one data view now for the person, exactly as the assistant's
@@ -25,19 +19,12 @@ class AnswerWithGadgetSkill implements SkillHandler {
 
     static final String ID = "answer-with-gadget";
 
-    private static final TypeReference<Object> ANY = new TypeReference<>() {
-    };
-
     private final AgentActions actions;
-    private final PinnedAnswerLinks answerLinks;
-    private final A2aLinks links;
-    private final JsonMapper json;
+    private final A2aArtifacts artifacts;
 
-    AnswerWithGadgetSkill(AgentActions actions, PinnedAnswerLinks answerLinks, A2aLinks links, JsonMapper json) {
+    AnswerWithGadgetSkill(AgentActions actions, A2aArtifacts artifacts) {
         this.actions = actions;
-        this.answerLinks = answerLinks;
-        this.links = links;
-        this.json = json;
+        this.artifacts = artifacts;
     }
 
     @Override
@@ -63,17 +50,8 @@ class AnswerWithGadgetSkill implements SkillHandler {
         String question = input.required("question");
         AgentActions.Answered answered = actions.answer(actor, question, input.required("view"),
                 input.optional("title"), input.optional("type"));
-        Map<String, Object> gadget = new LinkedHashMap<>();
-        gadget.put("@type", answered.componentType());
-        gadget.put("title", answered.title());
-        gadget.put("properties", answered.properties());
-        gadget.put("value", json.convertValue(answered.answer().value(), ANY));
-        gadget.put("answeredAt", answered.answer().answeredAt().toString());
-        gadget.put("href", links.absolute(AnswerRepresentations.href(answered.answer().id())));
-        gadget.put("links", ActingAs.actor(actor, () -> links.hrefs(answerLinks.answer(actor, answered.answer()))));
         String summary = "Read \"" + answered.view().title() + "\" for: " + question;
-        return new SkillResult(List.of(
-                SkillResult.Output.data("gadget", gadget),
+        return new SkillResult(List.of(artifacts.gadget(actor, answered.answer()),
                 SkillResult.Output.text("summary", summary + ". The gadget holds the value; pin it to keep it current.")),
                 summary);
     }

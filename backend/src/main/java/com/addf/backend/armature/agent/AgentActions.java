@@ -18,8 +18,11 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.datasource.DataView;
 import com.addf.backend.armature.datasource.DataViewCatalog;
+import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
+import com.addf.backend.armature.problem.NotPermittedException;
 import com.addf.backend.armature.problem.ProblemException;
 import com.addf.backend.armature.problem.ProblemType;
 import org.springframework.stereotype.Component;
@@ -42,14 +45,16 @@ public class AgentActions {
     private final GadgetLibrary library;
     private final DataViewCatalog views;
     private final AnswerService answers;
+    private final AccessPolicy access;
 
     public AgentActions(BoardService boards, BoardCompositionService compositions, GadgetLibrary library,
-            DataViewCatalog views, AnswerService answers) {
+            DataViewCatalog views, AnswerService answers, AccessPolicy access) {
         this.boards = boards;
         this.compositions = compositions;
         this.library = library;
         this.views = views;
         this.answers = answers;
+        this.access = access;
     }
 
     /** A proposal that was stored, ready to apply. */
@@ -66,6 +71,7 @@ public class AgentActions {
      * ids of what stays), or a new board when it is null or blank.
      */
     public Composed compose(Actor actor, String boardId, String title, String description, List<ComposedRow> rows) {
+        requirePeerGrant(actor, Permission.AGENT_COMPOSE);
         return ActingAs.actor(actor, () -> {
             Board base = boardId == null || boardId.isBlank() ? null : boards.board(actor, boardId);
             List<String> unknown = new ArrayList<>();
@@ -80,6 +86,8 @@ public class AgentActions {
 
     /** Applies a composition the actor proposed. */
     public BoardComposition apply(Actor actor, String compositionId) {
+        // An existing board's apply is checked by the policy; a new board has no board to check yet.
+        requirePeerGrant(actor, Permission.BOARD_EDIT);
         return ActingAs.actor(actor, () -> compositions.apply(actor, compositionId));
     }
 
@@ -90,6 +98,7 @@ public class AgentActions {
      * @param type a gadget type instead of the view's own, or null
      */
     public Answered answer(Actor actor, String question, String view, String title, String type) {
+        requirePeerGrant(actor, Permission.ANSWER_PIN);
         DataView found = views.view(view).orElseThrow(() -> new UnknownChoice(
                 "There is no data view '" + view + "'.", "Use one of these ids:\n" + views.catalog()));
         String gadgetType = type == null || type.isBlank() ? found.gadgetType() : type.strip();
@@ -104,6 +113,17 @@ public class AgentActions {
         Answer answer = ActingAs.actor(actor, () -> answers.answer(actor, question,
                 new AnswerGadget(componentType, gadgetTitle, properties)));
         return new Answered(answer, found, componentType, gadgetTitle, properties);
+    }
+
+    /**
+     * An agent acting for the person (an A2A peer, SPEC-INC-08) must have been granted what the action needs, even
+     * where no board exists yet to ask the policy about. A person acting themselves always passes.
+     */
+    private void requirePeerGrant(Actor actor, Permission permission) {
+        if (!access.peerGrants(actor, permission)) {
+            throw new NotPermittedException("The agent acting for this person was not granted '" + permission.code()
+                    + "'. Ask for that scope when exchanging the person's token.");
+        }
     }
 
     /** Turns proposed rows into a proposal; gadget types the library lacks are collected, not proposed. */

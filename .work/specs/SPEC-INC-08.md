@@ -110,6 +110,9 @@ are kept for protocol faults (bad JSON, unknown method, a task that is not the c
    delegated actor; the turn's composition becomes the `board` and `composition` artifacts, its answer the
    `gadget` artifact, and its reply the text artifact. A skill named in `metadata.skill` is added to the prompt.
 3. **Test:** a scripted `ChatModel` (test configuration) that calls `compose_board` and then replies.
+4. As built: `A2aArtifacts` holds the artifacts a proposal or answer becomes, for skills and words alike; and
+   `AgentActions` checks the peer's grant for proposing, applying, and answering, so the assistant's tools are held to
+   it when a peer asks in words.
 
 ## Scope of INC-08d
 

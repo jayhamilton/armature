@@ -69,8 +69,10 @@ class ArmatureAgentExecutor implements AgentExecutor {
     private final A2aTaskOwners owners;
     private final A2aLinks links;
     private final AccessPolicy access;
+    private final RequestInWords words;
 
-    ArmatureAgentExecutor(List<SkillHandler> skills, A2aTaskOwners owners, A2aLinks links, AccessPolicy access) {
+    ArmatureAgentExecutor(List<SkillHandler> skills, A2aTaskOwners owners, A2aLinks links, AccessPolicy access,
+            RequestInWords words) {
         this.skills = skills.stream().collect(Collectors.toMap(skill -> skill.skill().id(), Function.identity(),
                 (first, second) -> {
                     throw new IllegalStateException("Two handlers for skill " + first.skill().id());
@@ -78,6 +80,7 @@ class ArmatureAgentExecutor implements AgentExecutor {
         this.owners = owners;
         this.links = links;
         this.access = access;
+        this.words = words;
     }
 
     /** The registered skills, in the order the agent card lists them. */
@@ -96,21 +99,9 @@ class ArmatureAgentExecutor implements AgentExecutor {
         updater.startWork();
         try {
             SkillRequest request = SkillRequest.of(context.getMessage());
-            SkillHandler handler = Optional.ofNullable(request.skill()).map(skills::get).orElseThrow(() ->
-                    new ProblemException(ProblemType.INVALID_REQUEST,
-                            request.skill() == null
-                                    ? "Name a skill: put \"skill\" in the message's metadata or its data part. Skills: "
-                                            + String.join(", ", skills.keySet()) + "."
-                                    : "Armature has no skill '" + request.skill() + "'. Skills: "
-                                            + String.join(", ", skills.keySet()) + "."));
-            for (Permission needed : handler.peerNeeds(request.input())) {
-                if (!access.peerGrants(actor, needed)) {
-                    throw new NotPermittedException("The agent acting for this person was not granted '"
-                            + needed.code() + "', which " + handler.skill().id() + " needs here. Ask for that scope "
-                            + "when exchanging the person's token.");
-                }
-            }
-            SkillResult result = handler.handle(actor, request.input());
+            SkillResult result = request.inWords() && (request.skill() == null || skills.containsKey(request.skill()))
+                    ? words.answer(actor, request.text(), request.skill())
+                    : skill(request, actor);
             for (SkillResult.Output output : result.artifacts()) {
                 updater.addArtifact(parts(output), UUID.randomUUID().toString(), output.name(), null);
             }
@@ -122,6 +113,24 @@ class ArmatureAgentExecutor implements AgentExecutor {
             updater.fail(updater.newAgentMessage(List.of(new TextPart("Armature could not carry out the request.")),
                     Map.of("problem", "internal-error")));
         }
+    }
+
+    /** A request with a skill's input in a data part: the skill's handler, once the peer is known to hold its scopes. */
+    private SkillResult skill(SkillRequest request, Actor actor) {
+        SkillHandler handler = Optional.ofNullable(request.skill()).map(skills::get).orElseThrow(() ->
+                new ProblemException(ProblemType.INVALID_REQUEST, request.skill() == null
+                        ? "Name a skill: put \"skill\" in the message's metadata or its data part, or ask in words. "
+                                + "Skills: " + String.join(", ", skills.keySet()) + "."
+                        : "Armature has no skill '" + request.skill() + "'. Skills: "
+                                + String.join(", ", skills.keySet()) + "."));
+        for (Permission needed : handler.peerNeeds(request.input())) {
+            if (!access.peerGrants(actor, needed)) {
+                throw new NotPermittedException("The agent acting for this person was not granted '"
+                        + needed.code() + "', which " + handler.skill().id() + " needs here. Ask for that scope "
+                        + "when exchanging the person's token.");
+            }
+        }
+        return handler.handle(actor, request.input());
     }
 
     @Override
@@ -155,6 +164,11 @@ class ArmatureAgentExecutor implements AgentExecutor {
      * @param text the message's text parts, joined, for requests in words (SPEC-INC-08, 08c)
      */
     record SkillRequest(String skill, Map<String, Object> input, String text) {
+
+        /** No data part, but words: the assistant answers it (08c). */
+        boolean inWords() {
+            return input.isEmpty() && !text.isEmpty();
+        }
 
         static SkillRequest of(Message message) {
             Map<String, Object> input = new LinkedHashMap<>();
