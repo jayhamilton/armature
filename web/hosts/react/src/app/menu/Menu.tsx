@@ -192,6 +192,19 @@ export function Menu() {
             </IconButton>
           </Tooltip>
 
+          <Tooltip title="Help documentation">
+            <IconButton
+              className="example-icon"
+              aria-label="Help documentation"
+              component="a"
+              href={environment.helpUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <MatIcon>help_outline</MatIcon>
+            </IconButton>
+          </Tooltip>
+
           <Tooltip title="Log out">
             <IconButton className="example-icon favorite-icon" style={{ marginLeft: 20 }} aria-label="Log out" onClick={logout}>
               <MatIcon>logout</MatIcon>

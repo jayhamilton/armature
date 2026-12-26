@@ -12,7 +12,7 @@ import { BoardService } from '../board/board.service';
 import { BoardType, IBoard } from '../board/board.model';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RbacDirective } from '../_authorization/rbac.directive';
-import { MatIconButton } from '@angular/material/button';
+import { MatIconAnchor, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { SyncStatusComponent } from '../board/sync-status.component';
@@ -40,7 +40,7 @@ const STATE_NAMES: Readonly<Record<string, string>> = {
     templateUrl: './menu.component.html',
     styleUrls: ['./menu.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, RbacDirective, MatIconButton, MatIcon, AsyncPipe, MatTooltip, SyncStatusComponent]
+    imports: [MatToolbar, RbacDirective, MatIconAnchor, MatIconButton, MatIcon, AsyncPipe, MatTooltip, SyncStatusComponent]
 })
 export class MenuComponent {
   visible = true;
@@ -55,6 +55,7 @@ export class MenuComponent {
   editing$: Observable<HostEditingView>;
   readonly transitions = TRANSITION_CONTROLS;
   readonly stateNames = STATE_NAMES;
+  readonly helpUrl = environment.helpUrl;
 
   constructor(
     public dialog: MatDialog,

@@ -87,6 +87,11 @@
     </button>
   </span>
 
+  <a mat-icon-button class="example-icon" [href]="helpUrl" target="_blank" rel="noopener noreferrer"
+    matTooltip="Help documentation" aria-label="Help documentation">
+    <mat-icon>help_outline</mat-icon>
+  </a>
+
   <span style="margin-left: 20px;" matTooltip="Log out">
     <button mat-icon-button (click)="logout()" class="example-icon favorite-icon"
       aria-label="Log out">
