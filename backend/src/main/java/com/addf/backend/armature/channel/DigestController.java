@@ -8,7 +8,6 @@ import java.util.Map;
 import com.addf.backend.armature.board.BoardLinks;
 import com.addf.backend.armature.identity.Actor;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
@@ -25,8 +24,6 @@ import org.springframework.web.bind.annotation.RestController;
 @PrimaryAdapter
 @RestController
 @Tag(name = "Notifications", description = "Your channels, and what Armature sent you on them")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 class DigestController {
 
     private final DigestService digests;
@@ -38,6 +35,7 @@ class DigestController {
     @Operation(summary = "Make a digest of a board", description = "board: a board you may read; schedule: { every: week "
             + "| day, day: MONDAY (weekly), time: 08:00, zone: America/New_York }; channels: the channels to send it on, at "
             + "your addresses for them, or none for your preference's chain.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
     @PostMapping(path = "/digest", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Map<String, Object>> create(Actor actor, @RequestBody DigestService.DigestRequest request) {
         Digest made = digests.create(actor, request);

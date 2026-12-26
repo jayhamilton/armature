@@ -8,6 +8,8 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,8 +34,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Answers", description = "What the assistant answered with data, ready to pin")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 @RequestMapping(path = "/answer", produces = MediaType.APPLICATION_JSON_VALUE)
 public class AnswerController {
 
@@ -49,6 +49,8 @@ public class AnswerController {
 
     @Operation(summary = "List your answers", description = "Newest first. Supports fields, filtering, sort, "
             + "offset, and limit.")
+    @ApiResponse(responseCode = "200", description = "OK. Each with the fields asked for.",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = AnswerResource.class))))
     @GetMapping
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<AnswerResource> all = answers.answers(actor).stream().map(answer -> linked(actor, answer)).toList();
@@ -57,6 +59,8 @@ public class AnswerController {
 
     @Operation(summary = "Read an answer", description = "The question, the gadget that shows the answer, and "
             + "the data when it was answered. Supports fields. Only the person who asked can read it.")
+    @ApiResponse(responseCode = "200", description = "OK, with the fields asked for.",
+            content = @Content(schema = @Schema(implementation = AnswerResource.class)))
     @GetMapping("/{id}")
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
             @RequestParam MultiValueMap<String, String> query) {

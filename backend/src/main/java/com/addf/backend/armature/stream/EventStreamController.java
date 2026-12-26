@@ -16,8 +16,6 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.datasource.GadgetWatch;
 import com.addf.backend.armature.identity.Actor;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.beans.factory.DisposableBean;
@@ -37,8 +35,6 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 @PrimaryAdapter
 @RestController
 @Tag(name = "Event stream", description = "A board's events, as Server Sent Events")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 class EventStreamController implements DisposableBean {
 
     /** How long one stream stays open; the browser reconnects by itself, with {@code Last-Event-ID}. */

@@ -7,8 +7,6 @@ import java.util.Map;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.http.MediaType;
@@ -25,8 +23,6 @@ import org.springframework.web.bind.annotation.RestController;
 @PrimaryAdapter
 @RestController
 @Tag(name = "Notifications", description = "Your channels, and what Armature sent you on them")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 class ChannelController {
 
     static final String PREFERENCE = "/notificationPreference/me";

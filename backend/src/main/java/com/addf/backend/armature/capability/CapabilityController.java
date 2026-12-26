@@ -12,6 +12,8 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -40,8 +42,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Capabilities", description = "Services described by a manifest, and what they contribute")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 public class CapabilityController {
 
     private final CapabilityRegistry registry;
@@ -57,6 +57,8 @@ public class CapabilityController {
     @Operation(summary = "List capabilities", description = "Every registered capability, by id, with its state and "
             + "how many of each contribution it has. Supports fields, filtering, sort, offset, and limit. For someone "
             + "who may register a capability, the Link header offers arm:register.")
+    @ApiResponse(responseCode = "200", description = "OK. Each with the fields asked for.",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = CapabilityResource.class))))
     @GetMapping(path = "/capability", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<CapabilityResource> all = registry.capabilities().stream().map(capability -> linked(actor, capability)).toList();
@@ -74,6 +76,8 @@ public class CapabilityController {
 
     @Operation(summary = "Read a capability", description = "Its manifest, state, and why its last activation failed, "
             + "if it did. Supports fields.")
+    @ApiResponse(responseCode = "200", description = "OK, with the fields asked for.",
+            content = @Content(schema = @Schema(implementation = CapabilityResource.class)))
     @GetMapping(path = "/capability/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
             @RequestParam MultiValueMap<String, String> query) {
@@ -84,6 +88,7 @@ public class CapabilityController {
     @Operation(summary = "Register a capability", description = "The body is the manifest (capability-manifest.v1). "
             + "It is checked whole and refused with every problem at once, or registered INACTIVE. Help pages must be "
             + "inline. Needs capability:manage.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
     @PostMapping(path = "/capability", consumes = MediaType.APPLICATION_JSON_VALUE,
             produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<CapabilityResource> register(Actor actor, @RequestBody JsonNode manifest) {

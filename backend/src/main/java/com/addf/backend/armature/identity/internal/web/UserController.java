@@ -19,6 +19,8 @@ import com.addf.backend.armature.tmf.QueryEngine;
 import com.addf.backend.armature.tmf.QueryParameters;
 import com.addf.backend.armature.tmf.TmfResponses;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.ArraySchema;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -32,8 +34,6 @@ import tools.jackson.databind.JsonNode;
 @RestController
 @CrossOrigin
 @Tag(name = "Users", description = "People in your organization, read only")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 @RequestMapping(path = "/user", produces = MediaType.APPLICATION_JSON_VALUE)
 public class UserController {
 
@@ -47,6 +47,8 @@ public class UserController {
 
     @Operation(summary = "List the people in your organization",
             description = "Supports fields, filtering (for example email=), sort, offset, and limit.")
+    @ApiResponse(responseCode = "200", description = "OK. Each with the fields asked for.",
+            content = @Content(array = @ArraySchema(schema = @Schema(implementation = UserResource.class))))
     @GetMapping
     public ResponseEntity<List<JsonNode>> list(Actor actor, @RequestParam MultiValueMap<String, String> query) {
         List<UserResource> all = directory.members(actor).stream().map(IdentityRepresentations::user).toList();
@@ -54,6 +56,8 @@ public class UserController {
     }
 
     @Operation(summary = "Read a person in your organization", description = "Supports fields.")
+    @ApiResponse(responseCode = "200", description = "OK, with the fields asked for.",
+            content = @Content(schema = @Schema(implementation = UserResource.class)))
     @GetMapping("/{id}")
     public ResponseEntity<JsonNode> read(Actor actor, @PathVariable String id,
             @RequestParam MultiValueMap<String, String> query) {

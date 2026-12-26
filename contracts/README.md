@@ -14,6 +14,7 @@ and the link relation catalog.
 | Folder | What | Since |
 | --- | --- | --- |
 | `capabilities/` | The capability manifest schema (`capability-manifest.v1.schema.json`) and examples; `ManifestSchemaTest` keeps it and the backend's `ManifestValidator` naming the same members | INC-06a |
+| `openapi/` | The OpenAPI 3.1 description of the REST API (`armature.openapi.yaml`), generated from the code; `OpenApiContractTest` fails when it and the running application differ, and `./mvnw test -Dtest=OpenApiContractTest -Dopenapi.write=true` rewrites it ([ADR-0034](../docs/adr/0034-openapi-description-generated-and-committed.md)) | DOCS-01 |
 | `events/` | One JSON Schema per domain event, named `<type>.v<version>.schema.json`; `BoardEventContractTest` checks each board event against its schema. Catalog: [`docs/api/events`](../docs/api/events/README.md) | INC-02b |
 
 More arrives as resources, lifecycles, and link relations are defined.

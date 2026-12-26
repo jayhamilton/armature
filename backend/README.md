@@ -117,7 +117,7 @@ Only one provider is ever active at a time — Spring AI's autoconfiguration for
 ## API documentation
 
 - Swagger UI: `http://localhost:8080/swagger-ui.html`
-- OpenAPI spec (JSON): `http://localhost:8080/openapi` (YAML at `/openapi.yaml`; no version in the path, ADR-0020)
+- OpenAPI spec (JSON): `http://localhost:8080/openapi` (YAML at `/openapi.yaml`; no version in the path, ADR-0020). The same description is committed as [`contracts/openapi/armature.openapi.yaml`](../contracts/openapi/armature.openapi.yaml); after changing the API, regenerate it with `./mvnw test -Dtest=OpenApiContractTest -Dopenapi.write=true` (ADR-0034)
 - Basic service info: `http://localhost:8080/actuator/info`
 - Health check: `http://localhost:8080/actuator/health`
 

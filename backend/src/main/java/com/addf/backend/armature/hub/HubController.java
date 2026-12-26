@@ -7,7 +7,6 @@ import java.util.Map;
 
 import com.addf.backend.armature.identity.Actor;
 import io.swagger.v3.oas.annotations.Operation;
-import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
@@ -27,8 +26,6 @@ import org.springframework.web.bind.annotation.RestController;
 @PrimaryAdapter
 @RestController
 @Tag(name = "Hub", description = "Subscriptions to Armature's events, delivered by webhook")
-@ApiResponse(responseCode = "4XX", description = "A problem (RFC 9457)",
-        content = @Content(mediaType = MediaType.APPLICATION_PROBLEM_JSON_VALUE))
 class HubController {
 
     /** What a subscription request may hold. */
@@ -45,6 +42,7 @@ class HubController {
             + "armature.datasource.allowed-hosts); query: eventType=<type>,<type>, or none for every type. Deliveries are "
             + "CloudEvents in structured JSON, signed the Standard Webhooks way with the secret in this answer, which is "
             + "not shown again. Only events about what you may read are delivered.")
+    @ApiResponse(responseCode = "201", description = "Created. Location names the new resource.", useReturnTypeSchema = true)
     @PostMapping(path = "/hub", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     ResponseEntity<Map<String, Object>> subscribe(Actor actor, @RequestBody SubscriptionRequest request) {
         HubSubscription made = hub.subscribe(actor, request.callback(), request.query());

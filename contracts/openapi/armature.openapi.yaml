@@ -1,0 +1,4004 @@
+openapi: 3.1.0
+info:
+  contact:
+    name: Armature
+    url: https://github.com/jayhamilton/armature
+  description: |-
+    The REST API of Armature, a runtime for interfaces that are described rather than built: boards of gadgets, the assistant's answers and the pinned answers that keep them current, capabilities and their commands, events, channels, and people.
+
+    Resources follow TMF 630 (id, href, @type, fields, filtering, sort, offset and limit, both PATCH media types). Each representation carries plain HAL `_links`, and a link appears only when the resource's state and the caller's permissions allow it, so a client offers what the links offer. Changes send back, in If-Match, the ETag the read returned. Every error is an RFC 9457 problem whose `type` names a page in the user guide.
+
+    The same platform also speaks MCP at `/mcp`, A2A at `/a2a` (its agent card at `/.well-known/agent-card.json`), AG-UI at `/api/agent/chat`, and server sent events at `/eventStream`. The developer guide explains each surface.
+  title: Armature API
+  version: 0.2.4
+servers:
+- description: The deployment that serves this description
+  url: /
+tags:
+- description: "Armature as an A2A agent: agent card and JSON-RPC for peer agents\
+    \ (SPEC-INC-08)"
+  name: A2A agent
+- description: "What the assistant answered with data, ready to pin"
+  name: Answers
+- description: Conversational dashboard assistant (AG-UI event-stream chat contract)
+  name: Assistant
+- description: "Who did what, and whether it was allowed"
+  name: Audit
+- description: "Proposed boards, shown as a diff, applied in one step, undoable"
+  name: Board compositions
+- description: "Rows of a board, TMF 630 style"
+  name: Board rows
+- description: "Boards, TMF 630 style"
+  name: Boards
+- description: "Services described by a manifest, and what they contribute"
+  name: Capabilities
+- description: Actions capabilities contribute to gadgets
+  name: Commands
+- description: REST data-source endpoint definitions
+  name: Endpoints
+- description: "A board's events, as Server Sent Events"
+  name: Event stream
+- description: "A gadget's data, read from its data source"
+  name: Gadget data
+- description: "Gadgets placed on boards, TMF 630 style"
+  name: Gadget instances
+- description: "The gadget library: built in types and the ones capabilities contribute"
+  name: Gadget types
+- description: Basic liveness check
+  name: Health
+- description: "The help catalog: problem types, gadgets, tasks, concepts"
+  name: Help
+- description: "Subscriptions to Armature's events, delivered by webhook"
+  name: Hub
+- description: Gadgets drawn by a capability's own MCP App
+  name: MCP Apps
+- description: "Your channels, and what Armature sent you on them"
+  name: Notifications
+- description: "Answers pinned to boards as gadgets, kept current"
+  name: Pinned answers
+- description: "Roles and their permissions, read only"
+  name: Roles
+- description: "Role assignments: who holds which role on which board"
+  name: Sharing
+- description: "People in your organization, read only"
+  name: Users
+paths:
+  /.well-known/agent-card.json:
+    get:
+      description: "Who Armature is as an agent, where to send JSON-RPC, its skills,\
+        \ and how to authenticate."
+      operationId: agentCardA2a
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                description: A JSON document; the operation's description says which.
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Armature's A2A agent card
+      tags:
+      - A2A agent
+  /a2a:
+    post:
+      description: "message/send, tasks/get, or tasks/cancel, as A2A 0.3 defines them.\
+        \ A message names its skill in metadata.skill or in its data part; see the\
+        \ agent card for each skill's input."
+      operationId: jsonRpcA2a
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: A JSON document; the operation's description says which.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                description: A JSON document; the operation's description says which.
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Send an A2A JSON-RPC request
+      tags:
+      - A2A agent
+  /answer:
+    get:
+      description: "Newest first. Supports fields, filtering, sort, offset, and limit."
+      operationId: listAnswer
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnswerResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/AnswerResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your answers
+      tags:
+      - Answers
+  /answer/{id}:
+    get:
+      description: "The question, the gadget that shows the answer, and the data when\
+        \ it was answered. Supports fields. Only the person who asked can read it."
+      operationId: readAnswer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnswerResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read an answer
+      tags:
+      - Answers
+  /answer/{id}/pin:
+    post:
+      description: "Puts the answer's gadget on the board in a new one column row\
+        \ and keeps the answer current. The body names the board; without one, the\
+        \ board last pinned to, else a new 'Pinned answers' board. Needs answer:pin\
+        \ on the board. An answer is pinned once."
+      operationId: pinPinnedAnswer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PinRequest"
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinnedAnswerResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Pin an answer to a board
+      tags:
+      - Pinned answers
+  /api/agent/chat:
+    post:
+      description: "Streams a hand-rolled AG-UI event sequence (RUN_STARTED, TEXT_MESSAGE_*,\
+        \ TOOL_CALL_*, CUSTOM ui-part events, RUN_FINISHED) as text/event-stream,\
+        \ replacing the single up-front JSON response this endpoint used to return.\
+        \ Signed in (session or bearer token), the assistant's tools act as that person\
+        \ (INC-03b); without, they say so."
+      operationId: chatAgent
+      parameters:
+      - in: query
+        name: actor
+        required: false
+        schema:
+          $ref: "#/components/schemas/Actor"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AgentRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Send a chat message to the dashboard assistant
+      tags:
+      - Assistant
+  /api/endpoints:
+    get:
+      operationId: listEndpoint
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Endpoint"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: List all configured endpoints
+      tags:
+      - Endpoints
+    post:
+      description: Needs capability:manage.
+      operationId: createEndpoint
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EndpointWriteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Endpoint"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Create a new endpoint
+      tags:
+      - Endpoints
+  /api/endpoints/{id}:
+    delete:
+      description: Needs capability:manage.
+      operationId: deleteEndpoint
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Delete an endpoint
+      tags:
+      - Endpoints
+    put:
+      description: Needs capability:manage.
+      operationId: updateEndpoint
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EndpointWriteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/Endpoint"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Update an existing endpoint
+      tags:
+      - Endpoints
+  /auditEvent:
+    get:
+      description: "Your organization's entries, newest first (every organization's\
+        \ for a Platform Admin). Needs audit:read. Supports fields, filtering (for\
+        \ example action=board.lock, outcome=refused, actor.id=..., occurredAt.gt=...),\
+        \ sort, offset, and limit."
+      operationId: listAuditEvent
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read the audit trail
+      tags:
+      - Audit
+  /auditEvent/{id}:
+    get:
+      description: Needs audit:read in the entry's organization.
+      operationId: readAuditEvent
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Any JSON object.
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one audit entry
+      tags:
+      - Audit
+  /board:
+    get:
+      description: "Supports fields, filtering, sort, offset, and limit."
+      operationId: listBoard
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardResource"
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List boards
+      tags:
+      - Boards
+    post:
+      description: The board starts in the DRAFT state. A client may choose its id
+        (a UUID); sending the same create again answers 200 with the board as it is.
+      operationId: createBoard
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BoardCreate"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResource"
+          description: "The same create again (the same id): the resource as it is."
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Create a board
+      tags:
+      - Boards
+  /board/{boardId}/row:
+    get:
+      description: "Supports fields, filtering, sort, offset, and limit."
+      operationId: listBoardRow
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RowResource"
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RowResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List a board's rows
+      tags:
+      - Board rows
+    post:
+      description: Honors If-Match when sent.
+      operationId: createBoardRow
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RowCreate"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RowResource"
+          description: "The same create again (the same id): the resource as it is."
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RowResource"
+          description: Created. Location names the new resource.
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Add a row at the bottom of a board
+      tags:
+      - Board rows
+  /board/{boardId}/row/{rowId}:
+    delete:
+      description: Honors If-Match when sent.
+      operationId: deleteBoardRow
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: rowId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Remove a row and the gadget instances in it
+      tags:
+      - Board rows
+    get:
+      description: Supports fields. The ETag is the board's version.
+      operationId: readBoardRow
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: rowId
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RowResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a row
+      tags:
+      - Board rows
+    patch:
+      description: Gadgets in columns the new layout lacks move to the bottom of its
+        last column. Needs If-Match with the board's ETag.
+      operationId: patchBoardRow
+      parameters:
+      - in: path
+        name: boardId
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: rowId
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MergePatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RowResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Change a row's layout
+      tags:
+      - Board rows
+  /board/{id}:
+    delete:
+      description: Honors If-Match when sent.
+      operationId: deleteBoard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Delete a board
+      tags:
+      - Boards
+    get:
+      description: Supports fields. The ETag is the board's version; send it back
+        in If-Match to change the board.
+      operationId: readBoard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a board
+      tags:
+      - Boards
+    patch:
+      description: "application/merge-patch+json or application/json-patch+json, with\
+        \ If-Match (required). Rows change through their own resource."
+      operationId: patchBoard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MergePatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: "Change a board's title, description, icon, or content width"
+      tags:
+      - Boards
+  /board/{id}/{transition}:
+    post:
+      description: "A lifecycle transition (SPEC-INC-02). No body; If-Match is required.\
+        \ The board's arm: links say which transitions the caller may take now."
+      operationId: transitionBoard
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: transition
+        required: true
+        schema:
+          type: string
+          enum:
+          - publish
+          - discard
+          - lock
+          - unlock
+          - archive
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: "Publish, discard, lock, unlock, or archive a board"
+      tags:
+      - Boards
+  /boardComposition:
+    get:
+      description: "Newest first. Supports fields, filtering, sort, offset, and limit."
+      operationId: listBoardComposition
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardCompositionResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BoardCompositionResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your compositions
+      tags:
+      - Board compositions
+    post:
+      description: "The whole board proposed, for an existing board (board.id) or\
+        \ a new one (no board). The composition starts PROPOSED with its diff in changes;\
+        \ nothing changes on the board until it is applied."
+      operationId: proposeBoardComposition
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompositionCreate"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardCompositionResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Propose a board
+      tags:
+      - Board compositions
+  /boardComposition/{id}:
+    get:
+      description: Supports fields. Only its author can read it.
+      operationId: readBoardComposition
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardCompositionResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a composition
+      tags:
+      - Board compositions
+  /boardComposition/{id}/{transition}:
+    post:
+      description: "No body. The composition's arm: links say which the caller may\
+        \ take now; its state is the precondition, so no If-Match."
+      operationId: transitionBoardComposition
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: transition
+        required: true
+        schema:
+          type: string
+          enum:
+          - apply
+          - reject
+          - undo
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BoardCompositionResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: "Apply, reject, or undo a composition"
+      tags:
+      - Board compositions
+  /capability:
+    get:
+      description: "Every registered capability, by id, with its state and how many\
+        \ of each contribution it has. Supports fields, filtering, sort, offset, and\
+        \ limit. For someone who may register a capability, the Link header offers\
+        \ arm:register."
+      operationId: listCapability
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CapabilityResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CapabilityResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List capabilities
+      tags:
+      - Capabilities
+    post:
+      description: "The body is the manifest (capability-manifest.v1). It is checked\
+        \ whole and refused with every problem at once, or registered INACTIVE. Help\
+        \ pages must be inline. Needs capability:manage."
+      operationId: registerCapability
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Any JSON object.
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Register a capability
+      tags:
+      - Capabilities
+  /capability/{id}:
+    delete:
+      description: Only while it is not activating or active; offered as arm:unregister.
+        Needs capability:manage.
+      operationId: unregisterCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Remove a capability
+      tags:
+      - Capabilities
+    get:
+      description: "Its manifest, state, and why its last activation failed, if it\
+        \ did. Supports fields."
+      operationId: readCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a capability
+      tags:
+      - Capabilities
+  /capability/{id}/activate:
+    post:
+      description: No body. Offered as arm:activate while INACTIVE.
+      operationId: activateCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Activate a capability now
+      tags:
+      - Capabilities
+  /capability/{id}/configuration:
+    get:
+      description: "Its declared settings in the dynamic form's property shape, each\
+        \ value as it is now, and the values by key. Offered as arm:configuration.\
+        \ Needs capability:manage."
+      operationId: settingsCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a capability's settings
+      tags:
+      - Capabilities
+    patch:
+      description: "A JSON merge patch of values by key: a value sets the setting,\
+        \ null returns it to its default. Each value must fit its setting. Needs capability:manage."
+      operationId: configureCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: {}
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MergePatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Change a capability's settings
+      tags:
+      - Capabilities
+  /capability/{id}/disable:
+    post:
+      description: No body. Its contributions go; gadgets already on boards stay and
+        say why they have no data. Offered as arm:disable.
+      operationId: disableCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Disable a capability
+      tags:
+      - Capabilities
+  /capability/{id}/enable:
+    post:
+      description: No body. Back to INACTIVE. Offered as arm:enable.
+      operationId: enableCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Enable a disabled capability
+      tags:
+      - Capabilities
+  /capability/{id}/manifest:
+    put:
+      description: "The body is the new manifest, with the same id. It is checked\
+        \ as a registration is, and the capability returns to INACTIVE unless it is\
+        \ DISABLED. Needs capability:manage."
+      operationId: upgradeCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Any JSON object.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Upgrade a capability
+      tags:
+      - Capabilities
+  /capability/{id}/retry:
+    post:
+      description: No body. Offered as arm:retry while FAILED.
+      operationId: retryCapability
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CapabilityResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Retry a failed activation
+      tags:
+      - Capabilities
+  /capability/{id}/tool:
+    get:
+      description: "Every tool its MCP servers list now: id is the name the assistant\
+        \ calls it by, name is the server's own, offered says whether the assistant\
+        \ gets it and why says why not. Empty for a capability with no MCP server.\
+        \ Supports fields, filtering (for example offered=true), sort, offset, and\
+        \ limit."
+      operationId: listCapabilityTool
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List a capability's MCP tools
+      tags:
+      - Capabilities
+  /capability/{id}/tool/{tool}:
+    get:
+      description: By the name the assistant calls it by. Supports fields.
+      operationId: readCapabilityTool
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: tool
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Any JSON object.
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one of a capability's MCP tools
+      tags:
+      - Capabilities
+  /digest:
+    get:
+      operationId: listDigest
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your digests
+      tags:
+      - Notifications
+    post:
+      description: "board: a board you may read; schedule: { every: week | day, day:\
+        \ MONDAY (weekly), time: 08:00, zone: America/New_York }; channels: the channels\
+        \ to send it on, at your addresses for them, or none for your preference's\
+        \ chain."
+      operationId: createDigest
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DigestRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Make a digest of a board
+      tags:
+      - Notifications
+  /digest/{id}:
+    delete:
+      operationId: deleteDigest
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Remove a digest
+      tags:
+      - Notifications
+    get:
+      operationId: readDigest
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one of your digests
+      tags:
+      - Notifications
+  /digest/{id}/send:
+    post:
+      description: Builds it as you and sends it as its schedule would; the next run
+        moves on from now. The answer shows lastRun and its notification.
+      operationId: sendDigest
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Send a digest now
+      tags:
+      - Notifications
+  /eventStream:
+    get:
+      description: "Events: gadget.data.changed (follow its data link) and board.lifecycle.\
+        \ Reconnect with Last-Event-ID (or lastEventId) to get what was missed; reset\
+        \ means it was too long ago, so read the board again."
+      operationId: streamEventStream
+      parameters:
+      - in: query
+        name: board
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: Last-Event-ID
+        required: false
+        schema:
+          type: string
+      - in: query
+        name: lastEventId
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/SseEmitter"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Follow a board's events
+      tags:
+      - Event stream
+  /gadgetInstance:
+    get:
+      description: "Supports fields, filtering (for example board.id), sort, offset,\
+        \ and limit."
+      operationId: listGadgetInstance
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GadgetInstanceResource"
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GadgetInstanceResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List gadget instances
+      tags:
+      - Gadget instances
+    post:
+      description: "Names the board, row, and column; order is the position in the\
+        \ column, last when omitted."
+      operationId: createGadgetInstance
+      parameters:
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GadgetInstanceWrite"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GadgetInstanceResource"
+          description: "The same create again (the same id): the resource as it is."
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GadgetInstanceResource"
+          description: Created. Location names the new resource.
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Place a gadget on a board
+      tags:
+      - Gadget instances
+  /gadgetInstance/{id}:
+    delete:
+      description: Honors If-Match when sent.
+      operationId: deleteGadgetInstance
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Remove a gadget instance from its board
+      tags:
+      - Gadget instances
+    get:
+      description: Supports fields. The ETag is its board's version.
+      operationId: readGadgetInstance
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GadgetInstanceResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a gadget instance
+      tags:
+      - Gadget instances
+    patch:
+      description: "Move it by changing row.id, column, or order; the row must be\
+        \ on the same board. Needs If-Match with its board's ETag."
+      operationId: patchGadgetInstance
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-Match
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MergePatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GadgetInstanceResource"
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: "Change a gadget instance's title, properties, or position"
+      tags:
+      - Gadget instances
+  /gadgetInstance/{id}/app:
+    get:
+      description: "For a gadget drawn by a capability's MCP App: the view's HTML\
+        \ with a content security policy first, the capability's trust level, the\
+        \ origins the view may reach, and the JSON-RPC methods a host should pass\
+        \ on from it. The view's data is the gadget's data (arm:data). Offers arm:app-tool\
+        \ when the trust level lets the view call tools."
+      operationId: readMcpApp
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read the app that draws a gadget
+      tags:
+      - MCP Apps
+  /gadgetInstance/{id}/app/tool:
+    post:
+      description: "Body: { name, arguments }, the name as the app's server knows\
+        \ it. Allowed only as far as the capability's trust level allows (limited:\
+        \ its own server's read only tools that its tools filter includes; trusted:\
+        \ also tools that change things, for people who may edit the board). Answers\
+        \ the MCP CallToolResult, for the host to hand the view."
+      operationId: callToolMcpApp
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: Any JSON object.
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Call a tool for a gadget's app
+      tags:
+      - MCP Apps
+  /gadgetInstance/{id}/command/{command}:
+    post:
+      description: "No body. Runs only while the gadget's data offers it as arm:command:\
+        \ a live capability places it on the gadget's header, its when clause holds\
+        \ for the gadget and its data now, and you may edit the board. Answers what\
+        \ the service did."
+      operationId: runCommand
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: command
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Run a contributed command on a gadget
+      tags:
+      - Commands
+  /gadgetInstance/{id}/data:
+    get:
+      description: "Fetches the gadget's data source on the server and shapes the\
+        \ answer (select, map). The ETag is a hash of the value; If-None-Match gets\
+        \ 304 when it is unchanged."
+      operationId: readGadgetData
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: If-None-Match
+        required: false
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+          headers:
+            ETag:
+              description: The resource's version; send it back in If-Match to change
+                it.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a gadget's data
+      tags:
+      - Gadget data
+  /gadgetType:
+    get:
+      description: "Built in types first, then contributed ones. A contributed type\
+        \ has its own type name and capability, componentType names the element that\
+        \ draws it, and dataSource is what a new gadget of the type reads. Supports\
+        \ fields, filtering (for example capability=fiber), sort, offset, and limit."
+      operationId: listGadgetType
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: OK
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  description: Any JSON object.
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: List gadget types
+      tags:
+      - Gadget types
+  /gadgetType/{id}:
+    get:
+      description: "By its type name: a built in componentType or a contributed type.\
+        \ Supports fields."
+      operationId: readGadgetType
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                description: Any JSON object.
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Read a gadget type
+      tags:
+      - Gadget types
+  /hello:
+    get:
+      operationId: helloHello
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: string
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Sanity-check endpoint
+      tags:
+      - Health
+  /help/{section}/{slug}:
+    get:
+      description: "text/markdown by default, or application/json."
+      operationId: pageHelp
+      parameters:
+      - in: path
+        name: section
+        required: true
+        schema:
+          type: string
+      - in: path
+        name: slug
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+            text/markdown:
+              schema:
+                type: object
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Read a help page
+      tags:
+      - Help
+  /hub:
+    get:
+      description: Each with how its last delivery went.
+      operationId: listHub
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your subscriptions
+      tags:
+      - Hub
+    post:
+      description: "callback: where to deliver (a host on armature.datasource.allowed-hosts);\
+        \ query: eventType=<type>,<type>, or none for every type. Deliveries are CloudEvents\
+        \ in structured JSON, signed the Standard Webhooks way with the secret in\
+        \ this answer, which is not shown again. Only events about what you may read\
+        \ are delivered."
+      operationId: subscribeHub
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SubscriptionRequest"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Subscribe to Armature's events
+      tags:
+      - Hub
+  /hub/{id}:
+    delete:
+      description: Deliveries stop at once.
+      operationId: unsubscribeHub
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Unsubscribe
+      tags:
+      - Hub
+    get:
+      operationId: readHub
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one of your subscriptions
+      tags:
+      - Hub
+  /listener/capability/{id}:
+    post:
+      description: "A TMF event (eventId, eventTime, eventType, event) that the capability's\
+        \ manifest declares, signed the Standard Webhooks way (webhook-id, webhook-timestamp,\
+        \ webhook-signature) with the secret Armature sent when it subscribed at the\
+        \ service's hub. 204 when accepted, also for a repeated eventId; 401 webhook-signature-invalid\
+        \ when the signature does not check out; 400 invalid-request when the type\
+        \ is not declared or the event does not fit its schema."
+      operationId: receiveCapabilityListener
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - in: header
+        name: webhook-id
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: webhook-timestamp
+        required: false
+        schema:
+          type: string
+      - in: header
+        name: webhook-signature
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              description: A JSON document; the operation's description says which.
+        required: true
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security: []
+      summary: Receive an event from a capability's service
+      tags:
+      - Capabilities
+  /notification:
+    get:
+      description: "Newest first, the last 200, each with every channel tried and\
+        \ what it sent."
+      operationId: notificationsChannel
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List what Armature sent you
+      tags:
+      - Notifications
+  /notification/{id}:
+    get:
+      operationId: notificationChannel
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one notification
+      tags:
+      - Notifications
+  /notificationPreference/me:
+    get:
+      description: Your channels in the order Armature tries them; in app always comes
+        last. Also lists every channel Armature has and what it can carry.
+      operationId: preferenceChannel
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read your notification preference
+      tags:
+      - Notifications
+    put:
+      description: "channels: [{ channel: email | sms | teams | slack, address, urgentOnly\
+        \ }], in the order to try them. Each address must suit its channel."
+      operationId: setPreferenceChannel
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PreferenceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Set your notification preference
+      tags:
+      - Notifications
+  /pinnedAnswer:
+    get:
+      description: "Newest first. Supports fields, filtering, sort, offset, and limit."
+      operationId: listPinnedAnswer
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PinnedAnswerResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PinnedAnswerResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your pinned answers
+      tags:
+      - Pinned answers
+  /pinnedAnswer/{id}:
+    get:
+      description: "Its state (FRESH, STALE, REFRESHING, FAILED), the value of its\
+        \ last refresh, and why the last refresh failed, if it did. Supports fields.\
+        \ Only the person who pinned it can read it."
+      operationId: readPinnedAnswer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinnedAnswerResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a pinned answer
+      tags:
+      - Pinned answers
+  /pinnedAnswer/{id}/refresh:
+    post:
+      description: "No body. Reads the pinned gadget's data source now and answers\
+        \ with the pinned answer as the refresh left it: FRESH, or FAILED with why.\
+        \ Offered as arm:refresh while no refresh is running."
+      operationId: refreshPinnedAnswer
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PinnedAnswerResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Refresh a pinned answer now
+      tags:
+      - Pinned answers
+  /role:
+    get:
+      description: "Supports fields, filtering (for example scope=board), sort, offset,\
+        \ and limit."
+      operationId: listRole
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List roles
+      tags:
+      - Roles
+  /role/{id}:
+    get:
+      description: Supports fields.
+      operationId: readRole
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a role
+      tags:
+      - Roles
+  /roleAssignment:
+    get:
+      description: "Assignments on the boards you may read. Supports fields, filtering\
+        \ (for example scope.id=, user.id=, role.id=), sort, offset, and limit."
+      operationId: listRoleAssignment
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleAssignmentResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RoleAssignmentResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List role assignments
+      tags:
+      - Sharing
+    post:
+      description: "Gives a member of the board's organization a board role (board-viewer,\
+        \ board-editor, or board-owner). Needs board:share on the board."
+      operationId: shareRoleAssignment
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoleAssignmentCreate"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleAssignmentResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Share a board
+      tags:
+      - Sharing
+  /roleAssignment/{id}:
+    delete:
+      description: "Needs board:share on the board, unless the assignment is your\
+        \ own."
+      operationId: unshareRoleAssignment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Unshare
+      tags:
+      - Sharing
+    get:
+      description: Supports fields.
+      operationId: readRoleAssignment
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RoleAssignmentResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a role assignment
+      tags:
+      - Sharing
+  /user:
+    get:
+      description: "Supports fields, filtering (for example email=), sort, offset,\
+        \ and limit."
+      operationId: listUser
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/UserResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List the people in your organization
+      tags:
+      - Users
+  /user/{id}:
+    get:
+      description: Supports fields.
+      operationId: readUser
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a person in your organization
+      tags:
+      - Users
+components:
+  parameters:
+    fields:
+      description: "Comma separated attributes to return; id, href, and @type are\
+        \ always returned. `none` returns only those."
+      in: query
+      name: fields
+      required: false
+      schema:
+        type: string
+    filter:
+      description: "Every other query parameter filters, TMF 630 style: `state=published`\
+        \ (equals), `state=draft,published` (either), and `lastUpdate.gt=`, `.gte=`,\
+        \ `.lt=`, `.lte=`, `.ne=` (compare). A dotted name is a path into the resource\
+        \ (`board.id=7`). Several filters must all match."
+      explode: true
+      in: query
+      name: filter
+      required: false
+      schema:
+        type: object
+        additionalProperties:
+          type: string
+      style: form
+    limit:
+      description: The most resources to return.
+      in: query
+      name: limit
+      required: false
+      schema:
+        type: integer
+        format: int32
+        default: 20
+        maximum: 100
+        minimum: 0
+    offset:
+      description: How many matching resources to skip.
+      in: query
+      name: offset
+      required: false
+      schema:
+        type: integer
+        format: int32
+        default: 0
+        minimum: 0
+    sort:
+      description: Comma separated attributes to sort by; a leading `-` sorts that
+        one descending.
+      in: query
+      name: sort
+      required: false
+      schema:
+        type: string
+  responses:
+    Problem:
+      content:
+        application/problem+json:
+          schema:
+            $ref: "#/components/schemas/Problem"
+      description: A problem (RFC 9457). Its `type` names a page in the user guide;
+        `_links.help` points at this deployment's copy of that page.
+  schemas:
+    Actor:
+      type: object
+      properties:
+        displayName:
+          type: string
+        organizationId:
+          type: string
+        peer:
+          $ref: "#/components/schemas/PeerAgent"
+        roles:
+          type: array
+          items:
+            type: string
+            enum:
+            - VIEWER
+            - EDITOR
+            - OWNER
+            - ORG_ADMIN
+            - SUPPORT_AGENT
+            - CAPABILITY_ADMIN
+            - PLATFORM_ADMIN
+          uniqueItems: true
+        userId:
+          type: string
+    AgentBoardContext:
+      type: object
+      description: Identifies which dashboard the user is currently viewing.
+      properties:
+        activeTab:
+          type: string
+          description: "The active tab within the board, if any."
+        boardHref:
+          type: string
+          description: "The board's href on the server (INC-03b), such as /board/{id},\
+            \ when the host knows it; the assistant reads the board through it."
+        boardId:
+          type: integer
+          format: int64
+          description: The board's id.
+          example: 1
+        boardTitle:
+          type: string
+          description: The board's display title.
+          example: Production Overview
+    AgentRequest:
+      type: object
+      description: A chat message sent to the dashboard assistant.
+      properties:
+        boardContext:
+          $ref: "#/components/schemas/AgentBoardContext"
+          description: "The dashboard the user currently has open, if any."
+        boardGadgets:
+          type: array
+          description: "The gadgets currently on the active board, so the assistant\
+            \ can ground move_gadget/remove_gadget's gadgetQuery in a real title instead\
+            \ of guessing. Omitted or empty for non-UI callers or an empty board."
+          items:
+            $ref: "#/components/schemas/BoardGadgetEntry"
+        gadgetLibrary:
+          type: array
+          description: "The frontend's gadget library (from library.json), so the\
+            \ assistant can ground add_gadget suggestions in what's actually available.\
+            \ Omitted or empty for non-UI callers."
+          items:
+            $ref: "#/components/schemas/GadgetLibraryEntry"
+        message:
+          type: string
+          description: The user's message.
+          example: Add a chart to the dashboard
+    AnswerGadget:
+      type: object
+      properties:
+        properties:
+          type: object
+          additionalProperties: {}
+        title:
+          type: string
+        type:
+          type: string
+    AnswerResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        answeredAt:
+          type: string
+          format: date-time
+        gadget:
+          $ref: "#/components/schemas/AnswerGadget"
+        href:
+          type: string
+        id:
+          type: string
+        question:
+          type: string
+        value:
+          type: object
+          description: Any JSON object.
+    BoardChange:
+      type: object
+      properties:
+        from: {}
+        gadget:
+          type: string
+        op:
+          type: string
+        row:
+          type: string
+        title:
+          type: string
+        to: {}
+    BoardCompositionResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        appliedVersion:
+          type: integer
+          format: int64
+        baseVersion:
+          type: integer
+          format: int64
+        board:
+          $ref: "#/components/schemas/Ref"
+        changes:
+          type: array
+          items:
+            $ref: "#/components/schemas/BoardChange"
+        creationDate:
+          type: string
+          format: date-time
+        href:
+          type: string
+        id:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        newBoard:
+          type: boolean
+        proposal:
+          $ref: "#/components/schemas/BoardProposal"
+        state:
+          type: string
+        version:
+          type: integer
+          format: int64
+    BoardCreate:
+      type: object
+      properties:
+        contentWidth:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        id:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/RowCreate"
+        title:
+          type: string
+    BoardGadgetEntry:
+      type: object
+      description: "A gadget instance currently on the active board, sent with the\
+        \ chat request so the assistant can ground move_gadget/remove_gadget's gadgetQuery\
+        \ in a real title instead of guessing at or paraphrasing one, and so BoardSnapshotStore\
+        \ has something to show the present_board_summary MCP App."
+      properties:
+        componentType:
+          type: string
+          description: "The gadget's componentType key, e.g. BarChartComponent."
+        instanceId:
+          type: integer
+          format: int64
+          description: The gadget instance's id.
+        title:
+          type: string
+          description: Its current display title.
+          example: Bar Chart
+    BoardProposal:
+      type: object
+      properties:
+        description:
+          type: string
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProposedRow"
+        title:
+          type: string
+    BoardResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        contentWidth:
+          type: string
+        creationDate:
+          type: string
+          format: date-time
+        description:
+          type: string
+        href:
+          type: string
+        icon:
+          type: string
+        id:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        organization:
+          $ref: "#/components/schemas/Ref"
+        owner:
+          $ref: "#/components/schemas/Ref"
+        rows:
+          type: array
+          items:
+            $ref: "#/components/schemas/RowResource"
+        state:
+          type: string
+        title:
+          type: string
+        version:
+          type: integer
+          format: int64
+    CapabilityFailure:
+      type: object
+      properties:
+        detail:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+    CapabilityResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        activationEvents:
+          type: array
+          items:
+            type: string
+        capabilityDependencies:
+          type: array
+          items:
+            type: string
+        contributes:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int32
+        description:
+          type: string
+        displayName:
+          type: string
+        failure:
+          $ref: "#/components/schemas/CapabilityFailure"
+        href:
+          type: string
+        id:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        manifest:
+          type: object
+          description: Any JSON object.
+        publisher:
+          type: string
+        registeredAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+        trust:
+          type: string
+        version:
+          type: string
+    ColumnResource:
+      type: object
+      properties:
+        gadgetInstance:
+          type: array
+          items:
+            $ref: "#/components/schemas/Ref"
+    CompositionCreate:
+      type: object
+      properties:
+        board:
+          $ref: "#/components/schemas/Ref"
+        proposal:
+          $ref: "#/components/schemas/BoardProposal"
+    DigestRequest:
+      type: object
+      properties:
+        board:
+          type: string
+        channels:
+          type: array
+          items:
+            type: string
+        schedule:
+          $ref: "#/components/schemas/ScheduleRequest"
+    Endpoint:
+      type: object
+      description: "A REST data-source endpoint definition, as read back by the frontend."
+      properties:
+        address:
+          type: string
+        authHeaderName:
+          type: string
+          description: Header name the credential is sent under when authType is "header".
+        authType:
+          type: string
+          description: '"none" | "header" | "basic"'
+        credentialUser:
+          type: string
+          description: Username when authType is "basic".
+        description:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/EndpointTag"
+    EndpointTag:
+      type: object
+      description: A label matched against a gadget's own tags to decide which endpoints
+        it can use.
+      properties:
+        facet:
+          type: string
+        name:
+          type: string
+    EndpointWriteRequest:
+      type: object
+      description: Create/update payload for an endpoint definition.
+      properties:
+        address:
+          type: string
+        authHeaderName:
+          type: string
+        authType:
+          type: string
+        credentialUser:
+          type: string
+        credentialValue:
+          type: string
+          description: API key or Basic auth password. Blank on update leaves the
+            stored value unchanged.
+        description:
+          type: string
+        name:
+          type: string
+        tags:
+          type: array
+          items:
+            $ref: "#/components/schemas/EndpointTag"
+    Entry:
+      type: object
+      properties:
+        address:
+          type: string
+        channel:
+          type: string
+        urgentOnly:
+          type: boolean
+    GadgetInstanceResource:
+      type: object
+      properties:
+        '@baseType':
+          type: string
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        board:
+          $ref: "#/components/schemas/Ref"
+        column:
+          type: integer
+          format: int32
+        href:
+          type: string
+        id:
+          type: string
+        order:
+          type: integer
+          format: int32
+        properties:
+          type: object
+          additionalProperties: {}
+        row:
+          $ref: "#/components/schemas/Ref"
+        title:
+          type: string
+    GadgetInstanceWrite:
+      type: object
+      properties:
+        '@type':
+          type: string
+        board:
+          $ref: "#/components/schemas/Ref"
+        column:
+          type: integer
+          format: int32
+        id:
+          type: string
+        order:
+          type: integer
+          format: int32
+        properties:
+          type: object
+          additionalProperties: {}
+        row:
+          $ref: "#/components/schemas/Ref"
+        title:
+          type: string
+    GadgetLibraryEntry:
+      type: object
+      description: "A gadget type available in the frontend's library.json, sent with\
+        \ the chat request so the assistant can ground its add_gadget suggestions\
+        \ in what's actually available."
+      properties:
+        capability:
+          type: string
+          description: "Who contributes it, e.g. a capability's id; empty for built\
+            \ in types."
+        componentType:
+          type: string
+          description: "The componentType key, e.g. PieChartComponent: the element\
+            \ that draws it."
+        description:
+          type: string
+          description: Longer description of what the gadget does.
+        propertyPages:
+          type: array
+          description: "The gadget's configurable properties, used to derive a JSON\
+            \ Schema for structured-output population of add_gadget's data."
+          items:
+            $ref: "#/components/schemas/GadgetPropertyPage"
+        semanticTypes:
+          type: array
+          description: "What kind of information the gadget shows (INC-03b), for example\
+            \ kpi, trend, comparison, composition, detail, narrative; the assistant\
+            \ chooses gadgets by these."
+          items:
+            type: string
+        subtitle:
+          type: string
+          description: Short subtitle.
+        title:
+          type: string
+          description: "Display title, e.g. Pie Chart."
+        type:
+          type: string
+          description: "A contributed type's own name, e.g. ConnectionHealthGadget\
+            \ (INC-06b); empty for built in types."
+    GadgetProperty:
+      type: object
+      description: "A single configurable property of a gadget, from library.json's\
+        \ propertyPages."
+      properties:
+        key:
+          type: string
+          description: "The property key, e.g. chartData."
+        required:
+          type: boolean
+          description: Whether the property must be given a value.
+        schema:
+          type: object
+          additionalProperties: {}
+          description: "JSON Schema fragment declaring this property's data shape,\
+            \ e.g. {\"type\": \"boolean\"}. Absent for properties with no real value\
+            \ (e.g. section headers), which is how this and the frontend's rendering\
+            \ both know to skip them."
+        value:
+          description: "The library default value (string, number, or boolean), used\
+            \ as a formatting example, not enforced."
+    GadgetPropertyPage:
+      type: object
+      description: A property page grouping from library.json's propertyPages.
+      properties:
+        properties:
+          type: array
+          description: The properties in this page.
+          items:
+            $ref: "#/components/schemas/GadgetProperty"
+    HalLinks:
+      type: object
+      additionalProperties:
+        type: object
+        properties:
+          href:
+            type: string
+            format: uri-reference
+          templated:
+            type: boolean
+          title:
+            type: string
+          type:
+            type: string
+        required:
+        - href
+      description: "Plain HAL links, by relation (`self`, `arm:publish`, ...). A link\
+        \ is present only when the resource's state and the caller's permissions allow\
+        \ it; the developer guide describes each relation."
+    JsonPatch:
+      type: array
+      description: A JSON Patch (RFC 6902).
+      items:
+        type: object
+        properties:
+          from:
+            type: string
+            description: A JSON Pointer.
+          op:
+            type: string
+            enum:
+            - add
+            - remove
+            - replace
+            - move
+            - copy
+            - test
+          path:
+            type: string
+            description: A JSON Pointer.
+          value:
+            description: Any JSON value.
+        required:
+        - op
+        - path
+    MergePatch:
+      type: object
+      description: "A JSON Merge Patch (RFC 7396): the members to change; null removes\
+        \ one."
+    PeerAgent:
+      type: object
+      properties:
+        clientId:
+          type: string
+        granted:
+          type: array
+          items:
+            type: string
+            enum:
+            - BOARD_READ
+            - BOARD_EDIT
+            - BOARD_PUBLISH
+            - BOARD_LOCK
+            - BOARD_SHARE
+            - BOARD_ARCHIVE
+            - AGENT_COMPOSE
+            - ANSWER_PIN
+            - CAPABILITY_MANAGE
+            - ORG_MANAGE
+            - AUDIT_READ
+            - HUB_SUBSCRIBE
+          uniqueItems: true
+    PinRequest:
+      type: object
+      properties:
+        board:
+          $ref: "#/components/schemas/Ref"
+    PinnedAnswerResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        answer:
+          $ref: "#/components/schemas/Ref"
+        board:
+          $ref: "#/components/schemas/Ref"
+        creationDate:
+          type: string
+          format: date-time
+        failure:
+          $ref: "#/components/schemas/RefreshFailure"
+        gadgetInstance:
+          $ref: "#/components/schemas/Ref"
+        href:
+          type: string
+        id:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        question:
+          type: string
+        refreshedAt:
+          type: string
+          format: date-time
+        state:
+          type: string
+        value:
+          type: object
+          description: Any JSON object.
+        version:
+          type: integer
+          format: int64
+    PreferenceRequest:
+      type: object
+      properties:
+        channels:
+          type: array
+          items:
+            $ref: "#/components/schemas/Entry"
+    Problem:
+      type: object
+      description: An RFC 9457 problem. Every `type` has a page in the user guide
+        at that very URI.
+      properties:
+        _links:
+          type: object
+          additionalProperties:
+            type: object
+            properties:
+              href:
+                type: string
+                format: uri-reference
+          description: "`help` always; other links help the client recover, such as\
+            \ `current`."
+          properties:
+            help:
+              type: object
+              properties:
+                href:
+                  type: string
+                  format: uri-reference
+        code:
+          type: string
+          description: Armature's stable code for the problem type.
+        detail:
+          type: string
+        errors:
+          type: array
+          items:
+            type: object
+            properties:
+              detail:
+                type: string
+              pointer:
+                type: string
+                description: A JSON Pointer into the request.
+        instance:
+          type: string
+          format: uri-reference
+        status:
+          type: integer
+          format: int32
+        title:
+          type: string
+        traceId:
+          type: string
+        type:
+          type: string
+          format: uri
+          example: https://jayhamilton.github.io/armature/problems/board-version-conflict
+      required:
+      - _links
+      - code
+      - status
+      - title
+      - type
+    ProposedGadget:
+      type: object
+      properties:
+        '@type':
+          type: string
+        column:
+          type: integer
+          format: int32
+        id:
+          type: string
+        properties:
+          type: object
+          additionalProperties: {}
+        title:
+          type: string
+    ProposedRow:
+      type: object
+      properties:
+        gadgets:
+          type: array
+          items:
+            $ref: "#/components/schemas/ProposedGadget"
+        id:
+          type: string
+        structure:
+          type: string
+    Ref:
+      type: object
+      properties:
+        '@type':
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+    RefreshFailure:
+      type: object
+      properties:
+        detail:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+    RoleAssignmentCreate:
+      type: object
+      properties:
+        role:
+          $ref: "#/components/schemas/Ref"
+        scope:
+          $ref: "#/components/schemas/ScopeRef"
+        user:
+          $ref: "#/components/schemas/Ref"
+    RoleAssignmentResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        created:
+          type: string
+          format: date-time
+        href:
+          type: string
+        id:
+          type: string
+        role:
+          $ref: "#/components/schemas/Ref"
+        scope:
+          $ref: "#/components/schemas/ScopeRef"
+        user:
+          $ref: "#/components/schemas/Ref"
+    RoleResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+        scope:
+          type: string
+    RowCreate:
+      type: object
+      properties:
+        id:
+          type: string
+        structure:
+          type: string
+    RowResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnResource"
+        href:
+          type: string
+        id:
+          type: string
+        structure:
+          type: string
+    ScheduleRequest:
+      type: object
+      properties:
+        day:
+          type: string
+        every:
+          type: string
+        time:
+          type: string
+        zone:
+          type: string
+    ScopeRef:
+      type: object
+      properties:
+        '@referredType':
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+    SseEmitter:
+      type: object
+      properties:
+        timeout:
+          type: integer
+          format: int64
+    SubscriptionRequest:
+      type: object
+      properties:
+        callback:
+          type: string
+        query:
+          type: string
+    UserResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        email:
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+        name:
+          type: string
+        organization:
+          $ref: "#/components/schemas/Ref"
+  securitySchemes:
+    armature:
+      description: "Armature's own OpenID Connect issuer (ADR-0011): the authorization\
+        \ code flow with PKCE for a web or desktop client, the device flow (RFC 8628)\
+        \ for a command line."
+      openIdConnectUrl: /.well-known/openid-configuration
+      type: openIdConnect
+    bearer:
+      bearerFormat: JWT
+      description: An access token from Armature's issuer. Needs no CSRF token.
+      scheme: bearer
+      type: http
+    session:
+      description: The browser's session after it signs in at /oauth2/authorization/armature.
+        A change made with the session also sends the XSRF-TOKEN cookie's value in
+        the X-XSRF-TOKEN header.
+      in: cookie
+      name: JSESSIONID
+      type: apiKey
