@@ -34,6 +34,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`CapabilityTools`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityTools.java) | Dependency inversion: Implements the agent module's ContributedToolProvider. |
 | Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
 | Adapter | Adapter | [`InMemoryAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryAnswerRepository.java) |  |
+| Adapter | Adapter | [`InMemoryAuditEventRepository`](../../backend/src/main/java/com/addf/backend/armature/audit/internal/InMemoryAuditEventRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
 | Adapter | Adapter | [`InMemoryCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/InMemoryCapabilityRepository.java) |  |
@@ -44,6 +45,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`InMemoryPinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryPinnedAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JdbcAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/JdbcAnswerRepository.java) |  |
+| Adapter | Adapter | [`JdbcAuditEventRepository`](../../backend/src/main/java/com/addf/backend/armature/audit/internal/JdbcAuditEventRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
 | Adapter | Adapter | [`JdbcCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/JdbcCapabilityRepository.java) |  |
@@ -58,6 +60,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`McpConnections`](../../backend/src/main/java/com/addf/backend/armature/mcpclient/McpConnections.java) |  |
 | Adapter | Target | [`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java) | Dependency inversion: Callers never see the provider's principal types. |
 | Adapter | Target | [`AnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/AnswerRepository.java) | Liskov substitution: Every adapter passes AnswerRepositoryContract. |
+| Adapter | Target | [`AuditEventRepository`](../../backend/src/main/java/com/addf/backend/armature/audit/AuditEventRepository.java) | Liskov substitution: Every adapter passes AuditEventRepositoryContract. |
 | Adapter | Target | [`BoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionRepository.java) | Liskov substitution: Every adapter passes BoardCompositionRepositoryContract. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
 | Adapter | Target | [`CapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityRepository.java) | Liskov substitution: Every adapter passes CapabilityRepositoryContract. |

@@ -67,6 +67,12 @@ Another organization's agent calls Armature's A2A endpoint for a named person
 A peer's client credentials token alone names no person (401); a person's own token names no peer (403,
 `delegation-required`). An A2A task is visible only to the person and peer that started it.
 
+## The audit trail (INC-10a)
+
+Every change asked for through the API, every refusal, and every sign in or failed sign in is recorded with who, for
+which organization, and how it ended. Org Admins and Support Agents read their organization's trail at `/auditEvent`;
+nobody can change it through the API. What is and is not recorded, and why: [audit.md](audit.md).
+
 ## What needs sign in (INC-01c)
 
 | Path | Needs | Why |
@@ -77,6 +83,7 @@ A peer's client credentials token alone names no person (401); a person's own to
 | `/sse`, `/mcp/message` (the MCP server) | The same; an MCP client sends a bearer token | MCP authorization (INC-03c): the tools act as the token's person, through `ActingAs` and the same `AccessPolicy` |
 | `/a2a` (the A2A agent) | A bearer token from this issuer that names a person and the peer agent acting for them (`act`), from a token exchange | A2A peers act for a person, capped by the scopes they were granted ([ADR-0031](../adr/0031-a2a-peers-act-for-a-person.md), INC-08b); a person's own token is `delegation-required` |
 | `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server; the A2A agent card, `/.well-known/agent-card.json`, is open too, since it is how a peer learns how to get a token |
+| `/auditEvent` | A session or bearer token, and `audit:read` | Who did what in an organization ([audit.md](audit.md), INC-10a) |
 | `/api/agent/chat` | Nothing, but it acts as whoever is signed in | Open so a host's panel keeps answering; with a session or token, the assistant's tools act as that person (INC-03b); a session needs the CSRF token |
 | `/api/endpoints`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
 
