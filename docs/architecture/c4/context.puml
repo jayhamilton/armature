@@ -1,5 +1,6 @@
 @startuml context
-' C4 level 1: Armature as it runs today (baseline after INC-00a; peer agents since INC-08; events and channels since INC-09).
+' C4 level 1: Armature as built (baseline after INC-00a; peer agents since INC-08; events and channels since INC-09;
+' model fallback and the audit trail since INC-10).
 ' Every element maps to something real; see docs/architecture/c4/README.md.
 !pragma layout smetana
 !include <C4/C4_Context>
@@ -9,10 +10,10 @@ title Armature: system context (current)
 Person(customer, "Customer", "Builds and reads boards of gadgets; asks the assistant for changes")
 System_Ext(mcpClient, "MCP client", "An MCP Apps capable host such as Claude Desktop or VS Code")
 
-System(armature, "Armature", "Boards of configurable gadgets in the browser, plus an agentic assistant that edits them")
+System(armature, "Armature", "Boards of configurable gadgets in the browser, an agentic assistant that edits them, and one audit trail of every change")
 
-System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); the default model provider")
-System_Ext(anthropic, "Anthropic API", "Alternative model provider, selected by a manual toggle")
+System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); heads the model fallback chain by default")
+System_Ext(anthropic, "Anthropic API", "Joins the fallback chain when named in armature.model.chain and its key is set")
 System_Ext(a2aPeer, "A2A peer agent", "Another agent acting for a person, with a client registered at Armature's issuer")
 System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Field crews")
 System_Ext(capabilityService, "Capability service", "A service a capability's manifest describes, such as the demo's Fiber service, with a TMF event hub")

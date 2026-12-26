@@ -1,37 +1,48 @@
 @startuml container-current
-' C4 level 2: the deployable pieces that exist today (updated in INC-01c: armature-ms is also the OIDC issuer).
-' Each container maps to a directory: backend/, web/hosts/angular/, web/hosts/react/.
+' C4 level 2: the deployable pieces as built at the end of the plan (INC-10f).
+' Each container maps to a directory: backend/, web/hosts/react/, web/hosts/angular/, web/hosts/portals/.
+' The demo's capability services (capabilities/) run inside armature-ms under /demo.
 !pragma layout smetana
 !include <C4/C4_Container>
 
-title Armature: containers (current)
+title Armature: containers (current, as built after INC-10)
 
 Person(customer, "Customer", "Builds and reads boards; talks to the assistant")
 System_Ext(mcpClient, "MCP client", "MCP Apps capable host")
-System_Ext(apiClient, "API client", "Any HTTP client: scripts, peer services, the .http file; signs in with the device flow")
-System_Ext(ollama, "Ollama", "Default model provider")
-System_Ext(anthropic, "Anthropic API", "Alternative model provider")
+System_Ext(apiClient, "API client", "Scripts, peer services, the .http file; signs in with the device flow")
+System_Ext(a2aPeer, "A2A peer agent", "Acts for a person with an exchanged token")
+System_Ext(capService, "Capability services", "Fiber, 5G, Device Management, Billing, Field crews: a manifest plus REST, MCP, or A2A")
+System_Ext(subscriber, "Hub subscriber", "Signed webhooks")
+System_Ext(channels, "Messaging channels", "Email, SMS, Teams, Slack; not connected: deliveries go to the outbox")
+System_Ext(ollama, "Ollama", "Local model; heads the fallback chain by default")
+System_Ext(anthropic, "Anthropic API", "Joins the fallback chain only when named and its key is set")
 
 System_Boundary(armature, "Armature") {
-  Container(angular, "Angular host", "Angular 22, web/hosts/angular", "Reference UI: boards, gadgets, config forms, assistant panel, help panel")
-  Container(react, "React host", "React 19, Vite, web/hosts/react", "Port of the Angular host, in progress")
-  ContainerDb(localStore, "Browser localStorage", "Web Storage", "Boards and settings; the only board persistence today")
-  Container(backend, "armature-ms", "Spring Boot 4.1, Spring AI, Java 25, backend/", "TMF 630 board, row, and gadget instance resources with ETag and If-Match, roles and AccessPolicy decide who reads and changes each board, inside one organization, and boards are shared through /roleAssignment (with /user and /role); its own OIDC issuer and browser sign in (identity module); RFC 9457 problems; help catalog; agent chat streamed as AG-UI events over SSE; MCP server with 7 tools")
-  ContainerDb(postgres, "PostgreSQL", "PostgreSQL 17, backend/compose.yaml", "Boards, rows, gadget instances, organizations, and users on the postgres profile; schema by Flyway. Without the profile, all of it stays in memory")
+  Container(react, "React host", "React 19, Vite, web/hosts/react", "Reference UI over @armature/core and @armature/elements: boards, gadgets, assistant panel, capabilities, help")
+  Container(angular, "Angular host", "Angular 22, web/hosts/angular", "The same UI over the same core; both pass one conformance suite")
+  ContainerDb(idb, "Browser IndexedDB", "Web Storage", "Local first board store; syncs with armature-ms once signed in")
+  Container(portals, "Demo portals", "TypeScript, Vite, web/hosts/portals", "Four traditional portals, one per service, for the side by side demo only")
+  Container(backend, "armature-ms", "Spring Boot 4.1, Spring Modulith, Spring AI, Java 25, backend/", "Facades: TMF 630 REST with HAL links and problem+json, MCP server and MCP Apps, A2A agent, event hub, channels. Domain: boards and lifecycle, capability registry, answers, identity and its OIDC issuer, audit trail, model fallback chain")
+  ContainerDb(postgres, "PostgreSQL", "PostgreSQL 17, Flyway, backend/compose.yaml", "Boards as aggregates, answers, subscriptions, users, roles, the audit trail; row level security per organization, run as the non owner role armature_app. Without the postgres profile all of it stays in memory")
 }
 
-Rel(customer, angular, "Uses", "HTTPS")
 Rel(customer, react, "Uses", "HTTPS")
-Rel(angular, localStore, "Reads and writes boards")
-Rel(react, localStore, "Reads and writes boards")
-Rel(angular, backend, "POST /api/agent/chat with a board snapshot", "HTTP, AG-UI over SSE")
-Rel(apiClient, backend, "/board, /board/{id}/row, /gadgetInstance with a bearer token; /help", "HTTP, JSON, application/problem+json")
-Rel(apiClient, backend, "Device authorization, token", "OAuth 2.1, /oauth2/*")
-Rel(customer, backend, "Signs in (browser), then reads boards with the session cookie", "OIDC, HTTPS")
-Rel(mcpClient, backend, "Board tools and present_board_summary", "MCP over SSE (/sse, /mcp/message)")
-Rel(backend, postgres, "Saves boards as aggregates, compare and set on version; users and organizations", "Spring Data JDBC, JdbcClient")
-Rel(backend, ollama, "Chat with tools", "HTTP")
-Rel(backend, anthropic, "Chat with tools", "HTTPS")
+Rel(customer, angular, "Uses", "HTTPS")
+Rel(customer, portals, "Uses, in the demo", "HTTPS")
+Rel(react, idb, "Reads and writes boards")
+Rel(angular, idb, "Reads and writes boards")
+Rel(react, backend, "REST with If-Match; agent chat; one event stream", "HAL+JSON, AG-UI over SSE")
+Rel(angular, backend, "REST with If-Match; agent chat; one event stream", "HAL+JSON, AG-UI over SSE")
+Rel(portals, backend, "Reads the demo services", "HTTP, JSON")
+Rel(apiClient, backend, "TMF 630 resources with a bearer token; device authorization", "HTTP, OAuth 2.1")
+Rel(mcpClient, backend, "Board and capability tools, MCP Apps", "MCP")
+Rel(a2aPeer, backend, "Boards, answers, summaries as artifacts", "A2A JSON-RPC")
+Rel(backend, capService, "Loads manifests; calls data views, tools, and skills; subscribes to events", "HTTP, MCP, A2A, TMF events")
+Rel(backend, subscriber, "Delivers events it may see", "CloudEvents, signed webhooks")
+Rel(backend, channels, "Notices and digests", "Channel adapters")
+Rel(backend, postgres, "Reads and writes as armature_app with the person's organization set", "Spring Data JDBC, JdbcClient")
+Rel(backend, ollama, "Chat with tools; falls back on failure", "HTTP")
+Rel(backend, anthropic, "Chat with tools, when in the chain", "HTTPS")
 
 SHOW_LEGEND()
 @enduml
