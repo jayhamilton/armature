@@ -18,6 +18,7 @@ top to bottom direction
 System_Boundary("ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
   Container_Boundary("ArmatureApplication.ArmatureApplication_boundary", "ArmatureApplication", $tags="") {
     Component(ArmatureApplication.ArmatureApplication.A2Aagent, "A2A agent", $techn="Module", $descr="", $tags="", $link="")
+    Component(ArmatureApplication.ArmatureApplication.A2Aclient, "A2A client", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Agent, "Agent", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Answer, "Answer", $techn="Module", $descr="", $tags="", $link="")
     Component(ArmatureApplication.ArmatureApplication.Board, "Board", $techn="Module", $descr="", $tags="", $link="")
@@ -45,6 +46,8 @@ Rel(ArmatureApplication.ArmatureApplication.A2Aagent, ArmatureApplication.Armatu
 Rel(ArmatureApplication.ArmatureApplication.A2Aagent, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.A2Aagent, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.A2Aagent, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.A2Aclient, ArmatureApplication.ArmatureApplication.Datasource, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.A2Aclient, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Agent, ArmatureApplication.ArmatureApplication.Answer, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Agent, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Agent, ArmatureApplication.ArmatureApplication.Datasource, "uses", $techn="", $tags="", $link="")
@@ -65,6 +68,7 @@ Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureA
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureApplication.TMF630, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.A2Aclient, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "listens to", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")

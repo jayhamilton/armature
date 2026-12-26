@@ -54,7 +54,7 @@ New behavior arrives as a new class or a new manifest entry, never as an edited 
 
 | Seam | Pattern | Examples of strategies |
 | --- | --- | --- |
-| Data source | Strategy | `StaticJsonSource`, `RestSource` (SPEC-73), `McpToolSource`, `A2aAgentSource` |
+| Data source | Strategy | `StaticJsonSource`, `RestSource` (SPEC-73), `McpToolSource`, `A2aSkillSource` |
 | Gadget rendering per channel | Strategy | Custom element (any host), MCP App, Adaptive Card, static HTML for email |
 | Model provider | Strategy (with Chain of Responsibility for fallback) | Ollama, Anthropic, OpenAI compatible gateway |
 | Capability transport | Strategy | Manifest over HTTP, MCP server, A2A agent card |

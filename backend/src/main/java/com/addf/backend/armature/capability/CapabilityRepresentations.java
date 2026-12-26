@@ -47,6 +47,7 @@ public final class CapabilityRepresentations {
         Map<String, Integer> counts = new LinkedHashMap<>();
         counts.put("endpoints", contributes.endpoints().size());
         counts.put("mcpServers", contributes.mcpServers().size());
+        counts.put("agents", contributes.agents().size());
         counts.put("dataSources", contributes.dataSources().size());
         counts.put("gadgets", contributes.gadgets().size());
         counts.put("commands", contributes.commands().size());

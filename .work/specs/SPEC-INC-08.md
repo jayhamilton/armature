@@ -123,6 +123,11 @@ are kept for protocol faults (bad JSON, unknown method, a task that is not the c
    Calls are made without credentials (a peer that needs them is a later increment, as for MCP servers).
 3. **Demo peer** *Field crews* at `/demo/a2a/field-crews` (card and JSON-RPC), using the A2A SDK alone; skill
    `crew-availability`; `capabilities/field-crews/manifest.json`; registered at startup like Outage map.
+4. As built: activation reads the card, not registration, so a capability whose agent is down still registers and
+   can be retried, as for MCP servers; there is no new problem type, a card or call that fails is
+   `data-source-unavailable` naming the agent; the client is its own module, `a2aclient`, using the SDK's spec types
+   with Armature's own HTTP client (redirects off, timeouts, the address allow list), so the SDK's client transport
+   stays a test dependency; and the engine version becomes 1.2.0, since `agents` is a new contribution point.
 
 ## Out of scope
 

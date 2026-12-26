@@ -1,0 +1,43 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "field-crews",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Field crews",
+  "description": "Which repair crews can come out, where, and when, from the Field crews agent (demo, A2A).",
+  "engines": {
+    "armature": "^1.2.0"
+  },
+  "activationEvents": [
+    "onAsk:crew",
+    "onAsk:technician"
+  ],
+  "contributes": {
+    "agents": [
+      {
+        "id": "field-crews",
+        "name": "Field crews",
+        "card": "/demo/a2a/field-crews/.well-known/agent-card.json",
+        "description": "Another team's A2A agent for repair crews"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "crew-availability",
+        "title": "Repair crews",
+        "description": "the repair crews, their area, whether they are free now, and their next free slot (Field crews)",
+        "gadgetType": "TableComponent",
+        "values": {},
+        "source": {
+          "@type": "A2aSkillSource",
+          "agent": "field-crews",
+          "skill": "crew-availability",
+          "input": {},
+          "select": "/crews",
+          "updateMode": "poll",
+          "pollSeconds": 60
+        }
+      }
+    ]
+  }
+}

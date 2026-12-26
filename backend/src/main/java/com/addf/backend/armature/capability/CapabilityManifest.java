@@ -41,20 +41,21 @@ public record CapabilityManifest(String id, String publisher, String version, St
     }
 
     /**
-     * Every contribution point (decision 2): the plan's, plus {@code endpoints}, and since SPEC-INC-07 the MCP
-     * servers it reaches and the tools it offers from them.
+     * Every contribution point (decision 2): the plan's, plus {@code endpoints}, since SPEC-INC-07 the MCP
+     * servers it reaches and the tools it offers from them, and since SPEC-INC-08 the peer agents it reaches.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Contributes(List<Endpoint> endpoints, List<McpServer> mcpServers, List<ToolFilter> tools,
-            List<DataSource> dataSources, List<Gadget> gadgets, List<Command> commands, Map<String, List<MenuItem>> menus,
+            List<Agent> agents, List<DataSource> dataSources, List<Gadget> gadgets, List<Command> commands, Map<String, List<MenuItem>> menus,
             Configuration configuration, List<Help> help) {
 
-        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null);
+        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null, null);
 
         public Contributes {
             endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
             mcpServers = mcpServers == null ? List.of() : List.copyOf(mcpServers);
             tools = tools == null ? List.of() : List.copyOf(tools);
+            agents = agents == null ? List.of() : List.copyOf(agents);
             dataSources = dataSources == null ? List.of() : List.copyOf(dataSources);
             gadgets = gadgets == null ? List.of() : List.copyOf(gadgets);
             commands = commands == null ? List.of() : List.copyOf(commands);
@@ -66,6 +67,11 @@ public record CapabilityManifest(String id, String publisher, String version, St
         public Optional<McpServer> mcpServer(String id) {
             return mcpServers.stream().filter(server -> server.id().equals(id)).findFirst();
         }
+
+        /** The peer agent this manifest declares with that id. */
+        public Optional<Agent> agent(String id) {
+            return agents.stream().filter(agent -> agent.id().equals(id)).findFirst();
+        }
     }
 
     /** Where the service answers; {@code health} is a path read when the capability activates. */
@@ -76,6 +82,11 @@ public record CapabilityManifest(String id, String publisher, String version, St
     /** An MCP server the capability reaches, by its streamable HTTP address (SPEC-INC-07, 07a). */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record McpServer(String id, String name, String url, String description) {
+    }
+
+    /** A peer agent the capability reaches over A2A, by the address of its agent card (SPEC-INC-08, 08d). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Agent(String id, String name, String card, String description) {
     }
 
     /**

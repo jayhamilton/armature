@@ -53,7 +53,7 @@ public class CapabilityRegistry {
 
     public CapabilityRegistry(CapabilityRepository repository, CapabilityLifecycle lifecycle, ManifestValidator validator,
             AccessPolicy access, JsonMapper json, ApplicationEventPublisher events,
-            @Value("${armature.capability.engine-version:1.1.0}") String engineVersion, ActivationCheck check,
+            @Value("${armature.capability.engine-version:1.2.0}") String engineVersion, ActivationCheck check,
             GadgetLibrary library, McpDiscovery discovery) {
         this.discovery = discovery;
         this.check = check;
@@ -234,7 +234,8 @@ public class CapabilityRegistry {
         }
         Optional<CapabilityFailure> failure = dependencies(activating.manifest())
                 .or(() -> check.endpoints(activating.manifest()))
-                .or(() -> check.mcpServers(activating.manifest()));
+                .or(() -> check.mcpServers(activating.manifest()))
+                .or(() -> check.agents(activating.manifest()));
         if (failure.isEmpty()) {
             return transition(activating, CapabilityEvent.SUCCEED);
         }

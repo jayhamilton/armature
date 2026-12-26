@@ -35,6 +35,15 @@ data. The folder leaves `trust` at `untrusted`, so the view only draws what it i
 to `limited` (read only tools) or `trusted` (tools that change things, and links on allowed sites), as
 [ADR-0030](../docs/adr/0030-mcp-app-trust-model.md) describes.
 
+## Another team's agent (INC-08d)
+
+[`field-crews/`](field-crews/manifest.json) names an A2A agent by its card. The agent, *Field crews*, is another
+team's service written with the A2A SDK alone (it runs inside the demo backend at `/demo/a2a/field-crews`). Its skill
+`crew-availability` becomes the data view *Repair crews* through `A2aSkillSource`: Armature sends the skill's input as
+a data part and reads the crews from the finished task's data artifact. While the demo's fiber near the main office is
+cut, the north crew is out on it. Activation reads the agent's card, and the capability is `FAILED` while it does not
+answer.
+
 Every capability also activates when one of its data sources is first read. The services themselves are the
 backend's mock TMF APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
 through a relative endpoint address, exactly as it would reach a service of its own.

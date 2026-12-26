@@ -86,6 +86,8 @@
             <groupId>io.github.a2asdk</groupId>
             <artifactId>a2a-java-sdk-client-transport-jsonrpc</artifactId>
             <version>${a2a-sdk.version}</version>
+            <!-- Tests call Armature as an outside peer would. Armature's own client (a2aclient) uses its own HttpClient. -->
+            <scope>test</scope>
         </dependency>
 
         <dependency>

@@ -4,6 +4,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
+import com.addf.backend.armature.a2aclient.A2aPeers;
 import com.addf.backend.armature.datasource.DataSourceRegistry;
 import com.addf.backend.armature.datasource.DataSourceSpec;
 import com.addf.backend.armature.mcpclient.McpConnections;
@@ -24,11 +25,26 @@ class ActivationCheck {
     private final DataSourceRegistry sources;
     private final JsonMapper json;
     private final McpConnections mcp;
+    private final A2aPeers peers;
 
-    ActivationCheck(DataSourceRegistry sources, JsonMapper json, McpConnections mcp) {
+    ActivationCheck(DataSourceRegistry sources, JsonMapper json, McpConnections mcp, A2aPeers peers) {
         this.sources = sources;
         this.json = json;
         this.mcp = mcp;
+        this.peers = peers;
+    }
+
+    /** Why one of the capability's peer agents is not answering, or empty when they all answer (SPEC-INC-08, 08d). */
+    Optional<CapabilityFailure> agents(CapabilityManifest manifest) {
+        for (CapabilityManifest.Agent agent : manifest.contributes().agents()) {
+            try {
+                peers.card(agent.card());
+            } catch (ProblemException failed) {
+                return Optional.of(new CapabilityFailure(failed.type().slug(), failed.type().title(),
+                        "The peer agent '" + agent.id() + "' did not answer: " + failed.detail()));
+            }
+        }
+        return Optional.empty();
     }
 
     /** Why one of the capability's MCP servers is not answering, or empty when they all answer (SPEC-INC-07, 07a). */

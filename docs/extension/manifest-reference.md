@@ -84,6 +84,21 @@ leaves the capability `FAILED` with `mcp-server-unavailable`.
 | `url` | yes | The server's streamable HTTP address, absolute (its host on `armature.datasource.allowed-hosts`) or a path on Armature itself. |
 | `description` | no | A line about the server. |
 
+## `contributes.agents[]`
+
+A2A agents the capability reaches (SPEC-INC-08). Activation reads each agent's card, and a card that does not
+answer, or is not an agent card, leaves the capability `FAILED` with `data-source-unavailable` naming the agent.
+Needs `engines.armature` `^1.2.0`.
+
+| Member | Required | What it is |
+| --- | --- | --- |
+| `id` | yes | Unique in this manifest; `A2aSkillSource` data sources name it. |
+| `name` | no | What people read. |
+| `card` | yes | The agent card's address, absolute (its host on `armature.datasource.allowed-hosts`) or a path on Armature itself. The card's JSON-RPC `url` must be on the card's own origin or itself allowed. |
+| `description` | no | A line about the agent. |
+
+Armature sends no credentials to the agents it calls (yet), so a peer that needs them cannot be used.
+
 ## `contributes.tools[]`
 
 Which of a server's tools the capability offers, each named `<prefix>_<tool>` (SPEC-INC-07).
@@ -106,7 +121,7 @@ Data views the assistant can choose and gadgets can read.
 | `description` | yes | What it tells a person, in their words; the assistant chooses views by it, so name the service and the fact (`whether the main office fiber connection is up or down now`). |
 | `gadgetType` | yes | The gadget type that shows it best, such as `StatisticComponent` or `TableComponent`. |
 | `values` | no | Property values for that gadget type, by key (`statLabel`). |
-| `source` | yes | The data source exactly as a gadget stores it in `properties.dataSource`: `@type` (`RestSource`, `StaticJsonSource`, or `McpToolSource`), `endpoint.id` (an endpoint of this manifest) and `path` for REST, `server` (an MCP server of this manifest), `tool`, and `arguments` for MCP (the tool's structured result, or its text read as JSON), then `select`, `map`, `updateMode` (`push` works only for REST). Armature adds `capability` and `view` to it, so a gadget that reads it is known to be the capability's. |
+| `source` | yes | The data source exactly as a gadget stores it in `properties.dataSource`: `@type` (`RestSource`, `StaticJsonSource`, `McpToolSource`, or `A2aSkillSource`), `endpoint.id` (an endpoint of this manifest) and `path` for REST, `server` (an MCP server of this manifest), `tool`, and `arguments` for MCP (the tool's structured result, or its text read as JSON), `agent` (an agent of this manifest), `skill`, and `input` for A2A (the first data artifact of the agent's completed task, or its text read as JSON), then `select`, `map`, `updateMode` (`push` works only for REST). Armature adds `capability` and `view` to it, so a gadget that reads it is known to be the capability's. |
 
 ## `contributes.gadgets[]`
 
@@ -208,6 +223,6 @@ Registration also refuses, as `capability-manifest-invalid`, an endpoint id, dat
 another registered capability already contributes, a gadget type named like a built in one, and a `@baseType`
 that is not built in, so nothing is ever shadowed silently.
 
-A manifest that registers can still fail to activate: a dependency that is not active, or a service whose
-`health` path fails. The capability is then `FAILED` with the reason, and `arm:retry` tries again once it is
+A manifest that registers can still fail to activate: a dependency that is not active, a service whose
+`health` path fails, an MCP server that does not answer, or an agent whose card does not answer. The capability is then `FAILED` with the reason, and `arm:retry` tries again once it is
 fixed.
