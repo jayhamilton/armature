@@ -89,7 +89,7 @@ public class PinnedAnswerController {
             + "Offered as arm:refresh while no refresh is running.")
     @PostMapping(path = "/pinnedAnswer/{id}/refresh", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<PinnedAnswerResource> refresh(Actor actor, @PathVariable String id) {
-        PinnedAnswer refreshed = refresher.refresh(pinnedAnswers.refreshable(actor, id))
+        PinnedAnswer refreshed = refresher.refresh(pinnedAnswers.refreshable(actor, id), RefreshCause.ASKED)
                 .orElseThrow(() -> new ResourceNotFoundException("pinned answer", id));
         return ResponseEntity.ok(linked(actor, refreshed));
     }

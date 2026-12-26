@@ -14,7 +14,8 @@
     "organization",
     "board",
     "gadgetInstance",
-    "changed"
+    "changed",
+    "cause"
   ],
   "properties": {
     "id": {
@@ -46,6 +47,11 @@
     "changed": {
       "type": "boolean",
       "description": "Whether the value differs from the one read before."
+    },
+    "cause": {
+      "type": "string",
+      "enum": ["pushed", "due", "asked"],
+      "description": "Why it was refreshed: its data source pushed a change, it was due (old or marked stale), or someone asked. Added in INC-09c."
     }
   }
 }

@@ -135,12 +135,12 @@ public class PinnedAnswerService {
 
     /** A refresh read the data: {@code FRESH} with it, and the open boards told when it changed. */
     @Transactional
-    public PinnedAnswer succeed(PinnedAnswer refreshing, JsonNode value) {
+    public PinnedAnswer succeed(PinnedAnswer refreshing, JsonNode value, RefreshCause cause) {
         boolean changed = !refreshing.value().equals(value);
         PinnedAnswer fresh = pinned.save(refreshing.refreshed(lifecycle.fire(refreshing.state(), PinnedAnswerEvent.SUCCEED),
                 value, clock.instant()));
         events.publishEvent(new PinnedAnswerRefreshed(UUID.randomUUID(), fresh.lastUpdate(), fresh.id(),
-                fresh.organizationId(), fresh.boardId(), fresh.gadgetId(), changed));
+                fresh.organizationId(), fresh.boardId(), fresh.gadgetId(), changed, cause.value()));
         if (changed) {
             events.publishEvent(new GadgetDataChanged(fresh.boardId(), fresh.gadgetId()));
         }

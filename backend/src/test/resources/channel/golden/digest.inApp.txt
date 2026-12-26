@@ -1,0 +1,10 @@
+Customer services: your weekly digest
+
+Customer services is PUBLISHED. Here is what each gadget shows now.
+
+- Fiber connection: Down
+- 5G data usage (GB): latest 21.7 (Dec 8), 9 points
+- Devices: 3 rows
+- Charges by service (USD): 4 rows
+
+Open Customer services: https://armature.example.com/board/7c1d2e3f

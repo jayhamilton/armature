@@ -1,0 +1,41 @@
+{
+  "text" : "Customer services: your weekly digest: Customer services is PUBLISHED. Here is what each gadget shows now.",
+  "blocks" : [ {
+    "type" : "header",
+    "text" : {
+      "type" : "plain_text",
+      "text" : "Customer services: your weekly digest"
+    }
+  }, {
+    "type" : "section",
+    "text" : {
+      "type" : "mrkdwn",
+      "text" : "Customer services is PUBLISHED. Here is what each gadget shows now."
+    }
+  }, {
+    "type" : "section",
+    "fields" : [ {
+      "type" : "mrkdwn",
+      "text" : "*Fiber connection*\nDown"
+    }, {
+      "type" : "mrkdwn",
+      "text" : "*5G data usage (GB)*\nlatest 21.7 (Dec 8), 9 points"
+    }, {
+      "type" : "mrkdwn",
+      "text" : "*Devices*\n3 rows"
+    }, {
+      "type" : "mrkdwn",
+      "text" : "*Charges by service (USD)*\n4 rows"
+    } ]
+  }, {
+    "type" : "actions",
+    "elements" : [ {
+      "type" : "button",
+      "url" : "https://armature.example.com/board/7c1d2e3f",
+      "text" : {
+        "type" : "plain_text",
+        "text" : "Open Customer services"
+      }
+    } ]
+  } ]
+}

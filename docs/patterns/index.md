@@ -9,6 +9,7 @@ and `@principle`.
 | --- | --- |
 | Adapter | [adapter.md](adapter.md) |
 | Builder | [builder.md](builder.md) |
+| Chain of Responsibility | [chain-of-responsibility.md](chain-of-responsibility.md) |
 | Composite | [composite.md](composite.md) |
 | Interpreter and Specification | [interpreter-specification.md](interpreter-specification.md) |
 | State | [state.md](state.md) |
@@ -38,6 +39,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`InMemoryCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/InMemoryCapabilityRepository.java) |  |
 | Adapter | Adapter | [`InMemoryHubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/internal/InMemoryHubSubscriptionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
+| Adapter | Adapter | [`InMemoryNotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/InMemoryNotificationPreferenceRepository.java) |  |
 | Adapter | Adapter | [`InMemoryPinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryPinnedAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JdbcAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/JdbcAnswerRepository.java) |  |
@@ -46,6 +48,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`JdbcCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/JdbcCapabilityRepository.java) |  |
 | Adapter | Adapter | [`JdbcHubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/internal/JdbcHubSubscriptionRepository.java) |  |
 | Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
+| Adapter | Adapter | [`JdbcNotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/JdbcNotificationPreferenceRepository.java) |  |
 | Adapter | Adapter | [`JdbcPinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/JdbcPinnedAnswerRepository.java) |  |
 | Adapter | Adapter | [`JdbcRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
@@ -58,6 +61,8 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Target | [`CapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityRepository.java) | Liskov substitution: Every adapter passes CapabilityRepositoryContract. |
 | Adapter | Target | [`HubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/HubSubscriptionRepository.java) | Liskov substitution: Every adapter passes HubSubscriptionRepositoryContract. |
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
+| Adapter | Target | [`NotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/NotificationPreferenceRepository.java) | Liskov substitution: Every adapter passes NotificationPreferenceRepositoryContract. |
+| Adapter | Target | [`OutboundChannel`](../../backend/src/main/java/com/addf/backend/armature/channel/OutboundChannel.java) | Liskov substitution: Every channel passes OutboundChannelContract. |
 | Adapter | Target | [`PinnedAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerRepository.java) | Liskov substitution: Every adapter passes PinnedAnswerRepositoryContract. |
 | Adapter | Target | [`RoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/RoleAssignmentStore.java) | Liskov substitution: Every adapter passes RoleAssignmentStoreContract. |
 | Adapter | Target | [`ScopedResources`](../../backend/src/main/java/com/addf/backend/armature/identity/ScopedResources.java) | Dependency inversion: Identity owns the question; the resource's module answers it. |
@@ -66,6 +71,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Builder | Builder | [`CapabilityLinks`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityLinks.java) | Single responsibility: The one place that decides a capability's links. |
 | Builder | Builder | [`PinnedAnswerLinks`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerLinks.java) | Single responsibility: The one place that decides an answer's links. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
+| Chain of Responsibility | Client | [`ChannelRouter`](../../backend/src/main/java/com/addf/backend/armature/channel/ChannelRouter.java) | Single responsibility: Routing apart from rendering and delivery. |
 | Composite | Composite | [`CompositeHelpCatalog`](../../backend/src/main/java/com/addf/backend/armature/help/internal/CompositeHelpCatalog.java) | Liskov substitution: Answers as one catalog, whatever its parts. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |
@@ -97,6 +103,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Strategy with registry | Context | [`ArmatureAgentExecutor`](../../backend/src/main/java/com/addf/backend/armature/a2a/ArmatureAgentExecutor.java) | Open/Closed: Finds skills by id; a new skill needs no change here. |
 | Strategy with registry | Registry | [`DataSourceRegistry`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceRegistry.java) | Open/Closed: Registering a data source is declaring its bean. |
 | Strategy with registry | Registry | [`PatchStrategies`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategies.java) |  |
+| Strategy with registry | Strategy | [`ChannelRenderer`](../../backend/src/main/java/com/addf/backend/armature/channel/ChannelRenderer.java) | Interface segregation: Rendering is apart from delivery. |
 | Strategy with registry | Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) | Open/Closed: A new kind of data source is a new class registered by @type. |
 | Strategy with registry | Strategy | [`HubAudience`](../../backend/src/main/java/com/addf/backend/armature/hub/HubAudience.java) | Open/Closed: A new event family is a new audience. |
 | Strategy with registry | Strategy | [`PatchStrategy`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategy.java) | Open/Closed: A new patch format is a new class. |

@@ -1,0 +1,42 @@
+{
+  "type" : "message",
+  "attachments" : [ {
+    "contentType" : "application/vnd.microsoft.card.adaptive",
+    "content" : {
+      "type" : "AdaptiveCard",
+      "$schema" : "http://adaptivecards.io/schemas/adaptive-card.json",
+      "version" : "1.5",
+      "body" : [ {
+        "type" : "TextBlock",
+        "text" : "Customer services: your weekly digest",
+        "weight" : "Bolder",
+        "size" : "Medium",
+        "wrap" : true
+      }, {
+        "type" : "TextBlock",
+        "text" : "Customer services is PUBLISHED. Here is what each gadget shows now.",
+        "wrap" : true
+      }, {
+        "type" : "FactSet",
+        "facts" : [ {
+          "title" : "Fiber connection",
+          "value" : "Down"
+        }, {
+          "title" : "5G data usage (GB)",
+          "value" : "latest 21.7 (Dec 8), 9 points"
+        }, {
+          "title" : "Devices",
+          "value" : "3 rows"
+        }, {
+          "title" : "Charges by service (USD)",
+          "value" : "4 rows"
+        } ]
+      } ],
+      "actions" : [ {
+        "type" : "Action.OpenUrl",
+        "title" : "Open Customer services",
+        "url" : "https://armature.example.com/board/7c1d2e3f"
+      } ]
+    }
+  } ]
+}
