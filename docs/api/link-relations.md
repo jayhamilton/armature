@@ -34,6 +34,7 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | `arm:board` | pinned answer | the board exists and the caller may read it | `GET` |
 | [`arm:gadgetInstance`](../help/relations/gadgetInstance.md) | pinned answer | the pinned gadget is still on its board | `GET` |
 | [`arm:refresh`](../help/relations/refresh.md) | pinned answer | `FRESH`, `STALE`, or `FAILED` (no refresh running) | `POST`, no body |
+| [`arm:send`](../help/relations/send.md) | digest | always, on your own digests (INC-09d) | `POST`, no body |
 | [`arm:activate`](../help/relations/activate.md) | capability | `INACTIVE`, and `capability:manage` | `POST`, no body |
 | [`arm:retry`](../help/relations/retry.md) | capability | `FAILED`, and `capability:manage` | `POST`, no body |
 | [`arm:disable`](../help/relations/disable.md) | capability | `INACTIVE`, `ACTIVE`, or `FAILED`, and `capability:manage` | `POST`, no body |

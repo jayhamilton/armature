@@ -37,6 +37,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardRepository.java) |  |
 | Adapter | Adapter | [`InMemoryCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/InMemoryCapabilityRepository.java) |  |
+| Adapter | Adapter | [`InMemoryDigestRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/InMemoryDigestRepository.java) |  |
 | Adapter | Adapter | [`InMemoryHubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/internal/InMemoryHubSubscriptionRepository.java) |  |
 | Adapter | Adapter | [`InMemoryIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/InMemoryIdentityStore.java) |  |
 | Adapter | Adapter | [`InMemoryNotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/InMemoryNotificationPreferenceRepository.java) |  |
@@ -46,6 +47,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`JdbcBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardCompositionRepository.java) |  |
 | Adapter | Adapter | [`JdbcBoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JdbcBoardRepository.java) |  |
 | Adapter | Adapter | [`JdbcCapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/internal/JdbcCapabilityRepository.java) |  |
+| Adapter | Adapter | [`JdbcDigestRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/JdbcDigestRepository.java) |  |
 | Adapter | Adapter | [`JdbcHubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/internal/JdbcHubSubscriptionRepository.java) |  |
 | Adapter | Adapter | [`JdbcIdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcIdentityStore.java) |  |
 | Adapter | Adapter | [`JdbcNotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/internal/JdbcNotificationPreferenceRepository.java) |  |
@@ -59,6 +61,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Target | [`BoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionRepository.java) | Liskov substitution: Every adapter passes BoardCompositionRepositoryContract. |
 | Adapter | Target | [`BoardRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardRepository.java) | Liskov substitution: Every adapter passes BoardRepositoryContract. |
 | Adapter | Target | [`CapabilityRepository`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityRepository.java) | Liskov substitution: Every adapter passes CapabilityRepositoryContract. |
+| Adapter | Target | [`DigestRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/DigestRepository.java) | Liskov substitution: Every adapter passes DigestRepositoryContract. |
 | Adapter | Target | [`HubSubscriptionRepository`](../../backend/src/main/java/com/addf/backend/armature/hub/HubSubscriptionRepository.java) | Liskov substitution: Every adapter passes HubSubscriptionRepositoryContract. |
 | Adapter | Target | [`IdentityStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/IdentityStore.java) | Liskov substitution: Every adapter passes IdentityStoreContract. |
 | Adapter | Target | [`NotificationPreferenceRepository`](../../backend/src/main/java/com/addf/backend/armature/channel/NotificationPreferenceRepository.java) | Liskov substitution: Every adapter passes NotificationPreferenceRepositoryContract. |
