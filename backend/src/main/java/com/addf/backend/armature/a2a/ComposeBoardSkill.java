@@ -1,17 +1,12 @@
 package com.addf.backend.armature.a2a;
 
-import java.util.LinkedHashMap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import com.addf.backend.armature.agent.AgentActions;
 import com.addf.backend.armature.agent.AgentTools.ComposedRow;
-import com.addf.backend.armature.board.BoardChange;
 import com.addf.backend.armature.board.BoardComposition;
-import com.addf.backend.armature.board.BoardCompositionLinks;
-import com.addf.backend.armature.board.BoardCompositionRepresentations;
-import com.addf.backend.armature.board.BoardService;
-import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.problem.ProblemException;
@@ -37,19 +32,12 @@ class ComposeBoardSkill implements SkillHandler {
     };
 
     private final AgentActions actions;
-    private final BoardService boards;
-    private final BoardCompositionLinks compositionLinks;
-    private final BoardArtifacts boardArtifacts;
-    private final A2aLinks links;
+    private final A2aArtifacts artifacts;
     private final JsonMapper json;
 
-    ComposeBoardSkill(AgentActions actions, BoardService boards, BoardCompositionLinks compositionLinks,
-            BoardArtifacts boardArtifacts, A2aLinks links, JsonMapper json) {
+    ComposeBoardSkill(AgentActions actions, A2aArtifacts artifacts, JsonMapper json) {
         this.actions = actions;
-        this.boards = boards;
-        this.compositionLinks = compositionLinks;
-        this.boardArtifacts = boardArtifacts;
-        this.links = links;
+        this.artifacts = artifacts;
         this.json = json;
     }
 
@@ -92,20 +80,15 @@ class ComposeBoardSkill implements SkillHandler {
             composition = actions.apply(actor, composition.id());
             applied = true;
         }
-        BoardComposition result = composition;
-        Map<String, Object> board = applied
-                ? ActingAs.actor(actor, () -> boardArtifacts.board(actor, boards.board(actor, result.boardId())))
-                : boardArtifacts.proposed(composition.proposal());
         String summary = applied
                 ? "Applied: the board \"" + title + "\" " + (composition.newBoard() ? "was created" : "was reshaped")
                         + " with " + composition.changes().size() + " changes."
                 : "Proposed " + composition.changes().size() + " changes to " + (composition.newBoard()
                         ? "a new board \"" + title + "\"" : "the board \"" + title + "\"")
                         + ". Nothing changes until the person applies it.";
-        return new SkillResult(List.of(
-                SkillResult.Output.data("board", board),
-                SkillResult.Output.data("composition", composition(actor, composition)),
-                SkillResult.Output.text("summary", summary)), summary);
+        List<SkillResult.Output> outputs = new ArrayList<>(artifacts.composition(actor, composition));
+        outputs.add(SkillResult.Output.text("summary", summary));
+        return new SkillResult(outputs, summary);
     }
 
     private List<ComposedRow> rows(SkillInput input) {
@@ -120,32 +103,5 @@ class ComposeBoardSkill implements SkillHandler {
             throw new ProblemException(ProblemType.INVALID_REQUEST, ID + "'s 'rows' must each be { \"layout\", "
                     + "\"gadgets\": [{ \"type\", \"title\", \"column\", \"values\" }] }.");
         }
-    }
-
-    private Map<String, Object> composition(Actor actor, BoardComposition composition) {
-        Map<String, Object> data = new LinkedHashMap<>();
-        data.put("@type", "BoardComposition");
-        data.put("id", composition.id());
-        data.put("href", links.absolute(BoardCompositionRepresentations.href(composition.id())));
-        data.put("state", composition.state().name());
-        data.put("newBoard", composition.newBoard());
-        data.put("changes", composition.changes().stream().map(ComposeBoardSkill::change).toList());
-        data.put("links", ActingAs.actor(actor, () -> links.hrefs(compositionLinks.composition(actor, composition))));
-        return data;
-    }
-
-    private static Map<String, Object> change(BoardChange change) {
-        Map<String, Object> entry = new LinkedHashMap<>();
-        entry.put("op", change.op());
-        if (change.title() != null) {
-            entry.put("title", change.title());
-        }
-        if (change.row() != null) {
-            entry.put("row", change.row());
-        }
-        if (change.to() != null) {
-            entry.put("to", change.to());
-        }
-        return entry;
     }
 }
