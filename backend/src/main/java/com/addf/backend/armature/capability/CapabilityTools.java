@@ -48,7 +48,7 @@ import tools.jackson.databind.json.JsonMapper;
  * Another source of tools (an A2A agent's skills, INC-08) is another {@link ContributedToolProvider}.
  *
  * <h2>See also</h2>
- * {@code docs/extension/manifest-reference.md} ({@code contributes.tools}), ADR-0026.
+ * {@code docs/extension/manifest-reference.md} ({@code contributes.tools}), ADR-0030.
  */
 @Component
 @DesignPattern(pattern = Pattern.ADAPTER, role = "Adapter", doc = "docs/patterns/adapter.md")

@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.addf.backend.armature.agent.GadgetLibrary;
 import com.addf.backend.armature.agent.GadgetTypeContribution;
 import com.addf.backend.armature.agent.GadgetTypeProvider;
 import com.addf.backend.armature.datasource.DataView;
@@ -53,6 +54,9 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
     /** The member a contributed data source carries, naming its data view, for {@code when} clauses (06c). */
     public static final String VIEW_MEMBER = "view";
 
+    /** The member an MCP App gadget's source carries, so a placed gadget is known to be drawn by its app (07c). */
+    public static final String APP_MEMBER = "app";
+
     private final CapabilityRegistry registry;
 
     public CapabilityContributions(CapabilityRegistry registry) {
@@ -77,8 +81,10 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
         for (Capability capability : live()) {
             CapabilityManifest.Contributes contributes = capability.manifest().contributes();
             for (CapabilityManifest.Gadget gadget : contributes.gadgets()) {
-                Map<String, Object> source = dataSource(capability, gadget.dataSource()).orElse(null);
-                types.add(new GadgetTypeContribution(gadget.type(), gadget.baseType(), gadget.title(), gadget.subtitle(),
+                Map<String, Object> source = gadget.app() != null ? appSource(capability, gadget)
+                        : dataSource(capability, gadget.dataSource()).orElse(null);
+                String drawnBy = gadget.app() != null ? GadgetLibrary.MCP_APP : gadget.baseType();
+                types.add(new GadgetTypeContribution(gadget.type(), drawnBy, gadget.title(), gadget.subtitle(),
                         gadget.description(), gadget.semanticTypes(), gadget.icon(), gadget.values(), source,
                         capability.id(), gadget.help() == null ? null : HelpPageProvider.SECTION + "/"
                                 + helpSlug(capability.id(), gadget.help())));
@@ -113,6 +119,22 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
         }
         return capability.manifest().contributes().dataSources().stream().filter(source -> source.id().equals(id))
                 .findFirst().map(source -> marked(capability.id(), source.id(), source.source()));
+    }
+
+    /**
+     * What an MCP App gadget reads (SPEC-INC-07, decision 7): its tool through {@code McpToolSource}, polled, marked
+     * {@value #APP_MEMBER} so the app's view and its tool calls can be found from a placed gadget.
+     */
+    private static Map<String, Object> appSource(Capability capability, CapabilityManifest.Gadget gadget) {
+        Map<String, Object> source = new LinkedHashMap<>();
+        source.put("@type", McpToolSource.TYPE);
+        source.put("server", gadget.app().server());
+        source.put("tool", gadget.app().tool());
+        source.put("arguments", gadget.app().arguments());
+        source.put("updateMode", "poll");
+        source.put("pollSeconds", 60);
+        source.put(APP_MEMBER, true);
+        return marked(capability.id(), gadget.type(), source);
     }
 
     /** The source as a gadget stores it, naming its capability and view, so a placed gadget knows whose it is. */

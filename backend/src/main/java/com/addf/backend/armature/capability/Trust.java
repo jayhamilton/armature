@@ -5,7 +5,7 @@ import java.util.Locale;
 import java.util.Optional;
 
 /**
- * How far a capability's MCP Apps and tools are trusted (SPEC-INC-07, decision 3; ADR-0026), declared in the
+ * How far a capability's MCP Apps and tools are trusted (SPEC-INC-07, decision 3; ADR-0030), declared in the
  * manifest's {@code trust} and so chosen by the administrator who registers it. Each level allows what the one
  * before it allows, and more.
  */

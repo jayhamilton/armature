@@ -196,7 +196,7 @@
     },
     "trust": {
       "enum": ["untrusted", "limited", "trusted"],
-      "description": "How far the capability's MCP Apps and tools are trusted; untrusted when left out (ADR-0026)."
+      "description": "How far the capability's MCP Apps and tools are trusted; untrusted when left out (ADR-0030)."
     },
     "address": {
       "type": "string",
