@@ -33,7 +33,7 @@ Convert `AgentToolRegistry`'s `list_boards` and `add_gadget` to `@Tool`-annotate
 
 - visible over MCP to external clients
 - callable by whatever `ChatModel` is configured
-- available to satisfy A2A's bean requirements
+- available to satisfy A2A's bean requirements (in the end INC-08 used the A2A SDK directly, and its requests in words reach these tools through `AgentService.run`)
 
 Then add Ollama and wire `AgentService` to a real `ChatClient`:
 
@@ -162,7 +162,8 @@ to origins both the resource and the manifest name), and the hosts show it throu
 `sandbox="allow-scripts"` only. Core's `ValidatingTransport` checks every message from the view (JSON-RPC shape, a
 size limit, and the methods the capability's trust level allows) before the official `AppBridge` sees it, and the
 view's tool calls go to Armature's server, which checks them again. The assistant panel's own viewer (`mountMcpApp`)
-was left as it was; moving it onto the same path is INC-08's to decide.
+was left as it was. INC-08 decided to leave it: a peer agent draws no views, so nothing in A2A needs it, and it stays
+an open limit for a later increment.
 
 ## Phase 6: AG-UI and A2UI
 

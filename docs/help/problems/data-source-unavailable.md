@@ -19,6 +19,7 @@ The data comes from another system, read by Armature's server on your behalf. Th
 
 - Try again with the `retry` link; many of these problems pass on their own.
 - If it keeps happening, check the endpoint under Configuration, Endpoints: its address, and its credential if it needs one.
+- If the source is another agent (a capability's peer agent over A2A), the `detail` names it; its card must answer at the address the capability's manifest gives, and the agent must finish its task within 15 seconds. A capability whose agent's card does not answer stays `FAILED` until it is retried.
 - The rest of the board keeps working; only this gadget waits for its data.
 
 ## For the assistant

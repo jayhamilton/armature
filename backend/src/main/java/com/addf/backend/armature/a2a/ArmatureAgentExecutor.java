@@ -29,6 +29,7 @@ import io.a2a.spec.Message;
 import io.a2a.spec.Part;
 import io.a2a.spec.Task;
 import io.a2a.spec.TaskNotCancelableError;
+import io.a2a.spec.TaskState;
 import io.a2a.spec.TextPart;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -82,6 +83,23 @@ class ArmatureAgentExecutor implements AgentExecutor {
         this.access = access;
         this.words = words;
     }
+
+    /**
+     * One move of an A2A task that this executor makes, from {@code from} ({@code null} for a new task) to {@code to},
+     * named for what causes it. {@link #MOVES} lists them all, in the order {@link #execute} and {@link #cancel} make
+     * them; the A2A task state diagram is written from that list ({@code A2aTaskStatesTest}).
+     */
+    record Move(TaskState from, TaskState to, String cause) {
+    }
+
+    /** Every move of a task this executor makes. Tasks finish within the request, so cancel rarely finds one working. */
+    static final List<Move> MOVES = List.of(
+            new Move(null, TaskState.SUBMITTED, "message/send"),
+            new Move(TaskState.SUBMITTED, TaskState.WORKING, "start work"),
+            new Move(TaskState.WORKING, TaskState.COMPLETED, "skill done, artifacts added"),
+            new Move(TaskState.WORKING, TaskState.FAILED, "refused or failed, problem and help link"),
+            new Move(TaskState.SUBMITTED, TaskState.CANCELED, "tasks/cancel"),
+            new Move(TaskState.WORKING, TaskState.CANCELED, "tasks/cancel"));
 
     /** The registered skills, in the order the agent card lists them. */
     List<SkillHandler> skills() {
