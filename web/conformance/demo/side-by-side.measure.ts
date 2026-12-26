@@ -33,6 +33,8 @@ class Journey {
   keystrokes = 0;
   readonly screens: string[] = [];
   readonly uis = new Set<string>();
+  /** Steps a person takes that the stubbed run skips, counted so neither world gets them for free. */
+  readonly counted: string[] = [];
   private started = 0;
   private ended = 0;
 
@@ -63,6 +65,17 @@ class Journey {
     await target.fill(text);
   }
 
+  /** Counts a sign in form the run does not show, as if the person filled it. */
+  countSignInForm(ui: string, fields: string[]): void {
+    this.screen(ui, 'sign in form (counted, not shown in the run)');
+    this.counted.push(`${ui}: a sign in form with ${fields.length} fields and its button`);
+    for (const value of fields) {
+      this.fields++;
+      this.keystrokes += value.length;
+    }
+    this.clicks++;
+  }
+
   result() {
     const estimate = this.clicks * (KLM.mental + KLM.point + KLM.press)
       + this.fields * (KLM.home + KLM.mental + KLM.point + KLM.press)
@@ -75,6 +88,7 @@ class Journey {
       distinctUis: this.uis.size,
       uis: [...this.uis],
       steps: this.screens,
+      countedNotRun: this.counted,
       automatedSeconds: Number(((this.ended - this.started) / 1000).toFixed(2)),
       estimatedPersonSeconds: Number(estimate.toFixed(1)),
     };
@@ -191,6 +205,8 @@ test.describe.serial('the side by side demo', () => {
     await page.goto('/');
     journey.screen('Armature', 'sign in');
     await journey.click(page.getByRole('button', { name: 'Login' }));
+    // The stub signs in at once; live, Login opens Armature's own sign in page, one form like a portal's.
+    journey.countSignInForm('Armature', [EMAIL, PASSWORD]);
     await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
     journey.screen('Armature', 'boards');
     // The panel may already be open; when it is not, opening it is one more click.
