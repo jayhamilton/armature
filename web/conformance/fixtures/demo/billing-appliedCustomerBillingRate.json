@@ -1,0 +1,62 @@
+[
+    {
+        "id": "chg-fiber",
+        "href": "/demo/billing/appliedCustomerBillingRate/chg-fiber",
+        "@type": "AppliedCustomerBillingRate",
+        "name": "Fiber",
+        "type": "recurring",
+        "bill": {
+            "href": "/demo/billing/customerBill/bill-2026-12",
+            "id": "bill-2026-12"
+        },
+        "taxExcludedAmount": {
+            "value": 120.0,
+            "unit": "USD"
+        }
+    },
+    {
+        "id": "chg-5g",
+        "href": "/demo/billing/appliedCustomerBillingRate/chg-5g",
+        "@type": "AppliedCustomerBillingRate",
+        "name": "5G",
+        "type": "recurring",
+        "bill": {
+            "href": "/demo/billing/customerBill/bill-2026-12",
+            "id": "bill-2026-12"
+        },
+        "taxExcludedAmount": {
+            "value": 35.0,
+            "unit": "USD"
+        }
+    },
+    {
+        "id": "chg-devices",
+        "href": "/demo/billing/appliedCustomerBillingRate/chg-devices",
+        "@type": "AppliedCustomerBillingRate",
+        "name": "Device Management",
+        "type": "recurring",
+        "bill": {
+            "href": "/demo/billing/customerBill/bill-2026-12",
+            "id": "bill-2026-12"
+        },
+        "taxExcludedAmount": {
+            "value": 15.0,
+            "unit": "USD"
+        }
+    },
+    {
+        "id": "chg-5g-overage",
+        "href": "/demo/billing/appliedCustomerBillingRate/chg-5g-overage",
+        "@type": "AppliedCustomerBillingRate",
+        "name": "5G data overage",
+        "type": "usage",
+        "bill": {
+            "href": "/demo/billing/customerBill/bill-2026-12",
+            "id": "bill-2026-12"
+        },
+        "taxExcludedAmount": {
+            "value": 84.5,
+            "unit": "USD"
+        }
+    }
+]

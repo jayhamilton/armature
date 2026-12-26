@@ -1,0 +1,173 @@
+{
+  "@type": "DemoMeasurement",
+  "persona": "Alice, operations manager at Acme Corp (demo user alice@example.com)",
+  "question": "Why was my bill higher this month, and is it related to last week's fiber outage?",
+  "measuredAt": "2026-12-26T15:41:57.450Z",
+  "method": "Playwright drives both journeys against the mock services' data at the scenario's \"billed\" step; person time is the keystroke level model (mental 1.35 s, point 1.1 s, press 0.2 s, home 0.4 s, keystroke 0.28 s), without waiting for the system; Armature's answer is scripted, so a real model's time to answer is not included.",
+  "portals": {
+    "clicks": 9,
+    "fieldsTyped": 8,
+    "keystrokes": 120,
+    "screens": 13,
+    "distinctUis": 4,
+    "uis": [
+      "MyBill",
+      "5G Business Hub",
+      "FiberNet Customer Center",
+      "DeviceCare"
+    ],
+    "steps": [
+      "MyBill: sign in",
+      "MyBill: home",
+      "MyBill: statements",
+      "MyBill: statement 2026-12",
+      "5G Business Hub: log in",
+      "5G Business Hub: lines",
+      "5G Business Hub: usage",
+      "FiberNet Customer Center: sign in",
+      "FiberNet Customer Center: overview",
+      "FiberNet Customer Center: outages",
+      "DeviceCare: welcome",
+      "DeviceCare: devices",
+      "DeviceCare: main office router"
+    ],
+    "countedNotRun": [],
+    "automatedSeconds": 0.72,
+    "estimatedPersonSeconds": 81.8
+  },
+  "armature": {
+    "clicks": 5,
+    "fieldsTyped": 3,
+    "keystrokes": 111,
+    "screens": 4,
+    "distinctUis": 1,
+    "uis": [
+      "Armature"
+    ],
+    "steps": [
+      "Armature: sign in",
+      "Armature: sign in form (counted, not shown in the run)",
+      "Armature: boards",
+      "Armature: the answer and its proposed board"
+    ],
+    "countedNotRun": [
+      "Armature: a sign in form with 2 fields and its button"
+    ],
+    "automatedSeconds": 0.88,
+    "estimatedPersonSeconds": 53.5
+  },
+  "codeToAddAService": [
+    {
+      "service": "Fiber",
+      "portal": {
+        "files": 3,
+        "lines": 62,
+        "languages": [
+          "TypeScript",
+          "HTML",
+          "CSS"
+        ],
+        "gives": "one portal, seen only by people who open it"
+      },
+      "manifest": {
+        "files": 1,
+        "lines": 263,
+        "languages": [
+          "JSON"
+        ],
+        "contributes": {
+          "endpoints": 1,
+          "events": 3,
+          "dataSources": 1,
+          "gadgets": 1,
+          "commands": 1,
+          "menus": 1,
+          "configuration": 2,
+          "help": 1
+        },
+        "gives": "gadgets, data views, and the rest above, in every Armature host, to the assistant, to A2A peers, and on every channel"
+      }
+    },
+    {
+      "service": "5G",
+      "portal": {
+        "files": 3,
+        "lines": 64,
+        "languages": [
+          "TypeScript",
+          "HTML",
+          "CSS"
+        ],
+        "gives": "one portal, seen only by people who open it"
+      },
+      "manifest": {
+        "files": 1,
+        "lines": 68,
+        "languages": [
+          "JSON"
+        ],
+        "contributes": {
+          "endpoints": 1,
+          "dataSources": 1,
+          "gadgets": 1,
+          "help": 1
+        },
+        "gives": "gadgets, data views, and the rest above, in every Armature host, to the assistant, to A2A peers, and on every channel"
+      }
+    },
+    {
+      "service": "Device Management",
+      "portal": {
+        "files": 3,
+        "lines": 56,
+        "languages": [
+          "TypeScript",
+          "HTML",
+          "CSS"
+        ],
+        "gives": "one portal, seen only by people who open it"
+      },
+      "manifest": {
+        "files": 1,
+        "lines": 75,
+        "languages": [
+          "JSON"
+        ],
+        "contributes": {
+          "endpoints": 1,
+          "dataSources": 1,
+          "gadgets": 1,
+          "help": 1
+        },
+        "gives": "gadgets, data views, and the rest above, in every Armature host, to the assistant, to A2A peers, and on every channel"
+      }
+    },
+    {
+      "service": "Billing",
+      "portal": {
+        "files": 3,
+        "lines": 79,
+        "languages": [
+          "TypeScript",
+          "HTML",
+          "CSS"
+        ],
+        "gives": "one portal, seen only by people who open it"
+      },
+      "manifest": {
+        "files": 1,
+        "lines": 69,
+        "languages": [
+          "JSON"
+        ],
+        "contributes": {
+          "endpoints": 1,
+          "dataSources": 1,
+          "gadgets": 1,
+          "help": 1
+        },
+        "gives": "gadgets, data views, and the rest above, in every Armature host, to the assistant, to A2A peers, and on every channel"
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+[
+    {
+        "id": "bill-2026-12",
+        "href": "/demo/billing/customerBill/bill-2026-12",
+        "@type": "CustomerBill",
+        "billNo": "2026-12",
+        "state": "new",
+        "billingPeriod": {
+            "startDateTime": "2026-12-01T00:00:00Z",
+            "endDateTime": "2026-12-31T23:59:59Z"
+        },
+        "taxExcludedAmount": {
+            "value": 254.5,
+            "unit": "USD"
+        }
+    }
+]
