@@ -1,0 +1,46 @@
+@startuml event-to-notification
+' The plan's INC-09 outcome (SPEC-INC-09): the Fiber service's connection goes down; its hub sends a signed webhook;
+' Armature checks it, marks the data stale, refreshes Alice's pinned answer as Alice, and tells her on her first
+' channel that takes the notice, with a link back to the board. Hub subscribers hear of the refresh too.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title Event to notification: "the fiber is down"
+
+participant "Fiber service\n/demo/fiber/hub" as Fiber
+participant "CapabilityListenerController\n/listener/capability/fiber" as Listener
+participant "CapabilityEvents" as Events
+participant "PinnedAnswerRefresher" as Refresher
+participant "PinnedAnswerService" as Pinned
+participant "Fiber service\n/demo/fiber/service" as Service
+participant "NoticeOnChange" as OnChange
+participant "ChannelRouter" as Router
+participant "Teams channel\n(outbox)" as Teams
+participant "HubDeliverer" as Hub
+participant "Hub subscriber" as Subscriber
+
+== Earlier: Armature subscribes when it starts ==
+Fiber <- Listener : POST /hub { callback, query eventType=..., secret }\n(CapabilityWebhooks)
+
+== The connection goes down ==
+Fiber -> Listener : POST TMF event connection.degraded\nwebhook-id, webhook-timestamp, webhook-signature
+Listener -> Events : receive(fiber, headers, body)
+Events -> Events : signature checks out (else 401 webhook-signature-invalid)\ntype declared, event fits its schema (else 400)\neventId not seen before
+Events -> Events : publish CapabilityEventReceived\nand ExternalDataChanged(/demo/fiber)
+Listener --> Fiber : 204
+Events -> Refresher : ExternalDataChanged(/demo/fiber)
+Refresher -> Pinned : markStale, then beginRefresh (as Alice)
+Refresher -> Service : GET /service (through the gadget's data source, as Alice)
+Service --> Refresher : connectionHealth Down
+Refresher -> Pinned : succeed(value Down, cause pushed)
+Pinned -> OnChange : PinnedAnswerRefreshed { changed, cause: pushed } (after commit)
+Pinned -> Hub : PinnedAnswerRefreshed (after commit)
+OnChange -> OnChange : notice as Alice: question, value Down,\nlink /board/{id}
+OnChange -> Router : route(notice, Alice's preference: teams, email)
+Router -> Teams : Adaptive Card, to her webhook address
+Teams --> Router : delivered (outbox)
+Router --> OnChange : attempts: teams DELIVERED
+OnChange -> OnChange : kept in /notification
+Hub -> Subscriber : CloudEvent dev.armature.answer.refreshed, signed\n(only to Alice's own subscriptions)
+@enduml

@@ -57,6 +57,16 @@ add a data source whose source is `{ "@type": "A2aSkillSource", "agent": "<id>",
 Activation reads the card; a card that does not answer leaves the capability `FAILED` with `data-source-unavailable`
 naming the agent, and `arm:retry` tries again. `capabilities/field-crews` is the worked example.
 
+## If the service sends events
+
+A service with a TMF event hub can tell Armature when its data changes, instead of Armature reading it again on a
+timer (INC-09a). Declare each event under `contributes.events` with its JSON Schema, the endpoints whose data it
+`affects`, and `hub.endpoint`; Armature subscribes at the hub with a signing secret when the capability is registered,
+and refreshes gadgets and pinned answers over the affected data when an event arrives. The service must sign its
+calls the Standard Webhooks way with that secret. Give the data sources over that data `updateMode: push`, and add
+`onEvent:<type>` to `activationEvents` if the capability should wake on the event. The `armature-add-event` skill,
+part B, has the details.
+
 ## Steps
 
 1. **Make the folder** `capabilities/<id>/` with `manifest.json` and `help/`. The id is lower case words joined
