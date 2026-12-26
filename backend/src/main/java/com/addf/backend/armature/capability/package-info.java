@@ -6,8 +6,8 @@
  * this module. Since SPEC-INC-07 a capability can be an MCP server, read through the {@code mcpclient} module.
  * {@code capability.internal} holds the storage adapters.
  */
-@ApplicationModule(displayName = "Capability", allowedDependencies = { "agent", "board", "datasource", "help", "identity",
-        "lifecycle", "mcpclient", "patterns", "problem", "stream", "tmf" })
+@ApplicationModule(displayName = "Capability", allowedDependencies = { "a2aclient", "agent", "board", "datasource", "help",
+        "identity", "lifecycle", "mcpclient", "patterns", "problem", "stream", "tmf" })
 package com.addf.backend.armature.capability;
 
 import org.springframework.modulith.ApplicationModule;

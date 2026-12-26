@@ -53,11 +53,12 @@ public class ManifestValidator {
         members.put("manifest", Set.of("@type", "id", "publisher", "version", "displayName", "description", "engines",
                 "activationEvents", "capabilityDependencies", "trust", "mcpServer", "contributes"));
         members.put("engines", Set.of("armature"));
-        members.put("contributes", Set.of("endpoints", "mcpServers", "tools", "dataSources", "gadgets", "commands",
-                "menus", "configuration", "help"));
+        members.put("contributes", Set.of("endpoints", "mcpServers", "tools", "agents", "dataSources", "gadgets",
+                "commands", "menus", "configuration", "help"));
         members.put("endpoint", Set.of("id", "name", "address", "description", "health"));
         members.put("mcpServer", Set.of("id", "name", "url", "description"));
         members.put("toolFilter", Set.of("server", "prefix", "include", "exclude"));
+        members.put("agent", Set.of("id", "name", "card", "description"));
         members.put("app", Set.of("server", "tool", "arguments", "origins"));
         members.put("dataSource", Set.of("id", "title", "description", "gadgetType", "values", "source"));
         members.put("gadget", Set.of("@type", "@baseType", "title", "subtitle", "description", "semanticTypes",
@@ -184,6 +185,11 @@ public class ManifestValidator {
             check.optionalString(server, pointer, "name");
             check.optionalString(server, pointer, "description");
         });
+        Set<String> agents = check.ids(contributes, at, "agents", "agent", "id", ID, (pointer, agent) -> {
+            address(check, agent, pointer, "card");
+            check.optionalString(agent, pointer, "name");
+            check.optionalString(agent, pointer, "description");
+        });
         check.each(contributes.get("tools"), at + "/tools", true, (pointer, filter) -> {
             check.members(filter, pointer, "toolFilter");
             reference(check, filter, pointer, "server", servers, "MCP server");
@@ -225,6 +231,12 @@ public class ManifestValidator {
                     check.requiredString(source, pointer + "/source", "server");
                     check.requiredString(source, pointer + "/source", "tool");
                     check.optionalObject(source, pointer + "/source", "arguments", null);
+                }
+                if (source.has("agent") || "A2aSkillSource".equals(source.path("@type").asString(""))) {
+                    reference(check, source, pointer + "/source", "agent", agents, "peer agent");
+                    check.requiredString(source, pointer + "/source", "agent");
+                    check.requiredString(source, pointer + "/source", "skill");
+                    check.optionalObject(source, pointer + "/source", "input", null);
                 }
                 JsonNode endpoint = source.get("endpoint");
                 if (endpoint != null) {

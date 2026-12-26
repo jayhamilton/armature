@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServlet;
 
 /**
  * Runs {@link OutageMapServer}, the demo's third party MCP server, at {@value OutageMapServer#PATH} (SPEC-INC-07,
- * 07a). Its transport is registered as a servlet of its own, not as a bean of an MCP type, so Armature's own MCP
+ * 07a), and {@link FieldCrewsAgent}, its third party A2A agent, at {@value FieldCrewsAgent#PATH} (SPEC-INC-08, 08d). Its transport is registered as a servlet of its own, not as a bean of an MCP type, so Armature's own MCP
  * server configuration never mistakes it for Armature's.
  */
 @Configuration
@@ -27,6 +27,20 @@ class OutageMapConfiguration {
                 OutageMapServer.PATH);
         registration.setName("outageMapMcpServer");
         registration.setAsyncSupported(true);
+        return registration;
+    }
+
+    /** The demo's third party A2A agent (SPEC-INC-08, 08d), served the same way, by a servlet of its own. */
+    @Bean(destroyMethod = "close")
+    FieldCrewsAgent fieldCrewsAgent(DemoScenario scenario) {
+        return new FieldCrewsAgent(() -> scenario.step() == DemoStep.OUTAGE);
+    }
+
+    @Bean
+    ServletRegistrationBean<HttpServlet> fieldCrewsServlet(FieldCrewsAgent agent) {
+        ServletRegistrationBean<HttpServlet> registration = new ServletRegistrationBean<>(agent.servlet(),
+                FieldCrewsAgent.PATH, FieldCrewsAgent.PATH + "/*");
+        registration.setName("fieldCrewsA2aAgent");
         return registration;
     }
 }

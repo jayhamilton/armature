@@ -1,5 +1,5 @@
 @startuml capabilities
-' C4 level 3 (INC-06, INC-07): how a capability's manifest becomes gadget types, data views, help, and endpoints,
+' C4 level 3 (INC-06, INC-07, INC-08): how a capability's manifest becomes gadget types, data views, help, and endpoints,
 ' how it activates, and how a short manifest is read from its MCP server. The extended modules own the ports; the
 ' capability module implements them.
 !pragma layout smetana
@@ -10,16 +10,19 @@ title Armature: capabilities (components)
 Person(admin, "Capability Admin")
 Person(customer, "Customer")
 System_Ext(mcpServer, "An MCP server", "A third party service over streamable HTTP, such as the demo's Outage map")
+System_Ext(peerAgent, "An A2A agent", "Another team's agent over JSON-RPC, such as the demo's Field crews")
 
 Container_Boundary(ms, "armature-ms") {
   Component(controller, "CapabilityController", "capability module", "/capability: register, upgrade, activate, retry, disable, enable, unregister")
   Component(registry, "CapabilityRegistry", "capability module", "Checks manifests (ManifestValidator, engines range, conflicts) and moves capabilities through their lifecycle")
   Component(lifecycle, "CapabilityLifecycle", "State pattern", "DISCOVERED, VALIDATED, INACTIVE, ACTIVATING, ACTIVE, FAILED, DISABLED")
   Component(repository, "CapabilityRepository", "capability module, port", "In memory, or PostgreSQL (capability table)")
-  Component(check, "ActivationCheck", "capability module", "Each endpoint's health path, read as a RestSource would; each MCP server's initialize")
+  Component(check, "ActivationCheck", "capability module", "Each endpoint's health path, read as a RestSource would; each MCP server's initialize; each agent's card")
   Component(discovery, "McpDiscovery", "capability module", "Expands a short manifest from its server: identity, tools, apps")
   Component(connections, "McpConnections", "mcpclient module, adapter", "One MCP SDK client per server, through the address allow list")
   Component(toolSource, "McpToolSource", "capability module, Strategy", "A data source read from an MCP tool's structured result")
+  Component(skillSource, "A2aSkillSource", "capability module, Strategy", "A data source read from a peer agent's skill: its task's data artifact")
+  Component(peers, "A2aPeers", "a2aclient module, adapter", "Reads agent cards and sends message/send, through the address allow list")
   Component(tools, "CapabilityTools", "capability module, adapter", "Prefixed, filtered MCP tools for the assistant; GET /capability/{id}/tool")
   Component(apps, "CapabilityApps", "capability module", "arm:app: an MCP App's view with its policy; tool calls held to the trust level")
   Component(events, "ActivationEvents", "capability module", "onStartup, onBoardOpen, onAsk, onAsk:<word>")
@@ -41,13 +44,17 @@ Rel(controller, registry, "register, activate, disable, ...")
 Rel(demo, registry, "install, upgrade")
 Rel(registry, lifecycle, "fire(state, event)")
 Rel(registry, repository, "save")
-Rel(registry, check, "endpoints(manifest), mcpServers(manifest)")
+Rel(registry, check, "endpoints(manifest), mcpServers(manifest), agents(manifest)")
 Rel(registry, discovery, "expand(short manifest)")
 Rel(discovery, connections, "describe, tools")
 Rel(check, connections, "describe")
 Rel(connections, mcpServer, "initialize, tools/list, tools/call, resources/read", "MCP over HTTP")
 Rel(data, toolSource, "fetch(source)", "DataSourceStrategy")
 Rel(toolSource, connections, "call")
+Rel(data, skillSource, "fetch(source)", "DataSourceStrategy")
+Rel(skillSource, peers, "send(card, skill, input)")
+Rel(check, peers, "card")
+Rel(peers, peerAgent, "GET agent card, message/send", "A2A JSON-RPC over HTTP")
 Rel(agent, tools, "tools(actor)", "ContributedToolProvider")
 Rel(tools, connections, "tools, call")
 Rel(customer, apps, "An app gadget's view", "GET /gadgetInstance/{id}/app")

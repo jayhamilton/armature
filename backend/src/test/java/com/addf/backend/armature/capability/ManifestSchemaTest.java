@@ -37,6 +37,7 @@ class ManifestSchemaTest {
         objects.put("endpoint", defs.get("endpoint"));
         objects.put("mcpServer", defs.get("mcpServer"));
         objects.put("toolFilter", defs.get("toolFilter"));
+        objects.put("agent", defs.get("agent"));
         objects.put("app", defs.get("app"));
         objects.put("dataSource", defs.get("dataSource"));
         objects.put("gadget", defs.get("gadget"));

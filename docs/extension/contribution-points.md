@@ -20,6 +20,7 @@ clear. A gadget left on a board after its capability goes stays there and says w
 | --- | --- | --- | --- |
 | `endpoints` | Endpoints, marked with the capability | Configuration, Endpoints; data sources and commands reach the service through them | `CapabilityEndpoints` keeps the `EndpointStore` (datasource) in step |
 | `mcpServers` | MCP servers the capability reaches (INC-07) | Checked at activation; `McpToolSource` data sources, `tools`, and app gadgets name them | `McpConnections` (mcpclient) |
+| `agents` | A2A agents the capability reaches (INC-08) | Checked at activation (the card is read); `A2aSkillSource` data sources name them | `A2aPeers` (a2aclient) |
 | `tools` | A server's tools, prefixed and filtered (INC-07) | The assistant's tools for a signed in person (read only ones unless the capability is `trusted`); `GET /capability/{id}/tool` | `ContributedToolProvider` (agent) |
 | `dataSources` | Data views, each a data source a gadget stores | The assistant chooses among them to answer (`answer_with_gadget`, `compose_board`); gadgets read them through `arm:data` | `DataViewProvider` (datasource) |
 | `gadgets` | Gadget types on a built in element, with defaults, a data source, and help; or, with `app`, drawn by a server's MCP App (INC-07) | The library in both hosts (`GET /gadgetType`); the gadgets the assistant places; an app gadget's view in a sandboxed frame, held to the capability's `trust` (`arm:app`, ADR-0030) | `GadgetTypeProvider` (agent) |

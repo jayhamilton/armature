@@ -50,6 +50,7 @@
         "endpoints": { "type": "array", "items": { "$ref": "#/$defs/endpoint" } },
         "mcpServers": { "type": "array", "items": { "$ref": "#/$defs/mcpServer" } },
         "tools": { "type": "array", "items": { "$ref": "#/$defs/toolFilter" } },
+        "agents": { "type": "array", "items": { "$ref": "#/$defs/agent" }, "description": "Peer agents the capability reaches over A2A, by their agent cards (SPEC-INC-08)." },
         "dataSources": { "type": "array", "items": { "$ref": "#/$defs/dataSource" } },
         "gadgets": { "type": "array", "items": { "$ref": "#/$defs/gadget" } },
         "commands": { "type": "array", "items": { "$ref": "#/$defs/command" } },
@@ -224,6 +225,18 @@
       "required": ["id", "url"],
       "additionalProperties": false,
       "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "url": { "$ref": "#/$defs/address" }, "description": { "type": "string" } }
+    },
+    "agent": {
+      "type": "object",
+      "description": "A peer agent the capability reaches over A2A.",
+      "required": ["id", "card"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "name": { "type": "string" },
+        "card": { "$ref": "#/$defs/address", "description": "The address of its agent card, such as https://agents.example.com/.well-known/agent-card.json, or a path on this Armature." },
+        "description": { "type": "string" }
+      }
     },
     "toolFilter": {
       "type": "object",
