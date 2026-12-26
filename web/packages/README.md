@@ -12,5 +12,5 @@ Framework free packages shared by every UI host, per
   with Lit, charts on Chart.js. `<armature-board>`, `<armature-gadget-host>`, `<armature-assistant>`,
   `<armature-help>`, and `<armature-problem>` come later.
 
-`web/hosts/angular` and `web/hosts/react` are still framework native applications. Both use
-`core` for the assistant since INC-00e, and migrate onto `elements` from INC-04.
+Both hosts, `web/hosts/react` and `web/hosts/angular`, are thin shells over these: `core` holds the
+behavior and `elements` draws every built in gadget except Text, which each host still draws itself.
