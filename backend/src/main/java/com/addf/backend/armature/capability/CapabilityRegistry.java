@@ -53,7 +53,7 @@ public class CapabilityRegistry {
 
     public CapabilityRegistry(CapabilityRepository repository, CapabilityLifecycle lifecycle, ManifestValidator validator,
             AccessPolicy access, JsonMapper json, ApplicationEventPublisher events,
-            @Value("${armature.capability.engine-version:1.2.0}") String engineVersion, ActivationCheck check,
+            @Value("${armature.capability.engine-version:1.3.0}") String engineVersion, ActivationCheck check,
             GadgetLibrary library, McpDiscovery discovery) {
         this.discovery = discovery;
         this.check = check;
@@ -321,6 +321,8 @@ public class CapabilityRegistry {
                     ids(theirs.dataSources(), CapabilityManifest.DataSource::id), other.id());
             taken(problems, "gadgets", "@type", ids(contributes.gadgets(), CapabilityManifest.Gadget::type),
                     ids(theirs.gadgets(), CapabilityManifest.Gadget::type), other.id());
+            taken(problems, "events", "type", ids(contributes.events(), CapabilityManifest.Event::type),
+                    ids(theirs.events(), CapabilityManifest.Event::type), other.id());
             taken(problems, "tools", "prefix", ids(contributes.tools(), filter -> filter.effectivePrefix(manifest.id())),
                     ids(theirs.tools(), filter -> filter.effectivePrefix(other.id())), other.id());
         }

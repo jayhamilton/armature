@@ -48,6 +48,8 @@ class ManifestSchemaTest {
         objects.put("setting", setting);
         objects.put("option", setting.at("/properties/options/items"));
         objects.put("help", defs.get("help"));
+        objects.put("event", defs.get("event"));
+        objects.put("hub", defs.get("hub"));
 
         assertThat(objects.keySet()).isEqualTo(ManifestValidator.MEMBERS.keySet());
         objects.forEach((kind, object) -> assertThat(names(object.get("properties")))

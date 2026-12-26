@@ -27,6 +27,7 @@
         <spring-modulith.version>2.1.1</spring-modulith.version>
         <jmolecules.version>2025.0.2</jmolecules.version>
         <a2a-sdk.version>0.3.3.Final</a2a-sdk.version>
+        <json-schema-validator.version>3.0.1</json-schema-validator.version>
         <!-- Tests that call a live model are nondeterministic, so they are opt in:
              ./mvnw test -Dgroups=live-model -DexcludedGroups=
              The tool selection evaluation (docs/agent/tool-selection.md) is opt in the same way:
@@ -88,6 +89,14 @@
             <version>${a2a-sdk.version}</version>
             <!-- Tests call Armature as an outside peer would. Armature's own client (a2aclient) uses its own HttpClient. -->
             <scope>test</scope>
+        </dependency>
+
+        <!-- JSON Schema validation of capability events (SPEC-INC-09, decision 6). Already in the build through the
+             MCP SDK's validator; declared so the policy table names it, at the version the MCP SDK brings. -->
+        <dependency>
+            <groupId>com.networknt</groupId>
+            <artifactId>json-schema-validator</artifactId>
+            <version>${json-schema-validator.version}</version>
         </dependency>
 
         <dependency>
