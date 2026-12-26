@@ -43,6 +43,20 @@ A `mcp-server-unavailable` answer means the server could not be read: nothing is
 allow list and register again. Then prove it as below, with the app gadget in the library and the tools in
 `GET /capability/{id}/tool`. `capabilities/outage-map` is the worked example.
 
+## If the service is an A2A agent
+
+Name the agent by its card under `contributes.agents` (`id`, `card`, and optionally `name` and `description`), then
+add a data source whose source is `{ "@type": "A2aSkillSource", "agent": "<id>", "skill": "<skill id>", "input": {...},
+"select": "/..." }`. Armature sends the input as a data part and reads the finished task's first data artifact. Set
+`engines.armature` to `^1.2.0`. Before you register:
+
+- Put the card's host on `armature.datasource.allowed-hosts`; the card's JSON-RPC `url` must be on the same origin
+  or allowed too. The agent must answer with no credential; Armature does not sign in to peers yet.
+- The skill must finish within 15 seconds and return a data artifact (or JSON text).
+
+Activation reads the card; a card that does not answer leaves the capability `FAILED` with `data-source-unavailable`
+naming the agent, and `arm:retry` tries again. `capabilities/field-crews` is the worked example.
+
 ## Steps
 
 1. **Make the folder** `capabilities/<id>/` with `manifest.json` and `help/`. The id is lower case words joined

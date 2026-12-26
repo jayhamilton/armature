@@ -1,5 +1,5 @@
 @startuml context
-' C4 level 1: Armature as it runs today (baseline after INC-00a).
+' C4 level 1: Armature as it runs today (baseline after INC-00a; peer agents since INC-08).
 ' Every element maps to something real; see docs/architecture/c4/README.md.
 !pragma layout smetana
 !include <C4/C4_Context>
@@ -13,13 +13,15 @@ System(armature, "Armature", "Boards of configurable gadgets in the browser, plu
 
 System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); the default model provider")
 System_Ext(anthropic, "Anthropic API", "Alternative model provider, selected by a manual toggle")
-System_Ext(a2aPeer, "A2A peer agent", "Not active today: the A2A server autoconfiguration is excluded")
+System_Ext(a2aPeer, "A2A peer agent", "Another agent acting for a person, with a client registered at Armature's issuer")
+System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Field crews")
 
 Rel(customer, armature, "Uses", "HTTPS, browser")
 Rel(mcpClient, armature, "Lists and calls board tools, renders the board summary MCP App", "MCP over SSE")
 Rel(armature, ollama, "Chat completions with tools", "HTTP")
 Rel(armature, anthropic, "Chat completions with tools", "HTTPS")
-Rel_U(a2aPeer, armature, "Would delegate tasks (inactive)", "A2A")
+Rel_U(a2aPeer, armature, "Asks for boards, answers, summaries with a token exchanged for the person", "A2A JSON-RPC")
+Rel(armature, peerService, "Reads its card and asks its skills for data", "A2A JSON-RPC")
 
 SHOW_LEGEND()
 @enduml

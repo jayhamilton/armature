@@ -811,6 +811,7 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 - **Scope:** Activate the A2A autoconfiguration; agent card with goal level skills (`compose-board`, `answer-with-gadget`, `summarize-board`); executor over `AgentRuntime`; results as artifacts (text, gadget or board JSON as a data part, link to the board); agent card security schemes, client credentials, and the acting user carried as a delegated claim so the peer and the user it acts for both pass through the AccessPolicy; optional A2A client source for peer service agents.
 - **Expected outcome:** A test peer agent requests a billing board for a customer and receives a usable artifact; unauthorized callers are refused.
 - **Documentation:** Context C4 updated with peer agents; sequence *A2A board request*; A2A task state SVG.
+- **As built (SPEC-INC-08, PRs 52 to 56):** the A2A Java SDK configured directly instead of the autoconfiguration (decision 2); peers act for a person by OAuth token exchange (ADR-0031); requests in words go through the assistant; the optional client source is `A2aSkillSource` with the demo agent *Field crews*. Report: `docs/increments/INC-08e.md`.
 
 ### INC-09 Events and channels
 

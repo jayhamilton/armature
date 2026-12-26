@@ -148,7 +148,7 @@ This microservice uses the following core dependencies:
 
 - Spring Boot 4.1.0 and Spring Boot starter modules for web, webflux, REST client, actuator, and testing
 - springdoc-openapi (Swagger UI / OpenAPI spec generation)
-- Spring AI MCP and A2A integration libraries for agent and tool server capabilities
+- Spring AI MCP for the tool server, and the A2A Java SDK for Armature's A2A agent and client (INC-08)
 - Jackson and JSON Path for JSON processing and payload handling
 - Spring REST Docs support for API documentation tests
 

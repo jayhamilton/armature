@@ -5,7 +5,7 @@ one set of boards delivered anywhere is checked against what actually runs.
 
 | View | File | Shows |
 | --- | --- | --- |
-| Context (current) | [`context.puml`](context.puml), [`context.svg`](context.svg) | Armature today, its users, and the model providers and clients it talks to |
+| Context (current) | [`context.puml`](context.puml), [`context.svg`](context.svg) | Armature today, its users, and the model providers, clients, and agents it talks to |
 | Container (current) | [`container-current.puml`](container-current.puml), [`container-current.svg`](container-current.svg) | The deployables that exist today: `backend/`, the Angular and React hosts, browser storage |
 | Container (target) | [`container-target.puml`](container-target.puml), [`container-target.svg`](container-target.svg) | The plan's target: four facades over one domain layer, a capability registry, PostgreSQL |
 | Answers (INC-05) | [`answers.puml`](answers.puml), [`answers.svg`](answers.svg) | How the assistant answers from a data view, and how an answer is pinned to a board and kept current: the tool, the data view catalog, answers, pinned answers, their lifecycle, and the refresher |
