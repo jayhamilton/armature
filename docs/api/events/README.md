@@ -36,7 +36,9 @@ same `id`, `time`, `subject` (the pinned answer's id), and `organization`, then 
 | (the schema's `$id`) | The JSON Schema's address | `dataschema` |
 
 No CloudEvents or Kafka library is used yet; this table is how the mapping will be done when Kafka is
-adopted (plan, "Adding Kafka later").
+adopted (plan, "Adding Kafka later"). Since INC-09b the same mapping is what `/hub` subscribers receive, in
+CloudEvents structured JSON ([hub](../hub.md)); the [AsyncAPI document](../../../contracts/asyncapi/armature.asyncapi.yaml)
+lists every event as a message.
 
 ## Rules
 
