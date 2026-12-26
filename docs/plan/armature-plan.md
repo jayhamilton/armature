@@ -382,7 +382,7 @@ Email, SMS, Microsoft Teams, and Slack are implementations of **Channel**. Follo
 | Domain events (no custom port) | Spring application events via Spring Modulith; Kafka externalization deferred | Observer | INC-02 |
 | `DataSourceStrategy` | Static JSON, REST, MCP tool, A2A skill | Strategy | INC-04, INC-07, INC-08 |
 | `GadgetRepresentation` | Custom element, MCP App, channel payload | Strategy keyed by gadget `@type` and media type | INC-07, INC-09 |
-| `ModelProvider` | Ollama, Anthropic, OpenAI compatible gateway | Strategy, Chain of Responsibility, Decorator for metrics | INC-10 |
+| `ModelProvider` | Ollama, Anthropic (built); OpenAI compatible gateway (not built: no gateway to point at, and it needs `spring-ai-openai`) | Strategy, Chain of Responsibility, Decorator for metrics | INC-10 |
 | `LifecycleEngine` | State pattern (sealed interfaces, no library) | State | INC-00, INC-02 |
 | `CapabilitySource` | HTTP manifest, MCP server, A2A agent card | Adapter | INC-06 to INC-08 |
 | `HelpCatalog` | Repo markdown, capability contributed help | Composite | INC-01, INC-06 |
@@ -827,6 +827,7 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 - **Scope:** Security hardening (audit trail review, PostgreSQL row level security, a penetration test of REST, MCP, and A2A); Phase 3 provider fallback with fallback rate metrics; the side by side demo script with one persona and one question.
 - **Expected outcome:** Measured comparison: time to answer, clicks, distinct UIs learned, and code needed to add a service (manifest vs portal).
 - **Documentation:** Final C4 set; demo guide; a blog post draft built from the increment reports.
+- **As built (SPEC-INC-10, PRs 62 to 67):** the audit trail records every change and refusal (a request interceptor, readable by role); PostgreSQL row level security per organization, with the app running as a role that does not own the tables; a penetration test of REST, MCP, and A2A run in CI, whose nine findings were fixed or recorded; model fallback as a chain with metrics and a `DEGRADED` health status, tested with fakes only; the side by side demo with four portals against Armature, measured in CI with the keystroke level model and a scripted answer. Report: `docs/increments/INC-10f.md`.
 
 ## Guardrails against GenAI slop
 
