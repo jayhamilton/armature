@@ -84,8 +84,8 @@ public final class MeteredModelProvider implements ModelProvider {
         }
 
         @Override
-        public ChatOptions getDefaultOptions() {
-            return provider.chatModel().getDefaultOptions();
+        public ChatOptions getOptions() {
+            return provider.chatModel().getOptions();
         }
 
         private void once(AtomicBoolean recorded, String outcome, long started) {

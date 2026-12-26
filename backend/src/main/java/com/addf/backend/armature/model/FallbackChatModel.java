@@ -82,7 +82,7 @@ public final class FallbackChatModel implements ChatModel {
             try {
                 // The timeout matters only when there is someone to pass to; the last provider takes as long as it needs.
                 ChatResponse response = index + 1 < providers.size() ? callWithin(provider, prompt)
-                        : provider.chatModel().call(prompt);
+                        : provider.chatModel().call(promptFor(provider, prompt));
                 metrics.turn(index > 0);
                 return response;
             } catch (RuntimeException failure) {
@@ -103,7 +103,7 @@ public final class FallbackChatModel implements ChatModel {
         ModelProvider provider = providers.get(index);
         AtomicBoolean started = new AtomicBoolean();
         boolean last = index == providers.size() - 1;
-        Flux<ChatResponse> streamed = provider.chatModel().stream(prompt);
+        Flux<ChatResponse> streamed = provider.chatModel().stream(promptFor(provider, prompt));
         // Only the first token has to come within the timeout, and only when there is a next provider to try.
         Flux<ChatResponse> answer = (last ? streamed : streamed.timeout(Mono.delay(timeout), first -> Mono.never()))
                 .doOnNext(token -> {
@@ -127,17 +127,32 @@ public final class FallbackChatModel implements ChatModel {
     /**
      * With one provider, its own options, exactly as before the chain. With several, options with no provider's model
      * in them, so each answers with its own model and settings; the tools and their context still travel with the
-     * prompt.
+     * prompt. {@code ChatClient} reads this one; the older {@code getDefaultOptions} answers with it too.
      */
     @Override
-    public ChatOptions getDefaultOptions() {
-        return providers.size() == 1 ? providers.getFirst().chatModel().getDefaultOptions()
+    public ChatOptions getOptions() {
+        return providers.size() == 1 ? providers.getFirst().chatModel().getOptions()
                 : ToolCallingChatOptions.builder().build();
     }
 
+    /**
+     * The prompt as one provider of several gets it: that provider's own options, with the prompt's tools and settings
+     * added. Spring AI's models use a prompt's options as they are and refuse one that names no model, so the neutral
+     * options from {@link #getOptions()} cannot go to a provider directly.
+     */
+    private Prompt promptFor(ModelProvider provider, Prompt prompt) {
+        if (providers.size() == 1) {
+            return prompt;
+        }
+        ChatOptions own = provider.chatModel().getOptions();
+        ChatOptions asked = prompt.getOptions();
+        return new Prompt(prompt.getInstructions(),
+                asked == null ? own : own.mutate().combineWith(asked.mutate()).build());
+    }
+
     private ChatResponse callWithin(ModelProvider provider, Prompt prompt) {
-        CompletableFuture<ChatResponse> answer = CompletableFuture.supplyAsync(() -> provider.chatModel().call(prompt),
-                calls);
+        CompletableFuture<ChatResponse> answer = CompletableFuture.supplyAsync(
+                () -> provider.chatModel().call(promptFor(provider, prompt)), calls);
         try {
             return answer.get(timeout.toMillis(), TimeUnit.MILLISECONDS);
         } catch (TimeoutException late) {

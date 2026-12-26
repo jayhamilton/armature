@@ -5,16 +5,23 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Duration;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 import org.junit.jupiter.api.Test;
+import org.springframework.ai.anthropic.AnthropicChatOptions;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatModel;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.chat.model.Generation;
 import org.springframework.ai.chat.prompt.ChatOptions;
 import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.model.tool.ToolCallingChatOptions;
+import org.springframework.ai.ollama.api.OllamaChatOptions;
+import org.springframework.ai.tool.ToolCallback;
+import org.springframework.ai.tool.function.FunctionToolCallback;
 import org.springframework.boot.health.contributor.Status;
 import reactor.core.publisher.Flux;
 
@@ -101,10 +108,58 @@ class FallbackChatModelTest {
     @Test
     void oneProvidersOwnOptionsAreKeptAndSeveralShareNeutralOnes() {
         FakeModel local = FakeModel.answering("x");
-        assertThat(chain(Duration.ofSeconds(1), provider("ollama", local)).getDefaultOptions())
+        assertThat(chain(Duration.ofSeconds(1), provider("ollama", local)).getOptions())
                 .isSameAs(local.options);
         assertThat(chain(Duration.ofSeconds(1), provider("ollama", local), provider("anthropic", FakeModel.answering("y")))
-                .getDefaultOptions().getModel()).isNull();
+                .getOptions().getModel()).isNull();
+    }
+
+    @Test
+    void theChatClientAsksOneProviderForItsOwnModel() {
+        FakeModel local = FakeModel.answering("hello");
+        ChatClient client = ChatClient.create(chain(Duration.ofSeconds(5), provider("ollama", local)));
+
+        assertThat(client.prompt().user("hi").stream().content().collectList().block()).containsExactly("hello");
+        assertThat(local.lastPrompt.getOptions().getModel()).isEqualTo("fake");
+    }
+
+    @Test
+    void eachOfSeveralProvidersGetsItsOwnModelAndThePromptsTools() {
+        FakeModel local = FakeModel.failing("down")
+                .with(OllamaChatOptions.builder().model("local-model").numCtx(4096).build());
+        FakeModel hosted = FakeModel.answering("from hosted")
+                .with(AnthropicChatOptions.builder().model("hosted-model").maxTokens(321).build());
+        ChatClient client = ChatClient.create(
+                chain(Duration.ofSeconds(5), provider("ollama", local), provider("anthropic", hosted)));
+        ToolCallback tool = FunctionToolCallback.builder("lookup", (String input) -> input)
+                .description("Looks something up").inputType(String.class).build();
+        ChatClient.ChatClientRequestSpec request = client.prompt().user("hi").toolCallbacks(tool)
+                .toolContext(Map.of("who", "alice"));
+
+        assertThat(request.stream().content().collectList().block()).containsExactly("from hosted");
+        assertOwnOptionsWithTools(local, hosted);
+
+        local.lastPrompt = null;
+        hosted.lastPrompt = null;
+        assertThat(request.call().content()).isEqualTo("from hosted");
+        assertOwnOptionsWithTools(local, hosted);
+    }
+
+    private static void assertOwnOptionsWithTools(FakeModel local, FakeModel hosted) {
+        assertThat(local.lastPrompt.getOptions()).isInstanceOfSatisfying(OllamaChatOptions.class, options -> {
+            assertThat(options.getModel()).isEqualTo("local-model");
+            assertThat(options.getNumCtx()).isEqualTo(4096);
+        });
+        assertThat(hosted.lastPrompt.getOptions()).isInstanceOfSatisfying(AnthropicChatOptions.class, options -> {
+            assertThat(options.getModel()).isEqualTo("hosted-model");
+            assertThat(options.getMaxTokens()).isEqualTo(321);
+        });
+        for (FakeModel model : List.of(local, hosted)) {
+            ToolCallingChatOptions options = (ToolCallingChatOptions) model.lastPrompt.getOptions();
+            assertThat(options.getToolCallbacks()).extracting(tool -> tool.getToolDefinition().name())
+                    .containsExactly("lookup");
+            assertThat(options.getToolContext()).containsEntry("who", "alice");
+        }
     }
 
     @Test
@@ -138,11 +193,17 @@ class FallbackChatModelTest {
     private static final class FakeModel implements ChatModel {
 
         final AtomicInteger calls = new AtomicInteger();
-        final ChatOptions options = ChatOptions.builder().model("fake").build();
+        volatile Prompt lastPrompt;
+        ChatOptions options = ChatOptions.builder().model("fake").build();
         private final java.util.function.IntFunction<Flux<ChatResponse>> behaviour;
 
         private FakeModel(java.util.function.IntFunction<Flux<ChatResponse>> behaviour) {
             this.behaviour = behaviour;
+        }
+
+        FakeModel with(ChatOptions own) {
+            this.options = own;
+            return this;
         }
 
         static FakeModel answering(String... tokens) {
@@ -169,6 +230,7 @@ class FallbackChatModelTest {
 
         @Override
         public ChatResponse call(Prompt prompt) {
+            lastPrompt = prompt;
             int call = calls.incrementAndGet();
             List<ChatResponse> tokens = behaviour.apply(call).collectList().block();
             String text = tokens.stream().map(FallbackChatModelTest::text).reduce("", String::concat);
@@ -177,11 +239,12 @@ class FallbackChatModelTest {
 
         @Override
         public Flux<ChatResponse> stream(Prompt prompt) {
+            lastPrompt = prompt;
             return Flux.defer(() -> behaviour.apply(calls.incrementAndGet()));
         }
 
         @Override
-        public ChatOptions getDefaultOptions() {
+        public ChatOptions getOptions() {
             return options;
         }
 
