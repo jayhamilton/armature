@@ -14,7 +14,7 @@ While Armature is implemented with Angular and Angular Material, the strategy it
 
 ## Quick Start
 
-A fresh install has no boards yet. The empty state walks through both steps needed to get a dashboard on screen — open the settings menu to create a board, then open the gadget library to populate it.
+A fresh install has no boards yet. The empty state walks through both steps needed to get a dashboard on screen — open **Settings** to create a board, then select **Add gadget** beside its title to populate it.
 
 ![Quick start walkthrough](documentation/quick-start.gif)
 
@@ -67,7 +67,7 @@ Most of the gadgets below are chart/data widgets, but the framework is growing t
 
 ### Agentic Assistant
 
-The dashboard includes a conversational assistant exposed from the toolbar. It opens as a side panel and supports a chat-style flow for requests such as creating boards, adding widgets, moving or removing gadgets, or explaining the current view. Replies stream in as the model actually generates them — real token-by-token text over a hand-rolled AG-UI event protocol (`RUN_STARTED`, `TEXT_MESSAGE_*`, `TOOL_CALL_*`, `RUN_FINISHED`) served over SSE, not a simulated reveal — with a non-deterministic typing indicator shown until the first token arrives.
+The dashboard includes a conversational assistant opened from the top bar. It opens as a side panel and supports a chat-style flow for requests such as creating boards, adding widgets, moving or removing gadgets, or explaining the current view. Replies stream in as the model actually generates them — real token-by-token text over a hand-rolled AG-UI event protocol (`RUN_STARTED`, `TEXT_MESSAGE_*`, `TOOL_CALL_*`, `RUN_FINISHED`) served over SSE, not a simulated reveal — with a non-deterministic typing indicator shown until the first token arrives.
 
 Suggestions render as real, actionable cards rather than raw data: a suggested gadget is added to the board directly, with no confirmation click (that was tried and found to add unwanted friction in practice), and a board list offers a "Switch" button per board. To keep the assistant from acting on things nobody asked for, at most one board-affecting action is taken per message — a request implying more than one gets the model asking to be asked again for the rest. The panel also supports voice, via the browser's built-in Web Speech API — a mic button transcribes spoken requests into the composer, and replies can optionally be read aloud, toggled from the header.
 
@@ -89,7 +89,7 @@ See the [microservice README](../../../backend/README.md#mcp-apps) for how the t
 
 ### Boards
 
-Multiple dashboards, each with its own title, description, and Material icon. The current board's identity is shown in a banner beneath the toolbar, and boards are switched from the navigation rail on the left. The rail collapses to icons only when you want the space back.
+Multiple dashboards, each with its own title, description, and Material icon. The current board's identity is shown in a banner beneath the top bar, beside what you can do with it (**Add gadget**, **Layout**, its next step, and a menu with the rest), and boards are switched from the navigation rail on the left. The rail collapses to icons only when you want the space back.
 
 ![Board navigation](documentation/board-navigation.jpg)
 
@@ -103,13 +103,13 @@ Icons are chosen with a searchable picker drawn from the Material Icons set — 
 
 ### Rows and Layouts
 
-A board is made of rows, and **each row has its own column layout** — so a three-across KPI strip can sit above a two-column detail row. Rows can be added, removed, and dragged into a different order, and the layout thumbnails apply to whichever row is selected.
+A board is made of rows, and **each row has its own column layout** and, if you choose, its own width (full, normal, or narrow; otherwise it follows the board's) — so a three-across KPI strip can sit above a two-column detail row. Rows can be added, removed, and dragged into a different order, and the column and width choices apply to whichever row is selected.
 
 Removing a row relocates its gadgets into the first remaining row rather than discarding them.
 
 ![Board layouts panel](documentation/board-layouts-panel.jpg)
 
-Available layouts: one column, two equal, two narrow/wide, two wide/narrow, and three equal. Gadgets can be dragged between columns and between rows.
+Available layouts: one column, two equal, two narrow/wide, two wide/narrow, and three equal, one full width, and masonry. Gadgets can be dragged between columns and between rows.
 
 ### Gadget Library
 
@@ -161,24 +161,24 @@ Selecting **Help** opens a side panel with that gadget's own documentation — i
 
 ![Gadget help panel](documentation/help-panel.jpg)
 
-### Locking a Board
+### Pausing Editing
 
-A toolbar lock toggle switches a board to a protected, read-only state: gadget headers shrink to bare content — no Configure/Help/Remove icons, no title, subtitle, or icon — drag-and-drop is disabled, and the toolbar's board settings, library, and layout icons hide. Useful for a shared or kiosk display where accidental edits aren't welcome.
+**Pause editing**, in the menu beside the board's title, makes the board read-only on your screen; nothing changes on the server, and **Resume editing** takes its place beside the title. (Locking a board for everyone is a [board state](../../../docs/help/concepts/board-states.md).) While paused, gadget headers shrink to bare content — no Configure/Help/Remove icons, no title, subtitle, or icon — drag-and-drop is disabled, and **Settings**, **Add gadget**, and **Layout** hide. Useful for a shared or kiosk display where accidental edits aren't welcome.
 
-![Locked board](documentation/board-locked.jpg)
+![Board with editing paused](documentation/board-locked.jpg)
 
 ### Application Configuration
 
 Application-wide settings, independent of any single board:
 
-- **Application title** — shown in the toolbar, persisted locally, with a reset back to the built-in default.
+- **Application title** — shown in the top bar, persisted locally, with a reset back to the built-in default.
 - **Transparent card backgrounds** — a toggle that drops the card fill and shadow from every gadget on the board, so gadgets sit directly on the page background instead of inside their own card.
 
 ![Application configuration](documentation/application-configuration.jpg)
 
 ### Light and Dark Themes
 
-A toolbar toggle switches the entire app — Material components, chart text, side panels, and gadgets — between light and dark. The choice is persisted across sessions.
+**Switch to dark mode**, in the **Account** menu, switches the entire app — Material components, chart text, side panels, and gadgets — between light and dark. The choice is persisted across sessions.
 
 ![Light theme](documentation/light-theme.jpg)
 

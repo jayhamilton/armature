@@ -40,4 +40,7 @@ relations in this guide.
 **Role.** Viewer, Editor, or Owner on a board; Org Admin or Support Agent in an organization; Capability Admin on the
 platform. See [Roles and permissions](roles-and-permissions.md).
 
+**Row.** A band across a board, with its own columns and, if you like, its own width. See
+[Change a board's layout](../tasks/change-a-board-layout.md).
+
 **Sync.** Sending the changes kept in your browser to the server, and reading the server's newer versions.
