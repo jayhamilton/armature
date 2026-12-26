@@ -127,6 +127,14 @@ Keeping the server side too is worthwhile and cheap, since that's how Claude Des
 
 **Caveat worth scoping before committing:** Spring AI's MCP client integration is tools-centric. Resource and prompt support exists mainly as change notifications rather than a documented path for pulling a `ui://` resource out and rendering it. Consuming MCP Apps may need the MCP Java SDK directly rather than the Spring starter. Worth a spike before promising it.
 
+**Status: done in INC-07** (`docs/increments/INC-07a.md` to `INC-07e.md`), by a different route than sketched
+above. The caveat held: the Spring AI starter was not used. A new `mcpclient` module talks to servers through the MCP
+Java SDK's `McpClient` directly, because the app path needs `resources/read` and `_meta.ui`, which the starter does
+not expose. Servers come from capability manifests (a two line manifest is expanded from the server's own
+`initialize` and `tools/list`), not from `spring.ai.mcp.client.*` properties, so a server joins without a restart.
+Tools reach the assistant through `ContributedToolProvider` with a prefix per server and the manifest's filters,
+and below `trusted` only tools marked read only are offered; `McpToolSource` makes a tool a data view.
+
 ## Phase 4.5: Armature as an MCP Apps producer (not in the original plan)
 
 Phases 4 and 5 as originally scoped were both about *consuming* other servers' MCP Apps. There's a third direction neither anticipated: Armature's own MCP server (already built in Phase 1) producing an MCP App of its own, for an external host to render - no client-side work needed at all, since the host does the rendering.
@@ -147,6 +155,14 @@ What this phase deliberately does **not** attempt: consuming a third-party serve
 The Angular side already has the landing zone. `AgentUiPart` supports an `iframe` type with `src` and `title`, and the panel renders it. So a third-party MCP App becomes: fetch the `ui://` resource from the connected server, serve it to the browser, emit an `iframe` part pointing at it.
 
 The work here is mostly security rather than plumbing: iframe sandbox attributes, an origin allowlist, and a `postMessage` bridge that validates message shape before letting an embedded app call back into board state. An MCP App is third-party code running inside the dashboard, so this phase should not be rushed for a demo.
+
+**Status: done in INC-07 for gadgets** (ADR-0030). A third party's MCP App is a gadget type: Armature reads the
+`ui://` resource on the server, writes a content security policy in front of it (`default-src 'none'`, network only
+to origins both the resource and the manifest name), and the hosts show it through `srcdoc` in an iframe with
+`sandbox="allow-scripts"` only. Core's `ValidatingTransport` checks every message from the view (JSON-RPC shape, a
+size limit, and the methods the capability's trust level allows) before the official `AppBridge` sees it, and the
+view's tool calls go to Armature's server, which checks them again. The assistant panel's own viewer (`mountMcpApp`)
+was left as it was; moving it onto the same path is INC-08's to decide.
 
 ## Phase 6: AG-UI and A2UI
 
