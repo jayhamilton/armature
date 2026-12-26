@@ -1,15 +1,26 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
+import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
+import { MatTooltip } from '@angular/material/tooltip';
+import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
+import { RbacDirective } from '../_authorization/rbac.directive';
+import { BoardEditingService } from '../board/board-editing.service';
 import { BoardService } from '../board/board.service';
 import { IBoard } from '../board/board.model';
 import { EventService } from '../eventservice/event.service';
 
+/**
+ * The board's name and, beside it, what the person may do with it, from its links (INC-02c2, INC-11c):
+ * add to it, lay it out, its next step, and a menu with the rest.
+ */
 @Component({
     selector: 'app-board-banner',
     templateUrl: './board-banner.component.html',
     styleUrls: ['./board-banner.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatIcon]
+    imports: [AsyncPipe, MatButton, MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, RbacDirective]
 })
 export class BoardBannerComponent implements OnInit {
   boardTitle: string = '';
@@ -17,9 +28,14 @@ export class BoardBannerComponent implements OnInit {
   boardIcon: string = '';
   private currentBoardId?: number;
 
+  readonly editing$ = this.boardEditing.view$;
+  readonly commands = boardCommands;
+  readonly stateName = boardStateName;
+
   constructor(
     private boardService: BoardService,
-    private eventService: EventService
+    private eventService: EventService,
+    private boardEditing: BoardEditingService
   ) {
     this.setupEventHandlers();
   }
@@ -28,6 +44,19 @@ export class BoardBannerComponent implements OnInit {
     this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
       if (board?.title) this.applyBoard(board);
     });
+  }
+
+  openLibrary() {
+    this.eventService.emitLibraryMenuOpenEvent();
+  }
+
+  openLayout() {
+    this.eventService.emitBoardSideLayoutClickEvent();
+  }
+
+  run({ name }: BoardCommand) {
+    if (name === 'pause' || name === 'resume') this.boardService.togglePaused();
+    else this.boardEditing.fire(name);
   }
 
   private setupEventHandlers() {

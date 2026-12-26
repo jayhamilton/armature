@@ -20,7 +20,7 @@ toolbar at any time. Boards you made before signing in are sent to the server on
 
 ## Sign out
 
-- Select **Log out** in the toolbar.
+- Open the **Account** menu at the top right, and select **Log out**.
 
 Your session ends on the server too. Your boards, and any changes not sent yet, stay in this browser, and are sent
 the next time you sign in.

@@ -20,7 +20,7 @@ app, and a field crews agent, so you can try Armature end to end. The demo users
 ## Steps
 
 1. Open Armature and select **Sign in**. Sign in as Alice.
-2. Select **Open assistant** in the toolbar and ask: *Why was my bill higher this month, and is it related to last
+2. Select **Assistant** at the top of the screen and ask: *Why was my bill higher this month, and is it related to last
    week's fiber outage?*
 3. Read the answer, then select **Apply** on the board the assistant proposes. The board shows the charges, the
    outage, 5G data by day, and the routers' failover.

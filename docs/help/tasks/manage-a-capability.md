@@ -10,7 +10,7 @@ You need the Capability Admin role. Everyone signed in can see the list.
 
 ## Steps
 
-1. Select **Board settings** in the toolbar and open the **Capabilities** tab.
+1. Select **Settings** at the top of the screen and open the **Capabilities** tab.
 2. Find the capability under **Registered capabilities**. Its **State** shows why it failed, if it did.
 3. Under **Actions**, select what you need. Only the actions its state allows are shown:
 

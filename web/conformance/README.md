@@ -72,10 +72,10 @@ ARMATURE_HOST_URL=http://localhost:4300 npm test
 
 | Scenario | Since |
 | --- | --- |
-| A board icon chosen in Board settings shows in the board list | INC-00d |
+| A board icon chosen in Settings shows in the board list | INC-00d |
 | Markdown typed in the Text gadget editor renders in its preview | INC-00d |
 | An illustration picked for the Illustration gadget is shown on the board | INC-00d |
-| Endpoints can be created, edited, and deleted in Board settings | INC-00d |
+| Endpoints can be created, edited, and deleted in Settings | INC-00d |
 | The Bar Chart gadget's data source is picked from endpoints that share its tags | INC-00d |
 | A streamed reply appears in full and the typing indicator clears | INC-00e |
 | A gadget suggestion adds the gadget with the title the model chose | INC-00e |

@@ -8,7 +8,7 @@ topic: task
 
 ## Steps
 
-1. Select **Open assistant** in the toolbar. The **Assistant** panel opens.
+1. Select **Assistant** at the top of the screen. The **Assistant** panel opens.
 2. Type your question in **Ask the dashboard**, for example *Show me this week's 5G data use* or *Build me a board for
    the main office services*, and select **Send message**. Where your browser allows it, you can use **Start voice
    input** instead of typing, and **Read replies aloud**.

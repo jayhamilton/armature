@@ -295,12 +295,14 @@ body.transparent-cards .gadget-column .MuiCard-root {
   animation: tour-ring-pulse 1.5s ease-out infinite;
 }
 
-.tour-ring-settings {
-  left: 13.2%;
+/* Both pictures put the button's icon at 30% (INC-11c). */
+.tour-ring-settings,
+.tour-ring-library {
+  left: 30%;
 }
 
 .tour-ring-library {
-  left: 37.4%;
+  border-color: var(--app-brand);
 }
 
 @keyframes tour-ring-pulse {

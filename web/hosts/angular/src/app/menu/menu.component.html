@@ -1,11 +1,3 @@
-<!--
-<p>
-    <mat-toolbar>
-        <span>Packaging Line Manager</span>
-    </mat-toolbar>
-</p>
--->
-
 <mat-toolbar color="primary">
   <span *checkPermissions>
     @if (boardExists) {
@@ -18,87 +10,39 @@
   <span class="app-title">{{ appConfigService.appTitle$ | async }}</span>
   <span class="example-spacer"></span>
 
-  @if (!(editing$ | async)?.paused) {
-    <span *checkPermissions>
-      <button mat-icon-button (click)="openConfigDialog()" class="example-icon config-toggle-icon"
-        matTooltip="Board settings" aria-label="Board settings">
-        <mat-icon svgIcon="tune-two-rail"></mat-icon>
-      </button>
-    </span>
-  }
-
-  <!-- matTooltip sits on the wrapping span, not the button: a disabled
-       button doesn't reliably fire the mouseenter MatTooltip listens for,
-       so the tooltip would silently never show if bound to the button itself. -->
-  @if (!(locked$ | async)) {
-    <span *checkPermissions [matTooltip]="boardExists ? 'Gadget library' : 'Create a board first'">
-      <button mat-icon-button (click)="toggleLibraryPanel()" [disabled]="!boardExists"
-        aria-label="Gadget library">
-        <mat-icon>playlist_add</mat-icon>
-      </button>
-    </span>
-  }
-
-  @if (!(locked$ | async)) {
-    <span *checkPermissions [matTooltip]="boardExists ? 'Board layout' : 'Create a board first'">
-      <button mat-icon-button (click)="toggleLayout()" class="example-icon favorite-icon" [disabled]="!boardExists"
-        aria-label="Board layout">
-        <mat-icon>dashboard</mat-icon>
-      </button>
-    </span>
-  }
-
-  @if (editing$ | async; as editing) {
-    @if (boardExists && (editing.state === 'open' || editing.state === 'guarded')) {
-      <span *checkPermissions [matTooltip]="editing.paused ? 'Resume editing' : 'Pause editing on this screen'">
-        <button mat-icon-button (click)="togglePaused()" class="example-icon"
-          [attr.aria-label]="editing.paused ? 'Resume editing' : 'Pause editing'" [attr.aria-pressed]="editing.paused">
-          <mat-icon>{{ editing.paused ? 'edit_off' : 'edit' }}</mat-icon>
-        </button>
-      </span>
-    }
-    @if (boardExists) {
-      @for (control of transitions; track control.transition) {
-        @if (editing.actions.has(control.transition)) {
-          <span *checkPermissions [matTooltip]="control.label">
-            <button mat-icon-button (click)="fire(control.transition)" class="example-icon" [attr.aria-label]="control.label">
-              <mat-icon>{{ control.icon }}</mat-icon>
-            </button>
-          </span>
-        }
-      }
-      @if (editing.boardState) {
-        <span class="board-state" role="status" aria-label="Board state">{{ stateNames[editing.boardState] ?? editing.boardState }}</span>
-      }
-    }
-  }
-
   <app-sync-status />
 
   <span *checkPermissions [matTooltip]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
-    <button mat-icon-button (click)="toggleAgentPanel()" class="example-icon" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
-      <mat-icon>auto_awesome</mat-icon>
+    <button mat-button (click)="toggleAgentPanel()" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
+      <mat-icon>auto_awesome</mat-icon><span class="bar-label">Assistant</span>
     </button>
   </span>
 
-  <span *checkPermissions [matTooltip]="(themeService.isDark$ | async) ? 'Switch to light mode' : 'Switch to dark mode'">
-    <button mat-icon-button (click)="toggleTheme()" class="example-icon" [attr.aria-label]="(themeService.isDark$ | async) ? 'Switch to light mode' : 'Switch to dark mode'">
-      <mat-icon>{{ (themeService.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
-    </button>
-  </span>
+  @if (!(editing$ | async)?.paused) {
+    <span *checkPermissions>
+      <button mat-button (click)="openConfigDialog()"
+        matTooltip="Boards, endpoints, capabilities, and the app itself" aria-label="Settings">
+        <mat-icon svgIcon="tune-two-rail"></mat-icon><span class="bar-label">Settings</span>
+      </button>
+    </span>
+  }
 
-  <a mat-icon-button class="example-icon" [href]="helpUrl" target="_blank" rel="noopener noreferrer"
+  <a mat-button [href]="helpUrl" target="_blank" rel="noopener noreferrer"
     matTooltip="Help documentation" aria-label="Help documentation">
-    <mat-icon>help_outline</mat-icon>
+    <mat-icon>help_outline</mat-icon><span class="bar-label">Help</span>
   </a>
 
-  <span style="margin-left: 20px;" matTooltip="Log out">
-    <button mat-icon-button (click)="logout()" class="example-icon favorite-icon"
-      aria-label="Log out">
-      <mat-icon>logout</mat-icon>
+  <button mat-icon-button [matMenuTriggerFor]="account" matTooltip="Account" aria-label="Account">
+    <mat-icon>account_circle</mat-icon>
+  </button>
+  <mat-menu #account="matMenu">
+    <button mat-menu-item (click)="toggleTheme()">
+      <mat-icon>{{ (themeService.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+      <span>{{ (themeService.isDark$ | async) ? 'Switch to light mode' : 'Switch to dark mode' }}</span>
     </button>
-  </span>
-
-
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+    <button mat-menu-item (click)="logout()">
+      <mat-icon>logout</mat-icon>
+      <span>Log out</span>
+    </button>
+  </mat-menu>
 </mat-toolbar>

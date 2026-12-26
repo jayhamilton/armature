@@ -11,7 +11,7 @@ You need a board you may change. If you have no board yet, [create one](create-a
 ## Steps
 
 1. Open the board.
-2. Select **Gadget library** in the toolbar. The library lists every gadget type you can use; types that
+2. Select **Add gadget** beside the board's title. The gadget library opens and lists every gadget type you can use; types that
    capabilities contribute are there while you are signed in.
 3. Select the add button on the gadget you want (**Add** and its name).
 

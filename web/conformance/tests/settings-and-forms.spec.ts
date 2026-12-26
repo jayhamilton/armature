@@ -4,7 +4,7 @@ import { addGadget, closeConfiguration, configureGadget, createBoard, login, ope
 
 /**
  * INC-00d host parity: every control type library.json uses, and the three
- * Board settings tabs, behave the same in every host.
+ * Settings tabs, behave the same in every host.
  */
 
 const PLANT_API: StubEndpoint = {
@@ -16,7 +16,7 @@ const PLANT_API: StubEndpoint = {
   authType: 'none',
 };
 
-test('a board icon chosen in Board settings shows in the board list', async ({ page }) => {
+test('a board icon chosen in Settings shows in the board list', async ({ page }) => {
   await stubBackend(page);
   await login(page);
 
@@ -63,7 +63,7 @@ test('an illustration picked for the Illustration gadget is shown on the board',
   await expect(page.locator('img[src$="illustrations/team.svg"]').first()).toBeVisible();
 });
 
-test('endpoints can be created, edited, and deleted in Board settings', async ({ page }) => {
+test('endpoints can be created, edited, and deleted in Settings', async ({ page }) => {
   const endpoints = await stubBackend(page);
   await login(page);
 

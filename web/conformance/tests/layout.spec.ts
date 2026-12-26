@@ -14,7 +14,7 @@ async function boardWithLayoutPanel(page: Page, ...gadgets: string[]): Promise<v
   await login(page);
   await createBoard(page, 'Live layout');
   for (const gadget of gadgets) await addGadget(page, gadget);
-  await page.getByRole('button', { name: 'Board layout', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(rowsIn(page)).toHaveCount(1);
 }
 
@@ -41,7 +41,7 @@ test('the layout panel follows rows as they are added, laid out, and removed', a
   await page.reload();
   const loginButton = page.getByRole('button', { name: 'Login' });
   if (await loginButton.isVisible()) await loginButton.click();
-  await page.getByRole('button', { name: 'Board layout', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(rowsIn(page)).toHaveCount(2);
 });
 
@@ -50,7 +50,7 @@ test('the layout panel counts gadgets as they come and go', async ({ page }) => 
   await expect(rowsIn(page).first()).toContainText('0 gadgets');
 
   await addGadget(page, 'Text');
-  await page.getByRole('button', { name: 'Board layout', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(rowsIn(page).first()).toContainText('1 gadget');
 
   // Closed first: on some hosts an open side panel covers the board.
@@ -58,7 +58,7 @@ test('the layout panel counts gadgets as they come and go', async ({ page }) => 
   await page.getByRole('button', { name: 'Remove', exact: true }).click();
   await page.getByRole('dialog', { name: 'Remove Gadget' }).getByRole('button', { name: 'Remove' }).click();
   await expect(page.getByRole('button', { name: 'Configure', exact: true })).toHaveCount(0);
-  await page.getByRole('button', { name: 'Board layout', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(rowsIn(page).first()).toContainText('0 gadgets');
 });
 
@@ -132,7 +132,7 @@ test('each row takes its own width, or follows the board', async ({ page }) => {
   await page.reload();
   const loginButton = page.getByRole('button', { name: 'Login' });
   if (await loginButton.isVisible()) await loginButton.click();
-  await page.getByRole('button', { name: 'Board layout', exact: true }).click();
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
   await expect(rowsIn(page).nth(1)).toContainText('Narrow');
   await expect(rowsIn(page).nth(0)).not.toContainText('Narrow');
   await rowsIn(page).nth(1).click();

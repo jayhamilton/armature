@@ -13,12 +13,29 @@
   letter-spacing: 0.3px;
 }
 
-/* The board's lifecycle state, once a server has answered (INC-02c2). */
-.board-state {
-  margin: 0 8px;
-  padding: 2px 10px;
-  border-radius: 12px;
-  border: 1px solid currentColor;
-  font-size: 0.8rem;
-  letter-spacing: 0.3px;
+.app-toolbar .MuiToolbar-root {
+  gap: 8px;
+}
+
+.app-toolbar .sync-status {
+  display: inline-flex;
+}
+
+/* Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c). */
+.app-toolbar .MuiButton-root,
+.board-bar .MuiButton-root {
+  min-width: 40px;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .bar-label {
+    display: none;
+  }
+
+  .app-toolbar .MuiButton-startIcon,
+  .board-bar .MuiButton-startIcon {
+    margin: 0;
+  }
 }

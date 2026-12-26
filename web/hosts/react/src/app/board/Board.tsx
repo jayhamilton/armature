@@ -239,7 +239,7 @@ export function Board() {
             </div>
             <div className="tour-stage">
               <div className="tour-toolbar-window">
-                <img src={isDark ? '/assets/images/onboarding/toolbar-nav-dark.png' : '/assets/images/onboarding/toolbar-nav.png'} alt="" />
+                <img src={isDark ? '/assets/images/onboarding/board-bar-dark.png' : '/assets/images/onboarding/board-bar.png'} alt="" />
                 <div className="tour-ring tour-ring-library" />
               </div>
             </div>
@@ -261,10 +261,10 @@ export function Board() {
 
           <div className="tour-caption">
             <p className="tour-caption-text">
-              <strong>Step 1</strong> — use the settings menu to create your first board instance.
+              <strong>Step 1</strong>: select Settings, at the top, to create your first board.
             </p>
             <p className="tour-caption-text">
-              <strong>Step 2</strong> — open the gadget library and populate the board with one or more gadgets.
+              <strong>Step 2</strong>: select Add gadget, beside the board's title, and choose one or more gadgets.
             </p>
           </div>
         </div>

@@ -1,6 +1,10 @@
 import { useEffect, useState } from 'react';
 import AppBar from '@mui/material/AppBar';
+import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import MenuItem from '@mui/material/MenuItem';
+import MuiMenu from '@mui/material/Menu';
 import Toolbar from '@mui/material/Toolbar';
 import Tooltip from '@mui/material/Tooltip';
 import { useNavigate } from 'react-router-dom';
@@ -16,32 +20,20 @@ import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from '../shared/icons/TuneTwoRailIcon';
 import { BoardType, type IBoard } from '../board/board.model';
 import { SyncStatus } from '../board/SyncStatus';
-import { boardEditing, type Transition } from '../board/board-editing';
+import { boardEditing } from '../board/board-editing';
 import { syncController } from '../board/sync-controller';
 import './Menu.css';
 
-/** The lifecycle transitions the toolbar can offer; each shows only when the board's links offer it (INC-02c2). */
-const TRANSITION_CONTROLS: readonly { transition: Transition; label: string; icon: string }[] = [
-  { transition: 'publish', label: 'Publish board', icon: 'publish' },
-  { transition: 'lock', label: 'Lock board', icon: 'lock' },
-  { transition: 'unlock', label: 'Unlock board', icon: 'lock_open' },
-  { transition: 'archive', label: 'Archive board', icon: 'archive' },
-  { transition: 'discard', label: 'Discard draft', icon: 'delete_sweep' },
-];
-
-const STATE_NAMES: Readonly<Record<string, string>> = {
-  DRAFT: 'Draft',
-  PUBLISHED: 'Published',
-  LOCKED: 'Locked',
-  ARCHIVED: 'Archived',
-};
-
-/** Ported from armature-ui's MenuComponent (the top toolbar). */
+/**
+ * The app bar: what concerns the whole app, whichever board is open (INC-11c). What concerns the board on
+ * screen is beside its title, in BoardBanner. Ported from armature-ui's MenuComponent.
+ */
 export function Menu() {
   const navigate = useNavigate();
   const [boardExists, setBoardExists] = useState(false);
   const [agentPanelOpen, setAgentPanelOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
+  const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
   const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
   const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
@@ -62,16 +54,8 @@ export function Menu() {
   useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => refreshBoardExists());
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
 
-  function toggleLibraryPanel() {
-    eventService.emitLibraryMenuOpenEvent();
-  }
-
   function toggleMenu() {
     eventService.emitBoardMenuSideNavClickEvent();
-  }
-
-  function toggleLayout() {
-    eventService.emitBoardSideLayoutClickEvent();
   }
 
   function toggleAgentPanel() {
@@ -82,15 +66,6 @@ export function Menu() {
     }
     setAgentPanelOpen(true);
     eventService.emitOpenAgentPanelEvent();
-  }
-
-  function togglePaused() {
-    boardService.togglePaused();
-  }
-
-  function fire(transition: Transition) {
-    // A refused transition shows in the sync status; the board keeps the links it had.
-    boardEditing.fire(transition).catch(() => undefined);
   }
 
   async function logout() {
@@ -114,102 +89,70 @@ export function Menu() {
           <span className="app-title">{appTitle}</span>
           <span className="example-spacer" />
 
-          {!editing.paused && (
-            <Tooltip title="Board settings">
-              <IconButton className="example-icon config-toggle-icon" aria-label="Board settings" onClick={() => setConfigOpen(true)}>
-                <TuneTwoRailIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-
-          {editing.canChange && (
-            <Tooltip title={boardExists ? 'Gadget library' : 'Create a board first'}>
-              <span>
-                <IconButton disabled={!boardExists} aria-label="Gadget library" onClick={toggleLibraryPanel}>
-                  <MatIcon>playlist_add</MatIcon>
-                </IconButton>
-              </span>
-            </Tooltip>
-          )}
-
-          {editing.canChange && (
-            <Tooltip title={boardExists ? 'Board layout' : 'Create a board first'}>
-              <span>
-                <IconButton disabled={!boardExists} className="example-icon favorite-icon" aria-label="Board layout" onClick={toggleLayout}>
-                  <MatIcon>dashboard</MatIcon>
-                </IconButton>
-              </span>
-            </Tooltip>
-          )}
-
-          {boardExists && (editing.state === 'open' || editing.state === 'guarded') && (
-            <Tooltip title={editing.paused ? 'Resume editing' : 'Pause editing on this screen'}>
-              <IconButton
-                className="example-icon"
-                aria-label={editing.paused ? 'Resume editing' : 'Pause editing'}
-                aria-pressed={editing.paused}
-                onClick={togglePaused}
-              >
-                <MatIcon>{editing.paused ? 'edit_off' : 'edit'}</MatIcon>
-              </IconButton>
-            </Tooltip>
-          )}
-
-          {boardExists &&
-            TRANSITION_CONTROLS.filter((control) => editing.actions.has(control.transition)).map((control) => (
-              <Tooltip key={control.transition} title={control.label}>
-                <IconButton className="example-icon" aria-label={control.label} onClick={() => fire(control.transition)}>
-                  <MatIcon>{control.icon}</MatIcon>
-                </IconButton>
-              </Tooltip>
-            ))}
-
-          {boardExists && editing.boardState && (
-            <span className="board-state" role="status" aria-label="Board state">
-              {STATE_NAMES[editing.boardState] ?? editing.boardState}
-            </span>
-          )}
-
           <SyncStatus />
 
           <Tooltip title={agentPanelOpen ? 'Close assistant' : 'Open assistant'}>
-            <IconButton
-              className="example-icon"
+            <Button
+              color="inherit"
               aria-label={agentPanelOpen ? 'Close assistant' : 'Open assistant'}
               onClick={toggleAgentPanel}
+              startIcon={<MatIcon>auto_awesome</MatIcon>}
             >
-              <MatIcon>auto_awesome</MatIcon>
-            </IconButton>
+              <span className="bar-label">Assistant</span>
+            </Button>
           </Tooltip>
 
-          <Tooltip title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}>
-            <IconButton
-              className="example-icon"
-              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-              onClick={() => themeService.toggleTheme()}
-            >
-              <MatIcon>{isDark ? 'light_mode' : 'dark_mode'}</MatIcon>
-            </IconButton>
-          </Tooltip>
+          {!editing.paused && (
+            <Tooltip title="Boards, endpoints, capabilities, and the app itself" describeChild>
+              <Button color="inherit" aria-label="Settings" onClick={() => setConfigOpen(true)} startIcon={<TuneTwoRailIcon />}>
+                <span className="bar-label">Settings</span>
+              </Button>
+            </Tooltip>
+          )}
 
           <Tooltip title="Help documentation">
-            <IconButton
-              className="example-icon"
+            <Button
+              color="inherit"
               aria-label="Help documentation"
               component="a"
               href={environment.helpUrl}
               target="_blank"
               rel="noopener noreferrer"
+              startIcon={<MatIcon>help_outline</MatIcon>}
             >
-              <MatIcon>help_outline</MatIcon>
-            </IconButton>
+              <span className="bar-label">Help</span>
+            </Button>
           </Tooltip>
 
-          <Tooltip title="Log out">
-            <IconButton className="example-icon favorite-icon" style={{ marginLeft: 20 }} aria-label="Log out" onClick={logout}>
-              <MatIcon>logout</MatIcon>
+          <Tooltip title="Account">
+            <IconButton
+              aria-label="Account"
+              aria-haspopup="menu"
+              aria-expanded={accountAnchor !== null}
+              onClick={(event) => setAccountAnchor(event.currentTarget)}
+            >
+              <MatIcon>account_circle</MatIcon>
             </IconButton>
           </Tooltip>
+          <MuiMenu anchorEl={accountAnchor} open={accountAnchor !== null} onClose={() => setAccountAnchor(null)}>
+            <MenuItem
+              onClick={() => {
+                setAccountAnchor(null);
+                themeService.toggleTheme();
+              }}
+            >
+              <ListItemIcon>
+                <MatIcon>{isDark ? 'light_mode' : 'dark_mode'}</MatIcon>
+              </ListItemIcon>
+              {isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            </MenuItem>
+            <MenuItem onClick={logout}>
+              <ListItemIcon>
+                <MatIcon>logout</MatIcon>
+              </ListItemIcon>
+              Log out
+            </MenuItem>
+          </MuiMenu>
         </Toolbar>
       </AppBar>
 

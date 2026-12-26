@@ -21,7 +21,7 @@ problem names, so people, other programs, and the assistant all read the same ex
 
 ## Help in the app
 
-**Help documentation** in the toolbar opens this guide in a new tab.
+**Help** at the top of the screen opens this guide in a new tab.
 
 Each gadget's **Help** button opens its help page beside the board. The assistant reads the same pages, so you can
 also ask it "what does this error mean?".

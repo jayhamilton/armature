@@ -72,7 +72,7 @@ export function Library({ open = false }: { open?: boolean }) {
   return (
     <div className="library-panel">
       <div className={['library-panel-header', collapsed ? 'collapsed' : ''].filter(Boolean).join(' ')}>
-        {!collapsed && <span className="library-panel-title">Add Tool ({library.length})</span>}
+        {!collapsed && <span className="library-panel-title">Add gadget ({library.length})</span>}
         <div className="library-panel-header-actions">
           <Tooltip title={collapsed ? 'Expand' : 'Collapse'} placement="left">
             <IconButton
