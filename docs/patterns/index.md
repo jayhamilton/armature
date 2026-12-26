@@ -78,7 +78,9 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Builder | Builder | [`PinnedAnswerLinks`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerLinks.java) | Single responsibility: The one place that decides an answer's links. |
 | Builder | Builder | [`ProblemBuilder`](../../backend/src/main/java/com/addf/backend/armature/problem/ProblemBuilder.java) | Single responsibility: The only place a problem body is made. |
 | Chain of Responsibility | Client | [`ChannelRouter`](../../backend/src/main/java/com/addf/backend/armature/channel/ChannelRouter.java) | Single responsibility: Routing apart from rendering and delivery. |
+| Chain of Responsibility | Client | [`FallbackChatModel`](../../backend/src/main/java/com/addf/backend/armature/model/FallbackChatModel.java) | Open/Closed: Providers join by configuration. |
 | Composite | Composite | [`CompositeHelpCatalog`](../../backend/src/main/java/com/addf/backend/armature/help/internal/CompositeHelpCatalog.java) | Liskov substitution: Answers as one catalog, whatever its parts. |
+| Decorator | Decorator | [`MeteredModelProvider`](../../backend/src/main/java/com/addf/backend/armature/model/MeteredModelProvider.java) | Single responsibility: Counts and times; neither answers nor chooses. |
 | Decorator | Decorator | [`TenantDataSource`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/TenantDataSource.java) | Open/Closed: Repositories keep their SQL; the connection carries the tenant. |
 | Interpreter and Specification | AbstractExpression | [`Specification`](../../backend/src/main/java/com/addf/backend/armature/tmf/Specification.java) | Single responsibility: Decides whether a resource matches; nothing else. |
 | Interpreter and Specification | Client | [`AccessPolicy`](../../backend/src/main/java/com/addf/backend/armature/identity/AccessPolicy.java) | Single responsibility: Decides access; does not resolve roles or write refusals. |
@@ -113,6 +115,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Strategy with registry | Strategy | [`ChannelRenderer`](../../backend/src/main/java/com/addf/backend/armature/channel/ChannelRenderer.java) | Interface segregation: Rendering is apart from delivery. |
 | Strategy with registry | Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) | Open/Closed: A new kind of data source is a new class registered by @type. |
 | Strategy with registry | Strategy | [`HubAudience`](../../backend/src/main/java/com/addf/backend/armature/hub/HubAudience.java) | Open/Closed: A new event family is a new audience. |
+| Strategy with registry | Strategy | [`ModelProvider`](../../backend/src/main/java/com/addf/backend/armature/model/ModelProvider.java) | Dependency inversion: The assistant sees a ChatModel, never a provider. |
 | Strategy with registry | Strategy | [`PatchStrategy`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategy.java) | Open/Closed: A new patch format is a new class. |
 | Strategy with registry | Strategy | [`SkillHandler`](../../backend/src/main/java/com/addf/backend/armature/a2a/SkillHandler.java) | Open/Closed: A new skill is a new handler; the executor and card do not change. |
 <!-- java-catalog:end -->

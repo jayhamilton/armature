@@ -104,6 +104,14 @@ Two traps to watch:
 
 **Status: partial.** `spring-ai-starter-model-anthropic` is on the classpath alongside Ollama's, and `spring.ai.model.chat` (env var `AGENT_CHAT_MODEL`, plus `ANTHROPIC_API_KEY`) selects which one autoconfigures - confirmed directly against Spring AI 2.0's actual bytecode (`@ConditionalOnProperty(name = "spring.ai.model.chat", havingValue = "ollama", matchIfMissing = true)` on `OllamaChatAutoConfiguration`, mirrored on Anthropic's with `havingValue = "anthropic"`), settling the "needs verification" trap above: this is a genuine either/or, not "several active at once" - only one `ChatModel` bean ever exists. That's as far as this phase went. Still missing everything the exit criteria actually asks for: no delegating/fallback `ChatClient`, no retry or circuit breaker, no `demo`/`prod` profiles, no OpenAI-compatible starter, no fallback-rate metrics. What exists today is a boot-time manual toggle for comparing providers, not runtime fallback - killing Ollama mid-session currently just errors rather than degrading to Anthropic. Built this far specifically to test whether a larger hosted model is more reliable at strict tool-call scoping than the small local one (see Phase 1's status note).
 
+**Status update (INC-10d, Dec 2026): done, tested with fakes.** `FallbackChatModel` (module `model`) replaces the
+configured chat model with a chain over `armature.model.chain`; a call falls back on failure or timeout, a stream
+before its first token; `MeteredModelProvider` counts every request and fall back (`armature.model.requests`,
+`armature.model.fallbacks`), and the health indicator `modelChain` turns `DEGRADED` above a 10% fallback rate, which
+answers the second trap above. The first trap is answered by building the second provider by hand from Spring AI's own
+properties, so the either/or autoconfiguration stays as it is. Not built: the OpenAI compatible provider and
+`demo`/`prod` profiles. Not yet tried with a real Ollama stopped mid session. See `docs/agent/model-fallback.md`.
+
 ## Phase 4: MCP client, the "apps developed by others" piece
 
 Armature is currently an MCP server. Consuming third-party context and apps means also being an MCP **client**.
