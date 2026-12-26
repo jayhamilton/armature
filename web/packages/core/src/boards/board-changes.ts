@@ -154,6 +154,28 @@ export const CHANGE_KINDS = {
     }),
   } satisfies ChangeKind<{ rowId: string; structure: string }>,
 
+  /** Gives a row its own width, or with `null` the board's again (INC-11b). */
+  changeRowWidth: {
+    apply: (copy, args: { rowId: string; contentWidth: string | null }, boardId) => {
+      const current = existing(copy);
+      if (!current.board.rows.some((row) => row.id === args.rowId)) {
+        throw new Error(`board ${boardId} has no row ${args.rowId}`);
+      }
+      const rows = current.board.rows.map((row) => {
+        if (row.id !== args.rowId) return row;
+        const { contentWidth: _was, ...rest } = row;
+        return args.contentWidth === null ? rest : { ...rest, contentWidth: args.contentWidth };
+      });
+      return { ...current, board: { ...current.board, rows } };
+    },
+    request: (args, boardId) => ({
+      method: "PATCH",
+      path: rowHref(boardId, args.rowId),
+      contentType: "application/json-patch+json",
+      body: [{ op: "add", path: "/contentWidth", value: args.contentWidth }],
+    }),
+  } satisfies ChangeKind<{ rowId: string; contentWidth: string | null }>,
+
   removeRow: {
     apply: (copy, args: { rowId: string }) => {
       const current = existing(copy);

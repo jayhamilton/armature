@@ -9,13 +9,13 @@ export enum LayoutType {
 }
 
 export const layouts = [
-  { id: 0, structure: LayoutType.ONE_COL },
-  { id: 1, structure: LayoutType.TWO_COL_EQUAL },
-  { id: 2, structure: LayoutType.TWO_COL_NARROW_WIDE },
-  { id: 3, structure: LayoutType.TWO_COL_WIDE_NARROW },
-  { id: 4, structure: LayoutType.THREE_COL_EQUAL },
-  { id: 5, structure: LayoutType.ONE_COL_FULL },
-  { id: 6, structure: LayoutType.MASONRY },
+  { id: 0, structure: LayoutType.ONE_COL, label: 'One column' },
+  { id: 1, structure: LayoutType.TWO_COL_EQUAL, label: 'Two equal columns' },
+  { id: 2, structure: LayoutType.TWO_COL_NARROW_WIDE, label: 'Two columns, narrow then wide' },
+  { id: 3, structure: LayoutType.TWO_COL_WIDE_NARROW, label: 'Two columns, wide then narrow' },
+  { id: 4, structure: LayoutType.THREE_COL_EQUAL, label: 'Three equal columns' },
+  { id: 5, structure: LayoutType.ONE_COL_FULL, label: 'One full width column' },
+  { id: 6, structure: LayoutType.MASONRY, label: 'Masonry, four columns' },
 ];
 
 export enum BoardWidth {
@@ -34,15 +34,15 @@ export interface IBoardWidthOption {
 export const boardWidths: IBoardWidthOption[] = [
   {
     value: BoardWidth.FULL,
-    label: 'Full width',
+    label: 'Full',
     icon: 'fullscreen',
     description: 'Rows stretch edge to edge with minimal side padding',
   },
   {
     value: BoardWidth.NORMAL,
-    label: 'Normal width',
+    label: 'Normal',
     icon: 'view_agenda',
-    description: 'The default side padding used today',
+    description: 'Comfortable side padding',
   },
   {
     value: BoardWidth.NARROW,

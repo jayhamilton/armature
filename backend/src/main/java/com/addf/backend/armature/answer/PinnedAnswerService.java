@@ -15,6 +15,7 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.BoardService.PlacedGadget;
 import com.addf.backend.armature.board.ExpectedVersion;
 import com.addf.backend.armature.board.GadgetInstance;
+import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.RowLayout;
 import com.addf.backend.armature.datasource.GadgetDataChanged;
 import com.addf.backend.armature.identity.Actor;
@@ -77,7 +78,7 @@ public class PinnedAnswerService {
         Board board = boardId == null || boardId.isBlank() ? defaultBoard(actor) : boards.board(actor, boardId);
         requirePinnable(actor, board);
         String rowId = UUID.randomUUID().toString();
-        boards.addRow(actor, board.id(), rowId, RowLayout.ONE_COL, ExpectedVersion.any());
+        boards.addRow(actor, board.id(), new BoardRow(rowId, RowLayout.ONE_COL), ExpectedVersion.any());
         AnswerGadget gadget = answer.gadget();
         PlacedGadget placed = boards.addGadgetInstance(actor, board.id(), new GadgetInstance(null, gadget.type(),
                 gadget.title(), rowId, 0, 0, new LinkedHashMap<>(gadget.properties())), ExpectedVersion.any()).value();

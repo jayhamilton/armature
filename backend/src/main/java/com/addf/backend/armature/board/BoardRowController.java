@@ -73,8 +73,9 @@ public class BoardRowController {
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<RowResource> create(Actor actor, @PathVariable String boardId, @RequestHeader(name = IfMatch.HEADER, required = false) String ifMatch,
             @RequestBody RowCreate request) {
-        Created<Board> result = boards.addRow(actor, boardId, request.id(),
-                RowLayout.parse(request.structure(), "/structure"), ExpectedVersion.from(IfMatch.parse(ifMatch)));
+        Created<Board> result = boards.addRow(actor, boardId, new BoardRow(request.id(),
+                RowLayout.parse(request.structure(), "/structure"),
+                BoardRow.parseContentWidth(request.contentWidth(), "/contentWidth")), ExpectedVersion.from(IfMatch.parse(ifMatch)));
         Board board = result.value();
         BoardRow row = request.id() == null ? board.rows().getLast() : row(board, request.id().toLowerCase());
         RowResource created = representations.row(board, row);
@@ -92,8 +93,8 @@ public class BoardRowController {
                         QueryParameters.fieldsOnly(query), BoardRepresentations.ROW_ATTRIBUTES));
     }
 
-    @Operation(summary = "Change a row's layout",
-            description = "Gadgets in columns the new layout lacks move to the bottom of its last column. "
+    @Operation(summary = "Change a row's layout or width",
+            description = "A row whose contentWidth is null or absent is as wide as the board's contentWidth says. Gadgets in columns the new layout lacks move to the bottom of its last column. "
                     + "Needs If-Match with the board's ETag.")
     @PatchMapping(path = "/{rowId}", consumes = { PatchStrategy.MERGE_PATCH_JSON, PatchStrategy.JSON_PATCH_JSON })
     public ResponseEntity<RowResource> patch(Actor actor, @PathVariable String boardId, @PathVariable String rowId,
@@ -106,7 +107,8 @@ public class BoardRowController {
         JsonNode patched = patches.apply(MediaType.parseMediaType(contentType), current, patch,
                 BoardRepresentations.ROW_EDITABLE);
         RowCreate edit = representations.readPatched(patched, RowCreate.class);
-        Board changed = boards.changeRowLayout(actor, boardId, rowId, RowLayout.parse(edit.structure(), "/structure"),
+        Board changed = boards.changeRow(actor, boardId, rowId, RowLayout.parse(edit.structure(), "/structure"),
+                BoardRow.parseContentWidth(edit.contentWidth(), "/contentWidth"),
                 ExpectedVersion.of(board.version()));
         return ResponseEntity.ok().eTag(IfMatch.etag(changed.version()))
                 .body(representations.row(changed, row(changed, rowId)));

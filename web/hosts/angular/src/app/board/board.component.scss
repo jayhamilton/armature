@@ -190,6 +190,13 @@ p {
   --board-width-extra: 20%;
 }
 
+/* One column in a row that is itself set to Full fills it; under a Full board it keeps its 75% (INC-11b). */
+.one_col.board-width-full {
+  grid-template-columns: minmax(0, 1fr);
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
 // Each layout class already carries its own margin/padding, so rows stack
 // with visible separation without extra spacing here. The placeholder height
 // is what needs taming: a full 50vh empty column per row is overwhelming once
