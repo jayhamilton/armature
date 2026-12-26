@@ -110,14 +110,18 @@ Each part is one branch and pull request (`inc/10a-audit-trail` and so on), merg
    `ollama` (always configured, the local default), `anthropic` (only with `ANTHROPIC_API_KEY`), `openai` (an OpenAI
    compatible gateway, only with `ARMATURE_MODEL_OPENAI_BASE_URL`). Built by hand from Spring AI's model classes, so
    several can exist at once; `spring.ai.model.chat=none` turns the either/or autoconfiguration off (decision 6).
+   **As built:** the provider Spring AI configures heads the chain unchanged, and only the others are built by hand
+   from the same properties, so a local run is exactly as before; the OpenAI compatible provider is not built (no
+   gateway, and it needs `spring-ai-openai`). The timeout applies only when another provider can be tried.
 2. **`FallbackChatModel`** (Chain of Responsibility over `armature.model.chain`, default `ollama`): a call that fails
    or times out (`armature.model.timeout`, 60 s) goes to the next provider; a stream falls back only before its first
    token (after that the error goes to the person, decision 7). It is the one `ChatModel` bean, so `AgentService` and
    the A2A path use it unchanged.
 3. **`MeteredModelProvider`** (Decorator): Micrometer counters `armature.model.requests` (tag `provider`, `outcome`)
    and `armature.model.fallbacks` (tag `from`, `to`), a timer per provider, and the health indicator `modelChain`
-   that reports `DEGRADED` when the last 100 turns fell back more than 10% (decision 8). `/actuator/metrics` is
-   exposed; `docs/agent/model-fallback.md` says how to alarm on the rate.
+   that reports `DEGRADED` when the last 100 turns fell back more than 10% (decision 8). ~~`/actuator/metrics` is
+   exposed~~ **As built:** the metrics stay unexposed (10c checks the management endpoints); a deployment exposes
+   them behind its network. `docs/agent/model-fallback.md` says how to alarm on the rate.
 4. Tests with fake `ChatModel`s only. No paid provider is configured by default or called by any test.
 
 ## Scope of INC-10e

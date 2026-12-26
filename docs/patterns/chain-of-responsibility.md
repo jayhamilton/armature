@@ -25,6 +25,13 @@ by email, and one that fails everywhere should still be kept, never lost.
 A link is also passed over without trying when the person marked it for urgent notices only and the notice is not
 urgent. Every link tried is kept on the notification (`/notification/{id}`), with why it passed.
 
+## The same pattern for model providers (INC-10d)
+
+[`FallbackChatModel`](../../backend/src/main/java/com/addf/backend/armature/model/FallbackChatModel.java) is the client
+of a second chain: each [`ModelProvider`](../../backend/src/main/java/com/addf/backend/armature/model/ModelProvider.java)
+answers the assistant's turn, or fails and passes it to the next, in the order `armature.model.chain` sets. See
+[`docs/agent/model-fallback.md`](../agent/model-fallback.md).
+
 ## How to extend
 
 A new channel joins a chain by being named in a person's preference; the router does not change. See the

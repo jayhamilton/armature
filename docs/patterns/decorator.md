@@ -23,7 +23,11 @@ and miss the thirteenth.
 | Concrete component | The connection pool Spring Boot configures | Opens and pools connections |
 | Decorator | [`TenantDataSource`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/TenantDataSource.java) | Sets `armature.organization` on each connection before handing it on |
 
-The decorator is put in place by a bean post processor on the `postgres` profile, so nothing that asks for a
+A second decorator, [`MeteredModelProvider`](../../backend/src/main/java/com/addf/backend/armature/model/MeteredModelProvider.java)
+(INC-10d), wraps each model provider so every request is counted and timed, without the providers or the fallback
+chain knowing.
+
+The tenant decorator is put in place by a bean post processor on the `postgres` profile, so nothing that asks for a
 `DataSource` knows it is there.
 
 ## How to extend
