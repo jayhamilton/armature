@@ -61,9 +61,13 @@ class OutageMapCapabilityTest {
 
     @Test
     void activatingProvesTheServerAnswers() {
-        JsonNode activated = erin.post().uri("/capability/outage-map/activate").exchange().expectStatus().isOk()
-                .expectBody(JsonNode.class).returnResult().getResponseBody();
-        assertThat(activated.get("state").asString()).isEqualTo("ACTIVE");
+        // Other tests in this context may have used, and so activated, the capability already: tests run in any order.
+        if (!"ACTIVE".equals(get("/capability/outage-map").get("state").asString())) {
+            JsonNode activated = erin.post().uri("/capability/outage-map/activate").exchange().expectStatus().isOk()
+                    .expectBody(JsonNode.class).returnResult().getResponseBody();
+            assertThat(activated.get("state").asString()).isEqualTo("ACTIVE");
+        }
+        assertThat(get("/capability/outage-map").get("state").asString()).isEqualTo("ACTIVE");
     }
 
     @Test
