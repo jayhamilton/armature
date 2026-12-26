@@ -12,7 +12,7 @@
              (see board.component.scss) via the whole-board Width setting. -->
         <div cdkDropListGroup [ngClass]="boardWidthClass()">
           @for (row of boardData.rows; track row; let r = $index) {
-            <div class="board-row" [ngClass]="structureForRow(r)">
+            <div class="board-row" [ngClass]="[structureForRow(r), rowWidthClass(r)]">
               @for (col of row.columns; track col; let c = $index) {
                 <div
                   cdkDropList

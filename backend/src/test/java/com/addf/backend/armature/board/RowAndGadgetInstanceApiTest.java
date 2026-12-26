@@ -46,6 +46,32 @@ class RowAndGadgetInstanceApiTest extends ApiTest {
     }
 
     @Test
+    void aRowTakesItsOwnWidthAndGivesItBack() {
+        String row = "/board/" + boardId + "/row/" + rowId;
+        assertThat(body(client.get().uri(row).exchange()).has("contentWidth")).isFalse();
+
+        assertThat(patchRow(row, "[{\"op\": \"add\", \"path\": \"/contentWidth\", \"value\": \"narrow\"}]")
+                .get("contentWidth").asString()).isEqualTo("narrow");
+        // A layout change leaves the width alone.
+        JsonNode laidOut = patchRow(row, "[{\"op\": \"add\", \"path\": \"/structure\", \"value\": \"one_col\"}]");
+        assertThat(laidOut.get("contentWidth").asString()).isEqualTo("narrow");
+        assertThat(patchRow(row, "[{\"op\": \"add\", \"path\": \"/contentWidth\", \"value\": null}]")
+                .has("contentWidth")).isFalse();
+
+        assertThat(body(client.post().uri("/board/{id}/row", boardId).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"structure\": \"one_col\", \"contentWidth\": \"full\"}").exchange())
+                .get("contentWidth").asString()).isEqualTo("full");
+        expectProblem(client.post().uri("/board/{id}/row", boardId).contentType(MediaType.APPLICATION_JSON)
+                .body("{\"structure\": \"one_col\", \"contentWidth\": \"huge\"}").exchange(),
+                ProblemType.INVALID_REQUEST).jsonPath("$.errors[0].pointer").isEqualTo("/contentWidth");
+    }
+
+    private JsonNode patchRow(String href, String operations) {
+        return body(client.patch().uri(href).contentType(MediaType.parseMediaType(PatchStrategy.JSON_PATCH_JSON))
+                .header("If-Match", eTag("/board/" + boardId)).body(operations).exchange());
+    }
+
+    @Test
     void gadgetInstancesArePlacedAndListedByBoard() {
         JsonNode first = place("BarChartGadget", "Usage", 0, null);
         JsonNode second = place("TableGadget", "Bills", 0, 0);

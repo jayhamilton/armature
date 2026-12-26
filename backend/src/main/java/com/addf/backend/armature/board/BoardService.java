@@ -126,7 +126,8 @@ public class BoardService {
         List<BoardRow> named = new ArrayList<>();
         for (int index = 0; index < rows.size(); index++) {
             BoardRow row = rows.get(index);
-            named.add(new BoardRow(ClientIds.chosenOrNew(row.id(), "/rows/" + index + "/id"), row.layout()));
+            named.add(new BoardRow(ClientIds.chosenOrNew(row.id(), "/rows/" + index + "/id"), row.layout(),
+                    row.contentWidth()));
         }
         Ownership ownership = new Ownership(actor.organizationId(), actor.userId());
         return new Created<>(repository.save(Board.create(boardId, ownership, details.validated(),
@@ -152,7 +153,7 @@ public class BoardService {
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
     public Board addRow(Actor actor, String boardId, RowLayout layout, ExpectedVersion expected) {
-        return addRow(actor, boardId, null, layout, expected).value();
+        return addRow(actor, boardId, new BoardRow(null, layout), expected).value();
     }
 
     /**
@@ -161,21 +162,21 @@ public class BoardService {
      * from before its first attempt.
      */
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
-    public Created<Board> addRow(Actor actor, String boardId, String rowId, RowLayout layout,
-            ExpectedVersion expected) {
-        String id = ClientIds.chosenOrNew(rowId, "/id");
+    public Created<Board> addRow(Actor actor, String boardId, BoardRow row, ExpectedVersion expected) {
+        String id = ClientIds.chosenOrNew(row.id(), "/id");
         Board current = board(actor, boardId);
         if (current.row(id).isPresent()) {
             return new Created<>(current, false);
         }
         return new Created<>(change(actor, boardId, expected,
-                board -> board.withRowAdded(new BoardRow(id, layout), clock.instant())), true);
+                board -> board.withRowAdded(new BoardRow(id, row.layout(), row.contentWidth()), clock.instant())), true);
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
-    public Board changeRowLayout(Actor actor, String boardId, String rowId, RowLayout layout,
+    public Board changeRow(Actor actor, String boardId, String rowId, RowLayout layout, String contentWidth,
             ExpectedVersion expected) {
-        return change(actor, boardId, expected, board -> board.withRowLayout(rowId, layout, clock.instant()));
+        return change(actor, boardId, expected,
+                board -> board.withRow(rowId, layout, contentWidth, clock.instant()));
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")

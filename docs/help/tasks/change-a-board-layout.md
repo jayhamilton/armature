@@ -1,6 +1,6 @@
 ---
 title: Change a board's layout
-description: Add, remove, and reorder rows, choose each row's columns, and set the board's width.
+description: Add, remove, and reorder rows, choose each row's columns and width, and set the board's width.
 topic: task
 ---
 
@@ -10,20 +10,24 @@ You need to be able to change the board (Editor, Owner, or Org Admin), and the b
 
 ## Rows and columns
 
-1. Select **Board layout** in the toolbar. The **Board Layouts** panel opens on its **Layout** tab.
+1. Select **Board layout** in the toolbar. The **Board Layouts** panel opens.
 2. Under **Rows**:
    - select **Add Row** to add a row at the bottom;
-   - drag a row to move it;
+   - drag a row by its handle to move it;
    - select **Remove row** to remove one. Its gadgets move to Row 1. A board always keeps one row.
-3. Select a row, then choose one of the layout pictures under **Layout for Row N**: one column, two equal columns,
-   narrow and wide, wide and narrow, three equal columns, one full width column, or masonry.
+3. Select a row, then choose one of the pictures under **Row N columns**: one column, two equal columns,
+   narrow then wide, wide then narrow, three equal columns, one full width column, or masonry.
 
-Gadgets in columns the new layout does not have move to the bottom of its last column.
+If the new layout has fewer columns, the row's gadgets are shared out among the columns it has. None is lost.
 
 ## Width
 
-1. In the **Board Layouts** panel, open the **Width** tab.
-2. Choose **Full width** (edge to edge), **Normal width**, or **Narrow** (a more readable column).
+The board has a width, and any row may have its own:
+
+- Under **Board width**, choose **Full** (edge to edge), **Normal**, or **Narrow** (a more readable column). Every row
+  follows it, except rows with their own width.
+- Select a row, then choose under **Row N width**. **Board default** makes the row follow the board again. A row with
+  its own width shows it in the list of rows.
 
 ## Related topics
 

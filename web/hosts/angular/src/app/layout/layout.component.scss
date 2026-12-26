@@ -154,76 +154,73 @@
     padding: 8px 16px 16px;
 }
 
-.grid-layout {
-    display: grid;
-    justify-content: center;
-    align-items: center;
-    gap: 4px;
-    padding: 15px;
-}
-
-.layout-selected {
-    border-top: medium lawngreen solid;
-    padding-top: 5px;
-}
-
-ul {
-    text-align: center;
-}
-
-ul,
-menu,
-dir {
-    -webkit-padding-start: 5px;
-}
-
 .width-section {
-    padding: 8px 16px 16px;
+  padding: 8px 16px 16px;
+  border-bottom: 1px solid var(--app-border);
 }
 
-.width-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    -webkit-padding-start: 0;
+.width-choice {
+  display: flex;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-// Same visual language and row height as .row-item (left accent bar +
-// brand tint on select/hover, single line) so the Width tab reads as
-// part of the same panel rather than a bolted-on control. Each option's
-// longer explanation lives in a matTooltip instead of always-on subtext
-// — with three options whose descriptions run to very different lengths,
-// variable-height rows made the icons/labels drift out of alignment with
-// each other down the list.
-.width-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 8px;
-    margin-bottom: 4px;
-    cursor: pointer;
-    color: var(--app-text-secondary);
-    border-left: 3px solid transparent;
-
-    &:hover {
-        background-color: var(--app-brand-tint);
-    }
-
-    &.selected {
-        background-color: var(--app-brand-tint-strong);
-        border-left-color: var(--app-brand);
-        color: var(--app-brand);
-    }
+.width-choice button {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-left: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
 }
 
-.width-item-icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
-    flex-shrink: 0;
+.width-choice button:first-child {
+  border-left: 0;
 }
 
-.width-item-label {
-    font-weight: 500;
-    font-size: 0.9rem;
+.layout-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.layout-choice button {
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.layout-choice img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.width-choice button:hover,
+.layout-choice button:hover {
+  background-color: var(--app-brand-tint);
+}
+
+.width-choice button[aria-pressed='true'] {
+  background-color: var(--app-brand-tint-strong);
+  color: var(--app-brand);
+  font-weight: 500;
+}
+
+.layout-choice button[aria-pressed='true'] {
+  border-color: var(--app-brand);
+  background-color: var(--app-brand-tint-strong);
+}
+
+.width-choice button:focus-visible,
+.layout-choice button:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: -2px;
 }

@@ -118,6 +118,12 @@ export class BoardComponent implements OnInit {
         );
       });
 
+    this.eventService.listenForRowWidthChangeEvent().subscribe((event: IEvent) => {
+      this.applyLayoutChange(() =>
+        this.layoutService.updateRowWidth(this.boardData, event.data.rowIndex, event.data.contentWidth)
+      );
+    });
+
     this.eventService.listenForBoardAddRowEvent().subscribe(() => {
       this.applyLayoutChange(() => this.layoutService.addRow(this.boardData));
     });
@@ -300,6 +306,12 @@ export class BoardComponent implements OnInit {
 
   boardWidthClass() {
     return 'board-width-' + (this.boardData.contentWidth || 'normal');
+  }
+
+  /** A row's own width wins over the board's, whose class wraps every row (INC-11b). */
+  rowWidthClass(rowIndex: number) {
+    const width = this.boardData.rows[rowIndex]?.contentWidth;
+    return width ? 'board-width-' + width : '';
   }
 
   drop(event: CdkDragDrop<IGadget[]>) {

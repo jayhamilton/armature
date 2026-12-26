@@ -52,7 +52,7 @@ class BoardTest {
     void aNarrowerLayoutMovesGadgetsToItsLastColumn() {
         Board board = empty.withGadgetPlaced(gadget("left", 0, 0), NOW)
                 .withGadgetPlaced(gadget("right", 1, 0), NOW)
-                .withRowLayout("r", RowLayout.ONE_COL, NOW);
+                .withRow("r", RowLayout.ONE_COL, null, NOW);
         assertThat(board.column("r", 0)).extracting(GadgetInstance::id).containsExactly("left", "right");
     }
 
@@ -70,7 +70,7 @@ class BoardTest {
         assertThatThrownBy(() -> empty.withGadgetPlaced(new GadgetInstance("g", "T", "t", "nope", 0, 0, Map.of()), NOW))
                 .isInstanceOf(InvalidRequestException.class);
         assertThatThrownBy(() -> empty.withoutGadget("missing", NOW)).isInstanceOf(ResourceNotFoundException.class);
-        assertThatThrownBy(() -> empty.withRowLayout("missing", RowLayout.ONE_COL, NOW))
+        assertThatThrownBy(() -> empty.withRow("missing", RowLayout.ONE_COL, null, NOW))
                 .isInstanceOf(ResourceNotFoundException.class);
     }
 

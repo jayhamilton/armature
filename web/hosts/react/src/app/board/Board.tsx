@@ -13,7 +13,7 @@ import { boardEditing } from './board-editing';
 import { useObservableValue } from 'src/lib/useObservable';
 import { BoardColumn } from './BoardColumn';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
-import { BoardType, type IBoard } from './board.model';
+import { BoardType, type IBoard, type IRow } from './board.model';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './Board.css';
 
@@ -75,6 +75,12 @@ export function Board() {
   useEventEffect(eventService.listenForBoardWidthChangeEvent(), (event: IEvent) => {
     boardOnScreen.change((next) => {
       layoutService.updateBoardWidth(next, event.data.contentWidth);
+    });
+  });
+
+  useEventEffect(eventService.listenForRowWidthChangeEvent(), (event: IEvent) => {
+    boardOnScreen.change((next) => {
+      layoutService.updateRowWidth(next, event.data.rowIndex, event.data.contentWidth);
     });
   });
 
@@ -204,6 +210,11 @@ export function Board() {
     return 'board-width-' + (boardData?.contentWidth || 'normal');
   }
 
+  /** A row's own width wins over the board's, whose class wraps every row (INC-11b). */
+  function rowWidthClass(row: IRow) {
+    return row.contentWidth ? 'board-width-' + row.contentWidth : '';
+  }
+
   if (!boardExists) {
     return (
       <div className="empty-state">
@@ -278,7 +289,7 @@ export function Board() {
       <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
         <div className={boardWidthClass()}>
           {boardData!.rows.map((row, rowIndex) => (
-            <div key={rowIndex} className={['board-row', layoutService.structureForRow(boardData!, rowIndex)].join(' ')}>
+            <div key={rowIndex} className={['board-row', layoutService.structureForRow(boardData!, rowIndex), rowWidthClass(row)].filter(Boolean).join(' ')}>
               {row.columns.map((column, columnIndex) => (
                 <BoardColumn
                   key={columnDropId(rowIndex, columnIndex)}

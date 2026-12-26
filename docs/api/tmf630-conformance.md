@@ -44,7 +44,7 @@ assistant's answers, `/answer` (INC-05a), and the pinned answers made from them,
 | Methods | `GET`, `POST`, `PATCH`, `DELETE`; `PUT` is not offered (`405` with `Allow`) | Spring MVC, `ProblemAdvice` | `BoardApiTest.putIsNotOffered` |
 
 Editable attributes: a board's `title`, `description`, `icon`, `contentWidth`; a row's
-`structure`; a gadget instance's `title`, `row`, `column`, `order`, `properties`. A board's
+`structure` and `contentWidth` (left out when the row follows the board's); a gadget instance's `title`, `row`, `column`, `order`, `properties`. A board's
 `state` changes only through the lifecycle transitions (INC-02a).
 
 ## Deliberate deviations

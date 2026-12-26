@@ -117,68 +117,73 @@
   padding: 8px 16px 16px;
 }
 
-.grid-layout {
-  display: grid;
-  justify-content: center;
-  align-items: center;
-  gap: 4px;
-  padding: 15px;
-}
-
-.grid-layout img {
-  cursor: pointer;
-  max-width: 100%;
-}
-
-.layout-selected {
-  border-top: medium lawngreen solid;
-  padding-top: 5px;
-}
-
-.layout-section ul {
-  text-align: center;
-  padding-inline-start: 5px;
-}
-
 .width-section {
   padding: 8px 16px 16px;
+  border-bottom: 1px solid var(--app-border);
 }
 
-.width-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.width-item {
+.width-choice {
   display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-  margin-bottom: 4px;
-  cursor: pointer;
-  color: var(--app-text-secondary);
-  border-left: 3px solid transparent;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+  overflow: hidden;
 }
 
-.width-item:hover {
+.width-choice button {
+  flex: 1;
+  padding: 8px 4px;
+  border: 0;
+  border-left: 1px solid var(--app-border);
+  background: var(--app-surface);
+  color: var(--app-text-secondary);
+  font: inherit;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.width-choice button:first-child {
+  border-left: 0;
+}
+
+.layout-choice {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.layout-choice button {
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+}
+
+.layout-choice img {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.width-choice button:hover,
+.layout-choice button:hover {
   background-color: var(--app-brand-tint);
 }
 
-.width-item.selected {
+.width-choice button[aria-pressed='true'] {
   background-color: var(--app-brand-tint-strong);
-  border-left-color: var(--app-brand);
   color: var(--app-brand);
-}
-
-.width-item-icon {
-  font-size: 20px !important;
-  width: 20px;
-  height: 20px;
-  flex-shrink: 0;
-}
-
-.width-item-label {
   font-weight: 500;
-  font-size: 0.9rem;
+}
+
+.layout-choice button[aria-pressed='true'] {
+  border-color: var(--app-brand);
+  background-color: var(--app-brand-tint-strong);
+}
+
+.width-choice button:focus-visible,
+.layout-choice button:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: -2px;
 }

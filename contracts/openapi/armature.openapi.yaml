@@ -789,8 +789,9 @@ paths:
       tags:
       - Board rows
     patch:
-      description: Gadgets in columns the new layout lacks move to the bottom of its
-        last column. Needs If-Match with the board's ETag.
+      description: A row whose contentWidth is null or absent is as wide as the board's
+        contentWidth says. Gadgets in columns the new layout lacks move to the bottom
+        of its last column. Needs If-Match with the board's ETag.
       operationId: patchBoardRow
       parameters:
       - in: path
@@ -838,7 +839,7 @@ paths:
       - bearer: []
       - session: []
       - armature: []
-      summary: Change a row's layout
+      summary: Change a row's layout or width
       tags:
       - Board rows
   /board/{id}:
@@ -3843,6 +3844,8 @@ components:
     ProposedRow:
       type: object
       properties:
+        contentWidth:
+          type: string
         gadgets:
           type: array
           items:
@@ -3916,6 +3919,8 @@ components:
     RowCreate:
       type: object
       properties:
+        contentWidth:
+          type: string
         id:
           type: string
         structure:
@@ -3929,6 +3934,8 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/ColumnResource"
+        contentWidth:
+          type: string
         href:
           type: string
         id:

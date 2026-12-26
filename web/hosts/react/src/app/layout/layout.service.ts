@@ -76,6 +76,15 @@ class LayoutServiceImpl {
     boardService.updateBoardDueToWidthChange(board);
   }
 
+  /** Gives one row its own width; undefined makes it follow the board's again (INC-11b). */
+  updateRowWidth(board: IBoard, rowIndex: number, contentWidth: string | undefined) {
+    const row = board.rows?.[rowIndex];
+    if (!row) return;
+    if (contentWidth === undefined) delete row.contentWidth;
+    else row.contentWidth = contentWidth;
+    boardService.updateBoardDueToLayoutChange(board);
+  }
+
   /** Appends an empty row using the given layout. */
   addRow(board: IBoard, structure: LayoutType = LayoutType.TWO_COL_EQUAL) {
     this.ensureRows(board);

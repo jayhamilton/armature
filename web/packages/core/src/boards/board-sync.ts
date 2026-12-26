@@ -90,6 +90,11 @@ export class BoardSync {
     await this.edit("changeRowLayout", boardId, { rowId, structure });
   }
 
+  /** Gives a row its own width, such as `narrow`; `undefined` makes it follow the board's again. */
+  async changeRowWidth(boardId: string, rowId: string, contentWidth: string | undefined): Promise<void> {
+    await this.edit("changeRowWidth", boardId, { rowId, contentWidth: contentWidth ?? null });
+  }
+
   async removeRow(boardId: string, rowId: string): Promise<void> {
     await this.edit("removeRow", boardId, { rowId });
   }

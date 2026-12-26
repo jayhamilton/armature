@@ -37,6 +37,8 @@ export interface RowResource {
   readonly href: string;
   readonly "@type": "BoardRow";
   readonly structure: string;
+  /** The row's own width; absent when it follows the board's (INC-11b). */
+  readonly contentWidth?: string;
   readonly columns: readonly ColumnResource[];
 }
 

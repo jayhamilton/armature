@@ -77,7 +77,9 @@ public class BoardController {
         List<BoardRow> rows = request.rows() == null ? List.of()
                 : IntStream.range(0, request.rows().size())
                         .mapToObj(index -> new BoardRow(request.rows().get(index).id(),
-                                RowLayout.parse(request.rows().get(index).structure(), "/rows/" + index + "/structure")))
+                                RowLayout.parse(request.rows().get(index).structure(), "/rows/" + index + "/structure"),
+                                BoardRow.parseContentWidth(request.rows().get(index).contentWidth(),
+                                        "/rows/" + index + "/contentWidth")))
                         .toList();
         BoardDetails details = new BoardDetails(request.title(), request.description(), request.icon(),
                 request.contentWidth());

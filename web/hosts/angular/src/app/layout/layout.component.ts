@@ -4,11 +4,9 @@ import { IBoard } from '../board/board.model';
 import { EventService } from '../eventservice/event.service';
 import { layouts, LayoutType, boardWidths, BoardWidth } from './layout.model';
 import { LayoutService } from './layout.service';
-import { NgClass } from '@angular/common';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
-import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { CdkDropList, CdkDrag, CdkDragHandle, CdkDragDrop } from '@angular/cdk/drag-drop';
 
 interface IRowSummary {
@@ -16,6 +14,8 @@ interface IRowSummary {
   structure: string;
   columnCount: number;
   gadgetCount: number;
+  /** The row's own width; undefined when it follows the board's. */
+  contentWidth?: string;
 }
 
 @Component({
@@ -23,11 +23,10 @@ interface IRowSummary {
     templateUrl: './layout.component.html',
     styleUrls: ['./layout.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [NgClass, MatIconButton, MatButton, MatIcon, MatTooltip, MatTabGroup, MatTab, CdkDropList, CdkDrag, CdkDragHandle]
+    imports: [MatIconButton, MatButton, MatIcon, MatTooltip, CdkDropList, CdkDrag, CdkDragHandle]
 })
 export class SidelayoutComponent implements OnInit {
   _layouts = layouts;
-  selectedLayoutId = -1;
 
   _boardWidths = boardWidths;
   selectedWidth: BoardWidth = BoardWidth.NORMAL;
@@ -91,7 +90,6 @@ export class SidelayoutComponent implements OnInit {
 
   selectRow(index: number) {
     this.selectedRowIndex = index;
-    this.syncSelectedLayoutToRow();
   }
 
   addRow() {
@@ -141,8 +139,7 @@ export class SidelayoutComponent implements OnInit {
     this.eventService.emitBoardRemoveRowEvent({ data: { rowIndex: index } });
   }
 
-  selectBoardLayout(structure: LayoutType, layoutId: number) {
-    this.selectedLayoutId = layoutId;
+  selectBoardLayout(structure: LayoutType) {
     this.eventService.emitLayoutChange({
       data: { structure, rowIndex: this.selectedRowIndex },
     });
@@ -151,6 +148,15 @@ export class SidelayoutComponent implements OnInit {
   selectBoardWidth(contentWidth: BoardWidth) {
     this.selectedWidth = contentWidth;
     this.eventService.emitBoardWidthChangeEvent({ data: { contentWidth } });
+  }
+
+  /** The selected row's own width; undefined makes it follow the board's (INC-11b). */
+  selectRowWidth(contentWidth: BoardWidth | undefined) {
+    this.eventService.emitRowWidthChangeEvent({ data: { rowIndex: this.selectedRowIndex, contentWidth } });
+  }
+
+  widthLabel(value: string): string {
+    return boardWidths.find((width) => width.value === value)?.label ?? '';
   }
 
   private applyBoard(board: IBoard, resetSelection: boolean) {
@@ -169,6 +175,7 @@ export class SidelayoutComponent implements OnInit {
           (total, column) => total + (column.gadgets?.length ?? 0),
           0
         ),
+        contentWidth: row.contentWidth,
       };
     });
 
@@ -178,19 +185,6 @@ export class SidelayoutComponent implements OnInit {
       this.selectedRowIndex = Math.max(0, this.rows.length - 1);
     }
 
-    this.syncSelectedLayoutToRow();
-  }
-
-  private syncSelectedLayoutToRow() {
-    const row = this.selectedRow;
-    this.selectedLayoutId = -1;
-    if (!row) return;
-
-    layouts.forEach((layout) => {
-      if (layout.structure.localeCompare(row.structure) === 0) {
-        this.selectedLayoutId = layout.id;
-      }
-    });
   }
 
   close() {

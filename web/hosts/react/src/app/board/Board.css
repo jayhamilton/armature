@@ -143,6 +143,13 @@ body.transparent-cards .gadget-column .MuiCard-root {
   --board-width-extra: 20%;
 }
 
+/* One column in a row that is itself set to Full fills it; under a Full board it keeps its 75% (INC-11b). */
+.one_col.board-width-full {
+  grid-template-columns: minmax(0, 1fr);
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
 .board-row + .board-row .empty-column-placeholder {
   min-height: 20vh;
 }
