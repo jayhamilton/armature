@@ -1,0 +1,43 @@
+---
+title: Add a REST resource
+description: Expose a new resource that follows the TMF 630, link, and problem rules, and update the OpenAPI description.
+topic: task
+---
+
+import RegenerateOpenApi from '../_snippets/regenerate-openapi.mdx';
+import LinkRule from '../_snippets/link-rule.mdx';
+
+# Add a REST resource
+
+## Steps
+
+1. **Place it** in the module that owns it. Paths sit at the root as camelCase singular nouns (`/thing`,
+   `/thing/{id}/part`), with no version.
+2. **Domain:** an immutable aggregate that checks its own rules and throws problems; a service that is its only writer.
+3. **Representations:** records with `id`, `href`, and `@type`, references as `{ id, href, @type }`, and the sets of
+   attributes that may be queried and patched.
+4. **Controller** (`@PrimaryAdapter`): translate HTTP into service calls and nothing else.
+   - Lists: `QueryParameters.parse`, `QueryEngine.apply`, `TmfResponses.page`. Reads: `QueryEngine.select`.
+   - Create: `201` with `Location`. Delete: `204`. `PATCH` takes both patch media types and `If-Match`.
+   - `@Operation` on every method and `@Tag` on the class. Problems, query parameters, patch bodies, headers,
+     security, and operation ids are added to the description for you; say only what the code cannot show, such as
+     `@ApiResponse(responseCode = "201", ..., useReturnTypeSchema = true)` on a create.
+5. **Links:** offer each action from its links class.
+
+<LinkRule />
+
+6. **Problems:** reuse existing types; a new one needs its help page (skill `armature-add-problem-type`).
+7. **Tests:** an `ApiTest` that covers each TMF 630 rule for the resource, and a test that produces each new problem.
+8. **Update the OpenAPI description:**
+
+<RegenerateOpenApi />
+
+## Result
+
+The resource is in the API reference of this guide on the next build, with its links documented as relations.
+
+## Related topics
+
+- [Resources, links, and problems](../architecture/resources-links-and-problems.mdx)
+- [REST conventions](../api/rest-conventions.md)
+- [TMF 630 conformance](https://github.com/jayhamilton/armature/blob/main/docs/api/tmf630-conformance.md)

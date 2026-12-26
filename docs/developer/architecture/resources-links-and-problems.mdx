@@ -1,0 +1,52 @@
+---
+title: Resources, links, and problems
+description: The three rules every REST resource follows, TMF 630 shape, state gated HAL links, and RFC 9457 problems.
+topic: concept
+---
+
+import LinkRule from '../_snippets/link-rule.mdx';
+
+# Resources, links, and problems
+
+Every resource follows the same three rules, so a client that learns them once (a host, an MCP client, a peer
+agent) can use any resource.
+
+## 1. TMF 630 shape
+
+Each representation has `id`, `href`, and `@type`. Collections take `fields`, filters, `sort`, `offset`, and
+`limit`, and answer `206` with count headers when more remain. Changes use `PATCH` with a JSON Merge Patch or a
+JSON Patch, and `If-Match` with the `ETag` the read returned. No path carries a version. Details:
+[REST conventions](../api/rest-conventions.md).
+
+## 2. Links say what is possible
+
+Representations are plain HAL. A board offers `arm:publish` while it is a draft and you may publish it, and not
+otherwise:
+
+```json
+{ "id": "7f3c...", "@type": "Board", "state": "DRAFT", "version": 4,
+  "_links": {
+    "self":        { "href": "/board/7f3c..." },
+    "arm:publish": { "href": "/board/7f3c.../publish" },
+    "arm:share":   { "href": "/roleAssignment" } } }
+```
+
+<LinkRule />
+
+Each relation has a page in the user guide under Link relations, which says its method and body; the `arm` CURIE
+points there. Lifecycles are the State pattern behind `LifecycleEngine` in the backend and XState machines in the
+hosts, tested against one definition.
+
+## 3. Errors are problems
+
+Every error is an RFC 9457 problem with a stable `code` and a `type` URI that is a page in the user guide, with
+what happened, why, what to do, and a section for the assistant. `_links.help` points at the deployment's copy, and
+other links help recover (`current` for the board as it is now). Domain code throws a `ProblemException` naming a
+`ProblemType`; only `ProblemBuilder` makes the body, and `ProblemCatalogTest` keeps types and pages in step.
+
+## Related topics
+
+- [REST conventions](../api/rest-conventions.md)
+- [Add a REST resource](../extend/add-a-rest-resource.mdx)
+- [ADR-0004: plain HAL, state gated links](https://github.com/jayhamilton/armature/blob/main/docs/adr/0004-plain-hal-state-gated-links.md)
+- [ADR-0019: RFC 9457 problem details](https://github.com/jayhamilton/armature/blob/main/docs/adr/0019-rfc9457-problem-details.md)

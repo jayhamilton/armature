@@ -1,0 +1,43 @@
+---
+title: Write a capability
+description: Add a service to Armature with one manifest, register it, and see its gadget in the library.
+topic: task
+---
+
+# Write a capability
+
+A capability is one JSON manifest that says where a service is, the data it offers, the gadgets that show that data,
+the commands it carries out from a gadget's menu, its settings, and its help. No Armature code changes.
+
+## Steps
+
+1. **Start from an example.** Copy [`contracts/capabilities/examples/weather.json`](https://github.com/jayhamilton/armature/blob/main/contracts/capabilities/examples/weather.json),
+   or a folder under [`capabilities/`](https://github.com/jayhamilton/armature/blob/main/capabilities) (`fiber` uses every contribution point), and give it your
+   own `id`.
+2. **Point it at your service:** an endpoint with its address and, if it has one, a `health` path. The address must
+   be on `armature.datasource.allowed-hosts` if it is outside Armature.
+3. **Offer data:** a data source that reads a path and maps its answer, with a description the assistant can choose by.
+4. **Give it a gadget and help:** a gadget type on a built in element (`@baseType`), using that data source, with a
+   help page.
+5. **Register it** as a Capability Admin (`erin@example.com` in the demo): the Capabilities tab, or
+   `POST /capability` as in [`backend/http/capabilities.http`](https://github.com/jayhamilton/armature/blob/main/backend/http/capabilities.http). A refusal lists every
+   problem with its JSON Pointer. Activate it, open the gadget library, and add your gadget.
+6. **Add a command** once the read side works: a request to your service, placed on `gadget/header` with a `when`
+   clause, and any settings it needs.
+
+### If your service already speaks MCP or A2A
+
+An MCP server needs only `{ "id": "outage-map", "mcpServer": "https://.../mcp" }`; Armature reads its tools and MCP
+App views when it registers. An A2A agent is named under `contributes.agents` and read by an `A2aSkillSource`.
+See `capabilities/outage-map` and `capabilities/field-crews`.
+
+## Result
+
+Your service's gadget is in every host's library, the assistant can answer from its data, and disabling the
+capability takes it all away again.
+
+## Reference
+
+- [Manifest reference](https://github.com/jayhamilton/armature/blob/main/docs/extension/manifest-reference.md): every member, activation events, `when` clauses.
+- [Contribution points](https://github.com/jayhamilton/armature/blob/main/docs/extension/contribution-points.md)
+- [The manifest schema](https://github.com/jayhamilton/armature/blob/main/contracts/capabilities/capability-manifest.v1.schema.json)
