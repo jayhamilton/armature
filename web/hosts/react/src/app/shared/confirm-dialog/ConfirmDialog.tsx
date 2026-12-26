@@ -46,7 +46,7 @@ export function ConfirmDialog({
         {data.title}
       </DialogTitle>
       <DialogContent sx={{ padding: '20px 24px 16px !important' }}>
-        <p style={{ margin: 0, color: '#555', fontSize: '0.95rem', lineHeight: 1.5 }}>
+        <p style={{ margin: 0, color: 'var(--app-text-secondary)', fontSize: '0.95rem', lineHeight: 1.5 }}>
           {data.message}
         </p>
       </DialogContent>

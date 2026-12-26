@@ -21,7 +21,7 @@
         }
         @if (commands(editing); as shown) {
           @if (shown.main; as main) {
-            <button mat-flat-button color="primary" (click)="run(main)" [attr.aria-label]="main.label">
+            <button mat-flat-button color="primary" (click)="choose(main)" [attr.aria-label]="main.label">
               <mat-icon>{{ main.icon }}</mat-icon><span class="bar-label">{{ main.shortLabel }}</span>
             </button>
           }
@@ -32,7 +32,7 @@
           }
           <mat-menu #more="matMenu">
             @for (command of shown.more; track command.name) {
-              <button mat-menu-item (click)="run(command)">
+              <button mat-menu-item (click)="choose(command)">
                 <mat-icon>{{ command.icon }}</mat-icon>
                 <span>{{ command.label }}</span>
               </button>

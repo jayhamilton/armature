@@ -23,6 +23,17 @@ describe("the board bar's commands (INC-11c)", () => {
     assert.deepEqual(shown("guarded", true, "configure", "publish"), ["resume", "publish"]);
   });
 
+  it("asks first, naming the board, only for what cannot be undone (INC-11d)", () => {
+    const { main, more } = boardCommands({
+      state: "open",
+      paused: false,
+      actions: new Set<BoardAction>(["publish", "lock", "unlock", "archive", "discard"]),
+    });
+    const asking = [main!, ...more].filter((command) => command.confirm);
+    assert.deepEqual(asking.map((command) => command.name), ["archive", "discard"]);
+    for (const command of asking) assert.match(command.confirm!("Sales").message, /"Sales".*cannot be undone/);
+  });
+
   it("names a state it does not know as the server does", () => {
     assert.equal(boardStateName("LOCKED"), "Locked");
     assert.equal(boardStateName("FROZEN"), "FROZEN");

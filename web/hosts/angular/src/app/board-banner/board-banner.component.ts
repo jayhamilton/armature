@@ -1,11 +1,13 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
 import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
 import { RbacDirective } from '../_authorization/rbac.directive';
+import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { BoardEditingService } from '../board/board-editing.service';
 import { BoardService } from '../board/board.service';
 import { IBoard } from '../board/board.model';
@@ -35,7 +37,8 @@ export class BoardBannerComponent implements OnInit {
   constructor(
     private boardService: BoardService,
     private eventService: EventService,
-    private boardEditing: BoardEditingService
+    private boardEditing: BoardEditingService,
+    private dialog: MatDialog
   ) {
     this.setupEventHandlers();
   }
@@ -54,7 +57,22 @@ export class BoardBannerComponent implements OnInit {
     this.eventService.emitBoardSideLayoutClickEvent();
   }
 
-  run({ name }: BoardCommand) {
+  choose(command: BoardCommand) {
+    if (!command.confirm) {
+      this.run(command);
+      return;
+    }
+    const boardId = this.currentBoardId;
+    this.dialog
+      .open(ConfirmDialogComponent, { width: '380px', data: command.confirm(this.boardTitle) })
+      .afterClosed()
+      .subscribe((confirmed) => {
+        // The answer is about the board asked about, not one that took its place meanwhile.
+        if (confirmed && boardId === this.currentBoardId) this.run(command);
+      });
+  }
+
+  private run({ name }: BoardCommand) {
     if (name === 'pause' || name === 'resume') this.boardService.togglePaused();
     else this.boardEditing.fire(name);
   }
