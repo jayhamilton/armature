@@ -133,6 +133,14 @@ export class HostSync {
     return new CapabilityClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
   }
 
+  /**
+   * The session's options for a client the host builds itself (INC-07d), such as the MCP App
+   * gadget client, so this class does not pull that client into every host's first bundle.
+   */
+  session(): { baseUrl: string; headers: (method: string) => Record<string, string>; fetch?: typeof fetch } {
+    return { baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption };
+  }
+
   /** Reads gadgets' data through their `arm:data` links with this session (INC-04). */
   gadgetData(): GadgetDataClient {
     this.dataClient ??= new GadgetDataClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });

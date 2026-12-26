@@ -1,5 +1,5 @@
 import { createElement, useEffect, useMemo, useState } from 'react';
-import { commandsOf, type CommandLink } from '@armature/core';
+import { appLinkOf, commandsOf, type CommandLink } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { GadgetCard } from '../common/gadget-common/GadgetCard';
@@ -33,9 +33,11 @@ function configOf(gadget: IGadget): Record<string, unknown> {
   return config;
 }
 
-interface GadgetDataRead {
+export interface GadgetDataRead {
   readonly value: unknown;
   readonly commands: readonly CommandLink[];
+  /** `arm:app` when the gadget is drawn by a capability's MCP App (INC-07d). */
+  readonly app?: string;
 }
 
 const NO_DATA: GadgetDataRead = { value: undefined, commands: [] };
@@ -45,10 +47,10 @@ const NO_DATA: GadgetDataRead = { value: undefined, commands: [] };
  * and read again when the board's event stream says it changed (INC-04e, INC-06d). Nothing without a
  * data source or a session.
  */
-function useGadgetData(gadget: IGadget): GadgetDataRead {
+export function useGadgetData(gadget: IGadget): GadgetDataRead {
   const href = gadget.dataLink?.href;
   const boardId = gadget.dataLink?.boardId;
-  const [read, setRead] = useState<{ href: string; value: unknown; commands: readonly CommandLink[] } | undefined>(undefined);
+  const [read, setRead] = useState<({ href: string } & GadgetDataRead) | undefined>(undefined);
   useEffect(() => {
     if (!href || !boardId || !syncController.signedIn) return;
     let live = true;
@@ -57,7 +59,7 @@ function useGadgetData(gadget: IGadget): GadgetDataRead {
         .gadgetData()
         .read(href)
         .then((resource) => {
-          if (live) setRead({ href, value: resource?.value, commands: commandsOf(resource) });
+          if (live) setRead({ href, value: resource?.value, commands: commandsOf(resource), app: appLinkOf(resource) });
         })
         .catch(() => undefined);
     void fetchData();

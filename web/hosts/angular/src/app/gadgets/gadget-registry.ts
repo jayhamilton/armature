@@ -18,4 +18,7 @@ export const GADGET_REGISTRY: Record<string, GadgetLoader> = {
   ...Object.fromEntries(Object.keys(GADGET_ELEMENTS).map((componentType) => [componentType, elementGadget])),
   TextComponent: () =>
     import('./text/text.component').then((m) => m.TextComponent),
+  // A capability's own MCP App (INC-07d): the service's view, sandboxed and held to its trust level.
+  McpAppGadget: () =>
+    import('./mcp-app/mcp-app-gadget.component').then((m) => m.McpAppGadgetComponent),
 };

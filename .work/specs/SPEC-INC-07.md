@@ -150,9 +150,11 @@ changes things (the MCP default).
 
 ## Scope of INC-07d
 
-1. **Core:** `McpAppGadgetClient` (`app(gadgetHref)`, `callTool`), `McpAppMessagePolicy` (methods by trust level,
-   JSON-RPC shape, a size limit), `ValidatingTransport` wrapping `PostMessageTransport`, and `mountMcpApp` taking
-   handlers instead of a browser MCP client (the agent panel's viewer keeps working).
+1. **Core:** `McpAppGadgetClient` (`read(appHref)`, `callTool`), `checkViewMessage` (methods from the server's
+   `allowedMethods`, JSON-RPC shape, a size limit), `ValidatingTransport` wrapping `PostMessageTransport`, and a new
+   `mountMcpAppGadget` taking handlers instead of a browser MCP client. As built: `mountMcpApp` stays as it was for
+   the agent panel's viewer, which INC-08 may move onto the same path; the trust level comes from the server's
+   answer, so core has no table of its own to drift from `CapabilityApps`.
 2. **Hosts:** `McpAppGadget` in both hosts' gadget registries: reads the app and the gadget's data, mounts the
    view in an iframe with `sandbox="allow-scripts"`, sends the data as the tool result, and again when it
    changes.

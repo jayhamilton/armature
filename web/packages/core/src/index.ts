@@ -92,6 +92,21 @@ export {
 
 export { loadMcpApp, type McpApp, type McpAppClient } from "./mcp-apps/load-mcp-app.js";
 export { mountMcpApp, type MountMcpAppCallbacks } from "./mcp-apps/mount-mcp-app.js";
+export {
+  appLinkOf,
+  checkViewMessage,
+  isAllowedLink,
+  MAX_VIEW_MESSAGE,
+  McpAppGadgetClient,
+  toolResultFrom,
+  ValidatingTransport,
+  type McpAppGadgetClientOptions,
+  type McpAppResource,
+  type McpCallToolResult,
+  type RefusedViewMessage,
+  type ViewMessageCheck,
+} from "./mcp-apps/app-gadget.js";
+export { mountMcpAppGadget, type MountedMcpAppGadget, type MountMcpAppGadgetOptions } from "./mcp-apps/mount-app-gadget.js";
 
 export type { A2uiNode } from "./a2ui/a2ui.js";
 

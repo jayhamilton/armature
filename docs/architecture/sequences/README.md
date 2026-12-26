@@ -21,3 +21,4 @@ PlantUML `.puml` with a rendered `.svg` next to it; participant names match clas
 | [Capability activation](capability-activation.svg) ([source](capability-activation.puml)) | Erin registers the Fiber manifest; Alice adds its gadget type from the library, the first read activates Fiber, its data links to *Open a repair ticket*, and running it opens a ticket; disabling Fiber takes its contributions away | INC-06 |
 
 The React host uses *board sync* from INC-01d3; the Angular host joins in INC-01d4.
+| [MCP App gadget](mcp-app-gadget-render.svg) ([source](mcp-app-gadget-render.puml)) | A gadget drawn by a capability's MCP App: the app read through `arm:app`, shown in a sandboxed frame, sent the gadget data as its tool result, and a tool call refused for a limited app or passed to the server for a trusted one | INC-07d |
