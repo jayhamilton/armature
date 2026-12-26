@@ -59,7 +59,13 @@ If someone asks for a `/v2` path, answer with these options and do not create th
      with `PatchStrategies.apply(contentType, representation, patch, EDITABLE)`; read back with a
      record marked `@JsonIgnoreProperties(ignoreUnknown = true)`.
    - Delete: `204`.
-   - `@Operation` on every method, `@Tag` and the class level problem `@ApiResponse`.
+   - `@Operation` on every method and `@Tag` on the class. Problems, TMF 630 query parameters, patch bodies,
+     ETag and Location headers, security, and operation ids are added for every operation by `OpenApiConfig`
+     and `OpenApiSecurity`; do not repeat them. Say only what the code cannot show: a create that answers
+     `201` gets `@ApiResponse(responseCode = "201", ..., useReturnTypeSchema = true)`, and a read or list that
+     selects fields (returns `JsonNode`) names its representation in an `@ApiResponse` `content`.
+   - Regenerate the committed description: `./mvnw -q test -Dtest=OpenApiContractTest -Dopenapi.write=true`
+     (ADR-0034), and read the diff of `contracts/openapi/armature.openapi.yaml`.
 6. **Problems.** Reuse existing types; for a new one, use `armature-add-problem-type`.
 7. **Module boundaries.** Add `tmf` and `problem` to the module's `allowedDependencies`.
 8. **Tests.**
