@@ -19,6 +19,30 @@ demo folders under `capabilities/` (`fiber` has every contribution point).
 - A new way of reaching data (MCP, a queue) is a data source strategy (`armature-add-data-source`), and a new
   way of drawing is an element (`armature-add-gadget`). A capability only combines what exists.
 
+## If the service is an MCP server
+
+A service that already speaks MCP (streamable HTTP) needs only two lines (SPEC-INC-07):
+
+```json
+{ "id": "outage-map",
+  "mcpServer": "https://outages.example.org/mcp" }
+```
+
+Armature reads the rest from the server when it registers: name, version, description, every tool, and a gadget
+type for each tool whose `_meta.ui.resourceUri` points at an MCP App. Before you register:
+
+- Put the server's host on `armature.datasource.allowed-hosts`. The server must answer `initialize` with no
+  credential; Armature has no MCP sign in yet.
+- Mark read only tools with `readOnlyHint: true`. Below `trusted`, only those reach the assistant and an app's view.
+- Decide `trust` (`untrusted` by default, then `limited`, then `trusted`) and, for an app that loads tiles or
+  scripts from elsewhere, list them in the resource's `_meta.ui.csp` and the manifest's `app.origins`; a view reaches
+  only origins both name (ADR-0030).
+- Add `displayName`, `description`, or `tools` filters only to override what the server says.
+
+A `mcp-server-unavailable` answer means the server could not be read: nothing is stored, so fix the address or the
+allow list and register again. Then prove it as below, with the app gadget in the library and the tools in
+`GET /capability/{id}/tool`. `capabilities/outage-map` is the worked example.
+
 ## Steps
 
 1. **Make the folder** `capabilities/<id>/` with `manifest.json` and `help/`. The id is lower case words joined

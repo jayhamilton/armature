@@ -29,6 +29,12 @@ offers what it contributes while it is working: gadget types, data sources, endp
 App from the server when it registers the folder, and skips it, with a line in the log, when the server cannot be
 reached.
 
+Its tools reach the assistant and data views (INC-07b), and its MCP App becomes the gadget type *Outage map*
+(INC-07c, INC-07d): the service's own view, shown in a sandboxed frame in either host with the tool's result as its
+data. The folder leaves `trust` at `untrusted`, so the view only draws what it is given; a Capability Admin raises it
+to `limited` (read only tools) or `trusted` (tools that change things, and links on allowed sites), as
+[ADR-0030](../docs/adr/0030-mcp-app-trust-model.md) describes.
+
 Every capability also activates when one of its data sources is first read. The services themselves are the
 backend's mock TMF APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
 through a relative endpoint address, exactly as it would reach a service of its own.
