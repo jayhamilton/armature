@@ -1,0 +1,96 @@
+name: Side by side demo
+
+# The measured comparison of INC-10 (SPEC-INC-10, 10e; docs/demo/README.md): one person, one question, four
+# traditional portals against one Armature host. Writes the measurements and keeps them as an artifact.
+
+on:
+  push:
+    paths:
+      - "web/**"
+      - "capabilities/**"
+      - "docs/demo/**"
+      - ".github/workflows/demo.yml"
+  pull_request:
+    paths:
+      - "web/**"
+      - "capabilities/**"
+      - "docs/demo/**"
+      - ".github/workflows/demo.yml"
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: |
+            web/packages/core/package-lock.json
+            web/packages/elements/package-lock.json
+            web/hosts/react/package-lock.json
+            web/hosts/portals/package-lock.json
+            web/conformance/package-lock.json
+
+      - name: Build @armature/core
+        working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build @armature/elements
+        working-directory: web/packages/elements
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the React host
+        working-directory: web/hosts/react
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build the portals
+        working-directory: web/hosts/portals
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the measurement
+        working-directory: web/conformance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npm run typecheck
+
+      - name: Serve both and measure
+        env:
+          ARMATURE_HOST_URL: http://localhost:4173
+          ARMATURE_PORTALS_URL: http://localhost:4400
+          ARMATURE_DEMO_OUTPUT: ${{ github.workspace }}/demo-measurements.json
+        run: |
+          (cd web/hosts/react && npx vite preview --port 4173 --strictPort &)
+          (cd web/hosts/portals && npx vite preview --port 4400 --strictPort &)
+          for url in http://localhost:4173 http://localhost:4400; do
+            started=false
+            for i in $(seq 1 30); do
+              if curl -sf "$url" > /dev/null; then started=true; break; fi
+              sleep 2
+            done
+            if [ "$started" != true ]; then echo "$url did not start"; exit 1; fi
+          done
+          cd web/conformance && npx playwright test -c playwright.demo.config.ts
+          cat "$ARMATURE_DEMO_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-measurements
+          path: demo-measurements.json
+          if-no-files-found: ignore

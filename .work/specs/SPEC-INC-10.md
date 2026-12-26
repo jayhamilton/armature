@@ -130,13 +130,20 @@ Each part is one branch and pull request (`inc/10a-audit-trail` and so on), merg
    service, each with its own sign in screen, navigation, and layout, reading the same mock service APIs Armature
    reads. They stand for the traditional model; each is as small as it can be while still being a portal a customer
    would recognize.
-2. **The script** (`docs/demo/script.md`): persona Pat, operations manager at Acme Corp; the question *"Why was my bill
+2. **The script** (`docs/demo/script.md`): persona Alice, operations manager at Acme Corp; the question *"Why was my bill
    higher this month, and is it related to last week's fiber outage?"*; the steps in each world.
-3. **The measurement** (`web/demo`, Playwright): runs Pat through the four portals and through Armature (ask the
+3. **The measurement** (`web/demo`, Playwright): runs Alice through the four portals and through Armature (ask the
    question, apply the composed board, pin the answer), counting clicks, screens, distinct UIs, and wall time; and
    counts the lines needed to add a service (the Fiber capability's manifest and mock against the Fiber portal's
    page). Writes `docs/demo/measurements.json`; the CI job uploads it. Armature's answer uses a scripted model
    (decision 10), so its time excludes a real model's latency, which the report says.
+
+As built (10e): the persona is Alice, the demo user, so the live demo needs no new account. The measurement lives in
+`web/conformance/demo` (it reuses the conformance suite's stubs and fixtures) and runs in its own workflow, *Side by
+side demo*; wall time on a CI runner says little about a person, so a person's time is estimated with the keystroke
+level model from the counted steps, and the wall time is kept as a check only. Both worlds read the same recorded
+service answers (`web/conformance/fixtures/demo`). The answer is applied, not pinned: pinning is one more click in
+Armature that the portals have no match for, so leaving it out keeps the comparison fair.
 
 ## Scope of INC-10f
 

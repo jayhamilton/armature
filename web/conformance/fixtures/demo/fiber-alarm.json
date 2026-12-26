@@ -1,0 +1,20 @@
+[
+    {
+        "id": "alm-7781",
+        "href": "/demo/fiber/alarm/alm-7781",
+        "@type": "Alarm",
+        "alarmType": "communicationsAlarm",
+        "perceivedSeverity": "cleared",
+        "probableCause": "lossOfSignal",
+        "specificProblem": "Fiber cut near the main office",
+        "state": "cleared",
+        "alarmRaisedTime": "2026-12-08T09:12:00Z",
+        "affectedService": [
+            {
+                "href": "/demo/fiber/service/fbr-001",
+                "id": "fbr-001"
+            }
+        ],
+        "alarmClearedTime": "2026-12-09T16:40:00Z"
+    }
+]

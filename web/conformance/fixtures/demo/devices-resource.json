@@ -1,0 +1,68 @@
+[
+    {
+        "id": "rtr-01",
+        "href": "/demo/devices/resource/rtr-01",
+        "@type": "PhysicalResource",
+        "name": "Main office router",
+        "resourceStatus": "available",
+        "operationalState": "enable",
+        "resourceCharacteristic": [
+            {
+                "name": "firmware",
+                "value": "7.2.1"
+            },
+            {
+                "name": "connection",
+                "value": "Fiber"
+            },
+            {
+                "name": "failover",
+                "value": "Standby"
+            }
+        ]
+    },
+    {
+        "id": "rtr-02",
+        "href": "/demo/devices/resource/rtr-02",
+        "@type": "PhysicalResource",
+        "name": "Warehouse router",
+        "resourceStatus": "available",
+        "operationalState": "enable",
+        "resourceCharacteristic": [
+            {
+                "name": "firmware",
+                "value": "7.1.9"
+            },
+            {
+                "name": "connection",
+                "value": "Fiber"
+            },
+            {
+                "name": "failover",
+                "value": "Standby"
+            }
+        ]
+    },
+    {
+        "id": "ap-01",
+        "href": "/demo/devices/resource/ap-01",
+        "@type": "LogicalResource",
+        "name": "Lobby access point",
+        "resourceStatus": "available",
+        "operationalState": "enable",
+        "resourceCharacteristic": [
+            {
+                "name": "firmware",
+                "value": "3.4.0"
+            },
+            {
+                "name": "connection",
+                "value": "LAN"
+            },
+            {
+                "name": "failover",
+                "value": "Not used"
+            }
+        ]
+    }
+]

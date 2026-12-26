@@ -1,0 +1,16 @@
+{
+  "name": "@armature/portals",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Four traditional service portals, one per demo service: the baseline the side by side demo measures Armature against (SPEC-INC-10, 10e).",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 4400 --strictPort"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2",
+    "vite": "^8.2.2"
+  }
+}

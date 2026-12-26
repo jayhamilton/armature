@@ -1,0 +1,7 @@
+body { font-family: Verdana, sans-serif; margin: 0; background: #eef3f7; color: #123; }
+.frame { max-width: 22rem; margin: 4rem auto; background: #fff; padding: 2rem; box-shadow: 0 2px 8px #0002; }
+form { display: grid; gap: 1rem; } label { display: grid; gap: 0.3rem; }
+header { background: #0b5394; color: #fff; display: flex; align-items: center; gap: 2rem; padding: 0 2rem; }
+nav button { background: none; border: 0; color: #cfe2f3; padding: 1rem; } nav button[aria-current] { color: #fff; border-bottom: 3px solid #fff; }
+main { padding: 2rem; } table { background: #fff; border-collapse: collapse; } td, th { padding: 0.5rem 1rem; border-bottom: 1px solid #d0dce6; }
+button { cursor: pointer; } .frame button { background: #0b5394; color: #fff; border: 0; padding: 0.7rem; }
