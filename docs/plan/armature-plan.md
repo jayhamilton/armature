@@ -532,6 +532,7 @@ A library is allowed only if it is backed by a foundation or vendor, or is clear
 | `ace-editor-builds` (UI) | **Remove** | Stale duplicate of `ace-builds`, which the UI already uses |
 | spring-ai-a2a (community, 0.3.0) | **Not adopted** | Compared against the A2A project's own Java SDK in INC-08 (SPEC-INC-08, decision 2): its controllers pass no caller to the SDK and serve tasks to anyone; Armature configures the SDK in the `a2a` module instead |
 | A2A Java SDK (`io.github.a2asdk`) | Keep | Official protocol SDK (A2A project); pre 1.0, so its types stay inside the `a2a` module |
+| networknt `json-schema-validator` | Keep | Widely used, active, Jackson 3 native; already brought by the MCP SDK. Checks capability event payloads against their manifest schemas (INC-09) |
 | `@swimlane/ngx-charts` (UI) | **Retired** | Lags Angular majors ([Angular 22 support issue](https://github.com/swimlane/ngx-charts/issues/2085)); removed in INC-04e when chart gadgets became custom elements drawn with Chart.js (Recharts in the React port went with it) |
 | Spring Boot, Spring AI, Spring HATEOAS, Spring Modulith (Spring for Apache Kafka added only when Kafka is adopted) | Keep | Vendor maintained, Boot 4 line |
 | jMolecules, ArchUnit | Keep | Active, used by Spring Modulith itself |

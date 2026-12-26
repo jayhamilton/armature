@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jayhamilton.github.io/armature/contracts/events/dev.armature.capability.event-received.v1.schema.json",
+  "title": "dev.armature.capability.event-received",
+  "description": "A capability's service sent an event that Armature checked and took in: signed by the service's hub, of a type the manifest declares, fitting its schema. Published once per event id (SPEC-INC-09, 09a).",
+  "x-armature-type": "dev.armature.capability.event-received",
+  "x-armature-schema-version": 1,
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "time",
+    "subject",
+    "eventType",
+    "eventId",
+    "eventTime",
+    "affects"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "format": "uuid",
+      "description": "The event's own id; a listener that sees it twice has seen it before. CloudEvents id."
+    },
+    "time": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When Armature took the event in. CloudEvents time."
+    },
+    "subject": {
+      "type": "string",
+      "description": "The capability's id. CloudEvents subject."
+    },
+    "eventType": {
+      "type": "string",
+      "description": "The service's event type, as the capability's manifest declares it, such as connection.degraded."
+    },
+    "eventId": {
+      "type": "string",
+      "description": "The service's own id for the event."
+    },
+    "eventTime": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the service says it happened, or when it arrived if the service did not say."
+    },
+    "affects": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Addresses of the capability's endpoints whose data may have changed; gadgets and pinned answers over them are refreshed."
+    }
+  }
+}

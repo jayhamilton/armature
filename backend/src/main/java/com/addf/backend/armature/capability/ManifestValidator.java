@@ -34,6 +34,8 @@ public class ManifestValidator {
     static final Pattern WORD = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*");
     static final Pattern PREFIX = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
     static final Pattern ORIGIN = Pattern.compile("https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?");
+    /** An event type: dotted lower case words, such as {@code connection.degraded} or {@code dev.armature.board.published}. */
+    static final Pattern EVENT_TYPE = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
 
     /** The members a short manifest may have (SPEC-INC-07, decision 2): the rest comes from its MCP server. */
     static final Set<String> SHORT_MEMBERS = Set.of("@type", "id", "mcpServer", "trust", "displayName", "description",
@@ -54,7 +56,9 @@ public class ManifestValidator {
                 "activationEvents", "capabilityDependencies", "trust", "mcpServer", "contributes"));
         members.put("engines", Set.of("armature"));
         members.put("contributes", Set.of("endpoints", "mcpServers", "tools", "agents", "dataSources", "gadgets",
-                "commands", "menus", "configuration", "help"));
+                "commands", "menus", "configuration", "help", "events"));
+        members.put("event", Set.of("type", "title", "description", "schema", "affects", "hub"));
+        members.put("hub", Set.of("endpoint", "path"));
         members.put("endpoint", Set.of("id", "name", "address", "description", "health"));
         members.put("mcpServer", Set.of("id", "name", "url", "description"));
         members.put("toolFilter", Set.of("server", "prefix", "include", "exclude"));
@@ -218,6 +222,31 @@ public class ManifestValidator {
                 }
             }
         });
+        check.ids(contributes, at, "events", "event", "type", EVENT_TYPE, (pointer, event) -> {
+            check.requiredString(event, pointer, "title");
+            check.optionalString(event, pointer, "description");
+            JsonNode schema = check.optionalObject(event, pointer, "schema", null);
+            if (schema != null) {
+                try {
+                    EventSchemas.compile(schema);
+                } catch (RuntimeException broken) {
+                    check.add(pointer + "/schema", "is not a JSON Schema Armature can use: " + broken.getMessage());
+                }
+            }
+            check.strings(event, pointer, "affects", (affectsAt, endpoint) -> {
+                if (!endpoints.contains(endpoint)) {
+                    check.add(affectsAt, "names no endpoint this manifest contributes.");
+                }
+            });
+            JsonNode hub = check.optionalObject(event, pointer, "hub", "hub");
+            if (hub != null) {
+                reference(check, hub, pointer + "/hub", "endpoint", endpoints, "endpoint");
+                if (!hub.has("endpoint")) {
+                    check.add(pointer + "/hub/endpoint", "is required.");
+                }
+                path(check, hub, pointer + "/hub", "path", false);
+            }
+        });
         Set<String> dataSources = check.ids(contributes, at, "dataSources", "dataSource", "id", ID, (pointer, view) -> {
             check.requiredString(view, pointer, "title");
             check.requiredString(view, pointer, "description");
@@ -379,13 +408,14 @@ public class ManifestValidator {
     private static void activationEvent(Check check, String pointer, String event) {
         boolean known = event.equals("onStartup") || event.equals("onBoardOpen") || event.equals("onAsk")
                 || prefixed(event, "onAsk:", WORD) || prefixed(event, "onDataSource:", ID)
-                || prefixed(event, "onCommand:", Pattern.compile("[a-z0-9-]+\\.[a-z][A-Za-z0-9]*"));
+                || prefixed(event, "onCommand:", Pattern.compile("[a-z0-9-]+\\.[a-z][A-Za-z0-9]*"))
+                || prefixed(event, "onEvent:", EVENT_TYPE);
         if (event.startsWith("onCustomerService:")) {
             check.add(pointer, "onCustomerService is not supported yet: nothing tells Armature which services a "
                     + "customer has. Use onBoardOpen or onAsk instead.");
         } else if (!known) {
             check.add(pointer, "is not an activation event; use onStartup, onBoardOpen, onAsk, onAsk:<word>, "
-                    + "onDataSource:<id>, or onCommand:<command>.");
+                    + "onDataSource:<id>, onCommand:<command>, or onEvent:<type>.");
         }
     }
 
@@ -543,7 +573,9 @@ public class ManifestValidator {
                 members(item, pointer, kind);
                 String id = pattern == null ? requiredString(item, pointer, idMember)
                         : matching(item, pointer, idMember, pattern, true,
-                                pattern == ID ? "lower case words joined by single dashes" : "a name such as ConnectionHealthGadget");
+                                pattern == ID ? "lower case words joined by single dashes"
+                                        : pattern == EVENT_TYPE ? "dotted lower case words, such as connection.degraded"
+                                        : "a name such as ConnectionHealthGadget");
                 if (id != null && !ids.add(id)) {
                     add(pointer + "/" + escape(idMember), "is used twice in this manifest.");
                 }

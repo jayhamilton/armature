@@ -33,7 +33,7 @@
       "description": "When to activate it ahead of use. Using one of its data sources or commands activates it too.",
       "items": {
         "type": "string",
-        "pattern": "^(onStartup|onBoardOpen|onAsk|onAsk:[A-Za-z0-9][A-Za-z0-9-]*|onDataSource:[a-z0-9]+(-[a-z0-9]+)*|onCommand:[a-z0-9-]+\\.[a-z][A-Za-z0-9]*)$"
+        "pattern": "^(onStartup|onBoardOpen|onAsk|onAsk:[A-Za-z0-9][A-Za-z0-9-]*|onDataSource:[a-z0-9]+(-[a-z0-9]+)*|onCommand:[a-z0-9-]+\\.[a-z][A-Za-z0-9]*|onEvent:[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+)$"
       }
     },
     "capabilityDependencies": {
@@ -60,7 +60,8 @@
           "properties": { "gadget/header": { "type": "array", "items": { "$ref": "#/$defs/menuItem" } } }
         },
         "configuration": { "$ref": "#/$defs/configuration" },
-        "help": { "type": "array", "items": { "$ref": "#/$defs/help" } }
+        "help": { "type": "array", "items": { "$ref": "#/$defs/help" } },
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "description": "Events the capability's service sends, delivered to Armature by webhook from its hub (SPEC-INC-09)." }
       }
     }
   },
@@ -225,6 +226,30 @@
       "required": ["id", "url"],
       "additionalProperties": false,
       "properties": { "id": { "$ref": "#/$defs/id" }, "name": { "type": "string" }, "url": { "$ref": "#/$defs/address" }, "description": { "type": "string" } }
+    },
+    "event": {
+      "type": "object",
+      "description": "An event the capability's service sends (SPEC-INC-09).",
+      "required": ["type", "title"],
+      "additionalProperties": false,
+      "properties": {
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "description": "Dotted lower case words, such as connection.degraded; not declared by another capability. Activation event onEvent:<type>." },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "schema": { "type": "object", "description": "A JSON Schema (draft 2020-12) for the TMF event's event member." },
+        "affects": { "type": "array", "items": { "$ref": "#/$defs/id" }, "description": "Ids of this manifest's endpoints whose data the event may change; their gadgets and pinned answers are refreshed." },
+        "hub": { "$ref": "#/$defs/hub" }
+      }
+    },
+    "hub": {
+      "type": "object",
+      "description": "Where the service's TMF hub is: Armature subscribes there with its callback and a signing secret.",
+      "required": ["endpoint"],
+      "additionalProperties": false,
+      "properties": {
+        "endpoint": { "$ref": "#/$defs/id", "description": "One of this manifest's endpoints." },
+        "path": { "type": "string", "pattern": "^/", "description": "The hub's path on the endpoint; /hub when absent." }
+      }
     },
     "agent": {
       "type": "object",

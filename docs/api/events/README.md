@@ -16,6 +16,7 @@ commit, which is the outbox Kafka will read from later.
 | [`dev.armature.answer.pinned`](dev.armature.answer.pinned.md) | `AnswerPinned` | An answer is pinned to a board (INC-05b) |
 | [`dev.armature.answer.refreshed`](dev.armature.answer.refreshed.md) | `PinnedAnswerRefreshed` | A pinned answer's refresh succeeds |
 | [`dev.armature.answer.refresh-failed`](dev.armature.answer.refresh-failed.md) | `PinnedAnswerRefreshFailed` | A pinned answer's refresh fails |
+| [`dev.armature.capability.event-received`](dev.armature.capability.event-received.md) | `CapabilityEventReceived` | A capability's service sent an event Armature took in (INC-09a) |
 
 ## Shape
 

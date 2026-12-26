@@ -2,11 +2,11 @@
   "@type": "CapabilityManifest",
   "id": "fiber",
   "publisher": "armature-demo",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "displayName": "Fiber",
   "description": "Connection health, outages, and repair tickets for the main office fiber line (demo, TMF638, TMF642, TMF621).",
   "engines": {
-    "armature": "^1.0.0"
+    "armature": "^1.3.0"
   },
   "activationEvents": [
     "onBoardOpen",
@@ -19,6 +19,140 @@
         "name": "Fiber (demo)",
         "address": "/demo/fiber",
         "description": "Connection health and outages"
+      }
+    ],
+    "events": [
+      {
+        "type": "connection.degraded",
+        "title": "Connection degraded",
+        "description": "The main office fiber connection went down.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "service"
+          ],
+          "properties": {
+            "service": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "connectionHealth"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "connectionHealth": {
+                  "enum": [
+                    "Good",
+                    "Down"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-fiber"
+        ],
+        "hub": {
+          "endpoint": "demo-fiber"
+        }
+      },
+      {
+        "type": "connection.restored",
+        "title": "Connection restored",
+        "description": "The main office fiber connection is back.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "service"
+          ],
+          "properties": {
+            "service": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "connectionHealth"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "connectionHealth": {
+                  "enum": [
+                    "Good",
+                    "Down"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-fiber"
+        ],
+        "hub": {
+          "endpoint": "demo-fiber"
+        }
+      },
+      {
+        "type": "connection.changed",
+        "title": "Connection changed",
+        "description": "Something else about the fiber service changed, such as an alarm being cleared.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "service"
+          ],
+          "properties": {
+            "service": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "connectionHealth"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "connectionHealth": {
+                  "enum": [
+                    "Good",
+                    "Down"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-fiber"
+        ],
+        "hub": {
+          "endpoint": "demo-fiber"
+        }
       }
     ],
     "dataSources": [

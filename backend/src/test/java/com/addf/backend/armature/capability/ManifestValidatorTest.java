@@ -49,6 +49,33 @@ class ManifestValidatorTest {
     }
 
     @Test
+    void eventsNameTheirEndpointsAndHubAndHaveAUsableSchema() {
+        JsonNode manifest = JSON.readTree("""
+                {"@type":"CapabilityManifest","id":"sender","publisher":"p","version":"1.0.0","displayName":"Sender",
+                 "engines":{"armature":"^1.3.0"},"activationEvents":["onEvent:order.shipped","onEvent:dev.armature.board.published"],
+                 "contributes":{"endpoints":[{"id":"orders","address":"/demo/orders"}],
+                   "events":[
+                     {"type":"order.shipped","title":"Shipped","affects":["orders"],"hub":{"endpoint":"orders"},
+                      "schema":{"type":"object","required":["order"]}},
+                     {"type":"Order Lost","title":"Lost"},
+                     {"type":"order.late","title":"Late","affects":["billing"],"hub":{"endpoint":"billing","path":"hub"}},
+                     {"type":"order.shipped","title":"Twice"},
+                     {"type":"order.held","title":"Held","schema":{"type":12}}]}}""");
+        assertThat(validator.problems(manifest, false)).extracting(FieldProblem::pointer).containsExactlyInAnyOrder(
+                "/contributes/events/1/type", "/contributes/events/2/affects/0", "/contributes/events/2/hub/endpoint",
+                "/contributes/events/2/hub/path", "/contributes/events/3/type", "/contributes/events/4/schema");
+    }
+
+    @Test
+    void onEventNeedsADottedType() {
+        JsonNode manifest = JSON.readTree("""
+                {"@type":"CapabilityManifest","id":"listens","publisher":"p","version":"1.0.0","displayName":"Listens",
+                 "engines":{"armature":"^1.3.0"},"activationEvents":["onEvent:shipped"]}""");
+        assertThat(validator.problems(manifest, false)).extracting(FieldProblem::pointer)
+                .containsExactly("/activationEvents/0");
+    }
+
+    @Test
     void aHelpPathIsReadOnlyFromAFolder() {
         JsonNode manifest = JSON.readTree("""
                 {"@type":"CapabilityManifest","id":"pages","publisher":"p","version":"1.0.0","displayName":"Pages",

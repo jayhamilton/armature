@@ -8,6 +8,8 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.addf.backend.armature.agent.AssistantAsked;
+import com.addf.backend.armature.answer.PinnedAnswerFact;
+import com.addf.backend.armature.board.BoardLifecycleEvent;
 import com.addf.backend.armature.stream.BoardStreamOpened;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,8 +22,11 @@ import org.springframework.stereotype.Component;
  * the application is ready, or when a capability that asks for it is registered later; {@code onBoardOpen} when
  * someone opens a board's event stream; {@code onAsk} and {@code onAsk:<word>} when the assistant is asked, the
  * word matched whole and in any case. The implicit {@code onDataSource:} is {@link CapabilityGuard}'s, and
- * {@code onCommand:} arrives with commands (06c). Each event activates every inactive capability that lists
- * it; one that fails is {@code FAILED}, with why, and the event goes on to the others.
+ * {@code onCommand:} arrives with commands (06c). Since SPEC-INC-09, {@code onEvent:<type>} when an in process
+ * event of that type is published: a capability's service event received by webhook ({@link CapabilityEventReceived},
+ * its service's type, such as {@code connection.degraded}), or one of Armature's own domain events (its type, such
+ * as {@code dev.armature.board.published}). Each event activates every inactive capability that lists it; one that
+ * fails is {@code FAILED}, with why, and the event goes on to the others.
  */
 @Component
 class ActivationEvents {
@@ -63,6 +68,26 @@ class ActivationEvents {
                         .collect(Collectors.toSet());
         activate(event -> event.equals("onAsk")
                 || event.startsWith("onAsk:") && words.contains(event.substring("onAsk:".length()).toLowerCase(Locale.ROOT)));
+    }
+
+    @EventListener
+    void serviceEvent(CapabilityEventReceived received) {
+        onEvent(received.eventType());
+        onEvent(received.type());
+    }
+
+    @EventListener
+    void boardEvent(BoardLifecycleEvent event) {
+        onEvent(event.type());
+    }
+
+    @EventListener
+    void answerEvent(PinnedAnswerFact event) {
+        onEvent(event.type());
+    }
+
+    private void onEvent(String type) {
+        activate(("onEvent:" + type)::equals);
     }
 
     private void activate(Predicate<String> listens) {

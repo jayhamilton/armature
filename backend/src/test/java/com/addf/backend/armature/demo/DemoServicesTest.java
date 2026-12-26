@@ -76,8 +76,9 @@ class DemoServicesTest {
         assertThat(data("Fiber connection").get("value").asString()).isEqualTo("Down");
         assertThat(data("5G data usage (GB)").get(8).get("value").asDouble()).isEqualTo(21.7);
         assertThat(data("Devices").get(0).get("failover").asString()).isEqualTo("Active");
+        // Fiber tells Armature through its hub's webhook since INC-09a (CapabilityWebhooksTest), not from inside.
         assertThat(events.stream(ExternalDataChanged.class).map(ExternalDataChanged::address).toList())
-                .containsExactly("/demo/fiber", "/demo/5g", "/demo/devices");
+                .containsExactly("/demo/5g", "/demo/devices");
 
         events.clear();
         anybody.post().uri("/demo/scenario/billed").exchange().expectStatus().isOk();

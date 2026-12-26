@@ -71,6 +71,8 @@ Rel(ArmatureApplication.ArmatureApplication.Board, ArmatureApplication.ArmatureA
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.A2Aclient, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "listens to", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Agent, "uses", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Answer, "listens to", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Board, "listens to", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Datasource, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Capability, ArmatureApplication.ArmatureApplication.Eventstream, "listens to", $techn="", $tags="", $link="")

@@ -56,6 +56,7 @@ the server again.
 | `onAsk:<word>` | When a question contains the word (case ignored), such as `onAsk:fiber`. |
 | `onDataSource:<id>` | When a gadget reads the named data source of this capability. |
 | `onCommand:<command>` | When the named command of this capability runs. |
+| `onEvent:<type>` | When an event of that type is published in Armature: one a capability's service sent (its declared type, such as `onEvent:connection.degraded`), or one of Armature's own [domain events](../api/events/README.md) (`onEvent:dev.armature.board.published`). Since engine 1.3.0. |
 
 `onCustomerService` is refused for now: nothing yet tells Armature which services a customer has.
 
@@ -98,6 +99,47 @@ Needs `engines.armature` `^1.2.0`.
 | `description` | no | A line about the agent. |
 
 Armature sends no credentials to the agents it calls (yet), so a peer that needs them cannot be used.
+
+## `contributes.events[]`
+
+Events the capability's service sends (SPEC-INC-09). Armature subscribes to them at the service's TMF hub when the
+capability is registered and enabled, and unsubscribes when it is disabled or removed; the service delivers them to
+`POST /listener/capability/{id}`, signed the [Standard Webhooks](https://www.standardwebhooks.com/) way with the
+secret Armature sent when it subscribed. Needs `engines.armature` `^1.3.0`.
+
+| Member | Required | What it is |
+| --- | --- | --- |
+| `type` | yes | Dotted lower case words, such as `connection.degraded`; not declared by another capability. The TMF event's `eventType`. |
+| `title` | yes | What people read. |
+| `description` | no | When the service sends it. |
+| `schema` | no | A JSON Schema (draft 2020-12) for the TMF event's `event` member. An event that does not fit is refused (`invalid-request`). A schema that is not a valid JSON Schema refuses the manifest. |
+| `affects` | no | Ids of this manifest's endpoints whose data the event may change. Each gadget and pinned answer reading under one of them is marked stale and refreshed, as the person who placed or pinned it. |
+| `hub.endpoint` | yes, with `hub` | One of this manifest's endpoints: the service whose hub delivers the event. |
+| `hub.path` | no | The hub's path on that endpoint; `/hub` when absent. |
+
+An event with no `hub` can still be listed (for `onEvent:` and the documentation) and delivered by a hub another
+event names. What Armature sends to the hub:
+
+```json
+{ "callback": "https://armature.example.com/listener/capability/fiber",
+  "query": "eventType=connection.changed,connection.degraded,connection.restored",
+  "secret": "whsec_..." }
+```
+
+`callback` and `query` are TMF 630's; `secret` is Armature's addition, so the hub can sign what it sends. The hub
+answers with the subscription's `id`, which Armature deletes (`DELETE {hub}/{id}`) when it unsubscribes. A hub on
+Armature itself (an endpoint address starting with `/`) is given this backend's own address; any other is given
+`armature.capability.callback-base` (the issuer unless set). After a restart Armature subscribes again with a new
+secret. What the service delivers is a TMF event:
+
+```json
+{ "eventId": "b3c4d5e6-...", "eventTime": "2026-12-26T14:00:00Z", "eventType": "connection.degraded",
+  "event": { "service": { "id": "fbr-001", "href": "/demo/fiber/service/fbr-001", "connectionHealth": "Down" } } }
+```
+
+Armature answers 204 (also for an `eventId` it has seen before), `401 webhook-signature-invalid` when the signature
+does not check out, or `400 invalid-request` when the type is not declared or the event does not fit its schema. It
+publishes [`dev.armature.capability.event-received`](../api/events/dev.armature.capability.event-received.md).
 
 ## `contributes.tools[]`
 

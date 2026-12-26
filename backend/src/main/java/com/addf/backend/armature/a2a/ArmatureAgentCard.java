@@ -44,7 +44,7 @@ class ArmatureAgentCard {
     private final AgentCard card;
 
     ArmatureAgentCard(ArmatureAgentExecutor executor, A2aLinks links,
-            @Value("${armature.capability.engine-version:1.2.0}") String version) {
+            @Value("${armature.capability.engine-version:1.3.0}") String version) {
         this.card = new AgentCard.Builder()
                 .name("Armature")
                 .description("Composes dashboards (boards) for a person, answers questions about their services "

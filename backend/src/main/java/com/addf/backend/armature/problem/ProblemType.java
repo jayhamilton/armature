@@ -56,6 +56,8 @@ public enum ProblemType {
     APP_TOOL_NOT_ALLOWED("app-tool-not-allowed", "The app may not call this tool", 403, "ARM-APP-403-TOOL-NOT-ALLOWED"),
     DELEGATION_REQUIRED("delegation-required", "Only an agent acting for a person may call this", 403,
             "ARM-A2A-403-DELEGATION-REQUIRED"),
+    WEBHOOK_SIGNATURE_INVALID("webhook-signature-invalid", "The webhook call is not signed by a known sender", 401,
+            "ARM-WEBHOOK-401-SIGNATURE"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */

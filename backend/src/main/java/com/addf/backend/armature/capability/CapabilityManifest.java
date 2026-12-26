@@ -42,14 +42,15 @@ public record CapabilityManifest(String id, String publisher, String version, St
 
     /**
      * Every contribution point (decision 2): the plan's, plus {@code endpoints}, since SPEC-INC-07 the MCP
-     * servers it reaches and the tools it offers from them, and since SPEC-INC-08 the peer agents it reaches.
+     * servers it reaches and the tools it offers from them, since SPEC-INC-08 the peer agents it reaches, and since
+     * SPEC-INC-09 the events its service sends.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Contributes(List<Endpoint> endpoints, List<McpServer> mcpServers, List<ToolFilter> tools,
             List<Agent> agents, List<DataSource> dataSources, List<Gadget> gadgets, List<Command> commands, Map<String, List<MenuItem>> menus,
-            Configuration configuration, List<Help> help) {
+            Configuration configuration, List<Help> help, List<Event> events) {
 
-        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null, null);
+        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null, null, null);
 
         public Contributes {
             endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
@@ -61,6 +62,17 @@ public record CapabilityManifest(String id, String publisher, String version, St
             commands = commands == null ? List.of() : List.copyOf(commands);
             menus = menus == null ? Map.of() : Map.copyOf(menus);
             help = help == null ? List.of() : List.copyOf(help);
+            events = events == null ? List.of() : List.copyOf(events);
+        }
+
+        /** The event this manifest declares with that type. */
+        public Optional<Event> event(String type) {
+            return events.stream().filter(event -> event.type().equals(type)).findFirst();
+        }
+
+        /** The endpoint this manifest declares with that id. */
+        public Optional<Endpoint> endpoint(String id) {
+            return endpoints.stream().filter(endpoint -> endpoint.id().equals(id)).findFirst();
         }
 
         /** The MCP server this manifest declares with that id. */
@@ -77,6 +89,28 @@ public record CapabilityManifest(String id, String publisher, String version, St
     /** Where the service answers; {@code health} is a path read when the capability activates. */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Endpoint(String id, String name, String address, String description, String health) {
+    }
+
+    /**
+     * An event the capability's service sends (SPEC-INC-09, 09a): its type, a JSON Schema for its {@code event}
+     * member, the capability's endpoints whose data it may change, and the endpoint whose TMF hub delivers it.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Event(String type, String title, String description, JsonNode schema, List<String> affects, Hub hub) {
+
+        public Event {
+            affects = affects == null ? List.of() : List.copyOf(affects);
+        }
+    }
+
+    /** Where a service's TMF hub is: one of the capability's endpoints and the hub's path on it ({@code /hub}). */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Hub(String endpoint, String path) {
+
+        /** The hub's path, {@code /hub} unless the manifest says otherwise. */
+        public String effectivePath() {
+            return path == null || path.isBlank() ? "/hub" : path;
+        }
     }
 
     /** An MCP server the capability reaches, by its streamable HTTP address (SPEC-INC-07, 07a). */

@@ -29,9 +29,14 @@ final class DemoData {
                 "name", "Fiber 1 Gbps, main office",
                 "state", down ? "inactive" : "active",
                 "serviceCharacteristic", List.of(
-                        characteristic("connectionHealth", down ? "Down" : "Good"),
+                        characteristic("connectionHealth", fiberHealth(step)),
                         characteristic("latencyMs", down ? null : 4),
                         characteristic("availabilityPercent", step.reached(DemoStep.OUTAGE) ? 99.1 : 100.0))));
+    }
+
+    /** The fiber connection's health at a step: {@code Good} or {@code Down}. */
+    static String fiberHealth(DemoStep step) {
+        return step == DemoStep.OUTAGE ? "Down" : "Good";
     }
 
     static List<Map<String, Object>> fiberAlarms(DemoStep step) {
