@@ -80,3 +80,32 @@ test('@links pausing editing is this screen only: the board on the server does n
   await page.getByRole('button', { name: 'Resume editing' }).click();
   await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toBeVisible();
 });
+
+for (const { start, item, title } of [
+  { start: 'Draft', item: 'Discard draft', title: 'Discard draft' },
+  { start: 'Published', item: 'Archive board', title: 'Archive board' },
+]) {
+  test(`@links ${item.toLowerCase()} asks first, and cancelling changes nothing`, async ({ browser }) => {
+    const server = new FakeBoardServer();
+    server.offersLinks = true;
+    const page = await browserOn(browser, server, baseURL());
+    await createBoard(page, 'Old plans');
+    await expect(syncStatus(page)).toContainText('Synced');
+    if (start === 'Published') await page.getByRole('button', { name: 'Publish board' }).click();
+    const state = page.getByRole('status', { name: 'Board state' });
+    await expect(state).toHaveText(start);
+
+    await (await moreActions(page)).getByRole('menuitem', { name: item }).click();
+    const dialog = page.getByRole('dialog', { name: title });
+    await expect(dialog).toContainText('"Old plans"');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toHaveCount(0);
+    await expect(state).toHaveText(start);
+    expect(boardIn(server, 'Old plans').state).toBe(start.toUpperCase());
+
+    await (await moreActions(page)).getByRole('menuitem', { name: item }).click();
+    await dialog.getByRole('button', { name: item.split(' ')[0], exact: true }).click();
+    await expect(state).toHaveText('Archived');
+    await expect.poll(() => boardIn(server, 'Old plans').state).toBe('ARCHIVED');
+  });
+}

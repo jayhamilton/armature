@@ -43,7 +43,6 @@ export interface ConfirmDialogData {
       gap: 10px;
       font-size: 1.1rem;
       font-weight: 500;
-      color: #333;
       padding: 8px 24px 16px;
       border-bottom: 1px solid #e0e0e0;
       margin: 0;
@@ -59,7 +58,7 @@ export interface ConfirmDialogData {
     }
     .confirm-message {
       margin: 0;
-      color: #555;
+      color: var(--app-text-secondary);
       font-size: 0.95rem;
       line-height: 1.5;
     }

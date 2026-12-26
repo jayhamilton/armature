@@ -20,6 +20,8 @@ topic: task
 | **Unlock board** | Locked | Published | Owner or Org Admin |
 | **Archive board** | Published | Archived | Owner or Org Admin |
 
+**Discard draft** and **Archive board** ask you to confirm first, because an archived board cannot be brought back.
+
 The state label changes, and everyone who has the board open sees the new state.
 
 ## If it is refused

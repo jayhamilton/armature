@@ -17,6 +17,7 @@ use. Both hosts get the same improvements, proven by the same conformance suite 
 | **11a** | The Board Layouts panel shows the board as it is now: rows and gadgets added, moved, or removed, by hand or by the assistant, with no reload. Rows no longer overflow the board | Add, lay out, drag, and remove rows with the panel open; its list follows every step |
 | 11b | Width per row: each row takes the board's default width, or its own: full, normal, or narrow. API, migration, core's sync, board compositions, both hosts | Two rows on one board, one full width and one narrow, still so after a reload and in another browser |
 | 11c | The toolbar in two bars: an app bar (board menu, name, sync, assistant, help, settings, account) and a board bar beside the board's title (state, Add gadget, Layout, one main action, and a menu for the rest) | Every function is found by its label; a person who may only read sees no editing controls |
+| 11d | Archive and discard ask first, added at the owner's request after 11c | Cancelling leaves the board as it was; confirming archives it |
 
 Each part is one branch and pull request.
 

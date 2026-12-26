@@ -10,6 +10,15 @@ export interface BoardCommand {
   readonly shortLabel: string;
   /** A Material icon's name. */
   readonly icon: string;
+  /** What to ask first, given the board's title, for a command that cannot be undone (INC-11d). */
+  readonly confirm?: (boardTitle: string) => CommandConfirmation;
+}
+
+/** A question to put before a command runs. */
+export interface CommandConfirmation {
+  readonly title: string;
+  readonly message: string;
+  readonly confirmLabel: string;
 }
 
 const PAUSE: BoardCommand = { name: "pause", label: "Pause editing", shortLabel: "Pause editing", icon: "edit_off" };
@@ -20,8 +29,28 @@ const TRANSITION_COMMANDS: readonly (BoardCommand & { name: Transition })[] = [
   { name: "publish", label: "Publish board", shortLabel: "Publish", icon: "publish" },
   { name: "lock", label: "Lock board", shortLabel: "Lock", icon: "lock" },
   { name: "unlock", label: "Unlock board", shortLabel: "Unlock", icon: "lock_open" },
-  { name: "archive", label: "Archive board", shortLabel: "Archive", icon: "archive" },
-  { name: "discard", label: "Discard draft", shortLabel: "Discard", icon: "delete_sweep" },
+  {
+    name: "archive",
+    label: "Archive board",
+    shortLabel: "Archive",
+    icon: "archive",
+    confirm: (boardTitle) => ({
+      title: "Archive board",
+      message: `Archive "${boardTitle}"? It can still be viewed, but not changed. This cannot be undone.`,
+      confirmLabel: "Archive",
+    }),
+  },
+  {
+    name: "discard",
+    label: "Discard draft",
+    shortLabel: "Discard",
+    icon: "delete_sweep",
+    confirm: (boardTitle) => ({
+      title: "Discard draft",
+      message: `Discard "${boardTitle}"? It moves to the archive, where it can be viewed but not changed. This cannot be undone.`,
+      confirmLabel: "Discard",
+    }),
+  },
 ];
 
 /** The step a person most likely wants next, when the board offers it. */

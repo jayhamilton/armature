@@ -5,12 +5,14 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
-import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
+import { boardCommands, boardStateName, type BoardCommand, type CommandConfirmation } from '@armature/core';
 import { boardEditing } from '../board/board-editing';
+import { boardOnScreen } from '../board/board-on-screen';
 import { boardService } from '../board/board.service';
 import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { useObservableValue } from 'src/lib/useObservable';
+import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { IBoard } from '../board/board.model';
 import './BoardBanner.css';
@@ -19,13 +21,31 @@ import './BoardBanner.css';
  * What the person may do with the board on screen, from its links (INC-02c2, INC-11c): add to it, lay it
  * out, its next step, and a menu with the rest.
  */
-function BoardBar() {
+function BoardBar({ boardTitle }: { boardTitle: string }) {
   const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
   const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
+  // Kept after closing, so the dialog does not go blank while it fades out.
+  const [asked, setAsked] = useState<{ command: BoardCommand; boardId?: number; data: CommandConfirmation }>();
+  const [asking, setAsking] = useState(false);
   const { main, more } = boardCommands(editing);
 
-  function run({ name }: BoardCommand) {
+  function choose(command: BoardCommand) {
     setMoreAnchor(null);
+    if (!command.confirm) {
+      run(command);
+      return;
+    }
+    setAsked({ command, boardId: boardOnScreen.current()?.id, data: command.confirm(boardTitle) });
+    setAsking(true);
+  }
+
+  function confirmed() {
+    setAsking(false);
+    // The answer is about the board asked about, not one that took its place meanwhile.
+    if (asked && asked.boardId === boardOnScreen.current()?.id) run(asked.command);
+  }
+
+  function run({ name }: BoardCommand) {
     if (name === 'pause' || name === 'resume') boardService.togglePaused();
     // A refused transition shows in the sync status; the board keeps the links it had.
     else boardEditing.fire(name).catch(() => undefined);
@@ -51,7 +71,7 @@ function BoardBar() {
       )}
 
       {main && (
-        <Button variant="contained" disableElevation aria-label={main.label} onClick={() => run(main)} startIcon={<MatIcon>{main.icon}</MatIcon>}>
+        <Button variant="contained" disableElevation aria-label={main.label} onClick={() => choose(main)} startIcon={<MatIcon>{main.icon}</MatIcon>}>
           <span className="bar-label">{main.shortLabel}</span>
         </Button>
       )}
@@ -70,7 +90,7 @@ function BoardBar() {
           </Tooltip>
           <Menu anchorEl={moreAnchor} open={moreAnchor !== null} onClose={() => setMoreAnchor(null)}>
             {more.map((command) => (
-              <MenuItem key={command.name} onClick={() => run(command)}>
+              <MenuItem key={command.name} onClick={() => choose(command)}>
                 <ListItemIcon>
                   <MatIcon>{command.icon}</MatIcon>
                 </ListItemIcon>
@@ -80,6 +100,8 @@ function BoardBar() {
           </Menu>
         </>
       )}
+
+      {asked && <ConfirmDialog open={asking} data={asked.data} onConfirm={confirmed} onCancel={() => setAsking(false)} />}
     </div>
   );
 }
@@ -157,7 +179,7 @@ export function BoardBanner() {
           <span className="banner-description">{boardDescription}</span>
         </>
       )}
-      <BoardBar />
+      <BoardBar boardTitle={boardTitle} />
     </div>
   );
 }
