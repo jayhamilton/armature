@@ -78,6 +78,27 @@ class BrowserSignInTest {
         assertThat(response.statusCode()).as(response.body()).isEqualTo(201);
     }
 
+    /** The sign in page is Armature's own, takes a password, and so loads nothing from anywhere. */
+    @Test
+    void theSignInPageIsArmaturesAndSaysWhenSigningInFailed() throws Exception {
+        HttpResponse<String> page = browser.send(get("/login"), HttpResponse.BodyHandlers.ofString());
+        assertThat(page.statusCode()).isEqualTo(200);
+        assertThat(page.body()).contains("Sign in to Armature").doesNotContain("{{", "role=\"alert\"", "<script", "http");
+        assertThat(page.headers().firstValue("Content-Security-Policy")).hasValueSatisfying(
+                policy -> assertThat(policy).contains("default-src 'none'", "frame-ancestors 'none'"));
+        assertThat(page.headers().firstValue("Cache-Control")).hasValueSatisfying(
+                cache -> assertThat(cache).contains("no-store"));
+
+        Matcher csrf = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
+        assertThat(csrf.find()).isTrue();
+        String form = "username=nobody&password=wrong&_csrf=" + encode(csrf.group(1));
+        HttpResponse<String> refused = follow(HttpRequest.newBuilder(URI.create(BASE + "/login"))
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)).build());
+        assertThat(refused.uri().toString()).endsWith("/login?error");
+        assertThat(refused.body()).contains("Username or password is incorrect.");
+    }
+
     /**
      * The web hosts sign in through their dev server's proxy, so the browser comes back to the host's
      * own address (INC-01d3). The issuer accepts the configured ones, and only those.

@@ -82,7 +82,7 @@ export function Login() {
     <div className="login-page">
       <Card variant="outlined" className="login-card">
         <div className="login-brand">
-          <MatIcon>space_dashboard</MatIcon>
+          <MatIcon style={{ fontSize: 30 }}>space_dashboard</MatIcon>
         </div>
 
         <Typography className="login-title">Armature</Typography>

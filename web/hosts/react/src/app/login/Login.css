@@ -1,3 +1,4 @@
+/* The backend's sign in form (backend/src/main/resources/sign-in) has this same look: change them together. */
 .login-page {
   display: flex;
   justify-content: center;
@@ -6,6 +7,9 @@
   width: 100%;
   padding: 24px;
   box-sizing: border-box;
+  background:
+    linear-gradient(160deg, var(--app-brand-tint-strong), var(--app-brand-tint) 45%, transparent),
+    var(--app-background);
 }
 
 .login-card {
@@ -13,27 +17,29 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  max-width: 380px;
+  max-width: 400px;
+  box-sizing: border-box;
   padding: 40px 32px 32px;
   text-align: center;
+  border-radius: 12px !important;
+  box-shadow: var(--app-card-shadow-hover) !important;
 }
 
 .login-brand {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
   background: var(--app-brand);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
   color: var(--app-brand-contrast);
-  font-size: 32px;
 }
 
 .login-title {
-  color: var(--app-brand);
-  font-size: 1.25rem !important;
+  font-size: 1.5rem !important;
+  line-height: 1.3 !important;
   font-weight: 500 !important;
 }
 
@@ -42,8 +48,14 @@
   color: var(--app-text-secondary);
 }
 
+/* The card's own padding is enough; MUI adds more, and more again under the last child. */
+.login-card .MuiCardContent-root:last-child {
+  width: 100%;
+  padding: 0;
+}
+
 .login-field {
-  margin-bottom: 8px !important;
+  margin-bottom: 16px !important;
 }
 
 .login-error {
@@ -52,7 +64,7 @@
   gap: 8px;
   margin: 4px 0 16px;
   padding: 10px 12px;
-  border-radius: 4px;
+  border-radius: 8px;
   background-color: var(--app-error-bg);
   color: var(--app-error);
   font-size: 0.875rem;
@@ -61,6 +73,14 @@
 
 .login-actions {
   display: flex;
-  justify-content: flex-end;
+  flex-direction: column;
   margin-top: 8px;
+}
+
+.login-actions .MuiButton-root {
+  height: 44px;
+  border-radius: 8px;
+  font-size: 0.9375rem;
+  text-transform: none;
+  box-shadow: none;
 }

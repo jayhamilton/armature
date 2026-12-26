@@ -135,7 +135,8 @@ class IdentitySecurityConfiguration {
         return http
                 .authorizeHttpRequests(requests -> requests.requestMatchers("/login").permitAll()
                         .anyRequest().authenticated())
-                .formLogin(Customizer.withDefaults())
+                // Drawn by SignInPageController, to match the web hosts; Spring Security still handles what it posts.
+                .formLogin(form -> form.loginPage("/login"))
                 .securityContext(context -> context.securityContextRepository(issuerSession))
                 .requestCache(cache -> cache.requestCache(issuerRequests))
                 .exceptionHandling(errors -> errors.defaultAuthenticationEntryPointFor(
