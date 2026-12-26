@@ -1,0 +1,59 @@
+@startuml mcp-app-gadget-render
+' A gadget drawn by a capability's own MCP App (INC-07c, INC-07d; ADR-0030): the host reads the app through the
+' gadget data's arm:app link, shows the view in a sandboxed frame, and holds every message it sends to its trust level.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title MCP App gadget: the outage map drawn, and a tool call held to its trust level
+
+actor Alice
+participant "Host\n(React or Angular)" as Host
+participant "View\n(sandboxed iframe)" as View
+participant "AppBridge,\nValidatingTransport\n(@armature/core)" as Bridge
+participant "GadgetDataController\n/gadgetInstance/{id}/data" as Data
+participant "McpAppController\n/gadgetInstance/{id}/app" as Apps
+participant "CapabilityApps" as Policy
+participant "McpConnections" as Mcp
+participant "Outage map MCP server\n/demo/mcp/outage-map" as Server
+
+Alice -> Host : adds Outage map from the library
+Host -> Data : GET data
+Data -> Mcp : tools/call show_outage_map
+Mcp -> Server : tools/call
+Server --> Mcp : CallToolResult
+Data --> Host : value, _links: arm:app
+Host -> Apps : GET arm:app
+Apps -> Policy : app(Alice, gadget)
+Policy -> Mcp : resources/read ui://outage-map/map.html
+Mcp -> Server : resources/read
+Server --> Mcp : text/html;profile=mcp-app
+Policy -> Policy : CSP from _meta.ui.csp and the manifest's origins;\nallowed methods from the trust level
+Apps --> Host : html with the CSP first, trust, allowedMethods,\n_links: arm:app-tool only when trusted
+Host -> View : srcdoc, sandbox="allow-scripts"
+View -> Bridge : ui/initialize
+Bridge --> View : host capabilities for this trust level
+View -> Bridge : ui/notifications/initialized
+Bridge -> View : tool input, then the gadget data as the tool result
+View -> View : draws the map
+== The view asks for a tool ==
+View -> Bridge : tools/call report_outage
+alt untrusted or limited
+  Bridge -> Bridge : method not in allowedMethods
+  Bridge --> View : JSON-RPC error, refused before it leaves the browser
+  Bridge -> Host : onRefused, the card says what was refused
+else trusted
+  Bridge -> Apps : POST arm:app-tool {name, arguments}
+  Apps -> Policy : callTool(Alice, gadget, name)
+  Policy -> Policy : trust trusted, tool on the server (else 403 app-tool-not-allowed)
+  Policy -> Mcp : tools/call report_outage
+  Mcp -> Server : tools/call
+  Server --> Mcp : CallToolResult
+  Apps --> Bridge : CallToolResult
+  Bridge --> View : result
+end
+== The data changes ==
+Data --> Host : gadget.data.changed on the event stream, then a new read
+Host -> Bridge : update(value)
+Bridge -> View : tool result again
+@enduml
