@@ -1,5 +1,5 @@
 @startuml context
-' C4 level 1: Armature as it runs today (baseline after INC-00a; peer agents since INC-08).
+' C4 level 1: Armature as it runs today (baseline after INC-00a; peer agents since INC-08; events and channels since INC-09).
 ' Every element maps to something real; see docs/architecture/c4/README.md.
 !pragma layout smetana
 !include <C4/C4_Context>
@@ -15,6 +15,9 @@ System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); the default mode
 System_Ext(anthropic, "Anthropic API", "Alternative model provider, selected by a manual toggle")
 System_Ext(a2aPeer, "A2A peer agent", "Another agent acting for a person, with a client registered at Armature's issuer")
 System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Field crews")
+System_Ext(capabilityService, "Capability service", "A service a capability's manifest describes, such as the demo's Fiber service, with a TMF event hub")
+System_Ext(subscriber, "Hub subscriber", "Another system subscribed at Armature's /hub")
+System_Ext(channels, "Messaging channels", "Email, SMS, Microsoft Teams, Slack (not connected yet: deliveries go to the outbox)")
 
 Rel(customer, armature, "Uses", "HTTPS, browser")
 Rel(mcpClient, armature, "Lists and calls board tools, renders the board summary MCP App", "MCP over SSE")
@@ -22,6 +25,9 @@ Rel(armature, ollama, "Chat completions with tools", "HTTP")
 Rel(armature, anthropic, "Chat completions with tools", "HTTPS")
 Rel_U(a2aPeer, armature, "Asks for boards, answers, summaries with a token exchanged for the person", "A2A JSON-RPC")
 Rel(armature, peerService, "Reads its card and asks its skills for data", "A2A JSON-RPC")
+Rel(capabilityService, armature, "Sends the events Armature subscribed to at its hub", "TMF events, signed webhooks")
+Rel(armature, subscriber, "Delivers the events it asked for and may see", "CloudEvents, signed webhooks")
+Rel(armature, channels, "Notices and digests, in each channel's format, with a link back", "SMTP, SMS API, incoming webhooks")
 
 SHOW_LEGEND()
 @enduml

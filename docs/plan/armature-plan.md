@@ -820,6 +820,7 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 - **Expected outcome:** A `connection.degraded` event from the Fiber mock (delivered by webhook) marks a pinned answer stale, refreshes it, and notifies the customer on their preferred channel; the same digest renders correctly on all four channels with a link back to the live board; the Kafka readiness checklist is reviewed and still holds.
 - **Documentation:** AsyncAPI document; event catalog pages; sequence *event to notification*; channel capability matrix.
 - **Skills introduced:** `armature-add-channel`, `armature-add-event`.
+- **As built (SPEC-INC-09, PRs 57 to 61):** services' events arrive by webhook from their TMF hubs, signed the Standard Webhooks way (ADR-0032); Armature's own `/hub` delivers CloudEvents; the four channels are complete up to the send and deliver to an outbox until a real account is connected (ADR-0033); digests are weekly or daily per board. Report: `docs/increments/INC-09e.md`.
 
 ### INC-10 Production shape and the demo
 
