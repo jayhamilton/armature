@@ -52,6 +52,7 @@ public enum ProblemType {
     COMMAND_NOT_OFFERED("command-not-offered", "This command is not offered here now", 409,
             "ARM-COMMAND-409-NOT-OFFERED"),
     COMMAND_FAILED("command-failed", "The service did not carry out the command", 502, "ARM-COMMAND-502-FAILED"),
+    MCP_SERVER_UNAVAILABLE("mcp-server-unavailable", "The MCP server did not answer", 502, "ARM-MCP-502-UNAVAILABLE"),
     INTERNAL_ERROR("internal-error", "Something went wrong on our side", 500, "ARM-500-INTERNAL");
 
     /** Where problem types are identified, whoever runs Armature (plan, "Problem type URIs"). */

@@ -46,6 +46,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`JdbcRoleAssignmentStore`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/JdbcRoleAssignmentStore.java) |  |
 | Adapter | Adapter | [`JsonbConverters`](../../backend/src/main/java/com/addf/backend/armature/board/internal/jdbc/JsonbConverters.java) |  |
 | Adapter | Adapter | [`LocalActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/internal/LocalActorResolver.java) |  |
+| Adapter | Adapter | [`McpConnections`](../../backend/src/main/java/com/addf/backend/armature/mcpclient/McpConnections.java) |  |
 | Adapter | Target | [`ActorResolver`](../../backend/src/main/java/com/addf/backend/armature/identity/ActorResolver.java) | Dependency inversion: Callers never see the provider's principal types. |
 | Adapter | Target | [`AnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/AnswerRepository.java) | Liskov substitution: Every adapter passes AnswerRepositoryContract. |
 | Adapter | Target | [`BoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/BoardCompositionRepository.java) | Liskov substitution: Every adapter passes BoardCompositionRepositoryContract. |

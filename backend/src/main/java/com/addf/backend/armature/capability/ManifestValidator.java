@@ -32,6 +32,12 @@ public class ManifestValidator {
     static final Pattern TYPE_NAME = Pattern.compile("[A-Z][A-Za-z0-9]*");
     static final Pattern SETTING = Pattern.compile("[a-z][A-Za-z0-9]*(\\.[a-z][A-Za-z0-9]*)*");
     static final Pattern WORD = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*");
+    static final Pattern PREFIX = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
+    static final Pattern ORIGIN = Pattern.compile("https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?");
+
+    /** The members a short manifest may have (SPEC-INC-07, decision 2): the rest comes from its MCP server. */
+    static final Set<String> SHORT_MEMBERS = Set.of("@type", "id", "mcpServer", "trust", "displayName", "description",
+            "activationEvents");
 
     /** The menu locations a command can be placed at (the contribution point catalog). */
     public static final Set<String> MENU_LOCATIONS = Set.of("gadget/header");
@@ -45,14 +51,17 @@ public class ManifestValidator {
     private static Map<String, Set<String>> members() {
         Map<String, Set<String>> members = new LinkedHashMap<>();
         members.put("manifest", Set.of("@type", "id", "publisher", "version", "displayName", "description", "engines",
-                "activationEvents", "capabilityDependencies", "contributes"));
+                "activationEvents", "capabilityDependencies", "trust", "mcpServer", "contributes"));
         members.put("engines", Set.of("armature"));
-        members.put("contributes", Set.of("endpoints", "dataSources", "gadgets", "commands", "menus", "configuration",
-                "help"));
+        members.put("contributes", Set.of("endpoints", "mcpServers", "tools", "dataSources", "gadgets", "commands",
+                "menus", "configuration", "help"));
         members.put("endpoint", Set.of("id", "name", "address", "description", "health"));
+        members.put("mcpServer", Set.of("id", "name", "url", "description"));
+        members.put("toolFilter", Set.of("server", "prefix", "include", "exclude"));
+        members.put("app", Set.of("server", "tool", "arguments", "origins"));
         members.put("dataSource", Set.of("id", "title", "description", "gadgetType", "values", "source"));
         members.put("gadget", Set.of("@type", "@baseType", "title", "subtitle", "description", "semanticTypes",
-                "dataSource", "values", "help", "icon"));
+                "dataSource", "values", "help", "icon", "app"));
         members.put("command", Set.of("command", "title", "request"));
         members.put("request", Set.of("method", "endpoint", "path", "body"));
         members.put("menuItem", Set.of("command", "when", "group"));
@@ -96,6 +105,11 @@ public class ManifestValidator {
             }
         }
         check.strings(manifest, "", "activationEvents", (pointer, event) -> activationEvent(check, pointer, event));
+        trust(check, manifest);
+        if (manifest.has("mcpServer")) {
+            check.add("/mcpServer", "belongs only in a short manifest, which has nothing but id, mcpServer, trust, "
+                    + "displayName, description, and activationEvents; declare the server in contributes.mcpServers.");
+        }
         check.strings(manifest, "", "capabilityDependencies", (pointer, dependency) -> {
             if (!ID.matcher(dependency).matches()) {
                 check.add(pointer, "must be a capability id.");
@@ -110,6 +124,53 @@ public class ManifestValidator {
         return check.problems;
     }
 
+    /** Whether a document is a short manifest, to be expanded from its MCP server before it is checked whole. */
+    public static boolean isShort(JsonNode document) {
+        return document != null && document.isObject() && document.has("mcpServer");
+    }
+
+    /**
+     * Every problem with a short manifest (SPEC-INC-07, decision 2), before its server is read: only the members a
+     * short manifest may have, an id, the server's address, and the optional trust level, names, and activation
+     * events, which win over what the server says.
+     */
+    public List<FieldProblem> shortProblems(JsonNode manifest) {
+        Check check = new Check();
+        for (Map.Entry<String, JsonNode> member : manifest.properties()) {
+            if (!SHORT_MEMBERS.contains(member.getKey())) {
+                check.add("/" + escape(member.getKey()), "is not a member of a short manifest, which has only "
+                        + "id, mcpServer, trust, displayName, description, and activationEvents; write a full manifest "
+                        + "to say more.");
+            }
+        }
+        String type = check.optionalString(manifest, "", "@type");
+        if (type != null && !type.equals("CapabilityManifest")) {
+            check.add("/@type", "must be CapabilityManifest.");
+        }
+        check.matching(manifest, "", "id", ID, true, "lower case words joined by single dashes, such as fiber-insights");
+        address(check, manifest, "", "mcpServer");
+        trust(check, manifest);
+        check.optionalString(manifest, "", "displayName");
+        check.optionalString(manifest, "", "description");
+        check.strings(manifest, "", "activationEvents", (pointer, event) -> activationEvent(check, pointer, event));
+        return check.problems;
+    }
+
+    private static void trust(Check check, JsonNode manifest) {
+        String trust = check.optionalString(manifest, "", "trust");
+        if (trust != null && Trust.parse(trust).isEmpty()) {
+            check.add("/trust", "must be untrusted, limited, or trusted.");
+        }
+    }
+
+    /** An MCP server's address: this backend's own path, or an http or https address. */
+    private static void address(Check check, JsonNode node, String at, String member) {
+        String value = check.requiredString(node, at, member);
+        if (value != null && !(value.startsWith("/") && !value.startsWith("//")) && !value.matches("https?://.+")) {
+            check.add(at + "/" + member, "must be an http or https address, or a path on this Armature starting with /.");
+        }
+    }
+
     private void contributions(Check check, JsonNode contributes, String capabilityId, boolean pathsAllowed) {
         String at = "/contributes";
         Set<String> endpoints = check.ids(contributes, at, "endpoints", "endpoint", "id", ID, (pointer, endpoint) -> {
@@ -117,6 +178,21 @@ public class ManifestValidator {
             check.optionalString(endpoint, pointer, "name");
             check.optionalString(endpoint, pointer, "description");
             path(check, endpoint, pointer, "health", false);
+        });
+        Set<String> servers = check.ids(contributes, at, "mcpServers", "mcpServer", "id", ID, (pointer, server) -> {
+            address(check, server, pointer, "url");
+            check.optionalString(server, pointer, "name");
+            check.optionalString(server, pointer, "description");
+        });
+        check.each(contributes.get("tools"), at + "/tools", true, (pointer, filter) -> {
+            check.members(filter, pointer, "toolFilter");
+            reference(check, filter, pointer, "server", servers, "MCP server");
+            if (!filter.has("server")) {
+                check.add(pointer + "/server", "is required.");
+            }
+            check.matching(filter, pointer, "prefix", PREFIX, false, "a name of letters, digits, and _, such as outage_map");
+            check.strings(filter, pointer, "include", (p, tool) -> { });
+            check.strings(filter, pointer, "exclude", (p, tool) -> { });
         });
         Set<String> help = check.ids(contributes, at, "help", "help", "slug", ID, (pointer, page) -> {
             check.requiredString(page, pointer, "title");
@@ -144,6 +220,12 @@ public class ManifestValidator {
             JsonNode source = check.requiredObject(view, pointer, "source", null);
             if (source != null) {
                 check.requiredString(source, pointer + "/source", "@type");
+                if (source.has("server") || "McpToolSource".equals(source.path("@type").asString(""))) {
+                    reference(check, source, pointer + "/source", "server", servers, "MCP server");
+                    check.requiredString(source, pointer + "/source", "server");
+                    check.requiredString(source, pointer + "/source", "tool");
+                    check.optionalObject(source, pointer + "/source", "arguments", null);
+                }
                 JsonNode endpoint = source.get("endpoint");
                 if (endpoint != null) {
                     String endpointId = endpoint.path("id").isString() ? endpoint.path("id").asString() : null;
@@ -156,7 +238,24 @@ public class ManifestValidator {
             }
         });
         check.ids(contributes, at, "gadgets", "gadget", "@type", TYPE_NAME, (pointer, gadget) -> {
-            check.matching(gadget, pointer, "@baseType", TYPE_NAME, true, "a built in gadget type such as TableComponent");
+            boolean drawnByApp = gadget.has("app");
+            if (drawnByApp == gadget.has("@baseType")) {
+                check.add(pointer, "give either @baseType (a built in gadget type) or app (an MCP App), not both.");
+            }
+            check.matching(gadget, pointer, "@baseType", TYPE_NAME, false, "a built in gadget type such as TableComponent");
+            JsonNode app = check.optionalObject(gadget, pointer, "app", "app");
+            if (app != null) {
+                String appAt = pointer + "/app";
+                reference(check, app, appAt, "server", servers, "MCP server");
+                check.requiredString(app, appAt, "server");
+                check.requiredString(app, appAt, "tool");
+                check.optionalObject(app, appAt, "arguments", null);
+                check.strings(app, appAt, "origins", (originAt, origin) -> {
+                    if (!ORIGIN.matcher(origin).matches()) {
+                        check.add(originAt, "must be an origin such as https://tiles.example.org, with no path.");
+                    }
+                });
+            }
             check.requiredString(gadget, pointer, "title");
             check.optionalString(gadget, pointer, "subtitle");
             check.requiredString(gadget, pointer, "description");
@@ -392,6 +491,14 @@ public class ManifestValidator {
                     each.accept(at + "/" + member + "/" + i, item.asString());
                 }
             }
+        }
+
+        /** {@link #each(JsonNode, String, BiConsumer)} for a list that may be left out. */
+        void each(JsonNode list, String at, boolean optional, BiConsumer<String, JsonNode> each) {
+            if (optional && (list == null || list.isNull())) {
+                return;
+            }
+            each(list, at, each);
         }
 
         void each(JsonNode list, String at, BiConsumer<String, JsonNode> each) {

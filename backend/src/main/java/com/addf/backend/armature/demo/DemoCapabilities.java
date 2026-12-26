@@ -6,7 +6,9 @@ import java.io.UncheckedIOException;
 import com.addf.backend.armature.capability.Capability;
 import com.addf.backend.armature.capability.CapabilityFolder;
 import com.addf.backend.armature.capability.CapabilityRegistry;
+import com.addf.backend.armature.capability.ManifestValidator;
 import com.addf.backend.armature.capability.SemanticVersion;
+import com.addf.backend.armature.problem.ProblemException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBooleanProperty;
@@ -52,10 +54,30 @@ class DemoCapabilities {
         for (Resource manifest : manifests) {
             JsonNode document = CapabilityFolder.read(manifest, json);
             String id = document.path("id").asString();
+            if (ManifestValidator.isShort(document)) {
+                installShort(id, document);
+                continue;
+            }
             registry.find(id).ifPresentOrElse(registered -> upgrade(registered, document),
                     () -> registry.install(document, true));
         }
         log.info("Demo capabilities registered: {}", registry.capabilities().stream().map(Capability::id).toList());
+    }
+
+    /**
+     * A short manifest is expanded from its MCP server (SPEC-INC-07, 07a), which must answer now. The demo's own
+     * server answers once the web server is up; where there is none (tests without a real port) it is skipped, so
+     * the rest of the demo starts as before. One already registered is left as it is.
+     */
+    private void installShort(String id, JsonNode document) {
+        if (registry.find(id).isPresent()) {
+            return;
+        }
+        try {
+            registry.install(document, true);
+        } catch (ProblemException unreachable) {
+            log.info("Demo capability {} not registered: {}", id, unreachable.detail());
+        }
     }
 
     private void upgrade(Capability registered, JsonNode document) {

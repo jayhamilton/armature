@@ -1,6 +1,7 @@
 @startuml capabilities
-' C4 level 3 (INC-06): how a capability's manifest becomes gadget types, data views, help, and endpoints, and
-' how it activates. The extended modules own the ports; the capability module implements them.
+' C4 level 3 (INC-06, INC-07): how a capability's manifest becomes gadget types, data views, help, and endpoints,
+' how it activates, and how a short manifest is read from its MCP server. The extended modules own the ports; the
+' capability module implements them.
 !pragma layout smetana
 !include <C4/C4_Component>
 
@@ -8,13 +9,16 @@ title Armature: capabilities (components)
 
 Person(admin, "Capability Admin")
 Person(customer, "Customer")
+System_Ext(mcpServer, "An MCP server", "A third party service over streamable HTTP, such as the demo's Outage map")
 
 Container_Boundary(ms, "armature-ms") {
   Component(controller, "CapabilityController", "capability module", "/capability: register, upgrade, activate, retry, disable, enable, unregister")
   Component(registry, "CapabilityRegistry", "capability module", "Checks manifests (ManifestValidator, engines range, conflicts) and moves capabilities through their lifecycle")
   Component(lifecycle, "CapabilityLifecycle", "State pattern", "DISCOVERED, VALIDATED, INACTIVE, ACTIVATING, ACTIVE, FAILED, DISABLED")
   Component(repository, "CapabilityRepository", "capability module, port", "In memory, or PostgreSQL (capability table)")
-  Component(check, "ActivationCheck", "capability module", "Each endpoint's health path, read as a RestSource would")
+  Component(check, "ActivationCheck", "capability module", "Each endpoint's health path, read as a RestSource would; each MCP server's initialize")
+  Component(discovery, "McpDiscovery", "capability module", "Expands a short manifest from its server: identity, tools, apps")
+  Component(connections, "McpConnections", "mcpclient module, adapter", "One MCP SDK client per server, through the address allow list")
   Component(events, "ActivationEvents", "capability module", "onStartup, onBoardOpen, onAsk, onAsk:<word>")
   Component(contributions, "CapabilityContributions", "capability module, adapter", "Data views, gadget types, help pages of live capabilities")
   Component(guard, "CapabilityGuard", "capability module", "Activates on first use (onDataSource); refuses a gone capability")
@@ -34,7 +38,11 @@ Rel(controller, registry, "register, activate, disable, ...")
 Rel(demo, registry, "install, upgrade")
 Rel(registry, lifecycle, "fire(state, event)")
 Rel(registry, repository, "save")
-Rel(registry, check, "endpoints(manifest)")
+Rel(registry, check, "endpoints(manifest), mcpServers(manifest)")
+Rel(registry, discovery, "expand(short manifest)")
+Rel(discovery, connections, "describe, tools")
+Rel(check, connections, "describe")
+Rel(connections, mcpServer, "initialize, tools/list", "MCP over HTTP")
 Rel(registry, library, "isBuiltIn(type)")
 Rel(contributions, registry, "live capabilities")
 Rel(library, contributions, "gadgetTypes()", "GadgetTypeProvider")
