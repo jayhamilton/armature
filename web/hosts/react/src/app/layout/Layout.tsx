@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   DndContext,
   type DragEndEvent,
@@ -8,13 +8,13 @@ import {
 } from '@dnd-kit/core';
 import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
-import { arrayMove } from '@dnd-kit/sortable';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import Tooltip from '@mui/material/Tooltip';
-import { boardService } from '../board/board.service';
+import { useObservableValue } from 'src/lib/useObservable';
+import { boardOnScreen } from '../board/board-on-screen';
 import { eventService } from '../eventservice/event.service';
 import { layoutService, LayoutService } from './layout.service';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
@@ -45,6 +45,9 @@ function summarizeRows(board: IBoard): IRowSummary[] {
   });
 }
 
+const rowDragId = (index: number) => `row-${index}`;
+const rowIndexOf = (dragId: string | number) => Number(String(dragId).replace('row-', ''));
+
 function RowItem({
   row,
   selected,
@@ -59,7 +62,7 @@ function RowItem({
   onRemove: (event: React.MouseEvent) => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({
-    id: row.index,
+    id: rowDragId(row.index),
   });
 
   return (
@@ -69,7 +72,7 @@ function RowItem({
       className={['row-item', selected ? 'selected' : ''].filter(Boolean).join(' ')}
       onClick={onSelect}
     >
-      <span {...attributes} {...listeners}>
+      <span {...attributes} {...listeners} aria-label="Drag to reorder row">
         <Tooltip title="Drag to reorder">
           <MatIcon className="row-item-handle">drag_indicator</MatIcon>
         </Tooltip>
@@ -95,77 +98,25 @@ function RowItem({
 
 /** Ported from armature-ui's SidelayoutComponent. */
 export function Layout() {
-  const [rows, setRows] = useState<IRowSummary[]>([]);
-  const [selectedRowIndex, setSelectedRowIndex] = useState(0);
-  const [selectedLayoutId, setSelectedLayoutId] = useState(-1);
-  const [selectedWidth, setSelectedWidth] = useState<BoardWidth>(BoardWidth.NORMAL);
+  // The panel keeps no copy of the board, only which row is selected (INC-11a).
+  const board = useObservableValue(boardOnScreen.board$, () => boardOnScreen.current());
+  const rows = useMemo(() => (board ? summarizeRows(board) : []), [board]);
+  const [selected, setSelected] = useState<{ boardId?: number; rowIndex: number }>({ rowIndex: 0 });
   const [tabIndex, setTabIndex] = useState(0);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
 
-  function syncSelectedLayoutToRow(row: IRowSummary | undefined) {
-    if (!row) {
-      setSelectedLayoutId(-1);
-      return;
-    }
-    const match = layouts.find((layout) => layout.structure.localeCompare(row.structure) === 0);
-    setSelectedLayoutId(match?.id ?? -1);
-  }
-
-  function applyBoard(board: IBoard | undefined, resetSelection: boolean) {
-    if (!board) return;
-    setSelectedWidth((board.contentWidth as BoardWidth) || BoardWidth.NORMAL);
-    const nextRows = summarizeRows(board);
-    setRows(nextRows);
-
-    setSelectedRowIndex((current) => {
-      const nextIndex = resetSelection ? 0 : current >= nextRows.length ? Math.max(0, nextRows.length - 1) : current;
-      syncSelectedLayoutToRow(nextRows[nextIndex]);
-      return nextIndex;
-    });
-  }
-
-  useEffect(() => {
-    // Seed from whichever board is already active — the initial default
-    // board on app load never fires a BoardSelectedEvent, so without this
-    // the panel would show nothing selected until the user switched boards.
-    const sub1 = boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, true));
-
-    const sub2 = eventService.listenForBoardSelectedEvent().subscribe((event) => {
-      boardService.getBoardById(event.data).subscribe((board) => applyBoard(board, true));
-    });
-
-    const sub3 = eventService.listenForBoardCreatedCompleteEvent().subscribe(() => {
-      boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, true));
-    });
-
-    const sub4 = eventService.listenForBoardRowsChangedEvent().subscribe(() => {
-      boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, false));
-    });
-
-    const sub5 = eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => {
-      boardService.getLastSelectedBoard().subscribe((board) => applyBoard(board, false));
-    });
-
-    return () => {
-      sub1.unsubscribe();
-      sub2.unsubscribe();
-      sub3.unsubscribe();
-      sub4.unsubscribe();
-      sub5.unsubscribe();
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
+  // A choice made on another board does not carry over, and one past the end means the last row.
+  const selectedRowIndex = selected.boardId === board?.id ? Math.min(selected.rowIndex, Math.max(0, rows.length - 1)) : 0;
   const selectedRow = rows[selectedRowIndex];
+  const selectedWidth = (board?.contentWidth as BoardWidth) || BoardWidth.NORMAL;
   const canRemoveRow = rows.length > 1;
 
-  function selectRow(index: number) {
-    setSelectedRowIndex(index);
-    syncSelectedLayoutToRow(rows[index]);
+  function selectRow(rowIndex: number) {
+    setSelected({ boardId: board?.id, rowIndex });
   }
 
   function addRow() {
-    setSelectedRowIndex(rows.length);
+    selectRow(rows.length);
     eventService.emitBoardAddRowEvent();
   }
 
@@ -179,28 +130,26 @@ export function Layout() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over || active.id === over.id) return;
-    const previousIndex = Number(active.id);
-    const currentIndex = Number(over.id);
+    const previousIndex = rowIndexOf(active.id);
+    const currentIndex = rowIndexOf(over.id);
 
-    setRows((current) => arrayMove(current, previousIndex, currentIndex).map((row, index) => ({ ...row, index })));
-    setSelectedRowIndex((current) => indexAfterMove(current, previousIndex, currentIndex));
-
+    selectRow(indexAfterMove(selectedRowIndex, previousIndex, currentIndex));
     eventService.emitBoardMoveRowEvent({ data: { previousIndex, currentIndex } });
   }
 
   function removeRow(index: number, mouseEvent: React.MouseEvent) {
     mouseEvent.stopPropagation();
     if (!canRemoveRow) return;
+    // Keep the same row selected when one above it goes.
+    if (index < selectedRowIndex) selectRow(selectedRowIndex - 1);
     eventService.emitBoardRemoveRowEvent({ data: { rowIndex: index } });
   }
 
-  function selectBoardLayout(structure: LayoutType, layoutId: number) {
-    setSelectedLayoutId(layoutId);
+  function selectBoardLayout(structure: LayoutType) {
     eventService.emitLayoutChange({ data: { structure, rowIndex: selectedRowIndex } });
   }
 
   function selectBoardWidth(contentWidth: BoardWidth) {
-    setSelectedWidth(contentWidth);
     eventService.emitBoardWidthChangeEvent({ data: { contentWidth } });
   }
 
@@ -229,7 +178,7 @@ export function Layout() {
               <h3 className="section-label">Rows</h3>
 
               <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-                <SortableContext items={rows.map((r) => r.index)} strategy={verticalListSortingStrategy}>
+                <SortableContext items={rows.map((r) => rowDragId(r.index))} strategy={verticalListSortingStrategy}>
                   <ul className="row-list">
                     {rows.map((row) => (
                       <RowItem
@@ -260,9 +209,9 @@ export function Layout() {
                   {layouts.map((layout) => (
                     <li key={layout.id} style={{ listStyle: 'none' }}>
                       <img
-                        className={selectedLayoutId === layout.id ? 'layout-selected' : ''}
+                        className={selectedRow?.structure === layout.structure ? 'layout-selected' : ''}
                         src={`/assets/images/layout/${layout.structure}.png`}
-                        onClick={() => selectBoardLayout(layout.structure, layout.id)}
+                        onClick={() => selectBoardLayout(layout.structure)}
                         alt={layout.structure}
                       />
                     </li>

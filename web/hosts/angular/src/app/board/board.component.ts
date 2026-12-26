@@ -205,6 +205,7 @@ export class BoardComponent implements OnInit {
     this.boardData = boardData;
     this.boardExists = this.doesABoardExist();
     this.scheduleDetectChanges();
+    this.announceRowsChanged();
   }
 
   private detectChangesScheduled = false;
@@ -252,12 +253,12 @@ export class BoardComponent implements OnInit {
     this.changeDetectorRef.detectChanges();
 
     this.animationService.completeLayoutFlip();
-    this.announceRowsChanged();
   }
 
   /**
-   * The layout panel keeps no board state of its own, so tell it the row
-   * set changed and let it re-read from the board service.
+   * The layout panel lists the rows and counts their gadgets from the board
+   * service, so tell it to read again whenever the board on screen changes:
+   * a row, a layout, or a gadget added, moved, or removed (INC-11a).
    */
   private announceRowsChanged() {
     this.eventService.emitBoardRowsChangedEvent({
@@ -318,6 +319,7 @@ export class BoardComponent implements OnInit {
     }
 
     this.boardService.updateBoardDueToDragAndDrop(this.boardData);
+    this.announceRowsChanged();
   }
 
   /**
@@ -354,6 +356,7 @@ export class BoardComponent implements OnInit {
     targetColumn.gadgets.push(gadget);
 
     this.boardService.updateBoardDueToDragAndDrop(this.boardData);
+    this.announceRowsChanged();
     this.scheduleDetectChanges();
   }
 
