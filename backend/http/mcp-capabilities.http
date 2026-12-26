@@ -66,3 +66,9 @@ Authorization: Bearer {{token}}
 # @expect 200
 GET {{baseUrl}}/capability/outage-map/tool?offered=true
 Authorization: Bearer {{token}}
+
+### Outage map's app is a gadget type (07c), drawn by McpAppGadget; a placed one offers arm:app on its data,
+### and GET /gadgetInstance/{id}/app answers the view with its content security policy first
+# @expect 200
+GET {{baseUrl}}/gadgetType/ShowOutageMapApp
+Authorization: Bearer {{token}}

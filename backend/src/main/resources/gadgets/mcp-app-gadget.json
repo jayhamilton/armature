@@ -1,0 +1,28 @@
+{
+  "componentType": "McpAppGadget",
+  "title": "App",
+  "subtitle": "Drawn by its service",
+  "description": "A gadget drawn by a service's own MCP App, in a sandbox.",
+  "semanticTypes": ["detail"],
+  "icon": "apps",
+  "instanceId": -1,
+  "tags": [{ "facet": "", "name": "app" }],
+  "propertyPages": [
+    {
+      "displayName": "Configuration",
+      "groupId": "config",
+      "position": 10,
+      "properties": [
+        {
+          "controlType": "textbox",
+          "key": "title",
+          "label": "Title",
+          "value": "App",
+          "required": true,
+          "order": 1,
+          "schema": { "type": "string" }
+        }
+      ]
+    }
+  ]
+}

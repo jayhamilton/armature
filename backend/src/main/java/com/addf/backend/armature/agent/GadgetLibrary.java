@@ -25,7 +25,9 @@ import tools.jackson.databind.json.JsonMapper;
  * <p>The built in types are read once from {@code classpath:gadgets/library.json}, which the build copies from
  * the React host. A contributed type is its base type's entry with the contribution's name, words, and
  * defaults, and {@code componentType} left as the base, so every host draws it with an element it already has
- * (SPEC-INC-06, decision 10). Contributions are read on every lookup, so they come and go with their
+ * (SPEC-INC-06, decision 10). Since SPEC-INC-07 a contributed type may also be drawn by {@value #MCP_APP}, the
+ * element that shows a capability's own MCP App, whose entry ({@code classpath:gadgets/mcp-app-gadget.json}) is a
+ * base only and never listed alone. Contributions are read on every lookup, so they come and go with their
  * contributor; providers are looked up lazily, since a provider may itself ask which types are built in.
  */
 @Component
@@ -34,7 +36,14 @@ public class GadgetLibrary {
     private static final TypeReference<List<Map<String, Object>>> RAW = new TypeReference<>() {
     };
 
+    /**
+     * The element that draws a capability's MCP App (SPEC-INC-07, 07c): a type a contributed gadget may be drawn
+     * by, but not one the library lists alone, since an app gadget without its app shows nothing.
+     */
+    public static final String MCP_APP = "McpAppGadget";
+
     private final Map<String, Map<String, Object>> builtIn = new LinkedHashMap<>();
+    private final Map<String, Map<String, Object>> basesOnly = new LinkedHashMap<>();
     private final JsonMapper mapper;
     private final ObjectProvider<GadgetTypeProvider> providers;
 
@@ -43,6 +52,12 @@ public class GadgetLibrary {
         this.providers = providers;
         try (InputStream in = new ClassPathResource("gadgets/library.json").getInputStream()) {
             mapper.readValue(in, RAW).forEach(entry -> builtIn.put(String.valueOf(entry.get("componentType")), entry));
+        } catch (IOException unreadable) {
+            throw new UncheckedIOException(unreadable);
+        }
+        try (InputStream in = new ClassPathResource("gadgets/mcp-app-gadget.json").getInputStream()) {
+            Map<String, Object> app = mapper.readValue(in, new TypeReference<Map<String, Object>>() { });
+            basesOnly.put(MCP_APP, app);
         } catch (IOException unreadable) {
             throw new UncheckedIOException(unreadable);
         }
@@ -125,7 +140,7 @@ public class GadgetLibrary {
     private Map<String, Map<String, Object>> raw() {
         Map<String, Map<String, Object>> all = new LinkedHashMap<>(builtIn);
         providers.orderedStream().flatMap(provider -> provider.gadgetTypes().stream()).forEach(contribution -> {
-            Map<String, Object> base = builtIn.get(contribution.baseType());
+            Map<String, Object> base = builtIn.getOrDefault(contribution.baseType(), basesOnly.get(contribution.baseType()));
             if (base != null && !all.containsKey(contribution.type())) {
                 all.put(contribution.type(), contributed(base, contribution));
             }

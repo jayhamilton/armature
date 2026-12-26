@@ -41,6 +41,8 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:unregister`](../help/relations/unregister.md) | capability | not `ACTIVATING` or `ACTIVE`, and `capability:manage` | `DELETE` |
 | [`arm:configuration`](../help/relations/configuration.md) | capability | it declares settings, and `capability:manage` | `GET`; `PATCH` with a JSON merge patch |
 | [`arm:command`](../help/relations/command.md) | gadget data | a live capability places the command on the gadget's header, its `when` clause holds, and `board:edit`; one link per command, with `name` | `POST`, no body |
+| [`arm:app`](../help/relations/app.md) | gadget data | the gadget is drawn by a capability's MCP App | `GET` |
+| [`arm:app-tool`](../help/relations/app-tool.md) | MCP app | the capability is `limited` or `trusted` | `POST { name, arguments }` |
 
 Problems use links too: `capability-already-registered` carries [`capability`](../help/relations/capability.md),
 the capability already registered under that id, and `capability-unavailable` carries it while the capability is
