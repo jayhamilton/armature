@@ -84,11 +84,12 @@ class IdentitySecurityConfiguration {
 
     /**
      * Resources that need a signed in user: boards (INC-01c), sharing (INC-01c3), compositions (INC-03a), and
-     * the MCP server's SSE stream and message endpoint (INC-03c), whose tools act as the token's user, and a
-     * board's event stream (INC-04c).
+     * the MCP server's SSE stream and message endpoint (INC-03c), whose tools act as the token's user, a
+     * board's event stream (INC-04c), and the A2A JSON-RPC endpoint (INC-08), whose skills act for a person. The
+     * agent card at {@code /.well-known/agent-card.json} stays open: it is how a peer learns how to sign in.
      */
     static final List<String> SIGNED_IN_RESOURCES = List.of("/board", "/boardComposition", "/gadgetInstance",
-            "/roleAssignment", "/user", "/role", "/sse", "/mcp", "/eventStream");
+            "/roleAssignment", "/user", "/role", "/sse", "/mcp", "/eventStream", "/a2a");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()

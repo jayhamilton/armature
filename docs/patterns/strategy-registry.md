@@ -78,6 +78,18 @@ keeps it true: no strategy refers to another, and nothing but the registry refer
 
 The `armature-add-data-source` skill walks through adding one.
 
+## Fifth example: A2A skills (INC-08, backend)
+
+A peer agent asks Armature for a goal level skill by its id, and the agent card lists the same skills, so the card
+can never offer one the agent cannot carry out.
+
+| Role | In the backend |
+| --- | --- |
+| Registry and Context | [`ArmatureAgentExecutor`](../../backend/src/main/java/com/addf/backend/armature/a2a/ArmatureAgentExecutor.java), built from every `SkillHandler` bean; two handlers for one id stop startup |
+| Strategy | [`SkillHandler`](../../backend/src/main/java/com/addf/backend/armature/a2a/SkillHandler.java) |
+| ConcreteStrategy | [`ComposeBoardSkill`](../../backend/src/main/java/com/addf/backend/armature/a2a/ComposeBoardSkill.java), [`AnswerWithGadgetSkill`](../../backend/src/main/java/com/addf/backend/armature/a2a/AnswerWithGadgetSkill.java), [`SummarizeBoardSkill`](../../backend/src/main/java/com/addf/backend/armature/a2a/SummarizeBoardSkill.java) |
+| Client | [`ArmatureAgentCard`](../../backend/src/main/java/com/addf/backend/armature/a2a/ArmatureAgentCard.java) (lists them) and the SDK's request handler (runs them) |
+
 ## Class diagram
 
 ![Strategy with registry class diagram](strategy-registry.svg)
