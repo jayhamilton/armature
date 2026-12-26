@@ -26,8 +26,8 @@ class A2aTaskOwners {
         return owner(actor).equals(owners.get(taskId));
     }
 
-    /** The person, in their organization. */
+    /** The person, in their organization, and the agent acting for them: another peer acting for the same person is someone else. */
     static String owner(Actor actor) {
-        return actor.organizationId() + "/" + actor.userId();
+        return actor.organizationId() + "/" + actor.userId() + (actor.peer() == null ? "" : " via " + actor.peer().clientId());
     }
 }

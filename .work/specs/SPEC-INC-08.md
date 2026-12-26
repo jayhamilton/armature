@@ -88,7 +88,10 @@ are kept for protocol faults (bad JSON, unknown method, a task that is not the c
 2. **Identity:** `PeerAgent(clientId, granted)` (`@ValueObject`); `Actor.peer` (null for a person on their own);
    `Principals` reads `act` and `scope` from a token; `ActingAs` keeps the peer, so method security sees the same
    actor. `AccessPolicy` gains `PeerGrantRule` (Specification): when a peer acts, it must hold the permission
-   too. `AuthorizationMatrixTest` and `docs/security/permissions.md` gain the peer column.
+   too. As built: `AuthorizationMatrixTest` and `docs/security/permissions.md` stay a matrix of people (a peer only
+   ever removes permissions, so it adds no row that grants anything); `AccessPolicyTest` covers the peer rule, and
+   `docs/security/README.md` gains *Agents acting for a person*. `AccessPolicy.peerGrants` answers for a step that
+   names no resource yet (proposing a new board).
 3. **`/a2a`** refuses a caller without a peer (`delegation-required`, 403, help page); each skill states the
    permissions the peer must hold (`compose-board`: `agent:compose`, and `board:edit` to apply;
    `answer-with-gadget`: `answer:pin`; `summarize-board`: `board:read`).

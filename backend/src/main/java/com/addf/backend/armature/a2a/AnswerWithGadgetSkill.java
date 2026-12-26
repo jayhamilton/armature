@@ -9,6 +9,7 @@ import com.addf.backend.armature.answer.AnswerRepresentations;
 import com.addf.backend.armature.answer.PinnedAnswerLinks;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import io.a2a.spec.AgentSkill;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.type.TypeReference;
@@ -49,6 +50,11 @@ class AnswerWithGadgetSkill implements SkillHandler {
                 List.of("How much does my customer owe?",
                         "{\"skill\":\"answer-with-gadget\",\"question\":\"What is the balance?\",\"view\":\"billing-balance\"}"),
                 List.of("application/json"), List.of("application/json", "text/plain"), null);
+    }
+
+    @Override
+    public List<Permission> scopes() {
+        return List.of(Permission.ANSWER_PIN);
     }
 
     @Override

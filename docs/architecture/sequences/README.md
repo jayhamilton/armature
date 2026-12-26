@@ -22,3 +22,4 @@ PlantUML `.puml` with a rendered `.svg` next to it; participant names match clas
 
 The React host uses *board sync* from INC-01d3; the Angular host joins in INC-01d4.
 | [MCP App gadget](mcp-app-gadget-render.svg) ([source](mcp-app-gadget-render.puml)) | A gadget drawn by a capability's MCP App: the app read through `arm:app`, shown in a sandboxed frame, sent the gadget data as its tool result, and a tool call refused for a limited app or passed to the server for a trusted one | INC-07d |
+| [A2A board request](a2a-board-request.svg) ([source](a2a-board-request.puml)) | A peer agent reads the agent card, gets a token with client credentials, exchanges Bob's token for one that names both, and asks for a billing board; Armature carries it out as Bob capped by the peer's scopes and answers with a task whose artifacts the peer can use | INC-08b |

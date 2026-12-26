@@ -1,0 +1,164 @@
+# A2A (SPEC-INC-08, 08a and 08b): a peer agent reads Armature's agent card, gets a token that names both it and
+# the person it acts for, and asks for a billing board. Bob signs in first, as he would for the peer's own app;
+# then the peer, armature-peer-demo, takes over. Send each request in order. HttpFileTest replays this file in
+# every build.
+
+@baseUrl = http://localhost:8080
+@peerBasic = Basic YXJtYXR1cmUtcGVlci1kZW1vOmFybWF0dXJlLXBlZXItZGVtby1kZXYtc2VjcmV0
+@bob = {{bobToken.response.body.$.access_token}}
+@delegated = {{delegated.response.body.$.access_token}}
+
+### The agent card: open to everyone; its skills, and the security scheme saying how to get a token
+# @expect 200
+GET {{baseUrl}}/.well-known/agent-card.json
+
+### Bob signs in, step 1: a device code (the peer's app would send him through the issuer the same way)
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Bob signs in, step 2: after he confirms in the browser as bob@example.com, his token
+# @approve-device device bob@example.com
+# @name bobToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### The peer gets a token of its own, with client credentials (its id and secret, in the Basic header)
+# @name peerToken
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Authorization: {{peerBasic}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=client_credentials
+
+### The peer exchanges Bob's token, with its own as the actor token, for one that names both (RFC 8693)
+# @name delegated
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Authorization: {{peerBasic}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={{bobToken.response.body.$.access_token}}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&actor_token={{peerToken.response.body.$.access_token}}&actor_token_type=urn:ietf:params:oauth:token-type:access_token&scope=agent:compose+board:read+board:edit
+
+### A scope the peer was never registered for is refused by the issuer
+# @expect 400
+POST {{baseUrl}}/oauth2/token
+Authorization: {{peerBasic}}
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:token-exchange&subject_token={{bobToken.response.body.$.access_token}}&subject_token_type=urn:ietf:params:oauth:token-type:access_token&actor_token={{peerToken.response.body.$.access_token}}&actor_token_type=urn:ietf:params:oauth:token-type:access_token&scope=capability:manage
+
+### compose-board: propose a billing board for Bob's customer; the composition artifact has the link to apply it
+# @name proposed
+# @expect 200
+POST {{baseUrl}}/a2a
+Authorization: Bearer {{delegated}}
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "method": "message/send",
+  "params": {
+    "message": {
+      "kind": "message",
+      "role": "user",
+      "messageId": "walkthrough-1",
+      "parts": [{ "kind": "data", "data": {
+        "skill": "compose-board",
+        "title": "Billing for Acme Corp",
+        "rows": [{ "layout": "two_col_equal", "gadgets": [
+          { "type": "BarChartComponent", "title": "Charges by service", "column": 0 },
+          { "type": "NumberCardComponent", "title": "Balance due", "column": 1 }
+        ] }]
+      } }]
+    }
+  }
+}
+
+### compose-board with apply: the board artifact is the board as created, with its gadgets and links
+# @name applied
+# @expect 200
+POST {{baseUrl}}/a2a
+Authorization: Bearer {{delegated}}
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 2,
+  "method": "message/send",
+  "params": {
+    "message": {
+      "kind": "message",
+      "role": "user",
+      "messageId": "walkthrough-2",
+      "parts": [{ "kind": "data", "data": {
+        "skill": "compose-board",
+        "title": "Billing for Acme Corp",
+        "apply": true,
+        "rows": [{ "layout": "two_col_equal", "gadgets": [
+          { "type": "BarChartComponent", "title": "Charges by service", "column": 0 },
+          { "type": "NumberCardComponent", "title": "Balance due", "column": 1 }
+        ] }]
+      } }]
+    }
+  }
+}
+
+### The board is Bob's now: the same token reads it through the REST API
+# @expect 200
+GET {{baseUrl}}/board/{{applied.response.body.$.result.artifacts[0].parts[0].data.id}}
+Authorization: Bearer {{delegated}}
+
+### summarize-board: the board in words, and as JSON
+# @expect 200
+POST {{baseUrl}}/a2a
+Authorization: Bearer {{delegated}}
+Content-Type: application/json
+
+{
+  "jsonrpc": "2.0",
+  "id": 3,
+  "method": "message/send",
+  "params": {
+    "message": {
+      "kind": "message",
+      "role": "user",
+      "messageId": "walkthrough-3",
+      "parts": [{ "kind": "data", "data": {
+        "skill": "summarize-board",
+        "boardId": "{{applied.response.body.$.result.artifacts[0].parts[0].data.id}}"
+      } }]
+    }
+  }
+}
+
+### tasks/get: the peer reads its first task again
+# @expect 200
+POST {{baseUrl}}/a2a
+Authorization: Bearer {{delegated}}
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 4, "method": "tasks/get", "params": { "id": "{{proposed.response.body.$.result.id}}" } }
+
+### Bob's own token names no agent acting for him: delegation-required
+# @expect 403
+POST {{baseUrl}}/a2a
+Authorization: Bearer {{bob}}
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 5, "method": "tasks/get", "params": { "id": "{{proposed.response.body.$.result.id}}" } }
+
+### No token at all: sign in first
+# @expect 401
+POST {{baseUrl}}/a2a
+Content-Type: application/json
+
+{ "jsonrpc": "2.0", "id": 6, "method": "tasks/get", "params": { "id": "{{proposed.response.body.$.result.id}}" } }

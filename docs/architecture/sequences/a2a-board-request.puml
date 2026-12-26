@@ -1,0 +1,56 @@
+@startuml a2a-board-request
+' A peer agent asks Armature for a billing board for a person (INC-08). The peer proves itself with client
+' credentials and acts for Bob through a token exchange; Armature carries the request out as Bob, capped by the
+' scopes the peer was granted, and answers with a task whose artifacts the peer can use as they stand.
+!pragma layout smetana
+skinparam sequenceMessageAlign left
+skinparam responseMessageBelowArrow true
+
+title A2A board request: "a billing board for Bob's customer"
+
+actor Bob
+participant "Peer agent\n(another organization)" as Peer
+participant "Issuer\n/oauth2/token" as Issuer
+participant "A2aController\n/a2a" as A2a
+participant "Request handler\n(A2A SDK)" as Sdk
+participant "ArmatureAgentExecutor" as Executor
+participant "ComposeBoardSkill" as Skill
+participant "AgentActions" as Actions
+participant "AccessPolicy" as Policy
+participant "BoardCompositionService" as Compositions
+
+Peer -> A2a : GET /.well-known/agent-card.json
+A2a --> Peer : skills, security scheme (client credentials, token exchange, scopes)
+Bob -> Issuer : signs in for the peer's app
+Issuer --> Bob : Bob's access token (to the peer's app)
+Peer -> Issuer : client_credentials (peer id and secret)
+Issuer --> Peer : the peer's own token
+Peer -> Issuer : token-exchange: subject_token Bob's, actor_token the peer's,\nscope agent:compose board:edit board:read
+Issuer --> Peer : token: sub Bob, act.sub the peer, scope as asked
+
+Peer -> A2a : message/send { skill: compose-board, title, rows, apply: true }\nBearer (delegated token)
+A2a -> A2a : Actor = Bob, peer = the peer with its scopes\n(no peer: 403 delegation-required)
+A2a -> Sdk : onMessageSend(params, caller in the call context)
+Sdk -> Executor : execute(request, event queue)
+Executor -> Policy : peerGrants(agent:compose, board:edit)?
+Policy --> Executor : yes
+Executor -> Skill : handle(Bob via peer, input)
+Skill -> Actions : compose(Bob via peer, title, rows)
+Actions -> Compositions : propose, then apply (as Bob via peer)
+Compositions -> Policy : permits(Bob via peer, board:edit, board)?\nthe person's roles, and the peer's grant
+Policy --> Compositions : yes
+Compositions --> Skill : the board, created and owned by Bob
+Skill --> Executor : artifacts: board (JSON with gadgets), composition (state, links), summary
+Executor -> Sdk : artifacts, then completed
+Sdk --> A2a : task (completed)
+A2a --> Peer : the task with its artifacts
+
+Peer -> A2a : GET the board's href, same token
+A2a --> Peer : the board (board:read was granted)
+
+note over Peer, A2a
+A peer that asked only for agent:compose may propose,
+but its apply fails the task with not-permitted.
+Another peer, or Bob himself, cannot read this task (-32001).
+end note
+@enduml

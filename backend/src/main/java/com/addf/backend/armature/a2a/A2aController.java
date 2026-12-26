@@ -5,6 +5,8 @@ import java.util.Map;
 import java.util.Set;
 
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.problem.ProblemException;
+import com.addf.backend.armature.problem.ProblemType;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.node.ObjectNode;
@@ -37,8 +39,9 @@ import org.springframework.web.bind.annotation.RestController;
  * {@code tasks/get}, and {@code tasks/cancel} (SPEC-INC-08).
  *
  * <p>Bodies are read and written with the A2A SDK's own mapper: its spec types (parts, events, errors) carry Jackson 2
- * annotations and deserializers that the application's Jackson 3 mapper does not apply. The caller, signed in with a
- * bearer token, goes to the executor in the call context; a task is only ever the caller's ({@link A2aTaskOwners}).
+ * annotations and deserializers that the application's Jackson 3 mapper does not apply. The caller is a peer agent
+ * acting for a person, named by a token Armature's issuer exchanged for it (SPEC-INC-08, 08b; anyone else is
+ * {@code delegation-required}); it goes to the executor in the call context, and a task is only ever the caller's ({@link A2aTaskOwners}).
  * Faults in the protocol (bad JSON, an unknown method, a task that is not the caller's) are JSON-RPC errors; a
  * request Armature refuses fails its task, with the problem's help link.
  */
@@ -77,6 +80,11 @@ public class A2aController {
                     + "skill in metadata.skill or in its data part; see the agent card for each skill's input.")
     @PostMapping(value = PATH, consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
     public String jsonRpc(Actor actor, @RequestBody String body) throws Exception {
+        if (actor.peer() == null) {
+            throw new ProblemException(ProblemType.DELEGATION_REQUIRED, "This token names a person but no agent "
+                    + "acting for them. A peer agent exchanges the person's token, with its own as the actor token, "
+                    + "for one that names both; the agent card's security scheme says how.");
+        }
         JsonNode request;
         try {
             request = JSON.readTree(body);
@@ -150,7 +158,7 @@ public class A2aController {
         return JSON.writeValueAsString(response);
     }
 
-    /** The caller as the SDK sees it: always signed in, named by their user id. */
+    /** The caller as the SDK sees it: always signed in, named by the person's user id and the peer acting for them. */
     private record A2aUser(Actor actor) implements User {
 
         @Override
@@ -160,7 +168,7 @@ public class A2aController {
 
         @Override
         public String getUsername() {
-            return actor.userId();
+            return actor.userId() + " via " + actor.peer().clientId();
         }
     }
 }

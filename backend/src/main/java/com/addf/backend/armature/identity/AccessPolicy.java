@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import com.addf.backend.armature.identity.AccessRule.AllOf;
 import com.addf.backend.armature.identity.AccessRule.AnyOf;
 import com.addf.backend.armature.identity.AccessRule.OwnerRule;
+import com.addf.backend.armature.identity.AccessRule.PeerGrantRule;
 import com.addf.backend.armature.identity.AccessRule.RoleAtScopeRule;
 import com.addf.backend.armature.identity.AccessRule.TenantRule;
 import com.addf.backend.armature.identity.internal.RoleAssignmentStore;
@@ -50,16 +51,19 @@ public class AccessPolicy {
     /**
      * Inside the actor's organization, the resource's owner, a role on the resource, or a role in
      * the organization grants; a platform role grants anywhere (the Platform Admin exception to the
-     * tenant rule, SPEC-INC-01c B2).
+     * tenant rule, SPEC-INC-01c B2). An agent acting for the person must also have been granted the
+     * permission (SPEC-INC-08).
      */
-    static final AccessRule RULES = new AnyOf(List.of(
-            new AllOf(List.of(
-                    new TenantRule(),
-                    new AnyOf(List.of(
-                            new OwnerRule(),
-                            new RoleAtScopeRule(Scope.BOARD),
-                            new RoleAtScopeRule(Scope.ORGANIZATION))))),
-            new RoleAtScopeRule(Scope.PLATFORM)));
+    static final AccessRule RULES = new AllOf(List.of(
+            new PeerGrantRule(),
+            new AnyOf(List.of(
+                    new AllOf(List.of(
+                            new TenantRule(),
+                            new AnyOf(List.of(
+                                    new OwnerRule(),
+                                    new RoleAtScopeRule(Scope.BOARD),
+                                    new RoleAtScopeRule(Scope.ORGANIZATION))))),
+                    new RoleAtScopeRule(Scope.PLATFORM)))));
 
     private final RoleAssignmentStore assignments;
 
@@ -71,6 +75,14 @@ public class AccessPolicy {
         Supplier<Set<Role>> boardRoles = memoized(
                 () -> assignments.rolesOn(actor.userId(), Scope.BOARD, resource.id()));
         return RULES.grants(new AccessRule.Request(actor, permission, resource, boardRoles));
+    }
+
+    /**
+     * Whether the agent acting for the actor, if any, was granted this permission: for a step that names no
+     * resource yet, such as proposing a new board. A person acting themselves always passes.
+     */
+    public boolean peerGrants(Actor actor, Permission permission) {
+        return new PeerGrantRule().grants(new AccessRule.Request(actor, permission, null, Set::of));
     }
 
     private static <T> Supplier<T> memoized(Supplier<T> supplier) {

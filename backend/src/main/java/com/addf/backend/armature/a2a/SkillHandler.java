@@ -1,8 +1,10 @@
 package com.addf.backend.armature.a2a;
 
+import java.util.List;
 import java.util.Map;
 
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.patterns.DesignPattern;
 import com.addf.backend.armature.patterns.Pattern;
 import com.addf.backend.armature.patterns.Principle;
@@ -39,6 +41,17 @@ public interface SkillHandler {
 
     /** How the agent card describes the skill; its {@code id} is what a request names. */
     AgentSkill skill();
+
+    /**
+     * The permissions a peer must have been granted to ask for this skill at all (SPEC-INC-08, 08b), as the agent
+     * card lists them for the skill's security. The person's own permissions are checked by the services as usual.
+     */
+    List<Permission> scopes();
+
+    /** The permissions this request needs from the peer: {@link #scopes()}, unless the input asks for more. */
+    default List<Permission> peerNeeds(Map<String, Object> input) {
+        return scopes();
+    }
 
     /**
      * Carries out one request for the skill, as {@code actor}.

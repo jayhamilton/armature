@@ -84,6 +84,20 @@ public final class SignedInClients {
     }
 
     /**
+     * A token for a peer agent acting for the demo user with this email (SPEC-INC-08, 08b), as Armature's issuer
+     * writes one after a token exchange: the person as {@code sub}, the peer as {@code act.sub}, and the scopes it
+     * was granted. {@code A2aPeerAgentTest} shows the issuer's token endpoint issuing such tokens.
+     */
+    public String delegatedToken(String email, String peerClientId, String... scopes) {
+        Instant now = Instant.now();
+        JwtClaimsSet claims = JwtClaimsSet.builder().issuer(issuer).subject(userId(email))
+                .audience(List.of(peerClientId, "armature")).issuedAt(now).expiresAt(now.plusSeconds(300))
+                .claim("act", java.util.Map.of("sub", peerClientId)).claim("scope", List.of(scopes)).build();
+        return encoder.encode(JwtEncoderParameters.from(JwsHeader.with(SignatureAlgorithm.RS256).build(), claims))
+                .getTokenValue();
+    }
+
+    /**
      * What the person does in the browser, signed in to the issuer: open the verification page with
      * the code, then confirm on the consent page which device gets access (unless they already
      * confirmed this client once, when the issuer approves the code straight away).
