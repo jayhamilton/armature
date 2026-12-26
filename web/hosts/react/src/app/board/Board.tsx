@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { throttleTime } from 'rxjs/operators';
 import { eventService, type IEvent } from '../eventservice/event.service';
+import { boardOnScreen } from './board-on-screen';
 import { boardService } from './board.service';
 import { layoutService } from '../layout/layout.service';
 import { themeService } from '../theme/theme.service';
@@ -33,17 +34,17 @@ function columnDropId(rowIndex: number, columnIndex: number) {
 
 /** Ported from armature-ui's BoardComponent. */
 export function Board() {
-  const [boardData, setBoardData] = useState<IBoard | null>(null);
+  const boardData = useObservableValue(boardOnScreen.board$, () => boardOnScreen.current());
   const locked = useObservableValue(boardService.locked$, () => boardService.isLocked());
   const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
 
   function displayLastSelectedBoard() {
-    boardService.getLastSelectedBoard().subscribe((board) => setBoardData(board));
+    boardService.getLastSelectedBoard().subscribe((board) => boardOnScreen.show(board));
   }
 
   function displayNavSelectedBoard(boardId: number) {
-    boardService.getBoardById(boardId).subscribe((board) => setBoardData(board));
+    boardService.getBoardById(boardId).subscribe((board) => boardOnScreen.show(board));
   }
 
   useEffect(() => {
@@ -66,47 +67,32 @@ export function Board() {
   useEventEffect(eventService.listenForGadgetDeleteEvent(), () => displayLastSelectedBoard());
 
   useEventEffect(eventService.listenForLayoutChangeEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       layoutService.changeLayout(event, next);
-      return next;
     });
   });
 
   useEventEffect(eventService.listenForBoardWidthChangeEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       layoutService.updateBoardWidth(next, event.data.contentWidth);
-      return next;
     });
   });
 
   useEventEffect(eventService.listenForBoardAddRowEvent(), () => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       layoutService.addRow(next);
-      return next;
     });
   });
 
   useEventEffect(eventService.listenForBoardRemoveRowEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       layoutService.removeRow(next, event.data.rowIndex);
-      return next;
     });
   });
 
   useEventEffect(eventService.listenForBoardMoveRowEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       layoutService.moveRow(next, event.data.previousIndex, event.data.currentIndex);
-      return next;
     });
   });
 
@@ -117,19 +103,16 @@ export function Board() {
   });
 
   useEventEffect(eventService.listenForBoardUpdateNameDescriptionRequestEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current || current.id !== event.data['id']) return current;
-      return { ...current, description: event.data['description'], title: event.data['title'], icon: event.data['icon'] };
+    boardOnScreen.change((next) => {
+      if (next.id !== event.data['id']) return;
+      Object.assign(next, { description: event.data['description'], title: event.data['title'], icon: event.data['icon'] });
     });
   });
 
   useEventEffect(eventService.listenForGadgetMoveRequestEvent(), (event: IEvent) => {
-    setBoardData((current) => {
-      if (!current) return current;
-      const next = structuredClone(current);
+    boardOnScreen.change((next) => {
       moveGadget(next, event.data.instanceId, event.data.direction);
       boardService.updateBoardDueToDragAndDrop(next);
-      return next;
     });
   });
 
@@ -205,7 +188,7 @@ export function Board() {
     const destColumn = next.rows[targetRowIndex].columns[targetColumnIndex];
     destColumn.gadgets.splice(insertAt, 0, moved);
 
-    setBoardData(next);
+    boardOnScreen.show(next);
     boardService.updateBoardDueToDragAndDrop(next);
   }
 

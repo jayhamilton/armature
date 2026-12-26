@@ -136,6 +136,8 @@ export class SidelayoutComponent implements OnInit {
     // from also selecting the row being removed.
     event.stopPropagation();
     if (!this.canRemoveRow) return;
+    // Keep the same row selected when one above it goes.
+    if (index < this.selectedRowIndex) this.selectedRowIndex--;
     this.eventService.emitBoardRemoveRowEvent({ data: { rowIndex: index } });
   }
 

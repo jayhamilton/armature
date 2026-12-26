@@ -24,6 +24,8 @@
                   cdkDragHandle
                   class="row-item-handle"
                   matTooltip="Drag to reorder"
+                  role="button"
+                  aria-hidden="false"
                   aria-label="Drag to reorder row">drag_indicator</mat-icon>
                 <mat-icon class="row-item-icon">table_rows</mat-icon>
                 <span class="row-item-label">Row {{ row.index + 1 }}</span>
@@ -64,6 +66,7 @@
                 <li style="list-style: none">
                   <img [ngClass]="{ 'layout-selected': selectedLayoutId == layout.id }"
                     src="/assets/images/layout/{{ layout.structure }}.png"
+                    [alt]="layout.structure"
                     (click)="selectBoardLayout(layout.structure, layout.id)" />
                 </li>
               }

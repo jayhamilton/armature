@@ -20,6 +20,7 @@ Nothing here starts until the previous increment's report (`docs/increments/INC-
 | 08 | A2A agent | A peer agent asks Armature for a board and gets it back as an artifact | Deliver anywhere |
 | 09 | Events and channels | Monday digest of a board posted to Teams and email | Deliver anywhere |
 | 10 | Production shape and the demo | Side by side: traditional portals vs Armature, measured | The argument |
+| 11 | A toolbar and a layout panel people can use | Rows keep up with every change and take their own width; every function is found by its label | Deliver anywhere |
 
 ## Demo services and scenario
 

@@ -29,7 +29,6 @@ class EventServiceImpl {
   private boardAddRowSubject = new Subject<IEvent>();
   private boardRemoveRowSubject = new Subject<IEvent>();
   private boardMoveRowSubject = new Subject<IEvent>();
-  private boardRowsChangedSubject = new Subject<IEvent>();
   private gadgetPropertyChangeSubject = new Subject<IEvent>();
   private gadgetDeleteSubject = new Subject<IEvent>();
   private gadgetMoveRequestSubject = new Subject<IEvent>();
@@ -185,16 +184,6 @@ class EventServiceImpl {
   }
   listenForBoardMoveRowEvent(): Observable<IEvent> {
     return this.boardMoveRowSubject.asObservable();
-  }
-
-  // Emitted by the board once a row add/remove/layout change has been
-  // applied and saved. The layout panel owns no board state of its own, so
-  // it uses this to re-read the board and refresh its row list.
-  emitBoardRowsChangedEvent(event: IEvent) {
-    this.boardRowsChangedSubject.next(event);
-  }
-  listenForBoardRowsChangedEvent(): Observable<IEvent> {
-    return this.boardRowsChangedSubject.asObservable();
   }
 
 
