@@ -191,9 +191,12 @@ test.describe.serial('the side by side demo', () => {
     await page.goto('/');
     journey.screen('Armature', 'sign in');
     await journey.click(page.getByRole('button', { name: 'Login' }));
+    await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
     journey.screen('Armature', 'boards');
+    // The panel may already be open; when it is not, opening it is one more click.
     const openAssistant = page.getByRole('button', { name: 'Open assistant' });
     if (await openAssistant.isVisible()) await journey.click(openAssistant);
+    await expect(page.getByRole('textbox', { name: 'Ask the dashboard' })).toBeVisible();
     await journey.type(page.getByRole('textbox', { name: 'Ask the dashboard' }), QUESTION);
     await journey.click(page.getByRole('button', { name: 'Send message' }));
     journey.screen('Armature', 'the answer and its proposed board');
