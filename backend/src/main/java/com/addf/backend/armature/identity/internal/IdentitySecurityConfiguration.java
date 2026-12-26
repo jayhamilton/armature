@@ -4,6 +4,7 @@ import static org.springframework.security.web.servlet.util.matcher.PathPatternR
 
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Stream;
 import java.util.Set;
 
@@ -37,6 +38,7 @@ import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.jwt.JwtValidators;
 import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 import org.springframework.security.oauth2.server.authorization.OAuth2TokenType;
+import org.springframework.security.oauth2.server.authorization.authentication.OAuth2TokenExchangeCompositeAuthenticationToken;
 import org.springframework.security.oauth2.server.authorization.client.RegisteredClientRepository;
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
@@ -227,7 +229,11 @@ class IdentitySecurityConfiguration {
         return decoder;
     }
 
-    /** Adds Armature's audience and the user's organization to every access token. */
+    /**
+     * Adds Armature's audience and the user's organization to every access token. A token a peer agent got by
+     * exchanging a person's token with its own as the actor token (RFC 8693 delegation, SPEC-INC-08) also names the
+     * peer, in {@code act.sub}: the person stays the subject, and the resource server sees who acts for them.
+     */
     @Bean
     OAuth2TokenCustomizer<JwtEncodingContext> armatureClaims(IdentityStore store) {
         return context -> {
@@ -237,6 +243,10 @@ class IdentitySecurityConfiguration {
             context.getClaims().audience(List.of(context.getRegisteredClient().getClientId(), AUDIENCE));
             store.userById(context.getPrincipal().getName())
                     .ifPresent(user -> context.getClaims().claim("org", user.organizationId()));
+            if (context.getPrincipal() instanceof OAuth2TokenExchangeCompositeAuthenticationToken delegated
+                    && !delegated.getActors().isEmpty()) {
+                context.getClaims().claim("act", Map.of("sub", delegated.getActors().getFirst().getSubject()));
+            }
         };
     }
 }

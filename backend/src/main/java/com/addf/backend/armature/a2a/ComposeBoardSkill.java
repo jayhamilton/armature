@@ -13,6 +13,7 @@ import com.addf.backend.armature.board.BoardCompositionRepresentations;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.problem.ProblemException;
 import com.addf.backend.armature.problem.ProblemType;
 import io.a2a.spec.AgentSkill;
@@ -65,6 +66,18 @@ class ComposeBoardSkill implements SkillHandler {
                         [{"type":"NumberCardComponent","title":"Balance","column":0},\
                         {"type":"BarChartComponent","title":"Payments by month","column":1}]}],"apply":true}"""),
                 List.of("application/json"), List.of("application/json", "text/plain"), null);
+    }
+
+    @Override
+    public List<Permission> scopes() {
+        return List.of(Permission.AGENT_COMPOSE);
+    }
+
+    /** Applying changes a board, or makes one, so the peer needs {@code board:edit} as well. */
+    @Override
+    public List<Permission> peerNeeds(Map<String, Object> input) {
+        return Boolean.TRUE.equals(input.get("apply")) ? List.of(Permission.AGENT_COMPOSE, Permission.BOARD_EDIT)
+                : scopes();
     }
 
     @Override

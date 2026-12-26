@@ -9,11 +9,14 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import com.addf.backend.armature.identity.AccessPolicy;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import com.addf.backend.armature.patterns.DesignPattern;
 import com.addf.backend.armature.patterns.Pattern;
 import com.addf.backend.armature.patterns.Principle;
 import com.addf.backend.armature.patterns.SolidPrinciple;
+import com.addf.backend.armature.problem.NotPermittedException;
 import com.addf.backend.armature.problem.ProblemException;
 import com.addf.backend.armature.problem.ProblemType;
 import io.a2a.server.agentexecution.AgentExecutor;
@@ -65,14 +68,16 @@ class ArmatureAgentExecutor implements AgentExecutor {
     private final Map<String, SkillHandler> skills;
     private final A2aTaskOwners owners;
     private final A2aLinks links;
+    private final AccessPolicy access;
 
-    ArmatureAgentExecutor(List<SkillHandler> skills, A2aTaskOwners owners, A2aLinks links) {
+    ArmatureAgentExecutor(List<SkillHandler> skills, A2aTaskOwners owners, A2aLinks links, AccessPolicy access) {
         this.skills = skills.stream().collect(Collectors.toMap(skill -> skill.skill().id(), Function.identity(),
                 (first, second) -> {
                     throw new IllegalStateException("Two handlers for skill " + first.skill().id());
                 }, LinkedHashMap::new));
         this.owners = owners;
         this.links = links;
+        this.access = access;
     }
 
     /** The registered skills, in the order the agent card lists them. */
@@ -98,6 +103,13 @@ class ArmatureAgentExecutor implements AgentExecutor {
                                             + String.join(", ", skills.keySet()) + "."
                                     : "Armature has no skill '" + request.skill() + "'. Skills: "
                                             + String.join(", ", skills.keySet()) + "."));
+            for (Permission needed : handler.peerNeeds(request.input())) {
+                if (!access.peerGrants(actor, needed)) {
+                    throw new NotPermittedException("The agent acting for this person was not granted '"
+                            + needed.code() + "', which " + handler.skill().id() + " needs here. Ask for that scope "
+                            + "when exchanging the person's token.");
+                }
+            }
             SkillResult result = handler.handle(actor, request.input());
             for (SkillResult.Output output : result.artifacts()) {
                 updater.addArtifact(parts(output), UUID.randomUUID().toString(), output.name(), null);

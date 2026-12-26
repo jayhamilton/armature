@@ -32,6 +32,26 @@ class AccessPolicyTest {
     }
 
     @Test
+    void aPeerActingForThePersonMayDoOnlyWhatBothThePersonAndItsGrantAllow() {
+        Actor alice = new Actor("alice", "default", "Alice")
+                .actingThrough(new PeerAgent("billing-agent", Set.of(Permission.BOARD_READ, Permission.ORG_MANAGE)));
+        assertThat(policy.permits(alice, Permission.BOARD_READ, alicesBoard)).isTrue();
+        // Alice owns the board, but the peer was not granted board:edit.
+        assertThat(policy.permits(alice, Permission.BOARD_EDIT, alicesBoard)).isFalse();
+        // The peer was granted org:manage, but Alice does not hold it here.
+        assertThat(policy.permits(alice, Permission.ORG_MANAGE, alicesBoard)).isFalse();
+        assertThat(policy.peerGrants(alice, Permission.BOARD_READ)).isTrue();
+        assertThat(policy.peerGrants(alice, Permission.AGENT_COMPOSE)).isFalse();
+        assertThat(policy.peerGrants(new Actor("alice", "default", "Alice"), Permission.AGENT_COMPOSE)).isTrue();
+    }
+
+    @Test
+    void aPeersScopesAreReadAsPermissionsAndOtherScopesGrantNothing() {
+        PeerAgent peer = PeerAgent.fromScopes("billing-agent", java.util.List.of("board:read", "openid", "agent:compose"));
+        assertThat(peer.granted()).containsExactlyInAnyOrder(Permission.BOARD_READ, Permission.AGENT_COMPOSE);
+    }
+
+    @Test
     void aMemberWithNoRoleHoldsNothing() {
         Actor bob = new Actor("bob", "default", "Bob");
         assertThat(policy.permits(bob, Permission.BOARD_READ, alicesBoard)).isFalse();

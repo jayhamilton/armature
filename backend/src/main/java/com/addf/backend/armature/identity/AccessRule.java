@@ -41,7 +41,7 @@ import com.addf.backend.armature.patterns.SolidPrinciple;
         doc = "docs/patterns/interpreter-specification.md")
 @SolidPrinciple(value = Principle.OPEN_CLOSED, note = "A new access rule is a new record; existing rules do not change.")
 sealed interface AccessRule permits AccessRule.AllOf, AccessRule.AnyOf, AccessRule.TenantRule, AccessRule.OwnerRule,
-        AccessRule.RoleAtScopeRule {
+        AccessRule.RoleAtScopeRule, AccessRule.PeerGrantRule {
 
     boolean grants(Request request);
 
@@ -90,6 +90,18 @@ sealed interface AccessRule permits AccessRule.AllOf, AccessRule.AnyOf, AccessRu
         public boolean grants(Request request) {
             Set<Role> roles = scope == Scope.BOARD ? request.boardRoles().get() : request.actor().roles();
             return roles.stream().filter(role -> role.scope() == scope).anyMatch(role -> role.grants(request.permission()));
+        }
+    }
+
+    /**
+     * When an agent acts for the person (SPEC-INC-08), the agent must have been granted the permission too: a peer
+     * never does more than the person, nor more than its token allows.
+     */
+    record PeerGrantRule() implements AccessRule {
+        @Override
+        public boolean grants(Request request) {
+            PeerAgent peer = request.actor().peer();
+            return peer == null || peer.grants(request.permission());
         }
     }
 }

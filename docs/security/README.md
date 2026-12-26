@@ -49,6 +49,24 @@ the rule built in INC-01c2.
 - Only board scope assignments go through the API for now; organization and platform roles come
   with administration.
 
+## Agents acting for a person (INC-08b)
+
+Another organization's agent calls Armature's A2A endpoint for a named person
+([ADR-0031](../adr/0031-a2a-peers-act-for-a-person.md)):
+
+1. The peer is registered with Armature's issuer as a confidential client, with the `client_credentials` and
+   token exchange grants and the scopes it may ever be granted. Each scope is a permission code; the demo's
+   `armature-peer-demo` may be granted `agent:compose`, `board:read`, `board:edit`, and `answer:pin`.
+2. It gets a token of its own with client credentials, then exchanges the person's access token (`subject_token`)
+   with its own as `actor_token` for a token whose `sub` is the person, `act.sub` the peer, and `scope` the scopes it
+   asked for. The issuer refuses a scope the peer was not registered for (`invalid_scope`).
+3. Armature resolves the person as for any token and attaches the peer (`Actor.peer`). `AccessPolicy` then grants a
+   permission only when the person holds it **and** the peer was granted it (`PeerGrantRule`), in method security,
+   links, and each skill's own check.
+
+A peer's client credentials token alone names no person (401); a person's own token names no peer (403,
+`delegation-required`). An A2A task is visible only to the person and peer that started it.
+
 ## What needs sign in (INC-01c)
 
 | Path | Needs | Why |
@@ -57,7 +75,8 @@ the rule built in INC-01c2.
 | `/roleAssignment/**`, `/user/**`, `/role/**` | The same | Sharing happens inside one organization (INC-01c3) |
 | `/boardComposition/**` | The same | A composition belongs to its author (INC-03a) |
 | `/sse`, `/mcp/message` (the MCP server) | The same; an MCP client sends a bearer token | MCP authorization (INC-03c): the tools act as the token's person, through `ActingAs` and the same `AccessPolicy` |
-| `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server |
+| `/a2a` (the A2A agent) | A bearer token from this issuer that names a person and the peer agent acting for them (`act`), from a token exchange | A2A peers act for a person, capped by the scopes they were granted ([ADR-0031](../adr/0031-a2a-peers-act-for-a-person.md), INC-08b); a person's own token is `delegation-required` |
+| `/oauth2/**`, `/.well-known/**`, `/userinfo`, `/login` | The issuer's own rules | Armature's authorization server; the A2A agent card, `/.well-known/agent-card.json`, is open too, since it is how a peer learns how to get a token |
 | `/api/agent/chat` | Nothing, but it acts as whoever is signed in | Open so a host's panel keeps answering; with a session or token, the assistant's tools act as that person (INC-03b); a session needs the CSRF token |
 | `/api/endpoints`, `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
 

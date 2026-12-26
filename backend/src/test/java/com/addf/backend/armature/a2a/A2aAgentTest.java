@@ -24,12 +24,16 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Armature as an A2A agent (SPEC-INC-08, 08a): its card, and the three skills over JSON-RPC, each answered with a task
  * whose artifacts a peer can use. A real port, because answering with a gadget reads the demo services over HTTP.
+ * Every call is a peer acting for a person (08b), with a token as the issuer writes one after a token exchange;
+ * {@code A2aPeerAgentTest} goes through the exchange itself.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.ai.ollama.init.pull-model-strategy=never")
 class A2aAgentTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
+    static final String PEER = "armature-peer-demo";
+    static final String[] ALL_SCOPES = { "agent:compose", "board:read", "board:edit", "answer:pin" };
 
     @Autowired
     private WebApplicationContext context;
@@ -185,7 +189,7 @@ class A2aAgentTest {
 
     private String call(String email, String body) throws Exception {
         MockHttpServletResponse response = signedIn.mvc().perform(post("/a2a")
-                .header(HttpHeaders.AUTHORIZATION, "Bearer " + signedIn.token(email))
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + signedIn.delegatedToken(email, PEER, ALL_SCOPES))
                 .contentType(MediaType.APPLICATION_JSON).content(body)).andReturn().getResponse();
         assertThat(response.getStatus()).as(response.getContentAsString()).isEqualTo(200);
         return response.getContentAsString();

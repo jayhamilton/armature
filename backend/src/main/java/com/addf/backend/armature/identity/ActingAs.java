@@ -13,7 +13,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
  * services it calls check every permission against the person ({@code @PreAuthorize}, ADR-0024).
  *
  * <p>The person is named by their user id alone, so {@link ActorResolver} resolves them again, exactly as
- * for a request: a person disabled since the request started is refused.
+ * for a request: a person disabled since the request started is refused. An agent acting for them
+ * ({@link Actor#peer()}) is carried along as it was, since its grant came with the request's token.
  */
 public final class ActingAs {
 
@@ -30,7 +31,11 @@ public final class ActingAs {
     public static <T> T actor(Actor actor, Supplier<T> work) {
         SecurityContext previous = SecurityContextHolder.getContext();
         SecurityContext acting = SecurityContextHolder.createEmptyContext();
-        acting.setAuthentication(UsernamePasswordAuthenticationToken.authenticated(actor.userId(), null, List.of()));
+        UsernamePasswordAuthenticationToken authentication = UsernamePasswordAuthenticationToken.authenticated(
+                actor.userId(), null, List.of());
+        // An agent acting for the person goes along (SPEC-INC-08), so method security caps them by its grant too.
+        authentication.setDetails(actor.peer());
+        acting.setAuthentication(authentication);
         SecurityContextHolder.setContext(acting);
         try {
             return work.get();

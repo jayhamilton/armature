@@ -9,6 +9,7 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
+import com.addf.backend.armature.identity.Permission;
 import io.a2a.spec.AgentSkill;
 import org.springframework.stereotype.Component;
 
@@ -38,6 +39,11 @@ class SummarizeBoardSkill implements SkillHandler {
                 List.of("board", "summary"),
                 List.of("What is on my Billing board?", "{\"skill\":\"summarize-board\",\"boardId\":\"<board id>\"}"),
                 List.of("application/json"), List.of("text/plain", "application/json"), null);
+    }
+
+    @Override
+    public List<Permission> scopes() {
+        return List.of(Permission.BOARD_READ);
     }
 
     @Override
