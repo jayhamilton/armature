@@ -6,5 +6,40 @@
       <span class="banner-separator"></span>
       <span class="banner-description">{{ boardDescription }}</span>
     }
+    <div class="board-bar" role="toolbar" aria-label="Board" *checkPermissions>
+      @if (editing$ | async; as editing) {
+        @if (editing.boardState) {
+          <span class="board-state" role="status" aria-label="Board state">{{ stateName(editing.boardState) }}</span>
+        }
+        @if (editing.canChange) {
+          <button mat-button (click)="openLibrary()" aria-label="Add gadget">
+            <mat-icon>add</mat-icon><span class="bar-label">Add gadget</span>
+          </button>
+          <button mat-button (click)="openLayout()" aria-label="Layout">
+            <mat-icon>view_quilt</mat-icon><span class="bar-label">Layout</span>
+          </button>
+        }
+        @if (commands(editing); as shown) {
+          @if (shown.main; as main) {
+            <button mat-flat-button color="primary" (click)="run(main)" [attr.aria-label]="main.label">
+              <mat-icon>{{ main.icon }}</mat-icon><span class="bar-label">{{ main.shortLabel }}</span>
+            </button>
+          }
+          @if (shown.more.length > 0) {
+            <button mat-icon-button [matMenuTriggerFor]="more" matTooltip="More board actions" aria-label="More board actions">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+          }
+          <mat-menu #more="matMenu">
+            @for (command of shown.more; track command.name) {
+              <button mat-menu-item (click)="run(command)">
+                <mat-icon>{{ command.icon }}</mat-icon>
+                <span>{{ command.label }}</span>
+              </button>
+            }
+          </mat-menu>
+        }
+      }
+    </div>
   </div>
 }

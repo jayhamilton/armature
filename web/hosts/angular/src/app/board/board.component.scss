@@ -313,11 +313,8 @@ p {
   box-shadow: 0 1px 6px rgba(0, 0, 0, 0.15);
 }
 
-// toolbar-nav.png is already cropped tight to just the settings/library/
-// layout/theme icon cluster (see src/assets/images/onboarding), at the same
-// aspect ratio as this window, so it scales via plain object-fit rather
-// than the pixel-math "huge image + negative margin" crop this used before
-// — that doesn't scale cleanly once the frame itself became responsive.
+// toolbar-nav.png and board-bar.png are cropped to the button each step names, at this window's aspect
+// ratio, so they scale with plain object-fit.
 .tour-toolbar-window {
   position: relative;
   width: clamp(136px, 14vw, 220px);
@@ -348,12 +345,14 @@ p {
   animation: tour-ring-pulse 1.5s ease-out infinite;
 }
 
-.tour-ring-settings {
-  left: 13.2%;
+/* Both pictures put the button's icon at 30% (INC-11c). */
+.tour-ring-settings,
+.tour-ring-library {
+  left: 30%;
 }
 
 .tour-ring-library {
-  left: 37.4%;
+  border-color: var(--app-brand);
 }
 
 @keyframes tour-ring-pulse {

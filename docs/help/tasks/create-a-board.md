@@ -8,7 +8,7 @@ topic: task
 
 ## Steps
 
-1. Select **Board settings** in the toolbar. The **Configuration** dialog opens.
+1. Select **Settings** at the top of the screen. The **Configuration** dialog opens.
 2. Open the **Boards** tab.
 3. Under **Define a new board**, choose an icon, then enter a **Title** (required) and, if you like, a
    **Description**.

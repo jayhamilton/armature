@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { browserOn, FakeBoardServer, syncStatus, titlesOn } from '../support/board-server-stub';
 import { createBoard } from '../support/host';
 
@@ -7,6 +7,12 @@ import { createBoard } from '../support/host';
  * makes the board read only when they offer no `configure`. The server here is core's fake, which
  * sends links and accepts transitions as the backend does since INC-02a.
  */
+
+/** Opens the board's menu, for what has no button of its own beside the title (INC-11c). */
+async function moreActions(page: Page): Promise<Locator> {
+  await page.getByRole('button', { name: 'More board actions' }).click();
+  return page.getByRole('menu');
+}
 
 const baseURL = () => test.info().project.use.baseURL!;
 
@@ -23,23 +29,27 @@ test('@links a board is published and locked from its links, and a locked board 
   await expect(syncStatus(page)).toContainText('Synced');
 
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Draft');
-  await expect(page.getByRole('button', { name: 'Lock board' })).toHaveCount(0);
+  const draftMenu = await moreActions(page);
+  await expect(draftMenu.getByRole('menuitem')).toHaveText([/Pause editing/, /Discard draft/]);
+  await page.keyboard.press('Escape');
+  await expect(draftMenu).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Publish board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
   await expect.poll(() => boardIn(server, 'Quarterly review').state).toBe('PUBLISHED');
 
-  await page.getByRole('button', { name: 'Lock board' }).click();
+  await (await moreActions(page)).getByRole('menuitem', { name: 'Lock board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Locked');
   await expect.poll(() => boardIn(server, 'Quarterly review').state).toBe('LOCKED');
   await expect(page.getByRole('button', { name: 'Unlock board' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Gadget library', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Board layout', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: 'Pause editing' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Layout', exact: true })).toHaveCount(0);
+  // Nothing is left for the menu: a locked board has nothing to pause.
+  await expect(page.getByRole('button', { name: 'More board actions' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Unlock board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
-  await expect(page.getByRole('button', { name: 'Gadget library', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toBeVisible();
 });
 
 test('@links a board whose server offers no arm:lock shows no lock control', async ({ browser }) => {
@@ -52,8 +62,7 @@ test('@links a board whose server offers no arm:lock shows no lock control', asy
 
   await page.getByRole('button', { name: 'Publish board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
-  await expect(page.getByRole('button', { name: 'Archive board' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lock board' })).toHaveCount(0);
+  await expect((await moreActions(page)).getByRole('menuitem')).toHaveText([/Pause editing/, /Archive board/]);
 });
 
 test('@links pausing editing is this screen only: the board on the server does not change', async ({ browser }) => {
@@ -63,11 +72,11 @@ test('@links pausing editing is this screen only: the board on the server does n
   await createBoard(page, 'Sketches');
   await expect(syncStatus(page)).toContainText('Synced');
 
-  await page.getByRole('button', { name: 'Pause editing' }).click();
+  await (await moreActions(page)).getByRole('menuitem', { name: 'Pause editing' }).click();
   await expect(page.getByRole('button', { name: 'Resume editing' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Gadget library', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toHaveCount(0);
   expect(boardIn(server, 'Sketches').state).toBe('DRAFT');
 
   await page.getByRole('button', { name: 'Resume editing' }).click();
-  await expect(page.getByRole('button', { name: 'Gadget library', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toBeVisible();
 });

@@ -1,6 +1,6 @@
 ---
 title: Publish, lock, or archive a board
-description: Move a board through its states with the toolbar's lifecycle buttons.
+description: Move a board through its states from the bar beside its title.
 topic: task
 ---
 
@@ -8,10 +8,11 @@ topic: task
 
 ## Steps
 
-1. Open the board. The toolbar shows its **Board state**.
-2. Select the change you want. Only the changes the board offers you now are shown:
+1. Open the board. Beside its title is its state, such as **Draft**.
+2. Select the change you want. The likely next step, **Publish** or **Unlock**, has its own button; the others are in
+   **More board actions** (⋮). Only the changes the board offers you now are shown:
 
-| Button | From | To | Needs |
+| Change | From | To | Needs |
 | --- | --- | --- | --- |
 | **Publish board** | Draft | Published | Owner or Org Admin |
 | **Discard draft** | Draft | Archived | Owner or Org Admin |

@@ -207,7 +207,7 @@ test.describe.serial('the side by side demo', () => {
     await journey.click(page.getByRole('button', { name: 'Login' }));
     // The stub signs in at once; live, Login opens Armature's own sign in page, one form like a portal's.
     journey.countSignInForm('Armature', [EMAIL, PASSWORD]);
-    await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
     journey.screen('Armature', 'boards');
     // The panel may already be open; when it is not, opening it is one more click.
     const openAssistant = page.getByRole('button', { name: 'Open assistant' });

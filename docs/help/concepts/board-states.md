@@ -6,7 +6,7 @@ topic: concept
 
 # Board states
 
-Every board on the server has a state, shown in the toolbar's **Board state** label once the server has answered.
+Every board on the server has a state, shown beside the board's title once the server has answered.
 
 | State | What it means | Can the board be changed? |
 | --- | --- | --- |
@@ -21,18 +21,18 @@ Draft ──publish──▶ Published ──lock──▶ Locked
   └──discard──▶ Archived ◀──archive──┘
 ```
 
-The toolbar shows **Publish board**, **Lock board**, **Unlock board**, **Archive board**, and **Discard draft** only
-when the board offers that change to you now. A missing button means the state or your role does not allow it, not
+The bar beside the board's title offers **Publish** and **Unlock** as a button, and **Lock board**, **Archive board**,
+and **Discard draft** under **More board actions** (⋮), only when the board offers that change to you now. A missing one means the state or your role does not allow it, not
 that something is broken. See [Roles and permissions](roles-and-permissions.md) for who may do which.
 
-On a locked or archived board, and on a board shared with you to read, the gadget library, the layout panel,
+On a locked or archived board, and on a board shared with you to read, **Add gadget**, **Layout**,
 dragging, and each gadget's configure and remove buttons are hidden. A change sent anyway is refused with
 [This board cannot be changed in its current state](../problems/board-read-only.md).
 
 ## Pause editing is not locking
 
-**Pause editing** and **Resume editing** hide the editing controls on your screen only, so you can present a board
-without moving a gadget by accident. Nothing changes on the server, and other people can still edit.
+**Pause editing**, under **More board actions** (⋮), hides the editing controls on your screen only, so you can present
+a board without moving a gadget by accident. **Resume editing** then shows beside the title. Nothing changes on the server, and other people can still edit.
 
 ## Related topics
 

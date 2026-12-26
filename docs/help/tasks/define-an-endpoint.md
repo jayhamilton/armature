@@ -10,7 +10,7 @@ Saving an endpoint needs the Capability Admin role. Others see the form, but sav
 
 ## Steps
 
-1. Select **Board settings** in the toolbar and open the **Endpoints** tab.
+1. Select **Settings** at the top of the screen and open the **Endpoints** tab.
 2. Under **Define a new endpoint**, enter:
    - **Name** and **Description**, as people will see them when choosing a data source;
    - **Address**, the HTTP address that answers JSON;

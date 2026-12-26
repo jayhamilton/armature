@@ -9,6 +9,8 @@ mat-toolbar {
   color: var(--app-brand-contrast);
   --mdc-icon-button-icon-color: var(--app-brand-contrast);
   --mat-icon-button-icon-color: var(--app-brand-contrast);
+  --mat-toolbar-container-text-color: var(--app-brand-contrast);
+  --mat-button-text-label-text-color: var(--app-brand-contrast);
 }
 
 .menu-text {
@@ -21,13 +23,18 @@ mat-toolbar {
   letter-spacing: 0.3px;
 }
 
+// An svg icon is inline by default and sits above the line of the font icons beside it.
+:host ::ng-deep .mat-icon svg {
+  display: block;
+}
 
-/* The board's lifecycle state, once a server has answered (INC-02c2). */
-.board-state {
-  margin: 0 8px;
-  padding: 2px 10px;
-  border-radius: 12px;
-  border: 1px solid currentColor;
-  font-size: 0.8rem;
-  letter-spacing: 0.3px;
+/* Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c). */
+@media (max-width: 900px) {
+  .bar-label {
+    display: none;
+  }
+
+  .mat-mdc-button-base .mat-icon {
+    margin: 0;
+  }
 }

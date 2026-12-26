@@ -10,7 +10,7 @@ You need to be able to change the board (Editor, Owner, or Org Admin), and the b
 
 ## Rows and columns
 
-1. Select **Board layout** in the toolbar. The **Board Layouts** panel opens.
+1. Select **Layout** beside the board's title. The **Board Layouts** panel opens.
 2. Under **Rows**:
    - select **Add Row** to add a row at the bottom;
    - drag a row by its handle to move it;

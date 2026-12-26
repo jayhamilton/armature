@@ -40,7 +40,7 @@ export async function browserOn(browser: Browser, server: FakeBoardServer, baseU
   await serveBoards(context, server);
   const page = await context.newPage();
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
   return page;
 }
 

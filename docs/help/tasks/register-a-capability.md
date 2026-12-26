@@ -11,7 +11,7 @@ in the developer guide.
 
 ## Steps
 
-1. Select **Board settings** in the toolbar and open the **Capabilities** tab.
+1. Select **Settings** at the top of the screen and open the **Capabilities** tab.
 2. Paste the manifest into **Manifest**.
 3. Select **Register**.
 

@@ -8,5 +8,5 @@ test('the toolbar opens the help documentation in a new tab', async ({ page, con
   const opened = context.waitForEvent('page');
   await page.getByRole('link', { name: 'Help documentation' }).click();
   await expect((await opened).getByRole('heading', { name: 'Armature help' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
 });

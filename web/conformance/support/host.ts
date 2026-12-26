@@ -10,12 +10,12 @@ import { expect, type Locator, type Page } from '@playwright/test';
 export async function login(page: Page): Promise<void> {
   await page.goto('/');
   await page.getByRole('button', { name: 'Login' }).click();
-  await expect(page.getByRole('button', { name: 'Board settings' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
 }
 
-/** Opens Board settings on the given tab. Returns the dialog. */
+/** Opens Settings on the given tab. Returns the dialog. */
 export async function openSettings(page: Page, tab: 'Application' | 'Boards' | 'Endpoints' | 'Capabilities'): Promise<Locator> {
-  await page.getByRole('button', { name: 'Board settings' }).click();
+  await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Configuration' });
   await dialog.getByRole('tab', { name: tab }).click();
   // Wait for the tab to finish switching: Angular animates the change, and
@@ -44,11 +44,11 @@ export async function createBoard(page: Page, title: string, icon?: string): Pro
  * not be rendered until the list scrolls, in either direction.
  */
 export async function addGadget(page: Page, name: string): Promise<void> {
-  await page.getByRole('button', { name: 'Gadget library', exact: true }).click();
+  await page.getByRole('button', { name: 'Add gadget', exact: true }).click();
   const entry = page.getByRole('button', { name: `Add ${name}`, exact: true });
-  // Any rendered library entry, to put the pointer over the list ("Add Row"
-  // belongs to the layout panel, not the library).
-  await page.getByRole('button', { name: /^Add (?!Row$)/ }).first().hover();
+  // Any rendered library entry, to put the pointer over the list ("Add Row" and
+  // "Add gadget" are not in the library).
+  await page.getByRole('button', { name: /^Add (?!Row$|gadget$)/ }).first().hover();
   for (const deltaY of [200, -200]) {
     for (let i = 0; i < 20 && (await entry.count()) === 0; i++) {
       await page.mouse.wheel(0, deltaY);

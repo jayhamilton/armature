@@ -1,12 +1,90 @@
 import { useEffect, useRef, useState } from 'react';
+import Button from '@mui/material/Button';
+import IconButton from '@mui/material/IconButton';
+import ListItemIcon from '@mui/material/ListItemIcon';
+import Menu from '@mui/material/Menu';
+import MenuItem from '@mui/material/MenuItem';
+import Tooltip from '@mui/material/Tooltip';
+import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
+import { boardEditing } from '../board/board-editing';
 import { boardService } from '../board/board.service';
 import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
+import { useObservableValue } from 'src/lib/useObservable';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { IBoard } from '../board/board.model';
 import './BoardBanner.css';
 
-/** Ported from armature-ui's BoardBannerComponent. */
+/**
+ * What the person may do with the board on screen, from its links (INC-02c2, INC-11c): add to it, lay it
+ * out, its next step, and a menu with the rest.
+ */
+function BoardBar() {
+  const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
+  const [moreAnchor, setMoreAnchor] = useState<HTMLElement | null>(null);
+  const { main, more } = boardCommands(editing);
+
+  function run({ name }: BoardCommand) {
+    setMoreAnchor(null);
+    if (name === 'pause' || name === 'resume') boardService.togglePaused();
+    // A refused transition shows in the sync status; the board keeps the links it had.
+    else boardEditing.fire(name).catch(() => undefined);
+  }
+
+  return (
+    <div className="board-bar" role="toolbar" aria-label="Board">
+      {editing.boardState && (
+        <span className="board-state" role="status" aria-label="Board state">
+          {boardStateName(editing.boardState)}
+        </span>
+      )}
+
+      {editing.canChange && (
+        <>
+          <Button aria-label="Add gadget" onClick={() => eventService.emitLibraryMenuOpenEvent()} startIcon={<MatIcon>add</MatIcon>}>
+            <span className="bar-label">Add gadget</span>
+          </Button>
+          <Button aria-label="Layout" onClick={() => eventService.emitBoardSideLayoutClickEvent()} startIcon={<MatIcon>view_quilt</MatIcon>}>
+            <span className="bar-label">Layout</span>
+          </Button>
+        </>
+      )}
+
+      {main && (
+        <Button variant="contained" disableElevation aria-label={main.label} onClick={() => run(main)} startIcon={<MatIcon>{main.icon}</MatIcon>}>
+          <span className="bar-label">{main.shortLabel}</span>
+        </Button>
+      )}
+
+      {more.length > 0 && (
+        <>
+          <Tooltip title="More board actions">
+            <IconButton
+              aria-label="More board actions"
+              aria-haspopup="menu"
+              aria-expanded={moreAnchor !== null}
+              onClick={(event) => setMoreAnchor(event.currentTarget)}
+            >
+              <MatIcon>more_vert</MatIcon>
+            </IconButton>
+          </Tooltip>
+          <Menu anchorEl={moreAnchor} open={moreAnchor !== null} onClose={() => setMoreAnchor(null)}>
+            {more.map((command) => (
+              <MenuItem key={command.name} onClick={() => run(command)}>
+                <ListItemIcon>
+                  <MatIcon>{command.icon}</MatIcon>
+                </ListItemIcon>
+                {command.label}
+              </MenuItem>
+            ))}
+          </Menu>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** The board's name and, beside it, its bar. Ported from armature-ui's BoardBannerComponent. */
 export function BoardBanner() {
   const [boardTitle, setBoardTitle] = useState('');
   const [boardDescription, setBoardDescription] = useState('');
@@ -79,6 +157,7 @@ export function BoardBanner() {
           <span className="banner-description">{boardDescription}</span>
         </>
       )}
+      <BoardBar />
     </div>
   );
 }
