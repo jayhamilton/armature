@@ -89,10 +89,12 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Strategy with registry | ConcreteStrategy | [`MergePatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/MergePatch.java) |  |
 | Strategy with registry | ConcreteStrategy | [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java) |  |
 | Strategy with registry | ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java) |  |
+| Strategy with registry | Context | [`ArmatureAgentExecutor`](../../backend/src/main/java/com/addf/backend/armature/a2a/ArmatureAgentExecutor.java) | Open/Closed: Finds skills by id; a new skill needs no change here. |
 | Strategy with registry | Registry | [`DataSourceRegistry`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceRegistry.java) | Open/Closed: Registering a data source is declaring its bean. |
 | Strategy with registry | Registry | [`PatchStrategies`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategies.java) |  |
 | Strategy with registry | Strategy | [`DataSourceStrategy`](../../backend/src/main/java/com/addf/backend/armature/datasource/DataSourceStrategy.java) | Open/Closed: A new kind of data source is a new class registered by @type. |
 | Strategy with registry | Strategy | [`PatchStrategy`](../../backend/src/main/java/com/addf/backend/armature/tmf/PatchStrategy.java) | Open/Closed: A new patch format is a new class. |
+| Strategy with registry | Strategy | [`SkillHandler`](../../backend/src/main/java/com/addf/backend/armature/a2a/SkillHandler.java) | Open/Closed: A new skill is a new handler; the executor and card do not change. |
 <!-- java-catalog:end -->
 
 ## TypeScript

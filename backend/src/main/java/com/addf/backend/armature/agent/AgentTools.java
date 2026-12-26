@@ -8,9 +8,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import com.addf.backend.armature.answer.Answer;
-import com.addf.backend.armature.answer.AnswerGadget;
 import com.addf.backend.armature.answer.AnswerRepresentations;
-import com.addf.backend.armature.answer.AnswerService;
 import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardChange;
 import com.addf.backend.armature.board.BoardComposition;
@@ -18,13 +16,10 @@ import com.addf.backend.armature.board.BoardCompositionLinks;
 import com.addf.backend.armature.board.BoardCompositionRepresentations;
 import com.addf.backend.armature.board.BoardCompositionService;
 import com.addf.backend.armature.board.BoardLinks;
-import com.addf.backend.armature.board.BoardProposal;
 import com.addf.backend.armature.board.BoardRepresentations;
 import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
-import com.addf.backend.armature.datasource.DataView;
-import com.addf.backend.armature.datasource.DataViewCatalog;
 import com.addf.backend.armature.help.HelpPage;
 import com.addf.backend.armature.help.HelpSearch;
 import com.addf.backend.armature.identity.ActingAs;
@@ -68,21 +63,19 @@ public class AgentTools {
     private final BoardCompositionLinks compositionLinks;
     private final HelpSearch help;
     private final GadgetLibrary library;
-    private final DataViewCatalog views;
-    private final AnswerService answers;
+    private final AgentActions actions;
     private final JsonMapper json;
 
     public AgentTools(BoardService boards, BoardLinks boardLinks, BoardCompositionService compositions,
-            BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, DataViewCatalog views,
-            AnswerService answers, JsonMapper json) {
+            BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, AgentActions actions,
+            JsonMapper json) {
         this.boards = boards;
         this.boardLinks = boardLinks;
         this.compositions = compositions;
         this.compositionLinks = compositionLinks;
         this.help = help;
         this.library = library;
-        this.views = views;
-        this.answers = answers;
+        this.actions = actions;
         this.json = json;
     }
 
@@ -145,20 +138,13 @@ public class AgentTools {
             return "Not proposing again: one proposal per message, and one was already made. Tell the person "
                     + "what it does; they can ask for more changes in their next message.";
         }
-        return ActingAs.actor(actor, () -> compose(actor, recorder, boardId, title, description, rows));
+        return compose(actor, recorder, boardId, title, description, rows);
     }
 
     private String compose(Actor actor, AgentToolCallRecorder recorder, String boardId, String title,
             String description, List<ComposedRow> rows) {
         try {
-            Board base = boardId == null || boardId.isBlank() ? null : boards.board(actor, boardId);
-            List<String> unknown = new ArrayList<>();
-            BoardProposal proposal = proposal(base, title, description, rows == null ? List.of() : rows, unknown);
-            if (!unknown.isEmpty()) {
-                return "There is no gadget type " + String.join(", ", unknown) + ". Use only these types:\n"
-                        + library.catalog();
-            }
-            BoardComposition composition = compositions.propose(actor, base == null ? null : base.id(), proposal);
+            BoardComposition composition = actions.compose(actor, boardId, title, description, rows).composition();
             String href = BoardCompositionRepresentations.href(composition.id());
             recorder.record(new ToolCall("compose_board", text(Map.of("boardId", boardId == null ? "" : boardId,
                     "title", title))), new AgentUiPart(recorder.nextPartId(), "component", null, "board-composition",
@@ -167,6 +153,8 @@ public class AgentTools {
                     + String.join("\n", composition.changes().stream().map(AgentTools::describe).toList())
                     + "\nNothing has changed yet: the person sees this diff and applies or rejects it. Tell them in "
                     + "one or two sentences what the proposal does.";
+        } catch (AgentActions.UnknownChoice unknown) {
+            return unknown.detail() + " " + unknown.guidance();
         } catch (ProblemException problem) {
             return refused(problem);
         }
@@ -211,64 +199,26 @@ public class AgentTools {
             return NOT_SIGNED_IN;
         }
         AgentToolCallRecorder recorder = recorder(context);
-        DataView found = views.view(view).orElse(null);
-        if (found == null) {
-            return "There is no data view '" + view + "'. Use one of these ids:\n" + views.catalog();
-        }
-        String gadgetType = type == null || type.isBlank() ? found.gadgetType() : type.strip();
-        if (library.entry(gadgetType).isEmpty()) {
-            return "There is no gadget type '" + gadgetType + "'. Leave type out, or use one of these:\n"
-                    + library.catalog();
-        }
-        String gadgetTitle = title == null || title.isBlank() ? found.title() : title.strip();
-        Map<String, Object> properties = new LinkedHashMap<>(library.newGadget(gadgetType, gadgetTitle, found.values()));
-        properties.put("dataSource", found.dataSource());
         try {
-            Answer answer = ActingAs.actor(actor, () -> answers.answer(actor, question,
-                    new AnswerGadget(library.componentType(gadgetType), gadgetTitle, properties)));
+            AgentActions.Answered answered = actions.answer(actor, question, view, title, type);
+            Answer answer = answered.answer();
             String href = AnswerRepresentations.href(answer.id());
             recorder.record(new ToolCall("answer_with_gadget", text(Map.of("question", question == null ? "" : question,
-                    "view", found.id()))), new AgentUiPart(recorder.nextPartId(), "component", null, "answer",
+                    "view", answered.view().id()))), new AgentUiPart(recorder.nextPartId(), "component", null, "answer",
                             text(Map.of("href", href, "id", answer.id()))));
             String data = text(answer.value());
             Map<String, Object> result = new LinkedHashMap<>();
             result.put("answer", href);
-            result.put("view", found.description());
+            result.put("view", answered.view().description());
             result.put("data", data.length() > MAX_DATA ? data.substring(0, MAX_DATA) + "..." : data);
             result.put("next", "Answer the question from this data in one or two sentences. The person sees the "
                     + "data as a gadget below your reply and can pin it, so do not list the data back.");
             return text(result);
+        } catch (AgentActions.UnknownChoice unknown) {
+            return unknown.detail() + " " + unknown.guidance();
         } catch (ProblemException problem) {
             return refused(problem);
         }
-    }
-
-    /** Turns the model's rows into a proposal; gadget types the library lacks are collected, not proposed. */
-    private BoardProposal proposal(Board base, String title, String description, List<ComposedRow> rows,
-            List<String> unknown) {
-        List<BoardProposal.ProposedRow> proposedRows = new ArrayList<>();
-        for (ComposedRow row : rows) {
-            List<BoardProposal.ProposedGadget> gadgets = new ArrayList<>();
-            for (ComposedGadget gadget : row.gadgets() == null ? List.<ComposedGadget>of() : row.gadgets()) {
-                GadgetInstance existing = base == null || gadget.id() == null ? null : base.gadget(gadget.id()).orElse(null);
-                Map<String, Object> properties;
-                if (existing != null) {
-                    properties = gadget.values() == null || gadget.values().isEmpty() ? null
-                            : library.changed(existing.properties(), gadget.values());
-                } else if (gadget.type() == null || library.entry(gadget.type()).isEmpty()) {
-                    unknown.add("'" + gadget.type() + "'");
-                    continue;
-                } else {
-                    properties = library.newGadget(gadget.type(), gadget.title(), gadget.values());
-                }
-                gadgets.add(new BoardProposal.ProposedGadget(gadget.id(), existing == null ? library.componentType(gadget.type()) : null,
-                        gadget.title(), gadget.column(), properties));
-            }
-            proposedRows.add(new BoardProposal.ProposedRow(row.id(), row.layout() == null ? "one_col" : row.layout(),
-                    gadgets));
-        }
-        return new BoardProposal(title, description == null && base != null ? base.details().description()
-                : description, proposedRows);
     }
 
     private Map<String, Object> boardList(Actor actor) {
