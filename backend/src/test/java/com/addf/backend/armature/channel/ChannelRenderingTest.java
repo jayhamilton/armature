@@ -60,7 +60,13 @@ class ChannelRenderingTest {
         }
 
         assertThat(golden).as("golden file (run with -Dgolden.write=true to make it)").exists();
-        assertThat(body).isEqualTo(Files.readString(golden));
+        String expected = Files.readString(golden).replace("\r\n", "\n");
+        if (extension.equals("json")) {
+            // Compared as JSON: the pretty printer writes the platform's line separator.
+            assertThat(JSON.readTree(rendering.body())).isEqualTo(JSON.readTree(expected));
+        } else {
+            assertThat(body).isEqualTo(expected);
+        }
         assertThat(rendering.body()).contains(notice.link().href());
         assertThat(rendering.text()).contains(notice.link().href());
         if (renderer.channel().equals("sms")) {
