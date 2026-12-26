@@ -70,7 +70,9 @@ Each part is one branch and pull request (`inc/10a-audit-trail` and so on), merg
 2. **`TenantDataSource`** (identity module, a Decorator over the `DataSource`): each connection taken from the pool
    sets `armature.organization` with `set_config`: the caller's organization inside a web request with a person; `*`
    for a Platform Admin and for work outside any web request (scheduled jobs, listeners after commit, startup); empty
-   for a web request with nobody signed in. Only on the `postgres` profile.
+   for a web request with nobody signed in. Only on the `postgres` profile. **As built:** a person signed in on the
+   thread (a request, or `ActingAs` them in a job) decides first; "a web request" is marked by a filter in Armature's
+   security chain (`TenantOfThisThread`), since tests bind a mock request to every thread.
 3. **Tests run as the application role:** `PostgresTest` starts the container with an init script that makes a
    login role `armature_app` (not a superuser, not the owner, no `BYPASSRLS`) with default privileges on what Flyway
    creates; Flyway runs as the owner, the application as `armature_app`. Every existing PostgreSQL test then runs
