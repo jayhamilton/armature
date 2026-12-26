@@ -14,6 +14,8 @@ services:
       - "5432:5432"
     volumes:
       - armature-postgres:/var/lib/postgresql/data
+      # A new volume also gets the application role armature_app (SPEC-INC-10, 10b); see application-postgres.properties.
+      - ./compose/armature-app-role.sql:/docker-entrypoint-initdb.d/armature-app-role.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U armature -d armature"]
       interval: 5s

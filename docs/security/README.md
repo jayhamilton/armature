@@ -73,6 +73,12 @@ Every change asked for through the API, every refusal, and every sign in or fail
 which organization, and how it ended. Org Admins and Support Agents read their organization's trail at `/auditEvent`;
 nobody can change it through the API. What is and is not recorded, and why: [audit.md](audit.md).
 
+## Row level security (INC-10b)
+
+On PostgreSQL every table that belongs to an organization has a row level security policy, and every connection
+carries the organization its work is for, so a query that forgets to filter still returns only the caller's rows.
+The application must connect as a role that is not a superuser: [row-level-security.md](row-level-security.md).
+
 ## What needs sign in (INC-01c)
 
 | Path | Needs | Why |

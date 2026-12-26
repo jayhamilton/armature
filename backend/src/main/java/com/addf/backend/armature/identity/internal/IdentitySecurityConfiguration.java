@@ -153,6 +153,8 @@ class IdentitySecurityConfiguration {
                 // A session cookie needs CSRF protection; a bearer token does not, and open paths have nothing to protect.
                 .csrf(csrf -> csrf.spa().requireCsrfProtectionMatcher(IdentitySecurityConfiguration::changesWithSession))
                 .addFilterAfter(IdentitySecurityConfiguration::renderCsrfCookie, CsrfFilter.class)
+                // Row level security (SPEC-INC-10, 10b): a request with nobody signed in sees no organization's rows.
+                .addFilterBefore(TenantOfThisThread::markRequest, CsrfFilter.class)
                 .logout(Customizer.withDefaults())
                 .build();
     }

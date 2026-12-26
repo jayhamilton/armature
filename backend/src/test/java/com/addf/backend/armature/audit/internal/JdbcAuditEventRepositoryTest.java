@@ -21,7 +21,7 @@ class JdbcAuditEventRepositoryTest extends PostgresTest {
 
         @Override
         protected AuditEventRepository newRepository() {
-            jdbc.sql("DELETE FROM audit_event").update();
+            jdbc.sql("TRUNCATE audit_event").update();
             return repository;
         }
     }
