@@ -18,6 +18,7 @@ use. Both hosts get the same improvements, proven by the same conformance suite 
 | 11b | Width per row: each row takes the board's default width, or its own: full, normal, or narrow. API, migration, core's sync, board compositions, both hosts | Two rows on one board, one full width and one narrow, still so after a reload and in another browser |
 | 11c | The toolbar in two bars: an app bar (board menu, name, sync, assistant, help, settings, account) and a board bar beside the board's title (state, Add gadget, Layout, one main action, and a menu for the rest) | Every function is found by its label; a person who may only read sees no editing controls |
 | 11d | Archive and discard ask first, added at the owner's request after 11c | Cancelling leaves the board as it was; confirming archives it |
+| 11e | The user and developer guides, the add a lifecycle skill, and the Angular README name what 11a to 11d changed | No page points at a control or a file that is gone |
 
 Each part is one branch and pull request.
 

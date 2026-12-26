@@ -6,12 +6,12 @@ topic: task
 
 # Resolve a sync conflict
 
-The toolbar shows **Sync conflict** when a board you changed was saved by someone else first, and **Sync error** when
+The bar at the top of the screen shows **Sync conflict** when a board you changed was saved by someone else first, and **Sync error** when
 the server refused a change of yours.
 
 ## Steps
 
-1. Select **Sync conflict** or **Sync error** in the toolbar. A dialog shows the board, what happened, and the
+1. Select **Sync conflict** or **Sync error** at the top of the screen. A dialog shows the board, what happened, and the
    problem's code.
 2. Choose one:
    - **Reapply my changes** (a conflict): your change is sent again on top of the newer version.

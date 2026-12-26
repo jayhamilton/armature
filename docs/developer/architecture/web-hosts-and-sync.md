@@ -23,10 +23,20 @@ or Sync error. A `412` is a conflict the person resolves; nothing is overwritten
 The host pulls on start, focus, and reconnect. Gadget data and lifecycle changes arrive at once over one Server Sent
 Events stream per board (`/eventStream?board={id}`), as thin events with links to follow.
 
+## What a board offers
+
+A host never decides what a person may do. Core's `boardCommands` reads the board's links and answers what the bar
+beside the title shows: at most one main button, and a menu with the rest. A command that cannot be undone, such as
+archiving, carries the question to ask first. Each host only draws the answer, so the two cannot drift apart.
+
 ## Hosts
 
 React is the reference host; Angular must match it, and a shared Playwright conformance suite runs the same
 scenarios against both. A new host wraps core and elements and passes that suite.
+
+Each host installs its own copy of core and elements. After changing either package, run `npm run core:refresh` in the
+host, and restart its development server (for React, with `npm run dev -- --force`); otherwise it keeps running the
+old copy.
 
 ## Related topics
 

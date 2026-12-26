@@ -36,9 +36,11 @@ that changes no rule is a `PATCH` of an editable attribute, not a transition. Re
    change kind, `BoardSync.transition`, and the board editing machine need nothing else. Teach the
    fake server (`fake-board-server.test-support.ts`, `LIFECYCLE`) so core's tests and the
    conformance suite can use it.
-7. **Hosts.** Add a row to `TRANSITION_CONTROLS` in both toolbars (React `menu/Menu.tsx`, Angular
-   `menu/menu.component.ts`): a label written as an action ("Lock board"), and a Material icon. A
-   host never decides whether to show it; the board's links do.
+7. **Board bar.** Add a row to `TRANSITION_COMMANDS` in `web/packages/core/src/boards/board-commands.ts`:
+   a label written as an action ("Lock board"), a short label for its button, and a Material icon. Give
+   it a `confirm` if it cannot be undone, and list it in `NEXT_STEPS` only if it is the likely next step.
+   Name a new state in `STATE_NAMES`. The hosts need nothing: both draw what `boardCommands` answers,
+   and the board's links decide whether it shows.
 8. **Tests.** A backend API test (the transition, its refusal with remedies, a Viewer without it), a
    core test in `board-transitions.test.ts`, and a conformance scenario in
    `web/conformance/tests/links.spec.ts` by role and name only.
