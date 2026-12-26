@@ -106,7 +106,7 @@ Data views the assistant can choose and gadgets can read.
 | `description` | yes | What it tells a person, in their words; the assistant chooses views by it, so name the service and the fact (`whether the main office fiber connection is up or down now`). |
 | `gadgetType` | yes | The gadget type that shows it best, such as `StatisticComponent` or `TableComponent`. |
 | `values` | no | Property values for that gadget type, by key (`statLabel`). |
-| `source` | yes | The data source exactly as a gadget stores it in `properties.dataSource`: `@type` (`RestSource` or `StaticJsonSource`), `endpoint.id` (an endpoint of this manifest), `path`, `select`, `map`, `updateMode`. Armature adds `capability` and `view` to it, so a gadget that reads it is known to be the capability's. |
+| `source` | yes | The data source exactly as a gadget stores it in `properties.dataSource`: `@type` (`RestSource`, `StaticJsonSource`, or `McpToolSource`), `endpoint.id` (an endpoint of this manifest) and `path` for REST, `server` (an MCP server of this manifest), `tool`, and `arguments` for MCP (the tool's structured result, or its text read as JSON), then `select`, `map`, `updateMode` (`push` works only for REST). Armature adds `capability` and `view` to it, so a gadget that reads it is known to be the capability's. |
 
 ## `contributes.gadgets[]`
 

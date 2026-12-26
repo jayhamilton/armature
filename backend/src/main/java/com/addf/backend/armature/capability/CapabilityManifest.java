@@ -2,6 +2,7 @@ package com.addf.backend.armature.capability;
 
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -60,6 +61,11 @@ public record CapabilityManifest(String id, String publisher, String version, St
             menus = menus == null ? Map.of() : Map.copyOf(menus);
             help = help == null ? List.of() : List.copyOf(help);
         }
+
+        /** The MCP server this manifest declares with that id. */
+        public Optional<McpServer> mcpServer(String id) {
+            return mcpServers.stream().filter(server -> server.id().equals(id)).findFirst();
+        }
     }
 
     /** Where the service answers; {@code health} is a path read when the capability activates. */
@@ -82,6 +88,11 @@ public record CapabilityManifest(String id, String publisher, String version, St
         public ToolFilter {
             include = include == null ? null : List.copyOf(include);
             exclude = exclude == null ? List.of() : List.copyOf(exclude);
+        }
+
+        /** The prefix of the names it gives tools: its own, or the capability's id with {@code -} as {@code _}. */
+        public String effectivePrefix(String capabilityId) {
+            return prefix != null ? prefix : capabilityId.replace('-', '_');
         }
 
         /** Whether the filter lets this tool through. */

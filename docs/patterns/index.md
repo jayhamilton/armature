@@ -29,6 +29,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | --- | --- | --- | --- |
 | Adapter | Adapter | [`BoardScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/BoardScopedResources.java) |  |
 | Adapter | Adapter | [`CapabilityContributions`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityContributions.java) | Dependency inversion: Implements ports owned by the modules it extends. |
+| Adapter | Adapter | [`CapabilityTools`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityTools.java) | Dependency inversion: Implements the agent module's ContributedToolProvider. |
 | Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
 | Adapter | Adapter | [`InMemoryAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryAnswerRepository.java) |  |
 | Adapter | Adapter | [`InMemoryBoardCompositionRepository`](../../backend/src/main/java/com/addf/backend/armature/board/internal/InMemoryBoardCompositionRepository.java) |  |
@@ -84,6 +85,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | State | [`CompositionState`](../../backend/src/main/java/com/addf/backend/armature/board/CompositionState.java) | Open/Closed: A new composition state is a new record. |
 | State | State | [`PinnedAnswerState`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerState.java) | Open/Closed: A new pinned answer state is a new record. |
 | Strategy with registry | ConcreteStrategy | [`JsonPatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/JsonPatch.java) |  |
+| Strategy with registry | ConcreteStrategy | [`McpToolSource`](../../backend/src/main/java/com/addf/backend/armature/capability/McpToolSource.java) |  |
 | Strategy with registry | ConcreteStrategy | [`MergePatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/MergePatch.java) |  |
 | Strategy with registry | ConcreteStrategy | [`RestSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/RestSource.java) |  |
 | Strategy with registry | ConcreteStrategy | [`StaticJsonSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/StaticJsonSource.java) |  |
