@@ -86,7 +86,8 @@ Each part is one branch and pull request (`inc/09a-capability-events` and so on)
    event* (`/listener/capability/{id}`) and *send to subscriber* (a subscriber's callback), every message with its
    payload by `$ref` to `contracts/events/*.schema.json`. `AsyncApiContractTest`: every event schema has a message,
    every message's schema exists, and every `@DomainEvent` record's type is listed.
-5. `backend/http/hub.http`; `docs/api/hub.md`.
+5. `docs/api/hub.md`. As built: no `.http` walkthrough, since every `.http` file runs in the build and a delivery
+   needs a callback that a walkthrough cannot serve; `HubApiTest` serves one instead.
 
 ## Scope of INC-09c
 

@@ -1,0 +1,319 @@
+# Armature's event contract (SPEC-INC-09, 09b), AsyncAPI 3.0. Two directions over HTTP webhooks:
+#  - receive: a capability's service delivers the events its manifest declares to /listener/capability/{capabilityId},
+#    as TMF events, signed the Standard Webhooks way with the secret Armature gave the service's hub;
+#  - send: Armature delivers its own domain events to /hub subscribers' callbacks, as CloudEvents 1.0 in structured
+#    JSON, signed the same way with the subscription's secret.
+# Every payload's data is the JSON Schema in ../events/. AsyncApiContractTest checks that every schema there has a
+# message here, every message's schema exists, and every @DomainEvent record is listed. When Kafka is adopted, the
+# send operation's channel gains a Kafka binding per topic (plan, "Adding Kafka later"); the messages stay.
+asyncapi: 3.0.0
+info:
+  title: Armature events
+  version: 1.3.0
+  description: >-
+    What Armature tells subscribers at /hub, and what it takes in from capabilities' services. Catalog pages for each
+    event are in docs/api/events/.
+  license:
+    name: Apache 2.0
+defaultContentType: application/json
+servers:
+  armature:
+    host: localhost:8080
+    protocol: http
+    description: An Armature backend; the issuer address (armature.identity.issuer) in a deployment.
+channels:
+  capabilityListener:
+    address: /listener/capability/{capabilityId}
+    title: A capability's listener
+    description: Where a capability's service delivers the events its manifest declares (contributes.events).
+    parameters:
+      capabilityId:
+        description: The capability's id, such as fiber.
+    servers:
+      - $ref: '#/servers/armature'
+    messages:
+      tmfEvent:
+        $ref: '#/components/messages/tmfEvent'
+  subscriberCallback:
+    address: '{callback}'
+    title: A hub subscriber's callback
+    description: The callback a /hub subscription names; Armature POSTs each event the subscriber asked for and may see.
+    parameters:
+      callback:
+        description: The subscription's callback address.
+    messages:
+      boardPublished:
+        $ref: '#/components/messages/boardPublished'
+      boardDiscarded:
+        $ref: '#/components/messages/boardDiscarded'
+      boardLocked:
+        $ref: '#/components/messages/boardLocked'
+      boardUnlocked:
+        $ref: '#/components/messages/boardUnlocked'
+      boardArchived:
+        $ref: '#/components/messages/boardArchived'
+      answerPinned:
+        $ref: '#/components/messages/answerPinned'
+      answerRefreshed:
+        $ref: '#/components/messages/answerRefreshed'
+      answerRefreshFailed:
+        $ref: '#/components/messages/answerRefreshFailed'
+      capabilityEventReceived:
+        $ref: '#/components/messages/capabilityEventReceived'
+operations:
+  receiveCapabilityEvent:
+    action: receive
+    channel:
+      $ref: '#/channels/capabilityListener'
+    summary: Take in an event from a capability's service.
+    description: >-
+      Checked in this order: the Standard Webhooks signature (401 webhook-signature-invalid), the declared type and the
+      declared schema (400 invalid-request). A repeated eventId is accepted and ignored. Answers 204.
+    messages:
+      - $ref: '#/channels/capabilityListener/messages/tmfEvent'
+  sendToSubscriber:
+    action: send
+    channel:
+      $ref: '#/channels/subscriberCallback'
+    summary: Deliver an Armature event to a hub subscriber.
+    description: >-
+      After the change commits, to every subscription that asked for the event's type, only when the subscriber may
+      see what it is about. Tried three times (after one and five seconds) until the callback answers 2xx.
+    messages:
+      - $ref: '#/channels/subscriberCallback/messages/boardPublished'
+      - $ref: '#/channels/subscriberCallback/messages/boardDiscarded'
+      - $ref: '#/channels/subscriberCallback/messages/boardLocked'
+      - $ref: '#/channels/subscriberCallback/messages/boardUnlocked'
+      - $ref: '#/channels/subscriberCallback/messages/boardArchived'
+      - $ref: '#/channels/subscriberCallback/messages/answerPinned'
+      - $ref: '#/channels/subscriberCallback/messages/answerRefreshed'
+      - $ref: '#/channels/subscriberCallback/messages/answerRefreshFailed'
+      - $ref: '#/channels/subscriberCallback/messages/capabilityEventReceived'
+components:
+  messageTraits:
+    standardWebhooks:
+      headers:
+        type: object
+        required: [webhook-id, webhook-timestamp, webhook-signature]
+        properties:
+          webhook-id:
+            type: string
+            description: The message's id; for Armature's deliveries, the event's id.
+          webhook-timestamp:
+            type: string
+            description: Seconds since the epoch; refused when more than five minutes from now.
+          webhook-signature:
+            type: string
+            description: v1, then the Base64 HMAC-SHA256 of id.timestamp.body under the subscription's secret.
+  schemas:
+    cloudEvent:
+      type: object
+      description: CloudEvents 1.0 context attributes, structured mode.
+      required: [specversion, id, source, type, subject, time, datacontenttype, dataschema, data]
+      properties:
+        specversion:
+          const: '1.0'
+        id:
+          type: string
+          description: The event's own id; a subscriber that sees it twice has seen it before.
+        source:
+          type: string
+          enum: [/armature/board, /armature/answer, /armature/capability]
+        type:
+          type: string
+        subject:
+          type: string
+          description: The id of what the event is about (the future Kafka partition key).
+        time:
+          type: string
+          format: date-time
+        datacontenttype:
+          const: application/json
+        dataschema:
+          type: string
+          format: uri
+  messages:
+    tmfEvent:
+      name: tmfEvent
+      title: TMF event
+      summary: A service's event, as TMF 630 hubs send them.
+      contentType: application/json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        type: object
+        required: [eventId, eventType, event]
+        properties:
+          eventId:
+            type: string
+          eventTime:
+            type: string
+            format: date-time
+          eventType:
+            type: string
+            description: One of the types the capability's manifest declares.
+          event:
+            type: object
+            description: Checked against the schema the manifest declares for the type.
+    boardPublished:
+      name: dev.armature.board.published
+      title: dev.armature.board.published
+      summary: A draft board was published.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.board.published
+              source:
+                const: /armature/board
+              data:
+                $ref: '../events/dev.armature.board.published.v1.schema.json'
+    boardDiscarded:
+      name: dev.armature.board.discarded
+      title: dev.armature.board.discarded
+      summary: A draft board was discarded.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.board.discarded
+              source:
+                const: /armature/board
+              data:
+                $ref: '../events/dev.armature.board.discarded.v1.schema.json'
+    boardLocked:
+      name: dev.armature.board.locked
+      title: dev.armature.board.locked
+      summary: A published board was locked.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.board.locked
+              source:
+                const: /armature/board
+              data:
+                $ref: '../events/dev.armature.board.locked.v1.schema.json'
+    boardUnlocked:
+      name: dev.armature.board.unlocked
+      title: dev.armature.board.unlocked
+      summary: A locked board was unlocked.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.board.unlocked
+              source:
+                const: /armature/board
+              data:
+                $ref: '../events/dev.armature.board.unlocked.v1.schema.json'
+    boardArchived:
+      name: dev.armature.board.archived
+      title: dev.armature.board.archived
+      summary: A published board was archived.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.board.archived
+              source:
+                const: /armature/board
+              data:
+                $ref: '../events/dev.armature.board.archived.v1.schema.json'
+    answerPinned:
+      name: dev.armature.answer.pinned
+      title: dev.armature.answer.pinned
+      summary: An answer was pinned to a board.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.answer.pinned
+              source:
+                const: /armature/answer
+              data:
+                $ref: '../events/dev.armature.answer.pinned.v1.schema.json'
+    answerRefreshed:
+      name: dev.armature.answer.refreshed
+      title: dev.armature.answer.refreshed
+      summary: A pinned answer's refresh succeeded.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.answer.refreshed
+              source:
+                const: /armature/answer
+              data:
+                $ref: '../events/dev.armature.answer.refreshed.v1.schema.json'
+    answerRefreshFailed:
+      name: dev.armature.answer.refresh-failed
+      title: dev.armature.answer.refresh-failed
+      summary: A pinned answer's refresh failed.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.answer.refresh-failed
+              source:
+                const: /armature/answer
+              data:
+                $ref: '../events/dev.armature.answer.refresh-failed.v1.schema.json'
+    capabilityEventReceived:
+      name: dev.armature.capability.event-received
+      title: dev.armature.capability.event-received
+      summary: A capability's service sent an event Armature took in.
+      contentType: application/cloudevents+json
+      traits:
+        - $ref: '#/components/messageTraits/standardWebhooks'
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/cloudEvent'
+          - type: object
+            properties:
+              type:
+                const: dev.armature.capability.event-received
+              source:
+                const: /armature/capability
+              data:
+                $ref: '../events/dev.armature.capability.event-received.v1.schema.json'
