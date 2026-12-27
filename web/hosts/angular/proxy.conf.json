@@ -1,5 +1,7 @@
 {
   "/board": { "target": "http://localhost:8080" },
+  "/answer": { "target": "http://localhost:8080" },
+  "/pinnedAnswer": { "target": "http://localhost:8080" },
   "/gadgetInstance": { "target": "http://localhost:8080" },
   "/gadgetType": { "target": "http://localhost:8080" },
   "/capability": { "target": "http://localhost:8080" },

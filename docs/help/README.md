@@ -12,6 +12,7 @@ page from a search or a link, not from the page before it.
 | [`concepts/`](concepts/) | Concept topics: what a part of Armature is and why it works as it does | The user guide; the backend at `/help/concepts/<slug>`; the assistant as `help://concepts/<slug>` |
 | [`tasks/`](tasks/) | Task topics: how to do one thing, in numbered steps | The user guide; the backend at `/help/tasks/<slug>`; the assistant as `help://tasks/<slug>` |
 | [`relations/`](relations/) | One reference page per link relation (`arm:publish`), where the `arm` CURIE points | The user guide; the backend; the assistant |
+| [`images/`](images/) | Pictures of the app, for concept and task pages | The user guide. The backend and the assistant do not serve them, so a page must make sense without its pictures |
 
 The backend build copies this folder onto its classpath, so the API always serves the pages it was built with.
 
@@ -42,6 +43,15 @@ otherwise). Pages stay plain CommonMark, with no MDX, because the backend and th
 link to other topics with relative paths (`../problems/board-read-only.md`), and repeat a sentence rather than
 include it. Write for the person in front of the screen: name what they see, in bold, exactly as the app labels it,
 and say when something has no screen yet. Use the problem's own title as the text of a link to it.
+
+### Pictures
+
+Show the screen a step is about, under that step, with a description that says what it shows:
+`[![The gadget library open beside a board](../images/gadget-library.png)](../images/gadget-library.png)`. The link
+opens it at full size. The pictures are taken from the running
+app by one command ([`web/conformance/guide`](../../web/conformance/guide)); take them again when a screen changes
+rather than editing one by hand. Gadget and problem pages have none, because the app shows gadget pages in its help
+panel, where the pictures are not served.
 
 ## Problem pages
 

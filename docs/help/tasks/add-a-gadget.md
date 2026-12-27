@@ -15,6 +15,8 @@ You need a board you may change. If you have no board yet, [create one](create-a
    capabilities contribute are there while you are signed in.
 3. Select the add button on the gadget you want (**Add** and its name).
 
+   [![The gadget library open beside a board, with Add gadget and the add button for a bar chart marked](../images/gadget-library.png)](../images/gadget-library.png)
+
 The gadget appears on the board with its default settings. Next, [configure it](configure-a-gadget.md) and, for
 charts, [connect it to data](connect-a-gadget-to-data.md).
 

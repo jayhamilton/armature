@@ -12,6 +12,8 @@ topic: task
 2. Select the change you want. The likely next step, **Publish** or **Unlock**, has its own button; the others are in
    **More board actions** (⋮). Only the changes the board offers you now are shown:
 
+   [![A published board with More board actions open: Pause editing, Lock board, and Archive board](../images/board-actions.png)](../images/board-actions.png)
+
 | Change | From | To | Needs |
 | --- | --- | --- | --- |
 | **Publish board** | Draft | Published | Owner or Org Admin |

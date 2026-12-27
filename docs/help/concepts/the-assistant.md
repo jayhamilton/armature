@@ -15,6 +15,8 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
 - **explain**: what a gadget shows, what an error means, or how to do something, from the same help pages you are
   reading now.
 
+[![The assistant beside a board: it explains why the bill was higher and proposes a new board, with Apply and Reject](../images/proposed-board.png)](../images/proposed-board.png)
+
 ## It acts as you
 
 The assistant has your permissions and no more. It proposes changes only to boards you may change, and a proposal is

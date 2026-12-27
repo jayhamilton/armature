@@ -25,6 +25,8 @@ The bar beside the board's title offers **Publish** and **Unlock** as a button, 
 and **Discard draft** under **More board actions** (⋮), only when the board offers that change to you now. A missing one means the state or your role does not allow it, not
 that something is broken. See [Roles and permissions](roles-and-permissions.md) for who may do which.
 
+[![A published board: its state beside Add gadget and Layout, and Pause editing, Lock board, and Archive board under More board actions](../images/board-actions.png)](../images/board-actions.png)
+
 On a locked or archived board, and on a board shared with you to read, **Add gadget**, **Layout**,
 dragging, and each gadget's configure and remove buttons are hidden. A change sent anyway is refused with
 [This board cannot be changed in its current state](../problems/board-read-only.md).

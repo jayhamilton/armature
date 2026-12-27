@@ -18,3 +18,10 @@
   --ifm-color-primary-lighter: #c6ccf3;
   --ifm-color-primary-lightest: #eef0fc;
 }
+
+/* The user guide's pictures of the app (docs/help/images), framed so a white screen does not melt into the page. */
+.markdown img[src$='.png'] {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
+}

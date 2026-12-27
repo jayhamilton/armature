@@ -11,6 +11,8 @@ service, you keep **boards** of **gadgets**, ask the **assistant** a question in
 where you will see it again. Services join through **capabilities**, so a new service shows up in the same place
 you already work.
 
+[![A board named December bill, with four gadgets: charges by service, 5G data by day, the fiber connection, and router failover](../images/board.png)](../images/board.png)
+
 | Part | What it is |
 | --- | --- |
 | Board | A page of gadgets in rows and columns, with a title, an icon, and a lifecycle (draft, published, locked, archived). See [Boards and gadgets](boards-and-gadgets.md). |

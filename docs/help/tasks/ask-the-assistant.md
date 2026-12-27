@@ -12,6 +12,9 @@ topic: task
 2. Type your question in **Ask the dashboard**, for example *Show me this week's 5G data use* or *Build me a board for
    the main office services*, and select **Send message**. Where your browser allows it, you can use **Start voice
    input** instead of typing, and **Read replies aloud**.
+
+   [![The Assistant panel beside a board, with a question typed and Send message marked](../images/ask-the-assistant.png)](../images/ask-the-assistant.png)
+
 3. While it works, the panel shows *Thinking…*. Its reply can be text, an **Answer** card with a gadget, or a
    **Proposed board** card.
 

@@ -30,6 +30,8 @@ Every board has a version. When you change a board, your browser says which vers
 a newer version first, the server refuses yours with [The board changed since you last read it](../problems/board-version-conflict.md),
 and you choose: send your change again on top of theirs, or drop yours and load the current board.
 
+[![The problem dialog for a sync conflict, over the board](../images/sync-conflict.png)](../images/sync-conflict.png)
+
 ## Good to know
 
 - Changes to board content made on another device appear the next time your browser reads the server, not at once.

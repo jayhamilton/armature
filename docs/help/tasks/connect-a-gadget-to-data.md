@@ -19,6 +19,9 @@ There must be a dataset the gadget can draw; see [Make a dataset](make-a-dataset
 2. Select **Choose a data source** beside it.
 3. Choose a dataset, or **Manual** to type values in. The list holds the datasets this gadget can draw. If it says *No
    dataset fits this gadget yet*, make one or choose another gadget.
+
+   [![The data source list open in the Configure panel, offering Manual and the dataset Charges this month](../images/choose-a-data-source.png)](../images/choose-a-data-source.png)
+
 4. Select **Save**.
 
 The server now reads the dataset for the gadget, again and again as often as the dataset says, and redraws it when the
