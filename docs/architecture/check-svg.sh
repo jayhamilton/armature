@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails when a committed SVG is stale, missing, or orphaned (ADR-0013).
+# Fails when a committed SVG is stale, missing, orphaned, or shown on no page (ADR-0013).
 #
 # PlantUML embeds the encoded diagram source in each SVG as <?plantuml-src ...?>. This check
 # re-renders every .puml into a scratch directory and compares that embedded source with the
@@ -46,7 +46,15 @@ while IFS= read -r svg; do
     echo "ORPHAN   $svg (no matching .puml)"
     failures=$((failures + 1))
   fi
-done < <(cd "$REPO_ROOT" && find docs -name '*.svg' | sort)
+done < <(cd "$REPO_ROOT" && find docs -name '*.svg' -not -path '*/node_modules/*' -not -path 'docs/site/build/*' | sort)
+
+# A picture nobody sees explains nothing: every diagram is embedded in at least one page.
+while IFS= read -r svg; do
+  if ! grep -rqE --include='*.md' --include='*.mdx' "!\\[[^]]*\\]\\(([^)]*/)?$(basename "$svg")\\)" "$REPO_ROOT/docs" --exclude-dir=node_modules; then
+    echo "UNSHOWN  $svg (embed it in a page: ![what it shows]($(basename "$svg")))"
+    failures=$((failures + 1))
+  fi
+done < <(cd "$REPO_ROOT" && find docs/architecture docs/patterns -name '*.svg' | sort)
 
 if (( failures > 0 )); then
   echo "$failures diagram problem(s)"

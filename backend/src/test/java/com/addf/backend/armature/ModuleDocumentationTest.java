@@ -3,8 +3,10 @@ package com.addf.backend.armature;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,9 @@ import org.springframework.modulith.docs.Documenter.Options;
  */
 class ModuleDocumentationTest {
 
+    /** What nearly every module depends on: left out of the overview, where their arrows hide all the others. */
+    private static final Set<String> FOUNDATIONS = Set.of("patterns", "problem", "tmf", "lifecycle", "identity", "config", "demo");
+
     private static final Path OUTPUT = Path.of("../docs/architecture/modules");
 
     @Test
@@ -30,8 +35,18 @@ class ModuleDocumentationTest {
                 .withElementsWithoutRelationships(DiagramOptions.ElementsWithoutRelationships.VISIBLE);
 
         // withoutClean: the folder also holds a hand written README and the rendered SVGs.
-        new Documenter(ModularityTest.MODULES, Options.defaults().withOutputFolder(OUTPUT.toString()).withoutClean())
-                .writeModulesAsPlantUml(diagrams)
+        Documenter documenter = new Documenter(ModularityTest.MODULES,
+                Options.defaults().withOutputFolder(OUTPUT.toString()).withoutClean());
+
+        // The Documenter always calls the whole picture components.puml, so the overview is written first and renamed.
+        documenter.writeModulesAsPlantUml(diagrams
+                .withExclusions(module -> FOUNDATIONS.contains(module.getIdentifier().toString())));
+        Path overview = OUTPUT.resolve("components-overview.puml");
+        Files.move(OUTPUT.resolve("components.puml"), overview, StandardCopyOption.REPLACE_EXISTING);
+        Files.writeString(overview, Files.readString(overview)
+                .replaceFirst("title .*", "title Backend modules, without the shared foundations"));
+
+        documenter.writeModulesAsPlantUml(diagrams)
                 .writeIndividualModulesAsPlantUml(diagrams)
                 .writeModuleCanvases();
 

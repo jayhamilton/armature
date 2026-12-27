@@ -52,6 +52,11 @@ and left out. [The side by side demo](docs/demo/README.md) measures Armature aga
 See [`docs/README.md`](docs/README.md) for the documentation index and
 [`docs/plan/armature-plan.md`](docs/plan/armature-plan.md) for the full architecture.
 
+[![Armature at a glance: people, agents, and other systems reach the server, which holds boards, the assistant, data sources, and capabilities](docs/architecture/c4/overview.svg)](docs/architecture/c4/overview.svg)
+
+More pictures: [C4 views](docs/architecture/c4/README.md), [sequences](docs/architecture/sequences/README.md),
+[states](docs/architecture/state/README.md), and [backend modules](docs/architecture/modules/README.md).
+
 ## Repository layout
 
 ```text
@@ -126,7 +131,7 @@ opens. See [`docs/site/README.md`](docs/site/README.md) to work on them.
 
 ```bash
 docs/architecture/render.sh      # render every docs/**/*.puml to SVG (needs Java 17+)
-docs/architecture/check-svg.sh   # fail if a committed SVG is stale (what CI runs)
+docs/architecture/check-svg.sh   # fail if a committed SVG is stale or shown on no page (what CI runs)
 ```
 
 CI runs one workflow per stack (`.github/workflows/`), each only when that stack's files change.

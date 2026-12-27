@@ -10,6 +10,11 @@ The backend is one Spring Boot application divided into **application modules** 
 package under `com.addf.backend.armature`; its `internal` packages are private, and it names the modules it may
 depend on. `ModularityTest` fails the build when a dependency breaks those rules.
 
+[![Backend modules, without the shared foundations](../../architecture/modules/components-overview.svg)](../../architecture/modules/components-overview.svg)
+
+The picture leaves out the foundations nearly every module uses: `identity`, `tmf`, `problem`, `lifecycle`, and
+`patterns`.
+
 | Module | Owns |
 | --- | --- |
 | `board` | Boards, rows, gadget instances, board compositions, and the board lifecycle |
