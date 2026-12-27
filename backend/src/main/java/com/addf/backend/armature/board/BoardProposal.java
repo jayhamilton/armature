@@ -31,14 +31,9 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record ProposedRow(String id, String structure, String contentWidth, List<ProposedGadget> gadgets) {
+    public record ProposedRow(String id, String structure, List<ProposedGadget> gadgets) {
         public ProposedRow {
             gadgets = gadgets == null ? List.of() : List.copyOf(gadgets);
-        }
-
-        /** A row whose width is not proposed: a row on the board keeps its own, a new one takes the board's. */
-        public ProposedRow(String id, String structure, List<ProposedGadget> gadgets) {
-            this(id, structure, null, gadgets);
         }
     }
 
@@ -62,7 +57,7 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
                             gadget.properties()));
                 }
             }
-            return new ProposedRow(row.id(), row.layout().value(), row.contentWidth(), gadgets);
+            return new ProposedRow(row.id(), row.layout().value(), gadgets);
         }).toList();
         return new BoardProposal(board.details().title(), board.details().description(), rows);
     }
@@ -88,9 +83,6 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
                 problems.add(new FieldProblem(rowPointer + "/structure", "'" + row.structure()
                         + "' is not a row layout."));
             }
-            if (!BoardRow.isContentWidth(row.contentWidth())) {
-                problems.add(new FieldProblem(rowPointer + "/contentWidth", "must be full, normal, or narrow."));
-            }
             String rowId = known(row.id(), base == null ? null : base.row(row.id()).isPresent(), "row", rowPointer,
                     seen, problems);
             List<ProposedGadget> gadgets = new ArrayList<>();
@@ -109,7 +101,7 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
                 gadgets.add(new ProposedGadget(gadgetId, gadget.type(), gadget.title(), gadget.columnOrFirst(),
                         gadget.properties()));
             }
-            resolvedRows.add(new ProposedRow(rowId, row.structure(), widthOf(row, base), gadgets));
+            resolvedRows.add(new ProposedRow(rowId, row.structure(), gadgets));
         }
         if (!problems.isEmpty()) {
             throw new InvalidRequestException(problems);
@@ -131,12 +123,6 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
                 gadget.properties() == null ? existing.properties() : gadget.properties())).orElse(gadget);
     }
 
-    /** As with gadgets, a width left out means "unchanged", so a composition never resets one (INC-11b). */
-    private static String widthOf(ProposedRow row, Board base) {
-        return row.contentWidth() != null || base == null || row.id() == null ? row.contentWidth()
-                : base.row(row.id()).map(BoardRow::contentWidth).orElse(null);
-    }
-
     /** The id a row or gadget keeps, or a new one; an id must name something on the board, once. */
     private static String known(String id, Boolean onBoard, String what, String pointer, Set<String> seen,
             List<FieldProblem> problems) {
@@ -154,8 +140,8 @@ public record BoardProposal(String title, String description, List<ProposedRow> 
 
     /** The board's rows as this proposal lays them out. */
     List<BoardRow> boardRows() {
-        return rows.stream().map(row -> new BoardRow(row.id(), RowLayout.fromValue(row.structure()).orElseThrow(),
-                row.contentWidth())).toList();
+        return rows.stream().map(row -> new BoardRow(row.id(), RowLayout.fromValue(row.structure()).orElseThrow()))
+                .toList();
     }
 
     /** The board's gadget instances as this proposal places them, top to bottom in each column. */

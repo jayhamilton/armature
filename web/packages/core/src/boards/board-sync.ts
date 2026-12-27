@@ -1,7 +1,7 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import type { BoardApi } from "./board-api.js";
-import { changeKind, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./board-changes.js";
+import { changeKind, RETIRED_CHANGE_KINDS, type ChangeKindName, type GadgetChange, type GadgetPlacement } from "./board-changes.js";
 import { boardActions, type Transition } from "./board-actions.js";
 import type { BoardDetails, BoardResource } from "./board-resources.js";
 import type { BoardCopy, BoardStore, PendingChange } from "./board-store.js";
@@ -90,11 +90,6 @@ export class BoardSync {
     await this.edit("changeRowLayout", boardId, { rowId, structure });
   }
 
-  /** Gives a row its own width, such as `narrow`; `undefined` makes it follow the board's again. */
-  async changeRowWidth(boardId: string, rowId: string, contentWidth: string | undefined): Promise<void> {
-    await this.edit("changeRowWidth", boardId, { rowId, contentWidth: contentWidth ?? null });
-  }
-
   async removeRow(boardId: string, rowId: string): Promise<void> {
     await this.edit("removeRow", boardId, { rowId });
   }
@@ -138,6 +133,10 @@ export class BoardSync {
     let worst: FlushResult = { status: "synced" };
     const stopped = new Set<string>();
     for (const change of await this.store.pending()) {
+      if (RETIRED_CHANGE_KINDS.has(change.kind)) {
+        await this.store.dequeue(change.seq);
+        continue;
+      }
       if (stopped.has(change.boardId)) {
         continue;
       }

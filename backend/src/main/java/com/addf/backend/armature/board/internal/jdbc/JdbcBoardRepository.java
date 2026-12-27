@@ -118,7 +118,7 @@ public class JdbcBoardRepository implements BoardRepository {
         return new BoardRecord(board.id(), board.ownership().organizationId(), board.ownership().ownerId(),
                 details.title(), details.description(), details.icon(),
                 details.contentWidth(), board.state().name(), madeFrom, board.creationDate(), board.lastUpdate(),
-                board.rows().stream().map(row -> new BoardRowRecord(row.id(), row.layout().value(), row.contentWidth())).toList(),
+                board.rows().stream().map(row -> new BoardRowRecord(row.id(), row.layout().value())).toList(),
                 board.gadgets().stream()
                         .map(gadget -> new GadgetInstanceRecord(gadget.id(), gadget.type(), gadget.title(),
                                 gadget.rowId(), gadget.column(), gadget.order(),
@@ -131,8 +131,7 @@ public class JdbcBoardRepository implements BoardRepository {
                 new BoardDetails(record.title(), record.description(), record.icon(), record.contentWidth()),
                 lifecycle.state(record.state()), record.version(), record.creationDate(), record.lastUpdate(),
                 record.rows().stream()
-                        .map(row -> new BoardRow(row.rowId(), RowLayout.fromValue(row.layout()).orElseThrow(),
-                                row.contentWidth()))
+                        .map(row -> new BoardRow(row.rowId(), RowLayout.fromValue(row.layout()).orElseThrow()))
                         .toList(),
                 record.gadgets().stream()
                         .map(gadget -> new GadgetInstance(gadget.gadgetId(), gadget.type(), gadget.title(),

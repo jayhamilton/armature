@@ -89,19 +89,4 @@ class BoardDiffTest {
     private static GadgetInstance gadget(String id, String row, int column, int order) {
         return new GadgetInstance(id, "Bar", id, row, column, order, Map.of());
     }
-
-    @Test
-    void aCompositionKeepsARowsWidthUnlessItProposesAnother() {
-        Board wide = new Board(board.id(), board.ownership(), board.details(), board.state(), board.version(),
-                board.creationDate(), board.lastUpdate(),
-                List.of(new BoardRow("r1", RowLayout.ONE_COL, "narrow"), new BoardRow("r2", RowLayout.ONE_COL)),
-                List.of());
-        BoardProposal proposal = new BoardProposal(board.details().title(), board.details().description(), List.of(
-                new ProposedRow("r1", "one_col", List.of()), new ProposedRow("r2", "one_col", "full", List.of())))
-                .resolved(wide);
-
-        assertThat(proposal.boardRows()).extracting(BoardRow::contentWidth).containsExactly("narrow", "full");
-        assertThat(BoardDiff.between(wide, proposal)).extracting(BoardChange::op).containsExactly("changeRowWidth");
-        assertThat(BoardProposal.of(wide).boardRows()).isEqualTo(wide.rows());
-    }
 }

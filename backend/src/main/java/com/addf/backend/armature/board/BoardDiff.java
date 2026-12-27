@@ -52,10 +52,6 @@ final class BoardDiff {
                             changes.add(BoardChange.row("changeRowLayout", row.id(), existing.layout().value(),
                                     row.structure()));
                         }
-                        if (!Objects.equals(existing.contentWidth(), row.contentWidth())) {
-                            changes.add(BoardChange.row("changeRowWidth", row.id(), existing.contentWidth(),
-                                    row.contentWidth()));
-                        }
                     },
                     () -> changes.add(BoardChange.row("addRow", row.id(), null, row.structure())));
         }

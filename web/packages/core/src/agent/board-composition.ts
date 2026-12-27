@@ -58,8 +58,6 @@ export function describeChange(change: BoardChange): string {
       return `Adds a row with ${layout(change.to)}`;
     case "changeRowLayout":
       return `Changes a row to ${layout(change.to)}`;
-    case "changeRowWidth":
-      return change.to ? `Makes a row ${String(change.to)} width` : "Makes a row as wide as the board";
     case "removeRow":
       return "Removes a row and everything in it";
     case "addGadget":

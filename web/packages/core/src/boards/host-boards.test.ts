@@ -123,24 +123,6 @@ describe("the hosts' board model on the engine", () => {
     ]);
     assert.deepEqual(await titlesByColumn(boardId), [[["A"], ["C", "B"]], [["D"]], [[], [], [], []]]);
   });
-
-  it("keeps each row's own width, moves it with the row, and gives it back", async () => {
-    const boardId = await sync.createBoard({ title: "Desk" }, ["one_col", "two_col_equal"]);
-    const widths = async () => (await hostBoard(boardId)).rows.map((row) => row.contentWidth);
-    const save = async (rows: HostBoard["rows"]) => replaceRows(sync, (await sync.board(boardId))!, rows);
-    const [first, second] = (await hostBoard(boardId)).rows;
-
-    await save([{ ...first!, contentWidth: "narrow" }, second!]);
-    assert.deepEqual(await widths(), ["narrow", undefined]);
-
-    const [narrow, other] = (await hostBoard(boardId)).rows;
-    await save([other!, narrow!, { structure: "one_col", contentWidth: "full", columns: [{ gadgets: [] }] }]);
-    assert.deepEqual(await widths(), [undefined, "narrow", "full"]);
-
-    const rows = (await hostBoard(boardId)).rows;
-    await save(rows.map(({ contentWidth: _was, ...row }) => row));
-    assert.deepEqual(await widths(), [undefined, undefined, undefined]);
-  });
 });
 
 describe("a gadget's data source (INC-04)", () => {

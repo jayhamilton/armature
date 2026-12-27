@@ -77,13 +77,13 @@ public record Board(@Identity String id, Ownership ownership, BoardDetails detai
     }
 
     /**
-     * Changes a row's layout and width. Gadgets in columns the new layout no longer has move to the bottom of
+     * Changes a row's layout. Gadgets in columns the new layout no longer has move to the bottom of
      * its last column, in their old order, so nothing is lost.
      */
-    Board withRow(String rowId, RowLayout layout, String contentWidth, Instant now) {
+    Board withRow(String rowId, RowLayout layout, Instant now) {
         requireRow(rowId);
         List<BoardRow> newRows = rows.stream()
-                .map(row -> row.id().equals(rowId) ? new BoardRow(rowId, layout, contentWidth) : row)
+                .map(row -> row.id().equals(rowId) ? new BoardRow(rowId, layout) : row)
                 .toList();
         int lastColumn = layout.columnCount() - 1;
         List<GadgetInstance> moved = gadgets.stream()
