@@ -2,8 +2,9 @@ name: User guide
 
 # Builds the user guide (docs/help) and the developer guide (docs/developer, with the API reference
 # generated from contracts/openapi) with Docusaurus (ADR-0014, INC-01d5, SPEC-DOCS-01). Fails on a
-# broken link, or when a problem type has no page at the path its `type` URI names. Publishing to
-# GitHub Pages is not wired yet: it needs Pages turned on for the repository.
+# broken link, or when a problem type has no page at the path its `type` URI names. On main it then
+# publishes the site to GitHub Pages, https://jayhamilton.github.io/armature/, where the hosts' Help
+# opens. The guides change there without a release of the backend or of a host.
 
 on:
   push:
@@ -20,6 +21,8 @@ on:
       - "docs/site/**"
       - "contracts/openapi/**"
       - ".github/workflows/user-guide.yml"
+  # Publishes main again by hand, from the Actions tab.
+  workflow_dispatch:
 
 defaults:
   run:
@@ -43,3 +46,28 @@ jobs:
 
       - name: Build the site and check every problem has its page
         run: npm run build
+
+      - name: Keep the site for publishing
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/site/build
+
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    # Two merges in a row publish in order, and one that has started is finished.
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - name: Publish to GitHub Pages
+        id: publish
+        uses: actions/deploy-pages@v5
