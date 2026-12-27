@@ -14,13 +14,13 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 
 import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardDetails;
@@ -28,6 +28,8 @@ import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.ExpectedVersion;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.board.RowLayout;
+import com.addf.backend.armature.agent.agui.TextMessageContent;
+import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
 import com.addf.backend.armature.identity.ActorResolver;
 import com.addf.backend.armature.identity.SignedInClients;
@@ -46,11 +48,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.web.context.WebApplicationContext;
+import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyEmitter;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.core.env.Environment;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
@@ -63,19 +67,22 @@ import tools.jackson.databind.node.ObjectNode;
  * records every tool the model asks to call (including calls the one change per message cap turns away),
  * and writes the accuracy, the extra calls, and every miss to {@code target/tool-selection/}.
  *
- * <p>A run counts as right when the set of tools the model called is one of the sets the prompt lists for
- * the tool set in use (decision 10). The tool set is found from the registered tools: {@code compose_board}
- * means the INC-03 tools ({@code inc03}), otherwise the intent tools ({@code intent}).
+ * <p>{@link ToolSelectionScore} says when a run is right. The demo's fiber is cut while it runs, and the web server is
+ * real, so questions about the services read real answers (SPEC-INC-13, 13b).
  *
  * <p>Needs a model that answers, so it is tagged {@code tool-eval} and left out of every default and CI
  * run; it skips when the configured model is not reachable. See {@code docs/agent/tool-selection.md}:
  * {@code ./mvnw test -Dgroups=tool-eval -DexcludedGroups= -Dtest=ToolSelectionEvaluation}.
  */
 @Tag("tool-eval")
-@SpringBootTest(classes = { com.addf.backend.armature.ArmatureApplication.class, ToolSelectionEvaluation.Recording.class })
+@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, classes = { com.addf.backend.armature.ArmatureApplication.class, ToolSelectionEvaluation.Recording.class })
 class ToolSelectionEvaluation {
 
     private static final int RUNS = Integer.getInteger("toolEval.runs", 3);
+    /** Only these groups of prompts, comma separated, for a quick look; a recorded result has them all. */
+    private static final List<String> ONLY = List.of(System.getProperty("toolEval.groups", "").split(","));
+    /** Names the result files, so a measurement before a change and one after it can sit side by side. */
+    private static final String LABEL = System.getProperty("toolEval.label", "current");
     private static final Path OUTPUT = Path.of("target/tool-selection");
     private static final Path LIBRARY = Path.of("../web/hosts/react/public/assets/api/library.json");
     private static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
@@ -107,105 +114,130 @@ class ToolSelectionEvaluation {
                 + "and ANTHROPIC_API_KEY");
     }
 
+    /** Every prompt, {@code RUNS} times, scored by {@link ToolSelectionScore} and grouped by kind of request. */
     @Test
     void measureToolSelection() throws Exception {
-        JsonNode prompts = json.readTree(getClass().getResourceAsStream("/agent/tool-selection/prompts.json"));
+        JsonNode prompts = prompts();
         JsonNode library = json.readTree(Files.readString(LIBRARY));
-        Actor alice = actors.resolve(new SignedInClients(context).userId(SignedInClients.ALICE), Map.of()).orElseThrow();
+        SignedInClients signedIn = new SignedInClients(context);
+        Actor alice = actors.resolve(signedIn.userId(SignedInClients.ALICE), Map.of()).orElseThrow();
         ObjectNode fixture = (ObjectNode) prompts.get("request");
-        ((ObjectNode) fixture.get("boardContext")).put("boardHref", "/board/" + salesBoard(alice, fixture).id());
-        String toolSet = toolNames().contains("compose_board") ? "inc03" : "intent";
+        ((ObjectNode) fixture.get("boardContext")).put("boardHref", "/board/" + salesBoard(boards, alice, fixture).id());
+        signedIn.as(SignedInClients.ALICE).post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        String expectedKey = toolNames().contains("compose_board") ? "inc03" : "intent";
 
         List<Map<String, Object>> results = new ArrayList<>();
-        int right = 0;
-        int achievableRight = 0;
-        int achievableRuns = 0;
+        Map<String, int[]> groups = new LinkedHashMap<>();
+        int[] all = new int[4];
         int extraCalls = 0;
         for (JsonNode prompt : prompts.get("prompts")) {
-            JsonNode expected = prompt.at("/expected/" + toolSet);
+            if (!ONLY.contains("") && !ONLY.contains(prompt.get("group").asString())) {
+                continue;
+            }
             for (int run = 0; run < RUNS; run++) {
-                List<String> called = ask(alice, fixture, library, prompt.get("message").asString());
-                Set<String> distinct = new TreeSet<>(called);
-                boolean correct = !expected.isNull() && acceptable(expected).contains(distinct);
-                right += correct ? 1 : 0;
-                if (!expected.isNull()) {
-                    achievableRuns++;
-                    achievableRight += correct ? 1 : 0;
+                long started = System.nanoTime();
+                Turn turn = ask(alice, fixture, library, prompt.get("message").asString());
+                ToolSelectionScore score = ToolSelectionScore.of(prompt, expectedKey, turn.calls(), turn.reply());
+                String group = prompt.get("group").asString();
+                for (int[] tally : List.of(all, groups.computeIfAbsent(group, any -> new int[4]))) {
+                    tally[0]++;
+                    tally[1] += score.achievable() ? 1 : 0;
+                    tally[2] += score.right() ? 1 : 0;
+                    tally[3] += score.complete() ? 1 : 0;
                 }
-                extraCalls += called.size() - distinct.size();
+                extraCalls += turn.calls().size() - new TreeSet<>(turn.calls()).size();
                 Map<String, Object> result = new LinkedHashMap<>();
                 result.put("prompt", prompt.get("id").asString());
                 result.put("run", run + 1);
-                result.put("called", called);
-                result.put("correct", correct);
+                result.put("called", turn.calls());
+                result.put("correct", score.right());
+                result.put("complete", score.complete());
+                result.put("seconds", Duration.ofNanos(System.nanoTime() - started).toSeconds());
+                result.put("ended", turn.ended());
+                result.put("reply", turn.reply());
                 results.add(result);
+                System.out.printf("toolEval %s run %d: %s right=%s complete=%s %ss %s%n", result.get("prompt"), run + 1,
+                        turn.calls(), score.right(), score.complete(), result.get("seconds"), turn.ended());
             }
         }
-        int runs = results.size();
         Map<String, Object> summary = new LinkedHashMap<>();
-        summary.put("toolSet", toolSet);
+        summary.put("label", LABEL);
         summary.put("toolCount", toolNames().size());
         summary.put("model", model());
         summary.put("when", Instant.now().toString());
         summary.put("runsPerPrompt", RUNS);
-        summary.put("accuracy", ratio(right, runs));
-        summary.put("accuracyOnAchievable", ratio(achievableRight, achievableRuns));
+        summary.put("accuracy", ratio(all[2], all[0]));
+        summary.put("accuracyOnAchievable", ratio(all[2], all[1]));
+        summary.put("complete", ratio(all[3], all[1]));
         summary.put("repeatedCalls", extraCalls);
+        summary.put("groups", groups);
         summary.put("results", results);
-        write(toolSet, summary, results);
-        assertThat(runs).isEqualTo(prompts.get("prompts").size() * RUNS);
+        write(summary, groups, results);
+        assertThat(results).as("turns the model answered").anyMatch(result -> "finished".equals(result.get("ended")));
+    }
+
+    static JsonNode prompts() {
+        return JsonMapper.builder().build().readTree(
+                ToolSelectionEvaluation.class.getResourceAsStream("/agent/tool-selection/prompts.json"));
+    }
+
+    /** What one turn came to: its tool calls in order, its reply, and whether it finished, failed, or ran out of time. */
+    private record Turn(List<String> calls, String reply, String ended) {
     }
 
     /**
      * One chat turn as the signed in Alice, straight through {@link AgentService}; the tools the model asked
      * for, in order, from {@link Recording}.
      */
-    private List<String> ask(Actor alice, JsonNode fixture, JsonNode library, String message) throws InterruptedException {
+    private Turn ask(Actor alice, JsonNode fixture, JsonNode library, String message) throws InterruptedException {
         ObjectNode body = ((ObjectNode) fixture.deepCopy()).put("message", message);
         body.set("gadgetLibrary", library);
         CALLS.clear();
         CountDownLatch done = new CountDownLatch(1);
+        StringBuffer reply = new StringBuffer();
+        AtomicReference<String> ended = new AtomicReference<>("out of time");
         SseEmitter emitter = new SseEmitter(0L) {
             @Override
+            public void send(SseEmitter.SseEventBuilder event) {
+                event.build().stream().map(ResponseBodyEmitter.DataWithMediaType::getData)
+                        .filter(TextMessageContent.class::isInstance)
+                        .forEach(text -> reply.append(((TextMessageContent) text).delta()));
+            }
+
+            @Override
             public synchronized void complete() {
+                ended.set("finished");
                 done.countDown();
             }
 
             @Override
             public synchronized void completeWithError(Throwable failure) {
+                ended.set("failed: " + failure);
                 done.countDown();
             }
         };
         agent.chatStream(json.treeToValue(body, AgentRequest.class), alice, emitter);
         done.await(3, TimeUnit.MINUTES);
         synchronized (CALLS) {
-            return List.copyOf(CALLS);
+            return new Turn(List.copyOf(CALLS), reply.toString(), ended.get());
         }
     }
 
     /** The fixture's board, made for Alice with its gadgets, so reading and reshaping it works for real. */
-    private Board salesBoard(Actor alice, JsonNode fixture) {
-        Board board = boards.create(alice, new BoardDetails(fixture.at("/boardContext/boardTitle").asString(), null,
-                null, null), List.of(RowLayout.TWO_COL_EQUAL, RowLayout.ONE_COL));
-        int index = 0;
-        for (JsonNode gadget : fixture.get("boardGadgets")) {
-            String row = board.rows().get(index < 2 ? 0 : 1).id();
-            board = boards.addGadgetInstance(alice, board.id(), new GadgetInstance(null, gadget.get("componentType").asString(),
-                    gadget.get("title").asString(), row, index < 2 ? index : 0, index, Map.of()), ExpectedVersion.any())
-                    .value().board();
-            index++;
-        }
-        return board;
-    }
-
-    private static Set<Set<String>> acceptable(JsonNode expected) {
-        Set<Set<String>> sets = new LinkedHashSet<>();
-        for (JsonNode option : expected) {
-            Set<String> tools = new TreeSet<>();
-            option.forEach(tool -> tools.add(tool.asString()));
-            sets.add(tools);
-        }
-        return sets;
+    static Board salesBoard(BoardService boards, Actor alice, JsonNode fixture) {
+        return ActingAs.actor(alice, () -> {
+            Board board = boards.create(alice, new BoardDetails(fixture.at("/boardContext/boardTitle").asString(), null,
+                    null, null), List.of(RowLayout.TWO_COL_EQUAL, RowLayout.ONE_COL));
+            int index = 0;
+            for (JsonNode gadget : fixture.get("boardGadgets")) {
+                String row = board.rows().get(index < 2 ? 0 : 1).id();
+                board = boards.addGadgetInstance(alice, board.id(), new GadgetInstance(null, gadget.get("componentType").asString(),
+                        gadget.get("title").asString(), row, index < 2 ? index : 0, index, Map.of()), ExpectedVersion.any())
+                        .value().board();
+                index++;
+            }
+            return board;
+        });
     }
 
     private Set<String> toolNames() {
@@ -239,17 +271,20 @@ class ToolSelectionEvaluation {
         }
     }
 
-    private void write(String toolSet, Map<String, Object> summary, List<Map<String, Object>> results) throws IOException {
+    private void write(Map<String, Object> summary, Map<String, int[]> groups, List<Map<String, Object>> results)
+            throws IOException {
         Files.createDirectories(OUTPUT);
-        Files.writeString(OUTPUT.resolve(toolSet + ".json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
-        StringBuilder markdown = new StringBuilder("| Tool set | Tools | Model | Accuracy | On achievable prompts | Repeated calls |\n"
-                + "| --- | --- | --- | --- | --- | --- |\n");
-        markdown.append("| %s | %s | %s | %s | %s | %s |%n%nMisses:%n%n".formatted(toolSet, summary.get("toolCount"),
-                summary.get("model"), summary.get("accuracy"), summary.get("accuracyOnAchievable"),
-                summary.get("repeatedCalls")));
-        results.stream().filter(result -> !(Boolean) result.get("correct")).forEach(result -> markdown.append(
-                "- %s (run %s): called %s%n".formatted(result.get("prompt"), result.get("run"), result.get("called"))));
-        Files.writeString(OUTPUT.resolve(toolSet + ".md"), markdown);
+        Files.writeString(OUTPUT.resolve(LABEL + ".json"), json.writerWithDefaultPrettyPrinter().writeValueAsString(summary));
+        StringBuilder markdown = new StringBuilder("%s, %s, %s runs per prompt%n%n".formatted(LABEL, summary.get("model"), RUNS));
+        markdown.append("| Requests | Right tools | Right tools and complete reply |\n| --- | --- | --- |\n");
+        groups.forEach((group, tally) -> markdown.append("| %s | %s | %s |%n".formatted(group, ratio(tally[2], tally[1]),
+                ratio(tally[3], tally[1]))));
+        markdown.append("| **all** | %s | %s |%n%nRepeated calls: %s%n%nMisses:%n%n".formatted(
+                summary.get("accuracyOnAchievable"), summary.get("complete"), summary.get("repeatedCalls")));
+        results.stream().filter(result -> !(Boolean) result.get("complete")).forEach(result -> markdown.append(
+                "- %s (run %s): called %s%s%n".formatted(result.get("prompt"), result.get("run"), result.get("called"),
+                        (Boolean) result.get("correct") ? ", but the reply left something out" : "")));
+        Files.writeString(OUTPUT.resolve(LABEL + ".md"), markdown);
         System.out.println(markdown);
     }
 
@@ -263,6 +298,18 @@ class ToolSelectionEvaluation {
      */
     @TestConfiguration
     static class Recording {
+
+        /** The tool's name, with the data view it reads when it is {@code answer_with_gadget}. */
+        private static String named(String tool, String arguments) {
+            if (!"answer_with_gadget".equals(tool)) {
+                return tool;
+            }
+            try {
+                return tool + ":" + JsonMapper.builder().build().readTree(arguments).path("view").asString("");
+            } catch (JacksonException notJson) {
+                return tool;
+            }
+        }
 
         @Bean
         @Primary
@@ -278,7 +325,7 @@ class ToolSelectionEvaluation {
                 @Override
                 public ToolExecutionResult executeToolCalls(Prompt prompt, ChatResponse response) {
                     response.getResults().forEach(generation -> generation.getOutput().getToolCalls()
-                            .forEach(call -> CALLS.add(call.name())));
+                            .forEach(call -> CALLS.add(named(call.name(), call.arguments()))));
                     return delegate.executeToolCalls(prompt, response);
                 }
             };
