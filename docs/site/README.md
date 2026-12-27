@@ -28,7 +28,8 @@ npm start       # a live preview at http://localhost:3000/armature/
 | Titles from a page's first heading, a problem's description from its "What happened" section | `parseFrontMatter` in `docusaurus.config.js` |
 | JSON-LD on every page: a problem is a `DefinedTerm` whose `@id` is its `type` URI; a task topic a `HowTo`; others a `TechArticle`, with their audience | `src/theme/DocItem/Metadata/index.jsx` |
 | The check that every problem type has its page with that JSON-LD | `scripts/check-problem-pages.mjs` |
-| The landing page | `src/pages/index.md` |
+| The landing page, animated with [GSAP](https://gsap.com) ([ADR-0037](../adr/0037-gsap-animates-the-landing-page.md)): each part is the finished picture first, and `useMotion` sets the starting scene only for people who have not asked for less motion | `src/pages/index.jsx`, `src/landing/` |
+| The guides' colors | `src/css/custom.css` |
 
 The **User guide** workflow builds it on every change to `docs/help`, `docs/developer`, the OpenAPI description, or this folder. On `main` it
 then publishes the site to GitHub Pages, <https://jayhamilton.github.io/armature/>, where the hosts' **Help** opens. So the guides change
