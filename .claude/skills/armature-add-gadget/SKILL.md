@@ -30,7 +30,8 @@ the host only supplies the card and its header. So most new gadgets are not new 
    (and the `-prod` files): `componentType`, `title`, `subtitle`, `description`, `icon`, `tags`, `actions`,
    `semanticTypes`, and `propertyPages` whose properties each have a `schema` (the assistant fills them from
    it). The backend reads the React file as its built in library at build time, so contributed types can be
-   based on it.
+   based on it. Raise both counts in `GadgetLibraryTest` by one: the built in types, and those plus the one its
+   contributed type test adds.
 5. **Help page.** `docs/help/gadgets/<slug>.md`: what it shows, the data it expects (with an example value),
    and its properties. Both hosts copy these into their assets.
 6. **Tests and checks.** `cd web/packages/elements && npm run build && npm test`; build both hosts; add a

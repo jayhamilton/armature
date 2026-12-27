@@ -137,16 +137,13 @@ export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResou
 /**
  * A gadget as the server keeps it: the host's object (without its number, data source, or data link) under
  * `gadget`, and its data source under `dataSource`. Choosing an endpoint in the gadget's `dataSource`
- * property (the endpoint picker) makes it a `RestSource` the server polls; leaving the picker empty keeps
- * the source it had.
+ * property (the endpoint picker) makes it a `RestSource` the server polls. With the picker on Manual, a
+ * source the picker made goes, so the gadget draws its typed in values, and any other source (a
+ * capability's, a pinned answer's) stays.
  */
 export function gadgetProperties(gadget: HostGadget): Record<string, JsonValue> {
   const { instanceId: _instanceId, dataSource, dataLink: _dataLink, ...rest } = gadget;
-  const picked = pickedEndpoint(rest);
-  const current = isSource(dataSource) ? dataSource : undefined;
-  const source = picked !== undefined && endpointOf(current) !== picked
-    ? { "@type": "RestSource", endpoint: { id: picked }, updateMode: "poll" }
-    : current;
+  const source = sourceToSave(pickerValue(rest), isSource(dataSource) ? dataSource : undefined);
   return {
     gadget: JSON.parse(JSON.stringify(rest)) as JsonValue,
     ...(source === undefined ? {} : { dataSource: JSON.parse(JSON.stringify(source)) as JsonValue }),
@@ -162,14 +159,39 @@ function endpointOf(source: { [key: string]: JsonValue } | undefined): string | 
   return typeof endpoint?.id === "string" ? endpoint.id : undefined;
 }
 
-/** The endpoint chosen in the gadget's `dataSource` property, if any. */
-function pickedEndpoint(gadget: object): string | undefined {
+/** What the endpoint picker saves for no endpoint, in both hosts and in `library.json`; never an endpoint's id. */
+const MANUAL = "manual";
+
+/** The data source to save, from what the endpoint picker says (undefined without a picker) and the current one. */
+function sourceToSave(
+  picker: string | undefined,
+  current: { [key: string]: JsonValue } | undefined,
+): { [key: string]: JsonValue } | undefined {
+  if (picker === undefined) return current;
+  if (picker === "" || picker === MANUAL) return isPickedSource(current) ? undefined : current;
+  return endpointOf(current) === picker ? current : pickedSource(picker);
+}
+
+function pickedSource(endpointId: string): { [key: string]: JsonValue } {
+  return { "@type": "RestSource", endpoint: { id: endpointId }, updateMode: "poll" };
+}
+
+/** Whether the picker made the source: it has what {@link pickedSource} gives and no more, such as a path or a capability. */
+function isPickedSource(source: { [key: string]: JsonValue } | undefined): boolean {
+  const endpoint = endpointOf(source);
+  if (source === undefined || endpoint === undefined) return false;
+  const made = pickedSource(endpoint);
+  return Object.keys(source).length === Object.keys(made).length
+    && source["@type"] === made["@type"]
+    && source["updateMode"] === made["updateMode"];
+}
+
+/** The value of the gadget's `dataSource` property (the endpoint picker), or undefined when it has none. */
+function pickerValue(gadget: object): string | undefined {
   const pages = (gadget as { propertyPages?: { properties?: { key?: string; value?: unknown }[] }[] }).propertyPages ?? [];
-  for (const page of pages) {
-    const value = page.properties?.find((property) => property.key === "dataSource")?.value;
-    if (typeof value === "string" && value !== "") return value;
-  }
-  return undefined;
+  const property = pages.flatMap((page) => page.properties ?? []).find((candidate) => candidate.key === "dataSource");
+  if (property === undefined) return undefined;
+  return typeof property.value === "string" ? property.value : "";
 }
 
 /**

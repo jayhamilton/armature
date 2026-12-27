@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, it } from "node:test";
 
+import type { JsonValue } from "../json-patch/json-patch.js";
+import type { GadgetInstanceResource } from "./board-resources.js";
 import { BoardSync } from "./board-sync.js";
 import {
   gadgetProperties,
@@ -15,6 +18,11 @@ import {
   type HostGadget,
 } from "./host-boards.js";
 import { MemoryBoardStore } from "./memory-board-store.js";
+
+/** The library both hosts carry; from dist/boards, where the compiled test runs, as from src/boards. */
+const LIBRARY = JSON.parse(
+  readFileSync(new URL("../../../../hosts/react/public/assets/api/library.json", import.meta.url), "utf8"),
+) as (HostGadget & { propertyPages: { properties: { key: string; value: unknown }[] }[] })[];
 
 const NO_PREFERENCES: BoardPreferences = { lastSelectedBoard: -1, tabs: {}, order: [] };
 
@@ -159,5 +167,48 @@ describe("a gadget's data source (INC-04)", () => {
       updateMode: "poll",
     });
     assert.equal(gadgetProperties({ componentType: "TextComponent", title: "Notes", instanceId: 1 })["dataSource"], undefined);
+  });
+
+  /** A Bar Chart as the library lists it, so its picker starts at the library's own default. */
+  const barChart = (dataSource?: JsonValue): HostGadget & { propertyPages: { properties: { key: string; value: unknown }[] }[] } => {
+    const entry = LIBRARY.find((candidate) => candidate.componentType === "BarChartComponent")!;
+    return { ...structuredClone(entry), instanceId: 1, ...(dataSource === undefined ? {} : { dataSource }) };
+  };
+  const pick = (gadget: ReturnType<typeof barChart>, value: string) => {
+    gadget.propertyPages.flatMap((page) => page.properties).find((property) => property.key === "dataSource")!.value = value;
+    return gadget;
+  };
+  const polled = (id: string) => ({ "@type": "RestSource", endpoint: { id }, updateMode: "poll" });
+
+  it("gives a new Bar Chart no data source, though the library's picker says manual", () => {
+    assert.equal("dataSource" in gadgetProperties(barChart()), false);
+  });
+
+  it("keeps a capability's data source when the picker says manual or is empty", () => {
+    const charges = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push", capability: "billing" };
+    assert.deepEqual(gadgetProperties(barChart(charges))["dataSource"], charges);
+    assert.deepEqual(gadgetProperties(pick(barChart(charges), ""))["dataSource"], charges);
+    // Even one that looks just like a picked endpoint: the capability member says whose it is.
+    const plain = { ...polled("demo-billing"), capability: "billing" };
+    assert.deepEqual(gadgetProperties(barChart(plain))["dataSource"], plain);
+  });
+
+  it("keeps a source the picker did not make when the picker says manual", () => {
+    const shaped = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push" };
+    assert.deepEqual(gadgetProperties(barChart(shaped))["dataSource"], shaped);
+    const typed = { "@type": "StaticJsonSource", value: [1, 2] };
+    assert.deepEqual(gadgetProperties(barChart(typed))["dataSource"], typed);
+  });
+
+  it("removes a picked endpoint's source when the picker goes back to manual", () => {
+    const picked = gadgetProperties(pick(barChart(), "plant"));
+    assert.deepEqual(picked["dataSource"], polled("plant"));
+    const saved = hostGadgetOf<ReturnType<typeof barChart>>({ ...instance, properties: picked } as unknown as GadgetInstanceResource)!;
+    assert.deepEqual(gadgetProperties(saved)["dataSource"], polled("plant"));
+    assert.equal("dataSource" in gadgetProperties(pick(saved, "manual")), false);
+  });
+
+  it("drops the source an earlier version saved for the endpoint manual", () => {
+    assert.equal("dataSource" in gadgetProperties(barChart(polled("manual"))), false);
   });
 });
