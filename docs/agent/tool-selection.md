@@ -75,5 +75,36 @@ There were 46 repeated calls. In most outage misses the assistant read the outag
 some of those replies said a repair was under way or scheduled, which nothing had told it. Most other misses are extra
 calls around `compose_board`.
 
+### With one skill (INC-13c, 2026-12-27)
+
+The same requests, model, and computer, with the Fiber capability's `investigate-outage` skill
+([ADR-0035](../adr/0035-skills-only-from-trusted-capabilities.md)). In both tables the two columns are equal, so one is
+shown.
+
+| Requests | Before | With the skill |
+| --- | --- | --- |
+| boards | 18/18 (100%) | 18/18 (100%) |
+| one change | 26/33 (79%) | 25/33 (76%) |
+| several changes | 13/18 (72%) | 12/18 (67%) |
+| help | 9/9 (100%) | 9/9 (100%) |
+| none | 12/12 (100%) | 12/12 (100%) |
+| service data | 23/24 (96%) | 24/24 (100%) |
+| **outage** | **10/18 (56%)** | **16/18 (89%)** |
+| **all** | 111/132 (84%) | 116/132 (88%) |
+
+- **The skill was given in 15 runs,** the three of each of the five outage requests that have one of its words. Those went
+  from 8 to 14 right. The sixth, "Our office lost its connection this morning", has none of the words, got no skill, and
+  stayed at 2 of 3.
+- **No other request got it,** so the differences in the other groups (101 of 114 before, 100 after) are the model varying
+  from run to run. That is also a measure of how much it varies: single requests moved by up to 3 of 3.
+- **Outage answers took longer:** 10.5 seconds on average instead of 7.3.
+- **It is a small sample.** A difference this large in 18 runs would come up by chance about 6 times in 100 (Fisher's
+  exact test, two sided), and three runs of one request are not independent, which makes the evidence weaker than that.
+- **The replies still say things the data does not.** The skill asks for the crew that can come first, so most replies
+  offer the South crew, which works in another area; one said it covers the office's area. Others call a crew's next free
+  slot a scheduled visit.
+
+### Not measured
+
 The seven tools from before INC-03b, and the three from INC-03b, were never measured. The INC-03 claim that fewer tools
 help is still not shown.

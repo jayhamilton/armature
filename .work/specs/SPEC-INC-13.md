@@ -38,3 +38,9 @@ Out of scope: skills with scripts, skills written in the app, and skills read fr
    file changes.
 2. **The manifest check runs the backend's own validator,** so it cannot disagree with registration. It needs Java, which
    a second implementation in another language would avoid at the cost of drifting.
+3. **The outage requests were written before the skill,** and the skill's words were not changed to fit them.
+4. **Armature chooses the skill by words,** not the model, and gives at most one (ADR-0035).
+5. **Skills come only from trusted capabilities,** as text of at most 3,000 characters. The Fiber demo capability becomes
+   `trusted` for this; it has no tools or apps, so nothing else changes for it.
+6. **13c is merged only when the owner says so.** Whether the assistant should have skills is the owner's decision, made on
+   the measurement.

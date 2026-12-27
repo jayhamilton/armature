@@ -28,7 +28,7 @@ clear. A gadget left on a board after its capability goes stays there and says w
 | `commands` and `menus` | Actions a gadget offers when a `when` clause holds | The gadget header's *Commands* menu; `arm:command` links on the gadget's data; `POST /gadgetInstance/{id}/command/{command}` | `GadgetDataLinks` (datasource) |
 | `configuration` | Settings, with defaults | The Capabilities page; `GET` and `PATCH /capability/{id}/configuration` (`arm:configuration`); `${config.x}` in commands | `CapabilitySettings` (capability) |
 | `help` | Help pages | A contributed gadget's Help button; `/help/capabilities/<capability>-<slug>` | `HelpPageProvider` (help) |
-| `skills` | Steps the assistant follows for requests with certain words, from `trusted` capabilities only (INC-13) | The assistant's answers; the count in `GET /capability` | `AssistantSkillProvider` (agent) |
+| `skills` | Steps the assistant follows for requests with certain words, from `trusted` capabilities only (INC-13) | The assistant's answers; the Capabilities page's summary | `AssistantSkillProvider` (agent) |
 
 Two more pieces make the points safe rather than adding to them:
 
