@@ -6,7 +6,7 @@ topic: task
 
 # Define an endpoint
 
-Saving an endpoint needs the Capability Admin role. Others see the form, but saving is refused.
+Defining an endpoint needs the Capability Admin role. Others see the list, without the form.
 
 ## Steps
 
@@ -17,15 +17,20 @@ Saving an endpoint needs the Capability Admin role. Others see the form, but sav
    - **Tags**, the kinds of gadget that can draw it (a gadget offers the endpoints that share one of its tags);
    - **Authentication**: **None**, **API key header** (a header name and the key), or **Basic auth** (a username and
      password).
-3. Select **Add**.
+3. Select **Test**. Armature reads the address and shows the start of the answer, how long it took, and which gadgets can
+   draw it as it is. If it could not be read, you see why.
+4. Select **Add**.
 
-To change one, select **Edit**, change the fields, and select **Update**. Leave a secret blank to keep the one saved.
+To change one, select **Edit**, change the fields, and select **Update**. Leave a secret blank to keep the one saved;
+**Test** uses it too.
 To remove one, select **Delete** and confirm.
 
 ## Good to know
 
-- The address must be one your installation allows Armature to reach.
+- The address must be on a host your installation allows Armature to reach. Whoever runs Armature lists the hosts in
+  `ARMATURE_DATASOURCE_ALLOWED_HOSTS`, separated by commas, and restarts it.
 - Endpoints are kept in the server's memory for now, so they are lost when it restarts.
+- Every organization on the server can use every endpoint for now. Do not save a key that matters.
 
 ## Related topics
 

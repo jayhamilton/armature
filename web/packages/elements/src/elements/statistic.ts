@@ -78,7 +78,11 @@ export class StatisticElement extends GadgetElement {
     `,
   ];
 
+  protected override readonly shape = "statistic";
+
   override render() {
+    const misfit = this.misfit();
+    if (misfit) return misfit;
     const stat = statistic(this.config, this.data);
     const direction = trend(stat.change);
     return html`<div class="statistic" data-theme=${text(this.config, "statTheme", "brand")} part="statistic">

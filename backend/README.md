@@ -101,6 +101,10 @@ reads it and may not change it, and Alice unshares it.
 Set `ARMATURE_ISSUER` to the URL clients use when it is not `http://localhost:8080`. For anything
 but a demo, set `armature.identity.demo-users.enabled=false` and a real `ARMATURE_BFF_SECRET`.
 
+Endpoints (**Settings, Endpoints** in a web host) may read only hosts named in `ARMATURE_DATASOURCE_ALLOWED_HOSTS`,
+separated by commas, for example `api.example.com,jsonplaceholder.typicode.com`. Addresses that start with `/`, such as the
+demo services under `/demo`, always work.
+
 ### Model provider
 
 The assistant defaults to a local [Ollama](https://ollama.com) model (`qwen3.5:4b`, see `spring.ai.ollama.chat.model` in `application.properties`), so it runs with no API key or account. An Anthropic-backed alternative is available for comparison, toggled via environment variables:

@@ -1,4 +1,4 @@
-import { combineLatest, type Observable, of } from 'rxjs';
+import { combineLatest, firstValueFrom, type Observable, of } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { boardEditing } from './board-editing';
 import { eventService, type IEvent } from '../eventservice/event.service';
@@ -124,8 +124,8 @@ class BoardServiceImpl {
   public savePropertyPageConfigurationToDestination(
     gadgetPropertiesAsJSON: string,
     instanceId: number
-  ): void {
-    this.repo.updateGadgetProperties(instanceId, gadgetPropertiesAsJSON).subscribe();
+  ): Promise<IGadget | undefined> {
+    return firstValueFrom(this.repo.updateGadgetProperties(instanceId, gadgetPropertiesAsJSON));
   }
 
   private setupEventListeners() {

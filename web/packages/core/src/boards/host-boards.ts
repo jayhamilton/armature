@@ -20,9 +20,9 @@ export interface HostGadget {
   dataSource?: JsonValue;
   /**
    * Where its data is read (`arm:data`) and the board whose stream says when it changed, when it has a
-   * data source and is on the server.
+   * data source and is on the server; and the endpoint the data must come from, when the source names one.
    */
-  dataLink?: { readonly href: string; readonly boardId: string };
+  dataLink?: { readonly href: string; readonly boardId: string; readonly endpointId?: string };
 }
 
 export interface HostColumn<G extends HostGadget = HostGadget> {
@@ -118,7 +118,8 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
 
 /**
  * A gadget instance as the host shows it: the host's own object from `properties.gadget`, its title, its
- * number from its UUID, and its data source with the link to read it (INC-04).
+ * number from its UUID, and its data source with the link to read it (INC-04). A gadget whose data comes
+ * from a capability has no endpoint picker: it would say Manual, which is not where the data comes from.
  */
 export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResource): G | undefined {
   const properties = instance.properties as { gadget?: G; dataSource?: JsonValue } | undefined;
@@ -126,11 +127,12 @@ export function hostGadgetOf<G extends HostGadget>(instance: GadgetInstanceResou
   if (!stored) return undefined;
   const { dataSource: _ignored, dataLink: _alsoIgnored, ...own } = stored;
   const source = properties?.dataSource;
+  const endpointId = isSource(source) ? endpointOf(source) : undefined;
   return {
-    ...own,
+    ...(isSource(source) && "capability" in source ? withoutPicker(own) : own),
     title: instance.title ?? stored.title,
     instanceId: numberOf(instance.id),
-    ...(isSource(source) ? { dataSource: source, dataLink: { href: `${gadgetHref(instance.id)}/data`, boardId: instance.board.id } } : {}),
+    ...(isSource(source) ? { dataSource: source, dataLink: { href: `${gadgetHref(instance.id)}/data`, boardId: instance.board.id, ...(endpointId === undefined ? {} : { endpointId }) } } : {}),
   } as G;
 }
 
@@ -184,6 +186,13 @@ function isPickedSource(source: { [key: string]: JsonValue } | undefined): boole
   return Object.keys(source).length === Object.keys(made).length
     && source["@type"] === made["@type"]
     && source["updateMode"] === made["updateMode"];
+}
+
+/** The gadget without its endpoint picker. */
+function withoutPicker(gadget: object): object {
+  const pages = (gadget as { propertyPages?: { properties?: { key?: string }[] }[] }).propertyPages;
+  if (!pages) return gadget;
+  return { ...gadget, propertyPages: pages.map((page) => ({ ...page, properties: page.properties?.filter((property) => property.key !== "dataSource") })) };
 }
 
 /** The value of the gadget's `dataSource` property (the endpoint picker), or undefined when it has none. */

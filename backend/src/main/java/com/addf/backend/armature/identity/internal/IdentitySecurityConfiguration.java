@@ -100,13 +100,9 @@ class IdentitySecurityConfiguration {
             // Added by the penetration test (SPEC-INC-10, 10c): these always needed a person, but the controllers
             // asked, so a refusal lacked WWW-Authenticate and a change with the session cookie needed no CSRF token.
             "/answer", "/pinnedAnswer", "/hub", "/notification", "/notificationPreference", "/digest", "/auditEvent",
-            "/capability");
-
-    /**
-     * Open to read but changed only by someone signed in: their changes need the CSRF token with a session too
-     * (SPEC-INC-10, 10c). The hosts read the endpoints before sign in.
-     */
-    static final List<String> OPEN_TO_READ_RESOURCES = List.of("/api/endpoints");
+            "/capability",
+            // Open to read until SPEC-INC-14, 14a: it told anyone the addresses of an organization's systems.
+            "/api/endpoints");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()
@@ -195,7 +191,7 @@ class IdentitySecurityConfiguration {
         String path = request.getRequestURI().substring(request.getContextPath().length());
         // The assistant acts as whoever is signed in (INC-03b), so a chat on a session needs the token too.
         boolean protectedPath = path.equals("/logout") || path.startsWith("/api/agent/")
-                || Stream.concat(SIGNED_IN_RESOURCES.stream(), OPEN_TO_READ_RESOURCES.stream())
+                || SIGNED_IN_RESOURCES.stream()
                         .anyMatch(resource -> path.equals(resource) || path.startsWith(resource + "/"));
         return !safe && !bearer && protectedPath && request.getSession(false) != null;
     }

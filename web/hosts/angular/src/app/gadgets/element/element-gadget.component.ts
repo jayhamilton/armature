@@ -8,8 +8,9 @@ import {
   ViewChild,
 } from '@angular/core';
 import { CdkDrag } from '@angular/cdk/drag-drop';
+import { MatButton } from '@angular/material/button';
 import { MatCard, MatCardContent } from '@angular/material/card';
-import { commandsOf, type CommandLink } from '@armature/core';
+import { commandsOf, followGadgetData, type CommandLink, type FollowedGadgetData, type GadgetDataState } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { BoardService } from 'src/app/board/board.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
@@ -49,7 +50,18 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
         (toggleConfigModeEvent)="toggleConfigMode()">
       </app-gadget-header>
       <mat-card-content class="element-content" [style.height.px]="contentHeight">
-        <div class="element-body" #body></div>
+        <div class="gadget-data">
+          <div class="gadget-data-body" [hidden]="!drawn" #body></div>
+          @if (state.status === 'loading') {
+            <p class="gadget-data-notice">Reading the data source…</p>
+          }
+          @if (state.status === 'failed') {
+            <div class="gadget-data-notice" [class.gadget-data-stale]="drawn" role="status">
+              <span>@if (drawn) {Not up to date. }{{ state.message }}</span>
+              <button mat-button color="primary" (click)="retry()">Try again</button>
+            </div>
+          }
+        </div>
       </mat-card-content>
     </mat-card>
   `,
@@ -59,13 +71,43 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
       overflow: hidden;
       box-sizing: border-box;
     }
-    .element-body {
+    .gadget-data {
+      display: flex;
+      flex-direction: column;
       width: 100%;
       height: 100%;
     }
+
+    .gadget-data-body {
+      flex: 1;
+      min-height: 0;
+    }
+
+    .gadget-data-notice {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 100%;
+      margin: 0;
+      color: var(--app-text-secondary);
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .gadget-data-stale {
+      flex-direction: row;
+      justify-content: space-between;
+      height: auto;
+      padding-top: 4px;
+      border-top: 1px solid var(--app-border);
+      font-size: 0.8rem;
+      text-align: left;
+    }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent],
+  imports: [MatButton, MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
@@ -76,9 +118,10 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   commands: readonly CommandLink[] = [];
   contentHeight = 380;
   private element: GadgetElementNode | undefined;
-  private dataLink: { readonly href: string; readonly boardId: string } | undefined;
-  private data: unknown = undefined;
-  private stopFollowing: (() => void) | undefined;
+  /** What is known of its data source's value (INC-14a): the card says so when it is missing or old. */
+  state: GadgetDataState = { status: 'none' };
+  private dataLink: IGadget['dataLink'];
+  private followed: FollowedGadgetData | undefined;
   private destroyed = false;
 
   constructor(
@@ -99,9 +142,29 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
       .replace(/([a-z])([A-Z])/g, '$1-$2')
       .toLowerCase();
     this.contentHeight = CONTENT_HEIGHT[gadgetData.componentType] ?? 380;
-    this.dataLink = gadgetData.dataLink;
     void this.mount();
-    this.followData();
+    this.follow(gadgetData.dataLink);
+  }
+
+  private follow(link: IGadget['dataLink']): void {
+    this.dataLink = link;
+    this.followed?.stop();
+    this.followed = followGadgetData(this.syncController.sync, link, (state) => {
+      this.state = state;
+      this.commands = commandsOf(state.resource);
+      this.render();
+      // A read ends outside any event Angular sees (the app is zoneless), so the card is checked again here.
+      this.changeDetectorRef.markForCheck();
+    });
+  }
+
+  /** Whether the gadget is drawn: it has no data source, or its source has answered at least once. */
+  get drawn(): boolean {
+    return this.state.status === 'none' || this.state.resource !== undefined;
+  }
+
+  retry() {
+    this.followed?.retry();
   }
 
   remove() {
@@ -111,12 +174,16 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   propertyChangeEvent(propertiesJSON: string) {
     this.mergePropertyValues(JSON.parse(propertiesJSON));
     this.render();
-    this.boardService.savePropertyPageConfigurationToDestination(propertiesJSON, this.instanceId);
+    void this.boardService.savePropertyPageConfigurationToDestination(propertiesJSON, this.instanceId).then((saved) => {
+      // The endpoint may have been picked, changed, or taken away: the gadget follows the source it was saved with.
+      const changed = saved?.dataLink?.href !== this.dataLink?.href || saved?.dataLink?.endpointId !== this.dataLink?.endpointId;
+      if (saved && changed && !this.destroyed) this.follow(saved.dataLink);
+    });
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    this.stopFollowing?.();
+    this.followed?.stop();
   }
 
   private async mount(): Promise<void> {
@@ -137,29 +204,6 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
       }
     }
     this.element.config = config;
-    this.element.data = this.data;
-  }
-
-  private followData(): void {
-    const link = this.dataLink;
-    if (!link || !this.syncController.sync.signedIn) return;
-    const read = () =>
-      this.syncController.sync
-        .gadgetData()
-        .read(link.href)
-        .then((resource) => {
-          if (this.destroyed) return;
-          this.data = resource?.value;
-          this.commands = commandsOf(resource);
-          this.render();
-          // A read ends outside any event Angular sees (the app is zoneless), so the header's menu is
-          // checked again here.
-          this.changeDetectorRef.markForCheck();
-        })
-        .catch(() => undefined);
-    void read();
-    this.stopFollowing = this.syncController.sync.boardEvents().follow(link.boardId, (event) => {
-      if (event.type === 'reset' || (event.type === 'gadget-data-changed' && event.dataHref === link.href)) void read();
-    });
+    this.element.data = this.state.resource?.value;
   }
 }

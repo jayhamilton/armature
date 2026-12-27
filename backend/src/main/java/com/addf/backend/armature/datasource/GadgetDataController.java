@@ -56,7 +56,13 @@ public class GadgetDataController {
         Map<String, Object> body = new LinkedHashMap<>();
         body.put("@type", "GadgetData");
         body.put("gadgetInstance", Map.of("id", id, "href", gadgetHref(id)));
-        body.put("dataSource", Map.of("@type", read.source().type(), "updateMode", read.source().updateMode().value()));
+        Map<String, Object> source = new LinkedHashMap<>();
+        source.put("@type", read.source().type());
+        source.put("updateMode", read.source().updateMode().value());
+        // Which endpoint this came from, so a host that just changed it knows whether the change has arrived.
+        read.source().object("endpoint").map(endpoint -> endpoint.get("id"))
+                .ifPresent(endpointId -> source.put("endpoint", Map.of("id", endpointId.asString())));
+        body.put("dataSource", source);
         body.put("value", read.value());
         body.put("fetchedAt", read.fetchedAt().toString());
         body.put("_links", links);

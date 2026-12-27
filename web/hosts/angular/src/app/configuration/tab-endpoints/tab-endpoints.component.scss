@@ -135,3 +135,18 @@
   align-items: center;
   gap: 0;
 }
+
+.endpoint-test p {
+  margin: 4px 0 8px;
+}
+
+.endpoint-test pre {
+  max-height: 200px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  overflow: auto;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  font-family: 'Roboto Mono', monospace;
+  font-size: 0.8rem;
+}

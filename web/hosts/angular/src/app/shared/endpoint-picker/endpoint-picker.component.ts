@@ -1,11 +1,11 @@
-import { Component, forwardRef, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, forwardRef, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuTrigger, MatMenuItem } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ITag } from '../../gadgets/common/gadget-common/gadget-base/gadget.model';
-import { EndpointService } from '../../configuration/tab-endpoints/endpoint.service';
-import { IEndpoint } from '../../configuration/tab-endpoints/endpoint.model';
+import type { EndpointResource } from '@armature/core';
+import { SyncController } from '../../board/sync-controller.service';
 
 // Stored as a gadget instance's dataSource property value. Not an endpoint
 // id - see .work/specs/SPEC-73.md §2: this is the always-present fallback
@@ -41,27 +41,26 @@ export class EndpointPickerComponent implements ControlValueAccessor, OnInit {
   value: string = MANUAL_DATA_SOURCE;
   disabled = false;
 
-  private allEndpoints: IEndpoint[] = [];
+  private allEndpoints: EndpointResource[] = [];
 
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
-  constructor(private endpointService: EndpointService) {}
+  constructor(private syncController: SyncController, private changeDetector: ChangeDetectorRef) {}
 
   ngOnInit(): void {
-    this.endpointService.getEndpoints().subscribe({
-      next: (endpoints) => {
+    this.syncController.sync.endpoints().catalog().then(
+      ({ endpoints }) => {
         this.allEndpoints = endpoints;
+        this.changeDetector.markForCheck();
       },
-      // No backend, or the route errors - degrade to "only Manual available"
+      // No backend, or no session - degrade to "only Manual available"
       // rather than breaking the gadget's whole config form over it.
-      error: () => {
-        this.allEndpoints = [];
-      },
-    });
+      () => undefined
+    );
   }
 
-  get eligibleEndpoints(): IEndpoint[] {
+  get eligibleEndpoints(): EndpointResource[] {
     const gadgetTagNames = new Set(this.gadgetTags.map((t) => t.name.toLowerCase()));
     if (gadgetTagNames.size === 0) return [];
     return this.allEndpoints.filter((endpoint) =>

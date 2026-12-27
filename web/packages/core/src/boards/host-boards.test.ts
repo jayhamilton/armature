@@ -152,7 +152,7 @@ describe("a gadget's data source (INC-04)", () => {
 
   it("carries the source and its data link on the host's gadget, and keeps the source when saved", () => {
     const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
-    assert.deepEqual(gadget?.dataLink, { href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data", boardId: "b" });
+    assert.deepEqual(gadget?.dataLink, { href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data", boardId: "b", endpointId: "demo-billing" });
     const saved = gadgetProperties(gadget as HostGadget);
     assert.deepEqual(saved["dataSource"], instance.properties.dataSource);
     assert.equal((saved["gadget"] as Record<string, unknown>)["dataLink"], undefined);
@@ -180,6 +180,14 @@ describe("a gadget's data source (INC-04)", () => {
   };
   const polled = (id: string) => ({ "@type": "RestSource", endpoint: { id }, updateMode: "poll" });
 
+  it("lets a person pick an endpoint for every gadget that draws data", () => {
+    const picks = LIBRARY.filter((gadget) => gadget.propertyPages.some((page) => page.properties.some((property) => property.key === "dataSource")));
+    assert.deepEqual(
+      picks.map((gadget) => gadget.componentType.replace("Component", "")).sort(),
+      ["AreaChart", "BarChart", "BubbleChart", "LineChart", "NumberCard", "PieChart", "Statistic", "Table"],
+    );
+  });
+
   it("gives a new Bar Chart no data source, though the library's picker says manual", () => {
     assert.equal("dataSource" in gadgetProperties(barChart()), false);
   });
@@ -191,6 +199,13 @@ describe("a gadget's data source (INC-04)", () => {
     // Even one that looks just like a picked endpoint: the capability member says whose it is.
     const plain = { ...polled("demo-billing"), capability: "billing" };
     assert.deepEqual(gadgetProperties(barChart(plain))["dataSource"], plain);
+  });
+
+  it("shows no endpoint picker on a gadget whose data comes from a capability, and still keeps its source", () => {
+    const charges = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/charges", updateMode: "push", capability: "billing" };
+    const shown = hostGadgetOf<ReturnType<typeof barChart>>({ ...instance, properties: gadgetProperties(barChart(charges)) } as unknown as GadgetInstanceResource)!;
+    assert.equal(shown.propertyPages.flatMap((page) => page.properties).some((property) => property.key === "dataSource"), false);
+    assert.deepEqual(gadgetProperties(shown)["dataSource"], charges);
   });
 
   it("keeps a source the picker did not make when the picker says manual", () => {

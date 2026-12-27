@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { stubBackend } from '../support/backend-stub';
-import { addGadget, createBoard, login } from '../support/host';
+import { addGadget, createBoard, login, reloadOnceStored } from '../support/host';
 
 /**
  * INC-12a: dragging a gadget shows what is dragged (a ghost under the pointer), which column takes it (the only
@@ -78,7 +78,7 @@ test('a dragged gadget has a ghost, and one column shows where it lands', async 
   await expect.poll(async () => (await box(title(page, 'Statistic'))).x).toBeCloseTo(text.x, 0);
 
   // It is saved there.
-  await page.reload();
+  await reloadOnceStored(page, ['0,2']);
   const loginButton = page.getByRole('button', { name: 'Login' });
   if (await loginButton.isVisible()) await loginButton.click();
   await expect.poll(async () => (await box(title(page, 'Statistic'))).x).toBeCloseTo(text.x, 0);
@@ -173,7 +173,7 @@ test('the keyboard moves a gadget, says where it is, and keeps the focus on it',
   await expect(move).toBeFocused();
 
   // It is saved there.
-  await page.reload();
+  await reloadOnceStored(page, ['0,2']);
   const loginButton = page.getByRole('button', { name: 'Login' });
   if (await loginButton.isVisible()) await loginButton.click();
   await expect.poll(async () => (await box(title(page, 'Statistic'))).x).toBeCloseTo(text.x, 0);

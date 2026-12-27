@@ -47,7 +47,6 @@ class AuthenticationApiTest extends ApiTest {
     void pathsTheHostsUseTodayStayOpenUntilTheyCanSignIn() {
         signedIn.anonymous().get().uri("/help/problems/authentication-required").exchange().expectStatus().isOk();
         signedIn.anonymous().get().uri("/openapi").exchange().expectStatus().isOk();
-        signedIn.anonymous().get().uri("/api/endpoints").exchange().expectStatus().isOk();
         signedIn.anonymous().get().uri("/actuator/health").exchange().expectStatus().isOk();
     }
 

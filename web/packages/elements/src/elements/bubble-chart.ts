@@ -10,6 +10,8 @@ const SAMPLE = [
 
 /** `armature-bubble-chart`: `{ name, series: [{ name, x, y, r }] }`. */
 export class BubbleChartElement extends ChartElement {
+  protected override readonly shape = "bubbles";
+
   protected override chartConfiguration() {
     const data = bubbles(source(this.data, this.config, "chartData"));
     return bubbleChart(this.config, data.length > 0 ? data : SAMPLE);

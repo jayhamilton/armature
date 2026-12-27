@@ -44,7 +44,11 @@ export class TableElement extends GadgetElement {
     `,
   ];
 
+  protected override readonly shape = "rows";
+
   override render() {
+    const misfit = this.misfit();
+    if (misfit) return misfit;
     const value = source(this.data, this.config, "tableData");
     const { columns, rows } = table(this.config, Array.isArray(value) ? value : SAMPLE);
     const numbered = bool(this.config, "showRowNumbers");

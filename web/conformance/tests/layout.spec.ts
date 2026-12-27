@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stubBackend } from '../support/backend-stub';
-import { addGadget, createBoard, login } from '../support/host';
+import { addGadget, createBoard, login, reloadOnceStored } from '../support/host';
 
 /**
  * The Board Layouts panel shows the board as it is now, whatever changed it, with no reload (INC-11a), and
@@ -38,7 +38,7 @@ test('the layout panel follows rows as they are added, laid out, and removed', a
   await expect(rowsIn(page).nth(1)).toContainText('3 columns');
   await expect(page.getByRole('heading', { name: 'Row 2 columns' })).toBeVisible();
 
-  await page.reload();
+  await reloadOnceStored(page, ['0,0', '0,0,0']);
   const loginButton = page.getByRole('button', { name: 'Login' });
   if (await loginButton.isVisible()) await loginButton.click();
   await page.getByRole('button', { name: 'Layout', exact: true }).click();

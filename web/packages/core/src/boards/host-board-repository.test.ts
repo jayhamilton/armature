@@ -38,7 +38,8 @@ describe("HostBoardRepository", () => {
     const boards = new HostBoardRepository<Gadget>(async () => new MemoryBoardStore(), prefs);
     const created = await boards.createBoard(board("Plant floor"));
     const gadget = await boards.addGadget(created.id, 0, 1, text);
-    await boards.updateGadgetProperties(gadget.instanceId, JSON.stringify({ title: "Shift notes" }));
+    const saved = await boards.updateGadgetProperties(gadget.instanceId, JSON.stringify({ title: "Shift notes" }));
+    assert.equal(saved?.title, "Shift notes");
 
     const [read] = await boards.getBoards();
     assert.equal(read!.title, "Plant floor");

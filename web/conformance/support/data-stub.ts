@@ -5,6 +5,8 @@ export class DataStub {
   value: unknown = [{ service: 'Fiber', health: 'Good' }];
   /** The data's `_links` beyond `self`, such as the commands the gadget offers now (INC-06d). */
   links: Record<string, unknown> = {};
+  /** Why the data source does not answer, while it does not (INC-14a). */
+  failure?: string;
   private pending: string[] = [];
   private nextId = 1;
   readonly reads: string[] = [];
@@ -22,6 +24,18 @@ export class DataStub {
   async serve(page: Page): Promise<void> {
     await page.context().route(/\/gadgetInstance\/[^/]+\/data$/, (route: Route) => {
       this.reads.push(route.request().url());
+      if (this.failure) {
+        return route.fulfill({
+          status: 502,
+          contentType: 'application/problem+json',
+          body: JSON.stringify({
+            type: 'https://jayhamilton.github.io/armature/problems/data-source-unavailable',
+            title: 'The data source did not answer',
+            status: 502,
+            detail: this.failure,
+          }),
+        });
+      }
       return route.fulfill({
         status: 200,
         contentType: 'application/json',

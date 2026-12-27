@@ -16,9 +16,21 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { ConfirmDialogComponent } from 'src/app/shared/confirm-dialog/confirm-dialog.component';
 import { ITag } from 'src/app/gadgets/common/gadget-common/gadget-base/gadget.model';
 import { GadgetTagOptionsService, GadgetTagOption } from 'src/app/shared/gadget-tags/gadget-tag-options.service';
-import { EndpointService } from './endpoint.service';
-import { ENDPOINT_AUTH_TYPES, IEndpoint, IEndpointWrite } from './endpoint.model';
+import type { EndpointResource, EndpointWrite } from '@armature/core';
+import { describeAnswer } from '@armature/elements';
+import { SyncController } from 'src/app/board/sync-controller.service';
+import { ENDPOINT_AUTH_TYPES } from './endpoint.model';
 
+/** What *Test* found out about the endpoint in the form. */
+type TestOutcome = { running: true; message?: undefined; answer?: undefined } | { running: false; message: string; answer?: string };
+
+const reasonOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+
+/**
+ * The endpoints gadgets can read. Someone whose list offers `arm:create` may define, change, and test them;
+ * everyone else sees which there are (INC-14a).
+ */
 @Component({
     selector: 'app-tab-endpoints',
     templateUrl: './tab-endpoints.component.html',
@@ -68,9 +80,11 @@ export class TabEndpointsComponent {
   // error, not a real functional bug, but a real one to fix.
   filteredTagOptions: GadgetTagOption[] = [];
 
-  displayedColumns: string[] = ['name', 'address', 'tags', 'tools'];
   dataSource = new EndpointDataSource([]);
-  endpoints: IEndpoint[] = [];
+  endpoints: EndpointResource[] = [];
+  canChange = false;
+  loadError: string | null = null;
+  test: TestOutcome | null = null;
 
   selectedId?: string;
   editMode = false;
@@ -81,7 +95,7 @@ export class TabEndpointsComponent {
   private readonly changeDetector = inject(ChangeDetectorRef);
 
   constructor(
-    private endpointService: EndpointService,
+    private syncController: SyncController,
     private tagOptionsService: GadgetTagOptionsService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
@@ -96,6 +110,9 @@ export class TabEndpointsComponent {
       credentialUser: this.credentialUser,
       credentialValue: this.credentialValue,
     });
+
+    // What a test said holds for the form it was run on.
+    this.form.valueChanges.subscribe(() => (this.test = null));
 
     this.loadData();
     this.tagOptionsService.getTagOptions().subscribe((options) => {
@@ -126,22 +143,47 @@ export class TabEndpointsComponent {
     return this.authType.value !== 'none';
   }
 
+  get displayedColumns(): string[] {
+    return this.canChange ? ['name', 'address', 'tags', 'tools'] : ['name', 'address', 'tags'];
+  }
+
+  private get client() {
+    return this.syncController.sync.endpoints();
+  }
+
   loadData() {
-    this.endpointService.getEndpoints().subscribe({
-      next: (endpoints) => {
-        this.endpoints = endpoints;
-        this.dataSource.setData(endpoints);
-        this.changeDetector.markForCheck();
-      },
-      // Backend route isn't built yet (SPEC-73 is a frontend-only pass) -
-      // fail quiet rather than surface a dead-endpoint error on every open
-      // of this tab in the meantime.
-      error: () => {
-        this.endpoints = [];
-        this.dataSource.setData([]);
-        this.changeDetector.markForCheck();
-      },
-    });
+    this.client
+      .catalog()
+      .then(
+        ({ endpoints, canChange }) => {
+          this.endpoints = endpoints;
+          this.canChange = canChange;
+          this.loadError = null;
+          this.dataSource.setData(endpoints);
+        },
+        (error: unknown) => (this.loadError = reasonOf(error))
+      )
+      .finally(() => this.changeDetector.markForCheck());
+  }
+
+  /** Reads the endpoint as the form describes it, without saving it. */
+  runTest() {
+    // A test of what the form said before it changed is not shown.
+    const running: TestOutcome = { running: true };
+    const finish = (outcome: TestOutcome) => {
+      if (this.test === running) this.test = outcome;
+      this.changeDetector.markForCheck();
+    };
+    this.test = running;
+    this.client.test(this.buildWritePayload(), this.editMode ? this.selectedId : undefined).then(
+      ({ milliseconds, value, shortened }) =>
+        finish({
+          running: false,
+          message: `Answered in ${milliseconds} ms. ${describeAnswer(value)}${shortened ? ' Long lists and texts are cut short here.' : ''}`,
+          answer: JSON.stringify(value, null, 2),
+        }),
+      (error: unknown) => finish({ running: false, message: reasonOf(error) })
+    );
   }
 
   // Tags are picked from the autocomplete panel only - there's no
@@ -178,45 +220,33 @@ export class TabEndpointsComponent {
       return;
     }
 
-    const endpoint = this.buildWritePayload();
-    this.endpointService.createEndpoint(endpoint).subscribe({
-      next: () => {
-        this.resetForm();
-        this.loadData();
-      },
-      error: (err) => this.showSaveError(err),
-    });
+    this.client.create(this.buildWritePayload()).then(
+      () => this.saved(),
+      (error: unknown) => this.showError('Could not save the endpoint.', error)
+    );
   }
 
   update() {
     if (!this.selectedId) return;
 
-    const endpoint = this.buildWritePayload();
-    this.endpointService.updateEndpoint(this.selectedId, endpoint).subscribe({
-      next: () => {
-        this.editMode = false;
-        this.resetForm();
-        this.loadData();
-      },
-      error: (err) => this.showSaveError(err),
-    });
+    this.client.update(this.selectedId, this.buildWritePayload()).then(
+      () => this.saved(),
+      (error: unknown) => this.showError('Could not save the endpoint.', error)
+    );
   }
 
-  // create()/update() previously subscribed with only a `next` handler, so a
-  // failed request (e.g. the backend route not existing yet) threw an
-  // unhandled RxJS error into the console and otherwise did nothing visible
-  // - clicking "Add" appeared to silently do nothing. This at minimum tells
-  // the user something went wrong instead of leaving them guessing.
-  private showSaveError(err: unknown): void {
-    const status = (err as { status?: number })?.status;
-    const message =
-      status === 404
-        ? 'Could not save endpoint - the backend route is not available yet.'
-        : 'Could not save endpoint. Please try again.';
-    this.snackBar.open(message, 'Dismiss', { duration: 5000 });
+  private saved(): void {
+    this.editMode = false;
+    this.selectedId = undefined;
+    this.resetForm();
+    this.loadData();
   }
 
-  edit(item: IEndpoint) {
+  private showError(what: string, error: unknown): void {
+    this.snackBar.open(`${what} ${reasonOf(error)}`, 'Dismiss', { duration: 5000 });
+  }
+
+  edit(item: EndpointResource) {
     this.name.setValue(item.name);
     this.address.setValue(item.address);
     this.description.setValue(item.description);
@@ -233,7 +263,7 @@ export class TabEndpointsComponent {
     this.form.markAsDirty();
   }
 
-  delete(item: IEndpoint) {
+  delete(item: EndpointResource) {
     const ref = this.dialog.open(ConfirmDialogComponent, {
       width: '380px',
       data: {
@@ -244,11 +274,10 @@ export class TabEndpointsComponent {
     });
     ref.afterClosed().subscribe((confirmed) => {
       if (confirmed) {
-        this.endpointService.deleteEndpoint(item.id).subscribe({
-          next: () => this.loadData(),
-          error: () =>
-            this.snackBar.open('Could not delete endpoint. Please try again.', 'Dismiss', { duration: 5000 }),
-        });
+        this.client.remove(item.id).then(
+          () => this.loadData(),
+          (error: unknown) => this.showError('Could not delete the endpoint.', error)
+        );
       }
     });
   }
@@ -273,42 +302,35 @@ export class TabEndpointsComponent {
     }
   }
 
-  private buildWritePayload(): IEndpointWrite {
-    const payload: IEndpointWrite = {
+  private buildWritePayload(): EndpointWrite {
+    return {
       name: this.name.value,
       address: this.address.value,
       description: this.description.value,
       tags: this.tags,
       authType: this.authType.value,
+      ...(this.isHeaderAuth ? { authHeaderName: this.authHeaderName.value } : {}),
+      ...(this.isBasicAuth ? { credentialUser: this.credentialUser.value } : {}),
+      ...(this.requiresCredential && this.credentialValue.value ? { credentialValue: this.credentialValue.value } : {}),
     };
-    if (this.isHeaderAuth) {
-      payload.authHeaderName = this.authHeaderName.value;
-    }
-    if (this.isBasicAuth) {
-      payload.credentialUser = this.credentialUser.value;
-    }
-    if (this.requiresCredential && this.credentialValue.value) {
-      payload.credentialValue = this.credentialValue.value;
-    }
-    return payload;
   }
 }
 
-class EndpointDataSource extends DataSource<IEndpoint> {
-  private _dataStream = new ReplaySubject<IEndpoint[]>();
+class EndpointDataSource extends DataSource<EndpointResource> {
+  private _dataStream = new ReplaySubject<EndpointResource[]>();
 
-  constructor(initialData: IEndpoint[]) {
+  constructor(initialData: EndpointResource[]) {
     super();
     this.setData(initialData);
   }
 
-  connect(): Observable<IEndpoint[]> {
+  connect(): Observable<EndpointResource[]> {
     return this._dataStream;
   }
 
   disconnect() {}
 
-  setData(data: IEndpoint[]) {
+  setData(data: EndpointResource[]) {
     this._dataStream.next(data);
   }
 }

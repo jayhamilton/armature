@@ -1,4 +1,5 @@
-import { LitElement, css, type CSSResultGroup } from "lit";
+import { LitElement, css, html, type CSSResultGroup } from "lit";
+import { misfit, type DataShape } from "./fit.js";
 import type { GadgetConfig } from "./values.js";
 
 /**
@@ -46,6 +47,15 @@ export class GadgetElement extends LitElement {
     super();
     this.config = {};
     this.data = undefined;
+  }
+
+  /** What the gadget draws from a data source; `undefined` for one that takes none, such as a video. */
+  protected readonly shape: DataShape | undefined = undefined;
+
+  /** Shown instead of the gadget when its data source's answer cannot be drawn. */
+  protected misfit() {
+    const reason = this.shape && misfit(this.shape, this.data);
+    return reason ? html`<div class="empty" part="misfit">${reason}</div>` : undefined;
   }
 }
 

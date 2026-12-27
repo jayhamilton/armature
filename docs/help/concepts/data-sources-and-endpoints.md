@@ -24,7 +24,8 @@ the endpoints whose tags match its own. So tag an endpoint with the kinds of gad
 
 ## When data does not come
 
-A gadget with a data source that does not answer shows no data. The reasons are in [The data source did not answer](../problems/data-source-unavailable.md) and [The gadget's data source cannot be used](../problems/data-source-invalid.md).
+A gadget with a data source never shows sample values. While the source does not answer, the gadget says why and offers
+**Try again**. If it answered before, the gadget keeps those values and says that they are not up to date. The reasons are in [The data source did not answer](../problems/data-source-unavailable.md) and [The gadget's data source cannot be used](../problems/data-source-invalid.md).
 
 ## Related topics
 

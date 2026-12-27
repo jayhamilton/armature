@@ -42,6 +42,12 @@ public class GadgetLibrary {
      */
     public static final String MCP_APP = "McpAppGadget";
 
+    /**
+     * The property where a person picks an endpoint. It is never set from here: the hosts turn a pick into a data
+     * source, so a value set alone would name an endpoint that nothing reads (SPEC-INC-14, 14a).
+     */
+    private static final String ENDPOINT_PICKER = "dataSource";
+
     private final Map<String, Map<String, Object>> builtIn = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> basesOnly = new LinkedHashMap<>();
     private final JsonMapper mapper;
@@ -178,7 +184,7 @@ public class GadgetLibrary {
     private void setValues(Map<String, Object> gadget, Map<String, Object> values) {
         for (Map<String, Object> property : properties(gadget)) {
             Object key = property.get("key");
-            if (property.get("schema") != null && values.containsKey(String.valueOf(key))) {
+            if (property.get("schema") != null && !ENDPOINT_PICKER.equals(key) && values.containsKey(String.valueOf(key))) {
                 property.put("value", values.get(String.valueOf(key)));
             }
         }

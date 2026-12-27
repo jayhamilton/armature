@@ -293,16 +293,18 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
     });
   }
 
-  updateGadgetProperties(instanceId: number, propertiesJSON: string): Promise<void> {
+  /** Saves a gadget's configuration, and answers the gadget as saved: its data source may be another one now. */
+  updateGadgetProperties(instanceId: number, propertiesJSON: string): Promise<G | undefined> {
     return this.change(async () => {
       const found = await this.gadgetOf(instanceId);
-      if (!found) return;
+      if (!found) return undefined;
       const gadget = structuredClone(found.gadget) as G & PropertyPaged;
       applyProperties(propertiesJSON, gadget);
       await this.sync.changeGadget(found.copy.board.id, found.gadgetId, {
         title: gadget.title,
         properties: gadgetProperties(gadget),
       });
+      return (await this.gadgetOf(instanceId))?.gadget;
     });
   }
 

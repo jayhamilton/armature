@@ -31,7 +31,7 @@ export function number(config: GadgetConfig, key: string, fallback = 0): number 
  * `tableData`), which the forms may have stored as a JSON string.
  */
 export function source(data: unknown, config: GadgetConfig, key: string): unknown {
-  if (data !== undefined && data !== null) return data;
+  if (data !== undefined) return data;
   const inline = config[key];
   if (typeof inline === "string") {
     try {

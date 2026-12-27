@@ -83,6 +83,8 @@ class RestPenetrationTest {
         assertThat(send("POST", "/capability", null, "{}").statusCode()).isEqualTo(401);
         assertThat(send("POST", "/api/endpoints", null, "{\"name\":\"x\",\"address\":\"http://x.example\"}")
                 .statusCode()).as("platform endpoints, which were open before INC-10c").isEqualTo(401);
+        assertThat(send("GET", "/api/endpoints", null, null).statusCode())
+                .as("their addresses, which were open to read before INC-14a").isEqualTo(401);
     }
 
     @Test

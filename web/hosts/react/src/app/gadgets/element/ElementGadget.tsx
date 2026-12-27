@@ -1,9 +1,10 @@
-import { createElement, useEffect, useMemo, useState } from 'react';
-import { appLinkOf, commandsOf, type CommandLink } from '@armature/core';
+import { createElement, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { appLinkOf, commandsOf, followGadgetData, type CommandLink, type FollowedGadgetData, type GadgetDataState } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { GadgetCard } from '../common/gadget-common/GadgetCard';
 import { useGadgetConfigMode } from '../common/gadget-common/gadget-base/useGadgetConfigMode';
+import { GadgetDataNotice } from './GadgetDataNotice';
 import type { GadgetComponentProps } from '../common/gadget-common/gadget-base/gadget-component.types';
 import type { IGadget } from '../common/gadget-common/gadget-base/gadget.model';
 
@@ -34,44 +35,34 @@ function configOf(gadget: IGadget): Record<string, unknown> {
 }
 
 export interface GadgetDataRead {
+  readonly state: GadgetDataState;
   readonly value: unknown;
   readonly commands: readonly CommandLink[];
   /** `arm:app` when the gadget is drawn by a capability's MCP App (INC-07d). */
   readonly app?: string;
+  /** Reads the data source again now. */
+  readonly retry: () => void;
 }
 
-const NO_DATA: GadgetDataRead = { value: undefined, commands: [] };
-
 /**
- * Its data source's value and the commands it offers with it, read through `arm:data` with the session,
- * and read again when the board's event stream says it changed (INC-04e, INC-06d). Nothing without a
- * data source or a session.
+ * Its data source's value and the commands it offers with it, followed by core (INC-04e, INC-06d, INC-14a),
+ * which also says when the value is not there or is no longer current.
  */
 export function useGadgetData(gadget: IGadget): GadgetDataRead {
   const href = gadget.dataLink?.href;
   const boardId = gadget.dataLink?.boardId;
-  const [read, setRead] = useState<({ href: string } & GadgetDataRead) | undefined>(undefined);
+  const endpointId = gadget.dataLink?.endpointId;
+  const [state, setState] = useState<GadgetDataState>({ status: href ? 'loading' : 'none' });
+  const followed = useRef<FollowedGadgetData | undefined>(undefined);
   useEffect(() => {
-    if (!href || !boardId || !syncController.signedIn) return;
-    let live = true;
-    const fetchData = () =>
-      syncController
-        .gadgetData()
-        .read(href)
-        .then((resource) => {
-          if (live) setRead({ href, value: resource?.value, commands: commandsOf(resource), app: appLinkOf(resource) });
-        })
-        .catch(() => undefined);
-    void fetchData();
-    const stop = syncController.boardEvents().follow(boardId, (event) => {
-      if (event.type === 'reset' || (event.type === 'gadget-data-changed' && event.dataHref === href)) void fetchData();
-    });
-    return () => {
-      live = false;
-      stop();
-    };
-  }, [href, boardId]);
-  return read && read.href === href ? read : NO_DATA;
+    const link = href && boardId ? { href, boardId, ...(endpointId ? { endpointId } : {}) } : undefined;
+    const following = followGadgetData(syncController, link, setState);
+    followed.current = following;
+    return () => following.stop();
+  }, [href, boardId, endpointId]);
+  const retry = useCallback(() => followed.current?.retry(), []);
+  const { resource } = state;
+  return { state, value: resource?.value, commands: commandsOf(resource), app: appLinkOf(resource), retry };
 }
 
 /**
@@ -82,7 +73,7 @@ export function ElementGadget({ gadget, onRemove, onPropertyChange }: GadgetComp
   const [inConfig, toggleConfigMode] = useGadgetConfigMode(gadget);
   const [tag, setTag] = useState<string | undefined>(undefined);
   const config = useMemo(() => configOf(gadget), [gadget]);
-  const { value: data, commands } = useGadgetData(gadget);
+  const { state, value: data, commands, retry } = useGadgetData(gadget);
 
   useEffect(() => {
     let live = true;
@@ -103,7 +94,9 @@ export function ElementGadget({ gadget, onRemove, onPropertyChange }: GadgetComp
       commands={commands}
       contentHeight={CONTENT_HEIGHT[gadget.componentType]}
     >
-      {tag ? createElement(tag, { config, data, 'data-testid': 'gadget-element' }) : null}
+      <GadgetDataNotice state={state} onRetry={retry}>
+        {tag ? createElement(tag, { config, data, 'data-testid': 'gadget-element' }) : null}
+      </GadgetDataNotice>
     </GadgetCard>
   );
 }

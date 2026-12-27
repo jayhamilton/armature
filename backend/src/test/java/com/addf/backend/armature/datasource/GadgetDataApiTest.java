@@ -94,6 +94,7 @@ class GadgetDataApiTest extends ApiTest {
         assertThat(read.get("value").toString()).isEqualTo(
                 "[{\"name\":\"2026-12-07\",\"value\":4.1},{\"name\":\"2026-12-08\",\"value\":19.6}]");
         assertThat(read.get("dataSource").get("updateMode").asString()).isEqualTo("poll");
+        assertThat(read.get("dataSource").get("endpoint").get("id").asString()).isEqualTo(endpoint);
         assertThat(lastApiKey.get()).isEqualTo("s3cret");
     }
 

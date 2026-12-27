@@ -1,3 +1,4 @@
+@if (canChange) {
 <div class="endpoints-form-section">
   <h3 class="section-label">Define a new endpoint</h3>
   <form [formGroup]="form" class="endpoints-form">
@@ -84,12 +85,24 @@
         @if (!editMode) { <mat-icon>add</mat-icon> Add }
         @if (editMode) { <mat-icon>check</mat-icon> Update }
       </button>
+      <button mat-stroked-button color="primary" type="button" (click)="runTest()" [disabled]="!address.value?.trim() || test?.running">
+        Test
+      </button>
       @if (editMode) {
-        <button mat-stroked-button color="primary" (click)="resetEditMode()">Cancel</button>
+        <button mat-stroked-button color="primary" type="button" (click)="resetEditMode()">Cancel</button>
       }
     </div>
   </form>
+  @if (test) {
+    <div class="endpoint-test">
+      <p role="status">{{ test.running ? 'Reading the endpoint…' : test.message }}</p>
+      @if (test.answer !== undefined) {
+        <pre tabindex="0" aria-label="What the endpoint answered">{{ test.answer }}</pre>
+      }
+    </div>
+  }
 </div>
+}
 
 <div class="endpoints-table-section">
   <h3 class="section-label">Endpoints</h3>
@@ -132,7 +145,14 @@
     <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
   </table>
 
-  @if (endpoints.length === 0) {
-    <p class="endpoints-empty">No endpoints defined yet.</p>
+  @if (loadError) {
+    <p class="endpoints-empty">The endpoints could not be read. {{ loadError }}</p>
+  } @else {
+    @if (endpoints.length === 0) {
+      <p class="endpoints-empty">No endpoints defined yet.</p>
+    }
+    @if (!canChange) {
+      <p class="endpoints-empty">Choose one in a gadget's configuration. Defining endpoints needs the Capability Admin role.</p>
+    }
   }
 </div>

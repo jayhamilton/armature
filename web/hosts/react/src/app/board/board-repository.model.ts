@@ -62,5 +62,5 @@ export interface IBoardRepository {
   /** Gadget instanceIds are already globally unique in this model, so no boardId is needed. */
   removeGadget(instanceId: number): Observable<void>;
 
-  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<void>;
+  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<IGadget | undefined>;
 }

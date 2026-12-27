@@ -300,6 +300,17 @@
             }
           },
           {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "controlType": "section",
             "key": "section-chart-props",
             "label": "Chart Properties",
@@ -589,6 +600,17 @@
             }
           },
           {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "controlType": "section",
             "key": "section-chart-props",
             "label": "Chart Properties",
@@ -764,6 +786,17 @@
             "value": "",
             "required": false,
             "order": 2,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
             "schema": {
               "type": "string"
             }
@@ -1047,6 +1080,17 @@
             }
           },
           {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "controlType": "section",
             "key": "section-chart-props",
             "label": "Card Properties",
@@ -1193,6 +1237,17 @@
             "value": "",
             "required": false,
             "order": 2,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
             "schema": {
               "type": "string"
             }
@@ -1472,6 +1527,17 @@
             }
           },
           {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "controlType": "section",
             "key": "section-table-props",
             "label": "Table Properties",
@@ -1603,6 +1669,17 @@
             "value": "Single metric",
             "required": false,
             "order": 2,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "controlType": "endpoint-picker",
+            "key": "dataSource",
+            "label": "Data Source",
+            "value": "manual",
+            "required": false,
+            "order": 3,
             "schema": {
               "type": "string"
             }

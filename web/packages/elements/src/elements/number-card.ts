@@ -44,7 +44,11 @@ export class NumberCardElement extends GadgetElement {
     `,
   ];
 
+  protected override readonly shape = "points";
+
   override render() {
+    const misfit = this.misfit();
+    if (misfit) return misfit;
     const data = points(source(this.data, this.config, "chartData"));
     const tiles = data.length > 0 ? data : SAMPLE;
     const card = text(this.config, "chartCardColor", "var(--app-brand-tint, #eef3fb)");

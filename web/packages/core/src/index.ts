@@ -121,6 +121,9 @@ export {
 } from "./problem/problem.js";
 export { presentProblem, type PresentedProblem, type ProblemAction } from "./problem/present-problem.js";
 
+export { EndpointClient, type EndpointCatalog, type EndpointResource, type EndpointTestResult, type EndpointWrite } from "./data/endpoints.js";
+export { followGadgetData, type FollowedGadgetData, type GadgetDataState, type GadgetDataSync } from "./data/follow-gadget-data.js";
+
 export {
   applyPatch,
   JsonPatchError,
