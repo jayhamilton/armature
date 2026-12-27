@@ -17,14 +17,14 @@ A gadget's data source names a kind of source by `@type` (for example `RestSourc
 
 - an `@type` that no data source in this Armature has;
 - a dataset, or the endpoint it reads, that was deleted, or that is another organization's;
-- an endpoint address on a host Armature is not allowed to read (the deployment's `armature.datasource.allowed-hosts`), which keeps a board from being used to reach internal systems;
+- an endpoint address on a host nobody approved for your organization, or on one that is not on the public internet, which keeps a board from being used to reach internal systems;
 - a `select` or `map` entry that is not a JSON Pointer.
 
 ## What you can do
 
 - Open the gadget (the `gadgetInstance` link) and choose its data source again.
-- If the endpoint is right but its host is refused, ask whoever runs Armature to add the host to the allow list.
+- If the endpoint is right but its host is refused, ask your organization's administrator to approve it under Settings, Endpoints. A host inside a private network can only be allowed by whoever runs Armature (`armature.datasource.allowed-hosts`).
 
 ## For the assistant
 
-Say which part of the data source is wrong, in plain words, using the `errors` pointer. Offer to change the gadget's data source through its `arm:configure` link. Never suggest a different address to get around the allow list.
+Say which part of the data source is wrong, in plain words, using the `errors` pointer. Offer to change the gadget's data source through its `arm:configure` link. Never suggest a different address to get around the approved hosts.

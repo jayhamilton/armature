@@ -12,7 +12,7 @@ New tests: `RestPenetrationTest`, `McpPenetrationTest`, `A2aPenetrationTest` (pa
 
 | # | Finding | Severity | Outcome |
 | --- | --- | --- | --- |
-| F1 | **Anyone, signed in or not, could create, change, or delete the platform's data source endpoints** (`/api/endpoints`). Every organization's gadgets read through them, so one anonymous request could break every board or point a gadget at another allowed host | High | **Fixed:** changing an endpoint needs `capability:manage`; reading stays open, as the hosts read them before sign in |
+| F1 | **Anyone, signed in or not, could create, change, or delete the platform's data source endpoints** (`/api/endpoints`). Every organization's gadgets read through them, so one anonymous request could break every board or point a gadget at another allowed host | High | **Fixed:** changing an endpoint needs `capability:manage`; reading stays open, as the hosts read them before sign in. Since INC-14c an endpoint belongs to one organization, so its Org Admin may change it too, and nobody else's |
 | F2 | **A change riding on the session cookie needed no CSRF token** on `/hub`, `/digest`, `/pinnedAnswer`, `/answer`, `/notificationPreference`, `/capability`, `/auditEvent`, and `/api/endpoints`: only the paths listed for sign in were protected, and these asked for a person in the controller instead | Medium | **Fixed:** the paths join the signed in list (the endpoints join the CSRF list); a session change without the token is `not-permitted` |
 | F3 | A refusal on those same paths was a 401 without `WWW-Authenticate`, so a client was not told how to get a token (RFC 9110, RFC 9728) | Low | **Fixed** by F2's change: the request rules now refuse them, with the header |
 | F4 | Any signed in person could subscribe at `/hub` and send their organization's events out (INC-09's open item) | Medium | **Fixed:** the new permission `hub:subscribe` (Org Admin, Platform Admin), migration V15 |
@@ -39,7 +39,9 @@ New tests: `RestPenetrationTest`, `McpPenetrationTest`, `A2aPenetrationTest` (pa
 | Response headers | `nosniff`, `DENY`, `no-store`, `no-referrer`, a locked down CSP | `responsesCarryTheSecurityHeaders` |
 | `/actuator/env`, `beans`, `configprops`, `heapdump`, `loggers`, `mappings` | Not exposed | `theManagementEndpointsShowOnlyHealthAndInfo` |
 | A session change with no CSRF token, on eight resources | 403 | `aChangeRidingOnTheSessionCookieNeedsTheCsrfToken`; `BrowserSignInTest` for the token's happy path |
-| Change the platform's endpoints as an Org Admin; subscribe at `/hub` without `hub:subscribe` | 403 | `platformAndOrganizationWideChangesNeedTheirPermission` |
+| Change endpoints without `org:manage` or `capability:manage`; subscribe at `/hub` without `hub:subscribe` | 403 | `platformAndOrganizationWideChangesNeedTheirPermission` |
+| Change another organization's endpoint, as its administrator (INC-14c) | 404 | same |
+| Approve a metadata, loopback, or private address as a host for endpoints (INC-14c) | 400 | same |
 | A hub callback at a cloud metadata address, the database port, `file:`, IPv6 loopback, a DNS name for loopback | 400 | same |
 | The issuer sending the browser to an address it does not know | 400 | `BrowserSignInTest.theIssuerSendsTheBrowserBackOnlyToTheWebHostsItKnows` |
 | Plain SQL for another organization's rows, as the application's own role | No rows; inserts refused; the audit trail cannot be changed | `RowLevelSecurityTest` (10b) |

@@ -10,10 +10,15 @@
 _Services_
 
 * `c.a.b.a.i.AccessPolicy`
+
+_Others_
+
+* `c.a.b.a.i.CurrentActor` (via `c.a.b.a.i.internal.SecurityContextCurrentActor`)
 |Bean references
 |* `c.a.b.a.t.QueryEngine` (in TMF 630)
 |Value types
 |* `c.a.b.a.i.Actor`
+* `c.a.b.a.i.PeerAgent`
 * `c.a.b.a.i.ProtectedResource`
 |Events listened to
 |* `c.a.b.a.i.ProtectedResourceRemoved` 

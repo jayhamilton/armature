@@ -5,11 +5,24 @@
 |Spring components
 |_Primary adapters_
 
+* `c.a.b.a.d.ApprovedHostController`
+* `c.a.b.a.d.DatasetController`
 * `c.a.b.a.d.EndpointController`
 * `c.a.b.a.d.GadgetDataController`
 
+_Secondary adapters_
+
+* `c.a.b.a.d.ApprovedHostRepository` (via `c.a.b.a.d.internal.InMemoryApprovedHostRepository`)
+* `c.a.b.a.d.DatasetRepository` (via `c.a.b.a.d.internal.InMemoryDatasetRepository`)
+* `c.a.b.a.d.EndpointRepository` (via `c.a.b.a.d.internal.InMemoryEndpointRepository`)
+* `c.a.b.a.d.ApprovedHostRepository` (via `c.a.b.a.d.internal.JdbcApprovedHostRepository`)
+* `c.a.b.a.d.DatasetRepository` (via `c.a.b.a.d.internal.JdbcDatasetRepository`)
+* `c.a.b.a.d.EndpointRepository` (via `c.a.b.a.d.internal.JdbcEndpointRepository`)
+
 _Services_
 
+* `c.a.b.a.d.ApprovedHostService`
+* `c.a.b.a.d.DatasetService`
 * `c.a.b.a.d.GadgetDataService`
 
 _Event listeners_
@@ -20,11 +33,24 @@ _Others_
 
 * `c.a.b.a.d.DataSourceRegistry`
 * `c.a.b.a.d.DataViewCatalog`
+* `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.DatasetSource`)
+* `c.a.b.a.d.DataViewProvider` (via `c.a.b.a.d.DatasetViews`)
+* `c.a.b.a.d.EndpointClient`
 * `c.a.b.a.d.EndpointStore`
+* `c.a.b.a.d.PublicAddresses`
+* `c.a.b.a.d.ReachableHosts`
 * `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.RestSource`)
 * `c.a.b.a.d.DataSourceStrategy` (via `c.a.b.a.d.StaticJsonSource`)
 |Bean references
-|* `c.a.b.a.b.BoardService` (in Board)
+|* `c.a.b.a.t.QueryEngine` (in TMF 630)
+* `c.a.b.a.t.PatchStrategies` (in TMF 630)
+* `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.b.BoardService` (in Board)
+|Aggregate roots
+|* `c.a.b.a.d.Dataset`
+* `c.a.b.a.d.SavedEndpoint`
+|Value types
+|* `c.a.b.a.d.ApprovedHost`
 |Events listened to
 |* `c.a.b.a.d.ExternalDataChanged` 
 |===

@@ -54,7 +54,7 @@ that show it then say that it is gone. You can change the datasets you made; an 
   dataset reads is counted. Ask the service for a larger page in the path, if it allows that, such as `?per_page=100`.
 - **Everyone in your organization can use a dataset,** so read only what they may all see.
 - Rows without a value for the field you group by are counted under *(none)*.
-- Datasets are kept in the server's memory for now, as endpoints are, so they are lost when it restarts.
+- Where Armature keeps its data in a database, datasets survive a restart. Without one, as in the demo, they do not.
 
 ## Related topics
 

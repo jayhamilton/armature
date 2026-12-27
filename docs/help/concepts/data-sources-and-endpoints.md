@@ -22,12 +22,14 @@ credentials. Data that a service pushes arrives at once; other data is read agai
 Bringing your own data has three steps, usually by different people:
 
 1. An administrator connects a service once. That is an **endpoint**: a name, an address, and the key it needs.
+   The first time, they also approve the service's host.
 2. Someone who knows the data makes **datasets** from it, such as *Open tickets by status*: which part of the answer to
    show, and whether to count it, add it up, or group it.
 3. Everyone else picks a dataset for a gadget, or asks the assistant about it.
 
 Armature keeps the question, not the data: each time, the service answers again. A gadget offers, under **Choose a data
-source**, the datasets it can draw. A dataset belongs to your organization, and other organizations do not see it.
+source**, the datasets it can draw. Endpoints and datasets belong to your organization, and other organizations do not see
+them.
 
 ## When data does not come
 
