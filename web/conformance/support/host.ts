@@ -126,3 +126,30 @@ export async function gadgetX(page: Page): Promise<number> {
   if (!box) throw new Error('No gadget on the board');
   return box.x;
 }
+
+/**
+ * Reloads the page once the browser has stored the board as `rows` says: the number of gadgets in each column, such
+ * as `['0,2']` for one row whose second column has two. The screen shows a change before it is stored, and a page
+ * reloaded in between comes back without it.
+ */
+export async function reloadOnceStored(page: Page, rows: string[]): Promise<void> {
+  const stored = () =>
+    page.evaluate(
+      () =>
+        new Promise<string[]>((resolve, reject) => {
+          const opening = indexedDB.open('armature-boards');
+          opening.onerror = () => reject(opening.error);
+          opening.onsuccess = () => {
+            const reading = opening.result.transaction('copies').objectStore('copies').getAll();
+            reading.onerror = () => reject(reading.error);
+            reading.onsuccess = () => {
+              opening.result.close();
+              const boards = reading.result as { board: { rows: { columns: { gadgetInstance: unknown[] }[] }[] } }[];
+              resolve(boards.flatMap(({ board }) => board.rows.map((row) => row.columns.map((column) => column.gadgetInstance.length).join())));
+            };
+          };
+        })
+    );
+  await expect.poll(stored).toEqual(rows);
+  await page.reload();
+}
