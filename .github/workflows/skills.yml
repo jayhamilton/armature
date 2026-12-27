@@ -1,0 +1,35 @@
+name: Skills
+
+# No path filter: a skill goes stale when something it names is renamed, wherever that is.
+on:
+  push:
+  pull_request:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  check:
+    # Windows is a supported platform (ADR-0018); each OS reports on its own.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+
+      - name: Test the check
+        run: node --test .claude/skills/check/skills.test.mjs
+
+      - name: Check that the skills name what exists
+        run: node .claude/skills/check/skills.mjs
+
+      - name: Test the sample MCP server
+        working-directory: .claude/skills/armature-create-capability/assets/mcp-server
+        run: npm ci --no-fund --no-audit && npm test

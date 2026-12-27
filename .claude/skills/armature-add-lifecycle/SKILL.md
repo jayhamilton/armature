@@ -17,7 +17,7 @@ that changes no rule is a `PATCH` of an editable attribute, not a transition. Re
 
 ## Steps
 
-1. **State.** In `backend/.../board/BoardState.java` add the operation (refused by default), override
+1. **State.** In `backend/src/main/java/com/addf/backend/armature/board/BoardState.java` add the operation (refused by default), override
    it in each state that allows it, and list it in that state's `allowedEvents()`. A new state is a new
    record in `permits` and in `BoardLifecycle.STATES`; override `editable()` if it refuses edits.
    `BoardLifecycleTest` checks states and events agree.

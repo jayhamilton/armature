@@ -34,9 +34,9 @@ the host only supplies the card and its header. So most new gadgets are not new 
 5. **Help page.** `docs/help/gadgets/<slug>.md`: what it shows, the data it expects (with an example value),
    and its properties. Both hosts copy these into their assets.
 6. **Tests and checks.** `cd web/packages/elements && npm run build && npm test`; build both hosts; add a
-   conformance step if the gadget does something a person interacts with. Run `GadgetLibraryTest` and
-   `GadgetLibraryCopiesAgreeTest` in the backend (`./mvnw -q test -Dtest='GadgetLibrary*'`), so the library
-   still parses and the two hosts' copies agree.
+   conformance step if the gadget does something a person interacts with. Run `GadgetLibraryTest`
+   in the backend (`./mvnw -q test -Dtest=GadgetLibraryTest`), so the library still parses and the two hosts' copies
+   agree.
 
 ## Done when
 
