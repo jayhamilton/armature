@@ -101,6 +101,15 @@ export class McpAppGadgetComponent extends GadgetBase implements OnDestroy {
     this.followData();
   }
 
+  /** The app keeps running while its card's title or properties change; only another data source starts it again. */
+  override updateConfiguration(gadgetData: IGadget): boolean {
+    if (gadgetData.dataLink?.href !== this.dataLink?.href || gadgetData.dataLink?.boardId !== this.dataLink?.boardId) return false;
+    this.setConfiguration(gadgetData);
+    this.helpTopic = gadgetData.helpTopic ?? 'mcp-app';
+    this.changeDetectorRef.markForCheck();
+    return true;
+  }
+
   remove() {
     this.eventService.emitGadgetDeleteEvent({ data: this.instanceId });
   }

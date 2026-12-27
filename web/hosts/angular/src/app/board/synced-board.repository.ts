@@ -1,7 +1,8 @@
-import { ApplicationRef, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HostBoardRepository, IndexedDbBoardStore } from '@armature/core';
 import { Observable } from 'rxjs';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
+import { RedrawService } from '../redraw/redraw.service';
 import { IBoardRepository } from './board-repository.model';
 import { IBoard, IRow } from './board.model';
 
@@ -10,15 +11,14 @@ import { IBoard, IRow } from './board.model';
  * `localStorage` migration, and sync once signed in), shared with the React host (INC-01d4b).
  *
  * Its answers now arrive after IndexedDB answers, not at once as localStorage's did, and a zoneless
- * app redraws only when told. So every answer is followed by one coalesced `tick()`, the way the
- * event service does, and no screen has to change.
+ * app redraws only when told. So every answer is followed by a redraw, the way the event service
+ * does, and no screen has to change.
  */
 @Injectable({ providedIn: 'root' })
 export class SyncedBoardRepository implements IBoardRepository {
   readonly boards = new HostBoardRepository<IGadget>(() => IndexedDbBoardStore.open(), localStorage);
-  private tickScheduled = false;
 
-  constructor(private readonly appRef: ApplicationRef) {}
+  constructor(private readonly redraw: RedrawService) {}
 
   getBoards(): Observable<IBoard[]> {
     return this.settle(this.boards.getBoards() as Promise<IBoard[]>);
@@ -75,19 +75,10 @@ export class SyncedBoardRepository implements IBoardRepository {
         (value) => {
           subscriber.next(value);
           subscriber.complete();
-          this.scheduleTick();
+          this.redraw.redraw();
         },
         (error) => subscriber.error(error)
       );
-    });
-  }
-
-  private scheduleTick(): void {
-    if (this.tickScheduled) return;
-    this.tickScheduled = true;
-    queueMicrotask(() => {
-      this.tickScheduled = false;
-      if (!this.appRef.destroyed) this.appRef.tick();
     });
   }
 }

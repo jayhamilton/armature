@@ -25,6 +25,10 @@ export interface MountedMcpAppGadget {
  * level does not allow before the bridge sees it. The gadget's data is the view's tool result, sent again on each
  * {@link MountedMcpAppGadget.update}.
  *
+ * The bridge listens before the view loads, so the view's first message is not missed. A browser loads an iframe
+ * again, in a new window, when it moves in the page (a gadget dragged within its column); the view is then connected
+ * again and starts over with the latest data.
+ *
  * The iframe must have `sandbox="allow-scripts"` and no other token: an opaque origin, no popups, no top
  * navigation. The HTML already carries the server's content security policy.
  */
@@ -35,15 +39,19 @@ export function mountMcpAppGadget(
   options: MountMcpAppGadgetOptions = {},
 ): MountedMcpAppGadget {
   let bridge: AppBridge | undefined;
+  let connectedTo: Window | undefined;
   let initialized = false;
   let latest = data;
   const fail = (err: unknown) => options.onError?.(err instanceof Error ? err : new Error(String(err)));
   const mayCallTools = app.allowedMethods.includes("tools/call") && options.callTool !== undefined;
   const mayOpenLinks = app.allowedMethods.includes("ui/open-link");
 
-  const onLoad = () => {
+  const connect = () => {
     const contentWindow = frame.contentWindow;
     if (!contentWindow) return;
+    void bridge?.close();
+    initialized = false;
+    connectedTo = contentWindow;
     const connected = new AppBridge(null, { name: "Armature", version: "1.0.0" }, {
       logging: {},
       ...(mayCallTools ? { serverTools: {} } : {}),
@@ -51,6 +59,7 @@ export function mountMcpAppGadget(
     });
     bridge = connected;
     connected.oninitialized = () => {
+      if (bridge !== connected) return;
       initialized = true;
       void connected.sendToolInput({ arguments: {} });
       void connected.sendToolResult(toolResultFrom(latest) as Parameters<AppBridge["sendToolResult"]>[0]);
@@ -81,8 +90,18 @@ export function mountMcpAppGadget(
     connected.connect(transport).catch(fail);
   };
 
-  frame.addEventListener("load", onLoad, { once: true });
-  frame.srcdoc = app.html;
+  const start = () => {
+    connect();
+    frame.srcdoc = app.html;
+  };
+  const onLoad = () => {
+    // The same window: the view this bridge already listens to. A new one: the frame moved, and the view's first
+    // message went unheard, so it is loaded once more with the bridge listening.
+    if (frame.contentWindow && frame.contentWindow !== connectedTo) start();
+  };
+
+  frame.addEventListener("load", onLoad);
+  start();
 
   return {
     update(next: unknown) {

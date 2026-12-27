@@ -38,6 +38,17 @@ Each host installs its own copy of core and elements. After changing either pack
 host, and restart its development server (for React, with `npm run dev -- --force`); otherwise it keeps running the
 old copy.
 
+### Drawing in the Angular host
+
+The Angular host is zoneless: it draws only what is marked as changed. A template event or a signal marks its view; an
+answer from IndexedDB or a subscription does not. The event service, the board repository, and board editing therefore
+ask `RedrawService` for a redraw after each change. Do not call `ApplicationRef.tick()` for this: with nothing marked
+it draws nothing, and the screen catches up only at the next click or mouse move.
+
+Every read of a board returns new objects. The board tracks its gadgets by `instanceId`, and a gadget is built again
+only when its data changed. A gadget that must keep running, such as an MCP App, overrides `updateConfiguration` in
+`GadgetBase` to take the change without starting over.
+
 ## Related topics
 
 - [Architecture overview](overview.md)

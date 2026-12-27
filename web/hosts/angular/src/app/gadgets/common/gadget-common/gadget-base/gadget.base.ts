@@ -48,6 +48,16 @@ export abstract class GadgetBase implements IGadget {
     this.inConfig = this.isMissingPropertyValue()
   }
 
+  /**
+   * Takes a changed reading of the gadget this component already draws, and
+   * says whether it did. The default is not to: the host then builds the
+   * component again. A gadget that must keep running, such as an MCP App,
+   * overrides this.
+   */
+  updateConfiguration(_gadgetData: IGadget): boolean {
+    return false;
+  }
+
   isMissingPropertyValue(){
 
     let isMissingPropertyValue = false;
