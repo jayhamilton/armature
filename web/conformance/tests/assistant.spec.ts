@@ -26,6 +26,20 @@ test('a streamed reply appears in full and the typing indicator clears', async (
   expect(requests[0]?.gadgetLibrary?.map((g) => g.componentType)).toContain('TextComponent');
 });
 
+test('a reply made with a service\'s steps says whose they were', async ({ page }) => {
+  await stubBackend(page);
+  await stubAgentChat(page, 'reply-with-skill');
+  await login(page);
+
+  await page.getByRole('button', { name: 'Open assistant' }).click();
+  await askAssistant(page, 'Our internet is down.');
+
+  await expect(page.getByText('The line is down.', { exact: true })).toBeVisible();
+  await expect(
+    page.getByText('The assistant was given steps by Fiber for this answer (investigate-outage).', { exact: true }),
+  ).toBeVisible();
+});
+
 test('a gadget suggestion adds the gadget with the title the model chose', async ({ page }) => {
   await stubBackend(page);
   await stubAgentChat(page, 'add-gadget');

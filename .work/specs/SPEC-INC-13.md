@@ -29,6 +29,7 @@ Out of scope: publishing the skills outside this repository, and new skills.
 1. **`contributes.skills`** in the capability manifest: a `SKILL.md` and the words that call for it.
 2. **One skill,** for an outage, contributed by the Fiber demo capability.
 3. **The same measurement again,** and a recommendation to the owner: keep it, change it, or take it out.
+4. **A line in the chat** under a reply a skill was given for, naming whose it was.
 
 Out of scope: skills with scripts, skills written in the app, and skills read from MCP servers.
 
@@ -42,5 +43,5 @@ Out of scope: skills with scripts, skills written in the app, and skills read fr
 4. **Armature chooses the skill by words,** not the model, and gives at most one (ADR-0035).
 5. **Skills come only from trusted capabilities,** as text of at most 3,000 characters. The Fiber demo capability becomes
    `trusted` for this; it has no tools or apps, so nothing else changes for it.
-6. **13c is merged only when the owner says so.** Whether the assistant should have skills is the owner's decision, made on
-   the measurement.
+6. **Skills stay.** The owner decided on 2026-12-27, on the measurement, with two changes first: the skill reworded, and
+   the chat saying when a skill was given.

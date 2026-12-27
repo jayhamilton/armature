@@ -104,6 +104,22 @@ shown.
   offer the South crew, which works in another area; one said it covers the office's area. Others call a crew's next free
   slot a scheduled visit.
 
+### With the skill reworded (INC-13c, 2026-12-27)
+
+The replies above were the reason to reword the skill: pick the crew for the outage's area, offer a sooner crew only as
+another option, and never call a free slot a booked visit. Only the outage requests were asked again, because no other
+request gets the skill. The rewording was made after reading these requests' replies, so this is not an independent test.
+
+| Outage requests | Before | First wording | Reworded |
+| --- | --- | --- | --- |
+| Right tools and complete reply, of 18 | 10 (56%) | 16 (89%) | 16 (89%) |
+| Of the 15 runs with one of the skill's words: names the crew that covers the office | 8 | 3 | 14 |
+| Seconds on average, of 18 | 7.3 | 10.5 | 11.7 |
+
+Four of the 15 reworded replies still make it sound as if a crew is assigned or a visit is booked. The request that gets
+no skill still produced both of the plain untruths: that crews are already assigned, and that the South crew is in the
+office's area.
+
 ### Not measured
 
 The seven tools from before INC-03b, and the three from INC-03b, were never measured. The INC-03 claim that fewer tools

@@ -44,6 +44,11 @@ class AssistantSkills {
         return chosen;
     }
 
+    /** What the person is told under a reply the skill was given for. */
+    static String notice(AssistantSkill skill) {
+        return "The assistant was given steps by " + skill.source() + " for this answer (" + skill.name() + ").";
+    }
+
     /** The skill as the system prompt carries it, or nothing. */
     static String section(Optional<AssistantSkill> skill) {
         return skill.map(chosen -> """

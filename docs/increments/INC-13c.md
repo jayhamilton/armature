@@ -15,6 +15,8 @@ trial of one skill, measured before and after.
   for someone signed in. The choice is written to the log.
 - **The Fiber capability's `investigate-outage`:** read the line, the cause, and the crews, then say all three.
 - **The Capabilities page** lists "1 assistant skill" with what a service adds, in both hosts.
+- **The chat says so:** under a reply a skill was given for, "The assistant was given steps by Fiber for this answer
+  (investigate-outage)." It says given, not followed, because the model may not follow them.
 - **Contract version 1.4.0** (`engines.armature`), so an older Armature refuses a manifest that needs skills.
 
 ## 3. Diagrams changed
@@ -28,17 +30,19 @@ trial of one skill, measured before and after.
 ## 5. Evidence
 
 [`docs/agent/tool-selection.md`](../agent/tool-selection.md): outage requests went from 10 to 16 right of 18, and everything
-else stayed where it was (101 and 100 of 114). `AssistantSkillsTest`, `ManifestValidatorTest`, and
+else stayed where it was (101 and 100 of 114). After rewording
+the skill it is still 16 of 18, and 14 of 15 replies name the crew that covers the office, up from 3. `AssistantSkillsTest`, `ManifestValidatorTest`, and
 `CapabilityContributionsApiTest` cover the choice, the rules, and a skill leaving with its capability.
+`AssistantSkillNoticeTest` and `assistant.spec.ts`, in both hosts, cover the notice.
 
 ## 6. Not done and why
 
-- **The skill was not improved after the measurement,** which would have made the numbers about another skill. It should
-  first prefer a crew for the office's area, and say "next free slot", not "scheduled".
-- **People are not shown that a skill was used.** Only the log says so. That should come before skills are used for real.
+- **Some replies still make a free slot sound booked** (4 of 15), although the skill says not to. A small model does not
+  follow every line.
+- **An A2A peer is not told that a skill was given.** The notice is in the chat only.
 - **The default model only.** A larger one may not need the skill, or may follow it better.
 - **Skills from MCP servers,** with scripts, or written in the app are out of scope.
 
 ## 7. Next part's entry criteria
 
-The owner decides whether skills stay.
+Met: on 2026-12-27 the owner asked for the rewording and the notice, and to merge if the results held, which they did.

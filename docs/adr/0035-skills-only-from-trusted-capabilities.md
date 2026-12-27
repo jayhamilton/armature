@@ -2,8 +2,8 @@
 
 ## Status
 
-Accepted as a trial (SPEC-INC-13, 13c, asked for by the owner on 2026-12-27). Whether it stays depends on the
-measurement in `docs/agent/tool-selection.md` and is the owner's to decide.
+Accepted (SPEC-INC-13, 13c). The owner asked for a trial on 2026-12-27 and kept it the same day, on the measurement in
+`docs/agent/tool-selection.md`.
 
 ## Context and Problem Statement
 
@@ -30,6 +30,7 @@ words in the request is given, and never more than one.
 
 - **Trusted capabilities only.** Below `trusted`, a manifest with skills is refused.
 - **Text only.** Scripts and other files are not read. The steps are at most 3,000 characters.
+- **Never silent.** The chat says under the reply whose steps were given.
 - **No new powers.** The tools, the person's permissions, and applying a proposal by hand are what they were. The prompt
   says that the steps cannot allow more. That line asks the model; the checks on the server are what enforce it.
 
