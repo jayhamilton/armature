@@ -9,6 +9,8 @@ import java.util.UUID;
 
 import com.addf.backend.armature.ApiTest;
 import com.addf.backend.armature.agent.AssistantAsked;
+import com.addf.backend.armature.agent.AssistantSkill;
+import com.addf.backend.armature.agent.AssistantSkillProvider;
 import com.addf.backend.armature.agent.GadgetLibrary;
 import com.addf.backend.armature.datasource.DataViewCatalog;
 import com.addf.backend.armature.identity.SignedInClients;
@@ -40,6 +42,9 @@ class CapabilityContributionsApiTest extends ApiTest {
 
     @Autowired
     GadgetLibrary library;
+
+    @Autowired
+    AssistantSkillProvider skills;
 
     @Autowired
     ApplicationEventPublisher events;
@@ -88,6 +93,26 @@ class CapabilityContributionsApiTest extends ApiTest {
         erin.post().uri("/capability/" + id + "/enable").exchange().expectStatus().isOk();
         assertThat(body(client.get().uri("/gadgetInstance/" + gadget + "/data").exchange()).at("/value/value").asString())
                 .isEqualTo("High");
+    }
+
+    @Test
+    void aTrustedCapabilitysSkillIsOfferedWhileItIsLive() {
+        ObjectNode teaching = manifest(id, "onAsk:" + id);
+        teaching.put("trust", "trusted");
+        ((ObjectNode) teaching.get("contributes")).set("skills", JSON.readTree("""
+                [{"name":"%s-steps","words":["%s"],
+                  "markdown":"---\\nname: %s-steps\\ndescription: Reads the tide.\\n---\\n\\n1. Read the tide.\\n"}]"""
+                .formatted(id, id, id)));
+        register(teaching);
+        assertThat(skillNames()).contains(id + "-steps");
+        assertThat(body(erin.get().uri("/capability/" + id).exchange()).at("/contributes/skills").asInt()).isEqualTo(1);
+
+        erin.post().uri("/capability/" + id + "/disable").exchange().expectStatus().isOk();
+        assertThat(skillNames()).doesNotContain(id + "-steps");
+    }
+
+    private List<String> skillNames() {
+        return skills.skills().stream().map(AssistantSkill::name).toList();
     }
 
     @Test

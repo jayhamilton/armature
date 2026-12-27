@@ -53,7 +53,7 @@ public class CapabilityRegistry {
 
     public CapabilityRegistry(CapabilityRepository repository, CapabilityLifecycle lifecycle, ManifestValidator validator,
             AccessPolicy access, JsonMapper json, ApplicationEventPublisher events,
-            @Value("${armature.capability.engine-version:1.3.0}") String engineVersion, ActivationCheck check,
+            @Value("${armature.capability.engine-version:1.4.0}") String engineVersion, ActivationCheck check,
             GadgetLibrary library, McpDiscovery discovery) {
         this.discovery = discovery;
         this.check = check;

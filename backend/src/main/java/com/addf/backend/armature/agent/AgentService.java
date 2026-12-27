@@ -45,14 +45,17 @@ public class AgentService {
 
     private final ApplicationEventPublisher events;
     private final List<ContributedToolProvider> contributedTools;
+    private final AssistantSkills skills;
 
     public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
-            DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools) {
+            DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools,
+            AssistantSkills skills) {
         this.chatClient = chatClientBuilder.defaultTools(tools).build();
         this.library = library;
         this.views = views;
         this.events = events;
         this.contributedTools = List.copyOf(contributedTools);
+        this.skills = skills;
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -184,7 +187,9 @@ public class AgentService {
 
                 Keep replies short: two or three sentences.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
-                contributedCatalog(contributed), library.catalog(), views.catalog());
+                contributedCatalog(contributed), library.catalog(), views.catalog())
+                // Only for someone signed in: without a person there is nothing a skill's steps could read.
+                + (actor == null ? "" : AssistantSkills.section(skills.forRequest(request.message())));
     }
 
     /** One line per contributed tool, under a heading, or nothing when there are none. */

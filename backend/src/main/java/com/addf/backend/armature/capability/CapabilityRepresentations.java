@@ -52,6 +52,7 @@ public final class CapabilityRepresentations {
         counts.put("gadgets", contributes.gadgets().size());
         counts.put("commands", contributes.commands().size());
         counts.put("menus", contributes.menus().values().stream().mapToInt(List::size).sum());
+        counts.put("skills", contributes.skills().size());
         counts.put("configuration", contributes.configuration() == null ? 0 : contributes.configuration().properties().size());
         counts.put("help", contributes.help().size());
         return counts;

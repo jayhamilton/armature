@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
+import com.addf.backend.armature.agent.AssistantSkill;
+import com.addf.backend.armature.agent.AssistantSkillProvider;
 import com.addf.backend.armature.agent.GadgetLibrary;
 import com.addf.backend.armature.agent.GadgetTypeContribution;
 import com.addf.backend.armature.agent.GadgetTypeProvider;
@@ -22,12 +24,13 @@ import org.springframework.stereotype.Component;
 /**
  * What live capabilities contribute, handed to the modules that use it through the ports those modules own
  * (SPEC-INC-06, 06b, decision 6): data sources become {@link DataView}s, gadget types become
- * {@link GadgetTypeContribution}s, and help pages become {@link HelpPage}s in the section {@code capabilities}.
+ * {@link GadgetTypeContribution}s, help pages become {@link HelpPage}s in the section {@code capabilities}, and
+ * skills become {@link AssistantSkill}s.
  * Only capabilities whose state contributes are read (decision 7), on every call, so a contribution appears
  * when a capability is registered or enabled and goes when it is disabled, fails, or is removed.
  *
  * <h2>Pattern</h2>
- * Adapter: it adapts the registry's manifests to three ports it does not own.
+ * Adapter: it adapts the registry's manifests to four ports it does not own.
  *
  * <h2>Principle</h2>
  * Dependency inversion: the agent, datasource, and help modules define what they need; this module depends on
@@ -46,7 +49,8 @@ import org.springframework.stereotype.Component;
 @Component
 @DesignPattern(pattern = Pattern.ADAPTER, role = "Adapter", doc = "docs/patterns/adapter.md")
 @SolidPrinciple(value = Principle.DEPENDENCY_INVERSION, note = "Implements ports owned by the modules it extends.")
-public class CapabilityContributions implements DataViewProvider, GadgetTypeProvider, HelpPageProvider {
+public class CapabilityContributions implements DataViewProvider, GadgetTypeProvider, HelpPageProvider,
+        AssistantSkillProvider {
 
     /** The member a contributed data source carries, naming its capability for {@link CapabilityGuard}. */
     public static final String CAPABILITY_MEMBER = "capability";
@@ -102,6 +106,19 @@ public class CapabilityContributions implements DataViewProvider, GadgetTypeProv
             }
         }
         return pages;
+    }
+
+    @Override
+    public List<AssistantSkill> skills() {
+        List<AssistantSkill> skills = new ArrayList<>();
+        for (Capability capability : live()) {
+            // The validator refuses skills below trusted; asked again here, where it matters.
+            if (capability.manifest().trustLevel().atLeast(Trust.TRUSTED)) {
+                capability.manifest().contributes().skills().forEach(skill -> skills.add(new AssistantSkill(skill.name(),
+                        capability.manifest().displayName(), skill.words(), SkillDocument.of(skill.markdown()).body())));
+            }
+        }
+        return skills;
     }
 
     /** A contributed page's slug in the help catalog: the capability's id, then the page's own slug. */

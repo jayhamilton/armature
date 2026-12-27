@@ -43,7 +43,7 @@ the server again.
 | `engines.armature` | yes | A semver range of Armature contract versions (`^1.0.0`). A range that misses the running platform's version is refused (`capability-incompatible`). |
 | `activationEvents` | no | When to activate the capability ahead of use (below). Using one of its data sources or commands activates it anyway. |
 | `capabilityDependencies` | no | Ids of capabilities that must be `ACTIVE` before this one activates. A capability cannot depend on itself. |
-| `trust` | no | How far its MCP Apps and tools are trusted: `untrusted` (the default), `limited`, or `trusted` (SPEC-INC-07, decision 3). |
+| `trust` | no | How far its MCP Apps and tools are trusted: `untrusted` (the default), `limited`, or `trusted` (SPEC-INC-07, decision 3). Only a `trusted` capability may contribute skills. |
 | `contributes` | no | What it adds, by contribution point (below and in [`contribution-points.md`](contribution-points.md)). Every member is optional; a manifest may contribute only help. |
 
 ### Activation events
@@ -258,6 +258,22 @@ Help pages, served at `/help/capabilities/<capability id>-<slug>` while the capa
 | `title` | yes | The page's title. |
 | `markdown` | one of | The page itself. A manifest registered over HTTP must inline its pages. |
 | `path` | one of | A file inside the capability's folder (`help/connection-health.md`), for capabilities installed from a folder, as the demo ones are. Not both. |
+
+## `contributes.skills[]`
+
+Steps the assistant follows for some requests (SPEC-INC-13, [ADR-0035](../adr/0035-skills-only-from-trusted-capabilities.md)).
+When a signed in person's request has one of a skill's words, the skill's steps are added to what the assistant is told
+for that turn; when several skills match, only the one with the most words is. A skill adds no tool and no permission.
+Needs `trust: trusted` and `engines.armature` `^1.4.0`.
+
+| Member | Required | What it is |
+| --- | --- | --- |
+| `name` | yes | Unique in the manifest, and the `name` in the skill's front matter. |
+| `words` | yes | Single words, matched whole and in any case, such as `outage`. Leave out words people use for other things. |
+| `markdown` | one of | The `SKILL.md`: front matter with `name` and `description`, then at most 3,000 characters of steps. |
+| `path` | one of | The file inside the capability's folder (`skills/investigate-outage/SKILL.md`), as for help pages. Not both. |
+
+Name the data views and tools to use by their ids. Scripts and other files beside a `SKILL.md` are not read.
 
 ## What registration checks besides the schema
 

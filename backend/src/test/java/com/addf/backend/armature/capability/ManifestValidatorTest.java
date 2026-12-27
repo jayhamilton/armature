@@ -67,6 +67,27 @@ class ManifestValidatorTest {
     }
 
     @Test
+    void skillsNeedATrustedCapabilityWordsAndASkillDocument() {
+        String good = "---\\nname: look\\ndescription: Looks.\\n---\\n\\n1. Look.\\n";
+        String manifest = """
+                {"@type":"CapabilityManifest","id":"teacher","publisher":"p","version":"1.0.0","displayName":"Teacher",
+                 "engines":{"armature":"^1.4.0"},"trust":"%s","contributes":{"skills":[%s]}}""";
+        String look = "{\"name\":\"look\",\"words\":[\"outage\"],\"markdown\":\"" + good + "\"}";
+
+        assertThat(validator.problems(JSON.readTree(manifest.formatted("trusted", look)), false)).isEmpty();
+        assertThat(validator.problems(JSON.readTree(manifest.formatted("limited", look)), false))
+                .extracting(FieldProblem::pointer).containsExactly("/contributes/skills");
+        assertThat(validator.problems(JSON.readTree(manifest.formatted("trusted", """
+                {"name":"other","words":["two words"],"markdown":"%s"},
+                {"name":"empty","words":[],"markdown":"no front matter"},
+                {"name":"long","words":["a"],"markdown":"---\\nname: long\\ndescription: L.\\n---\\n%s"},
+                {"name":"file","words":["a"],"path":"skills/file/SKILL.md"}""".formatted(good, "x".repeat(3_001)))), false))
+                .extracting(FieldProblem::pointer).containsExactlyInAnyOrder("/contributes/skills/0/words/0",
+                        "/contributes/skills/0/markdown", "/contributes/skills/1/words", "/contributes/skills/1/markdown",
+                        "/contributes/skills/1/markdown", "/contributes/skills/2/markdown", "/contributes/skills/3/path");
+    }
+
+    @Test
     void onEventNeedsADottedType() {
         JsonNode manifest = JSON.readTree("""
                 {"@type":"CapabilityManifest","id":"listens","publisher":"p","version":"1.0.0","displayName":"Listens",

@@ -56,7 +56,8 @@ public class ManifestValidator {
                 "activationEvents", "capabilityDependencies", "trust", "mcpServer", "contributes"));
         members.put("engines", Set.of("armature"));
         members.put("contributes", Set.of("endpoints", "mcpServers", "tools", "agents", "dataSources", "gadgets",
-                "commands", "menus", "configuration", "help", "events"));
+                "commands", "menus", "configuration", "help", "events", "skills"));
+        members.put("skill", Set.of("name", "words", "markdown", "path"));
         members.put("event", Set.of("type", "title", "description", "schema", "affects", "hub"));
         members.put("hub", Set.of("endpoint", "path"));
         members.put("endpoint", Set.of("id", "name", "address", "description", "health"));
@@ -125,6 +126,7 @@ public class ManifestValidator {
         JsonNode contributes = check.optionalObject(manifest, "", "contributes", "contributes");
         if (contributes != null) {
             contributions(check, contributes, id, pathsAllowed);
+            skills(check, contributes, manifest.path("trust").asString(""), pathsAllowed);
         }
         return check.problems;
     }
@@ -206,21 +208,7 @@ public class ManifestValidator {
         });
         Set<String> help = check.ids(contributes, at, "help", "help", "slug", ID, (pointer, page) -> {
             check.requiredString(page, pointer, "title");
-            boolean inline = page.has("markdown");
-            boolean file = page.has("path");
-            if (inline == file) {
-                check.add(pointer, pathsAllowed ? "give the page as markdown or as a path, not both."
-                        : "give the page as markdown.");
-            } else if (inline) {
-                check.requiredString(page, pointer, "markdown");
-            } else if (!pathsAllowed) {
-                check.add(pointer + "/path", "inline the page with markdown: a path is read only from a capability folder.");
-            } else {
-                String pagePath = check.requiredString(page, pointer, "path");
-                if (pagePath != null && (pagePath.startsWith("/") || pagePath.contains(".."))) {
-                    check.add(pointer + "/path", "must be a path inside the capability folder.");
-                }
-            }
+            markdown(check, page, pointer, pathsAllowed);
         });
         check.ids(contributes, at, "events", "event", "type", EVENT_TYPE, (pointer, event) -> {
             check.requiredString(event, pointer, "title");
@@ -353,6 +341,50 @@ public class ManifestValidator {
         if (configuration != null) {
             check.requiredString(configuration, at + "/configuration", "title");
             settings(check, configuration, at + "/configuration");
+        }
+    }
+
+    /** A help page's or a skill's text: inline, or in a capability folder a path to a file beside the manifest. */
+    private static void markdown(Check check, JsonNode page, String pointer, boolean pathsAllowed) {
+        boolean inline = page.has("markdown");
+        boolean file = page.has("path");
+        if (inline == file) {
+            check.add(pointer, pathsAllowed ? "give the page as markdown or as a path, not both."
+                    : "give the page as markdown.");
+        } else if (inline) {
+            check.requiredString(page, pointer, "markdown");
+        } else if (!pathsAllowed) {
+            check.add(pointer + "/path", "inline the page with markdown: a path is read only from a capability folder.");
+        } else {
+            String pagePath = check.requiredString(page, pointer, "path");
+            if (pagePath != null && (pagePath.startsWith("/") || pagePath.contains(".."))) {
+                check.add(pointer + "/path", "must be a path inside the capability folder.");
+            }
+        }
+    }
+
+    /** The skills (SPEC-INC-13, 13c): only from a trusted capability, because they are text the assistant follows. */
+    private static void skills(Check check, JsonNode contributes, String trust, boolean pathsAllowed) {
+        String at = "/contributes";
+        check.ids(contributes, at, "skills", "skill", "name", ID, (pointer, skill) -> {
+            check.strings(skill, pointer, "words", (wordAt, word) -> {
+                if (!WORD.matcher(word).matches()) {
+                    check.add(wordAt, "must be one word, such as outage.");
+                }
+            });
+            if (skill.path("words").isEmpty()) {
+                check.add(pointer + "/words", "is required: the words of a request that calls for the skill.");
+            }
+            markdown(check, skill, pointer, pathsAllowed);
+            if (skill.path("markdown").isString()) {
+                SkillDocument.of(skill.get("markdown").asString()).problems(skill.path("name").asString(""))
+                        .forEach(problem -> check.add(pointer + "/markdown", problem));
+            }
+        });
+        if (contributes.path("skills").isArray() && !contributes.get("skills").isEmpty()
+                && !Trust.TRUSTED.value().equals(trust)) {
+            check.add(at + "/skills", "only a trusted capability can give the assistant skills; set trust to trusted, "
+                    + "or leave them out.");
         }
     }
 

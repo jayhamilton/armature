@@ -16,7 +16,7 @@ offers what it contributes while it is working: gadget types, data sources, endp
 
 | Folder | Contributes | Activates on |
 | --- | --- | --- |
-| [`fiber/`](fiber/manifest.json) | Endpoint `demo-fiber`, data source `fiber-connection`, gadget type `ConnectionHealthGadget`, help *Connection health*; since INC-09a the events `connection.degraded`, `connection.restored`, and `connection.changed` from its hub | `onBoardOpen`, `onAsk:fiber` |
+| [`fiber/`](fiber/manifest.json) | Endpoint `demo-fiber`, data source `fiber-connection`, gadget type `ConnectionHealthGadget`, help *Connection health*; since INC-09a the events `connection.degraded`, `connection.restored`, and `connection.changed` from its hub; since INC-13c the skill `investigate-outage` | `onBoardOpen`, `onAsk:fiber` |
 | [`5g/`](5g/manifest.json) | Endpoint `demo-5g`, data source `5g-usage`, gadget type `UsageTrendGadget`, help *5G data usage* | `onAsk:5g`, `onAsk:usage` |
 | [`devices/`](devices/manifest.json) | Endpoint `demo-devices`, data source `devices`, gadget type `DeviceStatusGadget`, help *Device status* | `onAsk:devices`, `onAsk:router` |
 | [`billing/`](billing/manifest.json) | Endpoint `demo-billing`, data source `billing-charges`, gadget type `ChargesGadget`, help *Charges by service* | `onAsk:bill`, `onAsk:billing`, `onAsk:charges` |
@@ -29,6 +29,12 @@ callback and a signing secret. When the demo scenario moves, the service sends `
 went down), `connection.restored` (back up), or `connection.changed` (anything else), signed; Armature checks the
 signature and the schema, and the gadgets and pinned answers over the fiber data are refreshed. The other three
 services have no hub, so the scenario still tells Armature about them from inside the process.
+
+## A skill for the assistant (INC-13c)
+
+The Fiber capability is `trusted` and teaches the assistant one skill,
+[`investigate-outage`](fiber/skills/investigate-outage/SKILL.md): what to read, and in what order, when someone says the
+connection is down. It reaches the assistant only for requests with one of the words its manifest lists.
 
 ## An MCP server in two lines (INC-07a)
 
