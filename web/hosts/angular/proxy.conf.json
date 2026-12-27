@@ -14,5 +14,5 @@
   "/help/capabilities": { "target": "http://localhost:8080" },
   "/api/agent": { "target": "http://localhost:8080" },
   "/api/endpoints": { "target": "http://localhost:8080" },
-  "/dataset": { "target": "http://localhost:8080" }
+  "^/dataset(/|\\?|$)": { "target": "http://localhost:8080" }
 }

@@ -42,6 +42,8 @@ documentation says what follows: an endpoint's key should only read what everyon
 - **With a real backend, in both hosts:** `sign-in.e2e.spec.ts` has an administrator define an endpoint, and another person
   make a dataset of it and put it on a board.
 - **With the local model** (`qwen3.5:4b`), once: asked how many warehouse tasks are done, it chose the dataset by itself.
+- **GitHub's checks found one fault:** Angular's dev server matched `/dataset` as a prefix and passed the editor's own file,
+  `/dataset-editor-….js`, to the backend. The rule now matches the path alone.
 - `DatasetApiTest` (another organization neither sees nor reads one), `DataShapingTest`, `EndpointClientPathTest`,
   `dataset-form.test.ts`, `host-boards.test.ts`, and in both hosts `datasets.spec.ts` and `settings-and-forms.spec.ts`.
 
