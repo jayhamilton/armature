@@ -17,6 +17,7 @@ const { themes } = require('prism-react-renderer');
 module.exports = {
   title: 'Armature',
   tagline: 'A runtime for interfaces that are described rather than built',
+  favicon: 'img/logo.svg',
   url: 'https://jayhamilton.github.io',
   baseUrl: '/armature/',
   trailingSlash: false,
@@ -54,7 +55,7 @@ module.exports = {
           exclude: ['README.md'],
         },
         blog: false,
-        theme: {},
+        theme: { customCss: require.resolve('./src/css/custom.css') },
       }),
     ],
   ],
@@ -75,6 +76,7 @@ module.exports = {
     ({
       navbar: {
         title: 'Armature',
+        logo: { alt: '', src: 'img/logo.svg' },
         items: [
           { type: 'docSidebar', sidebarId: 'user', position: 'left', label: 'User guide' },
           { type: 'docSidebar', sidebarId: 'developer', docsPluginId: 'developer', position: 'left', label: 'Developer guide' },
