@@ -43,7 +43,7 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
         [inConfig]="inConfig"
         [gadgetInstanceId]="instanceId"
         [gadgetPropertyPages]="propertyPages"
-        [gadgetTags]="tags"
+        [gadgetType]="componentType"
         [propertyChangeCallback]="propertyChangeEvent.bind(this)"
         [helpTopic]="helpTopic"
         [commands]="commands"
@@ -175,8 +175,8 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
     this.mergePropertyValues(JSON.parse(propertiesJSON));
     this.render();
     void this.boardService.savePropertyPageConfigurationToDestination(propertiesJSON, this.instanceId).then((saved) => {
-      // The endpoint may have been picked, changed, or taken away: the gadget follows the source it was saved with.
-      const changed = saved?.dataLink?.href !== this.dataLink?.href || saved?.dataLink?.endpointId !== this.dataLink?.endpointId;
+      // The dataset may have been picked, changed, or taken away: the gadget follows the source it was saved with.
+      const changed = saved?.dataLink?.href !== this.dataLink?.href || saved?.dataLink?.sourceId !== this.dataLink?.sourceId;
       if (saved && changed && !this.destroyed) this.follow(saved.dataLink);
     });
   }

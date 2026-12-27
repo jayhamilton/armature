@@ -4,7 +4,7 @@ import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { eventService } from '../eventservice/event.service';
 import { DynamicFormProperty } from './DynamicFormProperty';
-import type { IPropertyPage, ITag } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
+import type { IPropertyPage } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './DynamicForm.css';
 
 function buildInitialValues(propertyPages: IPropertyPage[]): Record<string, any> {
@@ -36,12 +36,12 @@ function isFormValid(propertyPages: IPropertyPage[], values: Record<string, any>
 export function DynamicForm({
   propertyPages,
   instanceId,
-  gadgetTags,
+  gadgetType,
   onUpdateProperties,
 }: {
   propertyPages: IPropertyPage[];
   instanceId: number;
-  gadgetTags: ITag[];
+  gadgetType: string;
   onUpdateProperties: (propertiesJSON: string) => void;
 }) {
   const [values, setValues] = useState<Record<string, any>>(() => buildInitialValues(propertyPages));
@@ -133,7 +133,7 @@ export function DynamicForm({
                   property={property}
                   value={values[property.key]}
                   onChange={(value) => handleChange(property.key, value)}
-                  gadgetTags={gadgetTags}
+                  gadgetType={gadgetType}
                 />
               </div>
             ))}

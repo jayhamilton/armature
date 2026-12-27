@@ -4,14 +4,15 @@ import { describe, it, mock } from "node:test";
 import type { SyncView } from "../boards/host-sync.js";
 import { PROBLEM_TYPE_BASE, ProblemError } from "../problem/problem.js";
 import type { BoardStreamEvent } from "./board-event-stream.js";
-import { EndpointClient } from "./endpoints.js";
+import { DatasetClient, pickableSources, type DatasetDefinition, type DatasetResource } from "./datasets.js";
+import { EndpointClient, type EndpointResource } from "./endpoints.js";
 import { followGadgetData, type GadgetDataState } from "./follow-gadget-data.js";
 import type { GadgetDataResource } from "./gadget-data.js";
 
-const LINK = { href: "/gadgetInstance/g/data", boardId: "b", endpointId: "plant" };
+const LINK = { href: "/gadgetInstance/g/data", boardId: "b", sourceId: "plant" };
 
-const from = (endpoint: string, value: unknown) =>
-  ({ "@type": "GadgetData", dataSource: { "@type": "RestSource", updateMode: "poll", endpoint: { id: endpoint } }, value }) as unknown as GadgetDataResource;
+const from = (dataset: string, value: unknown) =>
+  ({ "@type": "GadgetData", dataSource: { "@type": "DatasetSource", updateMode: "poll", dataset: { id: dataset } }, value }) as unknown as GadgetDataResource;
 
 const refused = new ProblemError({ type: `${PROBLEM_TYPE_BASE}data-source-unavailable`, title: "x", status: 502, detail: "The endpoint 'Plant' answered 500." });
 
@@ -64,7 +65,7 @@ describe("following a gadget's data", () => {
     assert.deepEqual(s.seen(), [["loading"], ["ready", 1], ["failed", 1, "The endpoint 'Plant' answered 500."], ["ready", 2]]);
   });
 
-  it("waits for its own change to reach the server instead of showing the previous endpoint's data", async () => {
+  it("waits for its own change to reach the server instead of showing the previous dataset's data", async () => {
     mock.timers.enable({ apis: ["setTimeout"] });
     try {
       const s = session(undefined, from("old", 1), from("plant", 2));
@@ -133,5 +134,48 @@ describe("the endpoints", () => {
     assert.deepEqual((await client.test(plant, "e 1")).value, [1]);
     await assert.rejects(client.create(plant), /answered 500/);
     assert.deepEqual(sent, ["GET /api/endpoints -", "POST /api/endpoints/test?id=e%201 t", "POST /api/endpoints t"]);
+  });
+});
+
+describe("the datasets", () => {
+  it("says who may make one, and names every member of a summary, which a merge patch would otherwise keep", async () => {
+    const answers = [
+      new Response("[]", { headers: { Link: '</dataset>; rel="arm:create"' } }),
+      Response.json({ milliseconds: 3, answer: {}, value: 4, shortened: false }),
+      Response.json({ id: "d" }),
+    ];
+    const sent: string[] = [];
+    const client = new DatasetClient({
+      baseUrl: "",
+      fetch: async (url, init) => {
+        const body = init?.body === undefined ? "" : ` ${(init.headers as Record<string, string>)["Content-Type"]} ${JSON.stringify(JSON.parse(String(init.body)).summarize)}`;
+        sent.push(`${init?.method} ${String(url)}${body}`);
+        return answers.shift()!;
+      },
+    });
+    const definition: DatasetDefinition = {
+      name: "Tickets", description: "", endpoint: { id: "e" }, path: "", select: "", columns: [], summarize: { measure: "count" }, shape: "statistic", pollSeconds: 60,
+    };
+    assert.deepEqual(await client.catalog(), { datasets: [], canCreate: true });
+    assert.equal((await client.preview(definition)).value, 4);
+    await client.update("d 1", definition);
+    assert.deepEqual(sent, [
+      "GET /dataset?limit=100&offset=0",
+      'POST /dataset/preview application/json {"measure":"count"}',
+      'PATCH /dataset/d%201 application/merge-patch+json {"of":null,"by":null,"measure":"count"}',
+    ]);
+  });
+
+  it("offers a gadget what it can show, and names what was picked even when it is not offered", async () => {
+    const datasets = [{ id: "a", name: "By status", shape: "points" }, { id: "b", name: "Open", shape: "statistic" }] as unknown as DatasetResource[];
+    const sync = {
+      datasets: () => ({ catalog: async () => ({ datasets, canCreate: true }) }),
+      endpoints: () => ({ catalog: async () => ({ endpoints: [{ id: "plant", name: "Plant API" }] as unknown as EndpointResource[], canChange: false }) }),
+    };
+    const points = (shape: string) => shape === "points";
+    assert.deepEqual(await pickableSources(sync, undefined, points), { choices: [{ id: "a", name: "By status" }], pickedName: undefined });
+    assert.equal((await pickableSources(sync, "b", points)).pickedName, "Open");
+    assert.equal((await pickableSources(sync, "plant", points)).pickedName, "Plant API");
+    assert.equal((await pickableSources(sync, "gone", points)).pickedName, undefined);
   });
 });

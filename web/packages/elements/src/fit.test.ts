@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { describeAnswer, gadgetsThatDraw, misfit } from "./fit.js";
+import { describeAnswer, gadgetsForShape, gadgetsThatDraw, misfit, showsShape } from "./fit.js";
 
 test("a gadget without a data source has nothing to complain about", () => {
   assert.equal(misfit("points", undefined), undefined);
@@ -24,4 +24,12 @@ test("an answer that does not fit says what the gadget draws, and an empty one s
   assert.match(describeAnswer(issues), /^No gadget can draw this as it is/);
   assert.equal(describeAnswer([{ month: "Jan" }]), "Can be drawn as it is by: Table.");
   assert.match(describeAnswer([]), /no rows now/);
+});
+
+test("a dataset is offered to the gadgets that show its shape", () => {
+  assert.deepEqual(gadgetsForShape("points").map(({ title }) => title), ["Bar Chart", "Line Chart", "Area Chart", "Pie Chart", "Number Card", "Table"]);
+  assert.deepEqual(gadgetsForShape("statistic").map(({ title }) => title), ["Statistic"]);
+  assert.equal(showsShape("BarChartComponent", "rows"), false);
+  assert.equal(showsShape("TableComponent", "points"), true);
+  assert.equal(showsShape("VideoComponent", "points"), false);
 });

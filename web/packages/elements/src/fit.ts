@@ -18,16 +18,19 @@ const SHAPES: Readonly<Record<DataShape, { readonly draws: (data: unknown) => bo
   },
 };
 
-/** The gadgets that can draw a data source's answer, with the name the library gives each. */
-const GADGETS: readonly (readonly [title: string, shape: DataShape])[] = [
-  ["Bar Chart", "points"],
-  ["Line Chart", "series"],
-  ["Area Chart", "series"],
-  ["Pie Chart", "points"],
-  ["Bubble Chart", "bubbles"],
-  ["Number Card", "points"],
-  ["Statistic", "statistic"],
-  ["Table", "rows"],
+/**
+ * The gadgets that draw a data source's answer: the name the library gives each, its `componentType`, what it draws,
+ * and every shape of dataset it can show. Rows of a name and a value are lines too, and rows of a table.
+ */
+const GADGETS: readonly { readonly title: string; readonly type: string; readonly shape: DataShape; readonly shows: readonly DataShape[] }[] = [
+  { title: "Bar Chart", type: "BarChartComponent", shape: "points", shows: ["points"] },
+  { title: "Line Chart", type: "LineChartComponent", shape: "series", shows: ["points", "series"] },
+  { title: "Area Chart", type: "AreaChartComponent", shape: "series", shows: ["points", "series"] },
+  { title: "Pie Chart", type: "PieChartComponent", shape: "points", shows: ["points"] },
+  { title: "Bubble Chart", type: "BubbleChartComponent", shape: "bubbles", shows: ["bubbles"] },
+  { title: "Number Card", type: "NumberCardComponent", shape: "points", shows: ["points"] },
+  { title: "Statistic", type: "StatisticComponent", shape: "statistic", shows: ["statistic"] },
+  { title: "Table", type: "TableComponent", shape: "rows", shows: ["rows", "points"] },
 ];
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -47,7 +50,17 @@ export function misfit(shape: DataShape, data: unknown): string | undefined {
 
 /** The titles of the gadgets that can draw this answer as it is. */
 export function gadgetsThatDraw(data: unknown): string[] {
-  return GADGETS.filter(([, shape]) => data !== undefined && SHAPES[shape].draws(data)).map(([title]) => title);
+  return GADGETS.filter(({ shape }) => data !== undefined && SHAPES[shape].draws(data)).map(({ title }) => title);
+}
+
+/** Whether a gadget, by its `componentType`, can show a dataset of this shape. */
+export function showsShape(componentType: string, shape: DataShape): boolean {
+  return GADGETS.some(({ type, shows }) => type === componentType && shows.includes(shape));
+}
+
+/** The gadgets that can show a dataset of this shape. */
+export function gadgetsForShape(shape: DataShape): { title: string; type: string }[] {
+  return GADGETS.filter(({ shows }) => shows.includes(shape)).map(({ title, type }) => ({ title, type }));
 }
 
 /** What someone testing an endpoint is told about its answer. */
@@ -55,5 +68,5 @@ export function describeAnswer(data: unknown): string {
   const gadgets = gadgetsThatDraw(data);
   if (gadgets.length > 0) return `Can be drawn as it is by: ${gadgets.join(", ")}.`;
   if (Array.isArray(data) && data.length === 0) return "It has no rows now, so it is not known which gadgets can draw it.";
-  return "No gadget can draw this as it is. Charts draw a list of rows with a name and a value; a table draws any list of rows.";
+  return "No gadget can draw this as it is. A dataset picks the part to show.";
 }

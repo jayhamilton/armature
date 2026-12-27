@@ -14,17 +14,31 @@ export interface StubEndpoint {
   credentialUser?: string;
 }
 
+/** A dataset as the suite needs it; the rest of its definition is kept as the host sent it. */
+export type StubDataset = { id: string; name: string; endpoint: { id: string }; shape: string } & Record<string, unknown>;
+
 /**
  * An in memory stand in for armature-ms's `/api/endpoints`, as someone who
  * may change them sees it, so the suite checks host behavior without a
  * running backend. Any other call to the backend's own address answers 404,
  * which both hosts already treat as "no backend yet". The hosts ask for the
  * endpoints at their own address, with the session (INC-14a).
+ * The same goes for `/dataset` (INC-14b), whose preview is what `preview` answers.
  */
 export async function stubBackend(
   page: Page,
   seed: StubEndpoint[] = [],
-  { canChange = true, test }: { canChange?: boolean; test?: (endpoint: StubEndpoint) => { status: number; body: unknown } } = {}
+  {
+    canChange = true,
+    test,
+    datasets = [],
+    preview,
+  }: {
+    canChange?: boolean;
+    test?: (endpoint: StubEndpoint) => { status: number; body: unknown };
+    datasets?: StubDataset[];
+    preview?: (definition: Record<string, any>) => { status: number; body: unknown };
+  } = {}
 ): Promise<StubEndpoint[]> {
   const endpoints = [...seed];
   let nextId = 1;
@@ -73,6 +87,39 @@ export async function stubBackend(
       }
     }
 
+    return json(route, 404);
+  });
+
+  await page.route(/\/dataset([/?]|$)/, async (route) => {
+    const request = route.request();
+    const path = new URL(request.url()).pathname;
+    const method = request.method();
+    const shown = (dataset: StubDataset) => ({
+      ...dataset,
+      _links: { self: { href: `/dataset/${dataset.id}` }, 'arm:configure': {}, 'arm:remove': {} },
+    });
+
+    if (path === '/dataset' && method === 'GET') {
+      return json(route, 200, datasets.map(shown), { Link: '</dataset>; rel="arm:create"' });
+    }
+    if (path === '/dataset' && method === 'POST') {
+      const dataset = { ...request.postDataJSON(), id: `ds-${nextId++}` } as StubDataset;
+      datasets.push(dataset);
+      return json(route, 201, shown(dataset));
+    }
+    if (path === '/dataset/preview' && preview) {
+      const { status, body } = preview(request.postDataJSON());
+      return json(route, status, body);
+    }
+    const index = datasets.findIndex(({ id }) => path === `/dataset/${id}`);
+    if (index >= 0 && method === 'PATCH') {
+      datasets[index] = { ...datasets[index]!, ...request.postDataJSON() };
+      return json(route, 200, shown(datasets[index]!));
+    }
+    if (index >= 0 && method === 'DELETE') {
+      datasets.splice(index, 1);
+      return route.fulfill({ status: 204 });
+    }
     return json(route, 404);
   });
 

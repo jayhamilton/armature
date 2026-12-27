@@ -4,7 +4,7 @@ import { ProblemError, readProblem } from "../problem/problem.js";
 export interface GadgetDataResource {
   readonly "@type": "GadgetData";
   readonly gadgetInstance: { readonly id: string; readonly href: string };
-  readonly dataSource: { readonly "@type": string; readonly updateMode: "push" | "poll" | "none"; readonly endpoint?: { readonly id: string } };
+  readonly dataSource: { readonly "@type": string; readonly updateMode: "push" | "poll" | "none"; readonly endpoint?: { readonly id: string }; readonly dataset?: { readonly id: string } };
   readonly value: unknown;
   readonly fetchedAt: string;
   /** `self`, `gadgetInstance`, and the commands the gadget offers now (`arm:command`, INC-06c). */

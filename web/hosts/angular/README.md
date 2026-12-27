@@ -34,7 +34,7 @@ Each instance is identified by a generated `instanceId` and stores its own copy 
 
 ### Data is configured, not wired
 
-A gadget's data comes from a **data source** chosen in its configuration panel, never from code written for that gadget. It can be JSON typed into the panel's editor, which needs no backend, or a REST endpoint the backend reads (see [Connect a gadget to data](../../../docs/help/tasks/connect-a-gadget-to-data.md)). A registered capability adds gadgets that arrive with their data source already set.
+A gadget's data comes from a **data source** chosen in its configuration panel, never from code written for that gadget. It can be JSON typed into the panel's editor, which needs no backend, or a dataset, made in Settings from what a REST service answers, which the backend reads (see [Connect a gadget to data](../../../docs/help/tasks/connect-a-gadget-to-data.md)). A registered capability adds gadgets that arrive with their data source already set.
 
 ### Local-first, with an optional backend
 

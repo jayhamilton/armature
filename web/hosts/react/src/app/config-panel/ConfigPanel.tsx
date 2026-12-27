@@ -4,14 +4,14 @@ import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { DynamicForm } from '../dynamic-form/DynamicForm';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
-import type { IPropertyPage, ITag } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
+import type { IPropertyPage } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './ConfigPanel.css';
 
 interface IConfigPanelData {
   title: string;
   instanceId: number;
   propertyPages: IPropertyPage[];
-  tags: ITag[];
+  gadgetType: string;
   propertyChangeCallback: ((propertiesJSON: string) => void) | null;
 }
 
@@ -19,7 +19,7 @@ const EMPTY_DATA: IConfigPanelData = {
   title: '',
   instanceId: -1,
   propertyPages: [],
-  tags: [],
+  gadgetType: '',
   propertyChangeCallback: null,
 };
 
@@ -59,7 +59,7 @@ export function ConfigPanel() {
       {hasData && (
         <div className="config-panel-body">
           <DynamicForm
-            gadgetTags={data.tags}
+            gadgetType={data.gadgetType}
             propertyPages={data.propertyPages}
             instanceId={data.instanceId}
             onUpdateProperties={onPropertyChange}

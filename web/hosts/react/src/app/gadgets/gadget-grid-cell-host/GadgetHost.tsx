@@ -27,7 +27,7 @@ export function GadgetHost({ gadgetData }: { gadgetData: IGadget }) {
   useEffect(() => {
     setLiveGadget(gadgetData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gadgetData.instanceId, gadgetData.dataLink?.href, gadgetData.dataLink?.endpointId]);
+  }, [gadgetData.instanceId, gadgetData.dataLink?.href, gadgetData.dataLink?.sourceId]);
 
   useEffect(() => {
     animationService.gadgetEnter(containerRef.current);

@@ -19,7 +19,7 @@ export interface IGadget {
   /** The gadget's data source, as the server keeps it (INC-04). */
   dataSource?: JsonValue;
   /** Where its data is read and which board's stream reports changes, when it has a data source. */
-  dataLink?: { readonly href: string; readonly boardId: string; readonly endpointId?: string };
+  dataLink?: { readonly href: string; readonly boardId: string; readonly sourceId?: string };
 }
 
 export interface ITag {

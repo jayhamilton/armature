@@ -53,7 +53,7 @@ export function GadgetCard({
         onToggleConfigMode={onToggleConfigMode}
         gadgetInstanceId={gadget.instanceId}
         gadgetPropertyPages={gadget.propertyPages}
-        gadgetTags={gadget.tags}
+        gadgetType={gadget.componentType}
         propertyChangeCallback={onPropertyChange}
         helpTopic={helpTopic}
         commands={commands}

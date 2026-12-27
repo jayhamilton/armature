@@ -1,5 +1,5 @@
 import { DataSource } from '@angular/cdk/table';
-import { Component, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, ViewChild, inject } from '@angular/core';
+import { Component, ChangeDetectionStrategy, ChangeDetectorRef, inject } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, ReactiveFormsModule } from '@angular/forms';
 import { Observable, ReplaySubject } from 'rxjs';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,15 +7,11 @@ import { MatSnackBar } from '@angular/material/snack-bar';
 import { MatFormField, MatLabel, MatHint } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelect, MatOption } from '@angular/material/select';
-import { MatAutocomplete, MatAutocompleteTrigger, MatAutocompleteSelectedEvent } from '@angular/material/autocomplete';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { MatChipGrid, MatChipRow, MatChipInput, MatChipRemove } from '@angular/material/chips';
 import { MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow } from '@angular/material/table';
 import { MatTooltip } from '@angular/material/tooltip';
 import { ConfirmDialogComponent } from 'src/app/shared/confirm-dialog/confirm-dialog.component';
-import { ITag } from 'src/app/gadgets/common/gadget-common/gadget-base/gadget.model';
-import { GadgetTagOptionsService, GadgetTagOption } from 'src/app/shared/gadget-tags/gadget-tag-options.service';
 import type { EndpointResource, EndpointWrite } from '@armature/core';
 import { describeAnswer } from '@armature/elements';
 import { SyncController } from 'src/app/board/sync-controller.service';
@@ -39,8 +35,6 @@ const reasonOf = (error: unknown) => (error instanceof Error ? error.message : S
     imports: [
         ReactiveFormsModule,
         MatFormField, MatLabel, MatHint, MatInput, MatSelect, MatOption, MatButton, MatIcon,
-        MatAutocomplete, MatAutocompleteTrigger,
-        MatChipGrid, MatChipRow, MatChipInput, MatChipRemove,
         MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell,
         MatIconButton, MatTooltip, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow,
     ]
@@ -57,28 +51,8 @@ export class TabEndpointsComponent {
   credentialUser = new UntypedFormControl('');
   credentialValue = new UntypedFormControl('');
 
-  // Search/filter text for the tag autocomplete - deliberately not part of
-  // `form` (it's not data the endpoint stores, just UI state for narrowing
-  // the picker below).
-  tagSearch = new UntypedFormControl('');
-
-  @ViewChild('tagInputRef') tagInputRef?: ElementRef<HTMLInputElement>;
-
-  tags: ITag[] = [];
-  // The full "already available" vocabulary - every tag name currently used
-  // by at least one gadget in the library, with which gadgets use it. Tags
-  // are pick-only from this list (see selectTag()), not free-typed, so an
-  // endpoint's tags can never fail to match any gadget through a typo.
-  tagOptions: GadgetTagOption[] = [];
-
-  // A plain property, recomputed explicitly by updateFilteredTagOptions()
-  // rather than a template-bound getter. A getter re-invoked on every change
-  // detection pass returns a new array *instance* each time even when its
-  // contents are identical, which made MatAutocomplete's own internal
-  // active-option tracking see the options list as constantly "changing" -
-  // this was the source of an NG0100 ExpressionChangedAfterItHasBeenChecked
-  // error, not a real functional bug, but a real one to fix.
-  filteredTagOptions: GadgetTagOption[] = [];
+  /** Kept as they are: nothing on screen uses them since gadgets pick datasets (INC-14b). */
+  private tags: EndpointResource['tags'] = [];
 
   dataSource = new EndpointDataSource([]);
   endpoints: EndpointResource[] = [];
@@ -96,7 +70,6 @@ export class TabEndpointsComponent {
 
   constructor(
     private syncController: SyncController,
-    private tagOptionsService: GadgetTagOptionsService,
     private dialog: MatDialog,
     private snackBar: MatSnackBar,
     fb: UntypedFormBuilder
@@ -115,20 +88,6 @@ export class TabEndpointsComponent {
     this.form.valueChanges.subscribe(() => (this.test = null));
 
     this.loadData();
-    this.tagOptionsService.getTagOptions().subscribe((options) => {
-      this.tagOptions = options;
-      this.updateFilteredTagOptions();
-    });
-    this.tagSearch.valueChanges.subscribe(() => this.updateFilteredTagOptions());
-  }
-
-  private updateFilteredTagOptions(): void {
-    const term = (this.tagSearch.value || '').trim().toLowerCase();
-    this.filteredTagOptions = this.tagOptions.filter(
-      (option) =>
-        !this.tags.some((t) => t.name.toLowerCase() === option.name) &&
-        (!term || option.name.includes(term))
-    );
   }
 
   get isBasicAuth(): boolean {
@@ -144,7 +103,7 @@ export class TabEndpointsComponent {
   }
 
   get displayedColumns(): string[] {
-    return this.canChange ? ['name', 'address', 'tags', 'tools'] : ['name', 'address', 'tags'];
+    return this.canChange ? ['name', 'address', 'tools'] : ['name', 'address'];
   }
 
   private get client() {
@@ -184,34 +143,6 @@ export class TabEndpointsComponent {
         }),
       (error: unknown) => finish({ running: false, message: reasonOf(error) })
     );
-  }
-
-  // Tags are picked from the autocomplete panel only - there's no
-  // (matChipInputTokenEnd) handler on the input, so typing text and
-  // pressing Enter/comma without an actual selection does nothing. This is
-  // what makes tag entry pick-only rather than free-form.
-  selectTag(event: MatAutocompleteSelectedEvent): void {
-    const name = event.option.value as string;
-    if (!this.tags.some((t) => t.name.toLowerCase() === name)) {
-      this.tags.push({ facet: '', name });
-      this.form.markAsDirty();
-    }
-    // Clearing tagSearch's value triggers the valueChanges subscription
-    // above, which recomputes filteredTagOptions - no separate call needed
-    // here.
-    this.tagSearch.setValue('');
-    // Belt-and-suspenders alongside the FormControl reset above - see the
-    // resetForm() comment on tagInputRef for why a direct DOM clear is here
-    // too rather than relying solely on Angular's own view sync.
-    if (this.tagInputRef) {
-      this.tagInputRef.nativeElement.value = '';
-    }
-  }
-
-  removeTag(tag: ITag): void {
-    this.tags = this.tags.filter((t) => t !== tag);
-    this.form.markAsDirty();
-    this.updateFilteredTagOptions();
   }
 
   create() {
@@ -256,8 +187,7 @@ export class TabEndpointsComponent {
     // Never prefilled - the backend doesn't return a stored credential
     // value, so leaving this blank on edit means "keep the existing one".
     this.credentialValue.setValue('');
-    this.tags = item.tags.map((t) => ({ ...t }));
-    this.updateFilteredTagOptions();
+    this.tags = item.tags;
     this.selectedId = item.id;
     this.editMode = true;
     this.form.markAsDirty();
@@ -291,15 +221,6 @@ export class TabEndpointsComponent {
   resetForm() {
     this.form.reset({ authType: 'none' });
     this.tags = [];
-    this.tagSearch.setValue('');
-    // A previous version of this field synced via [(ngModel)] and its
-    // model-to-view sync back to the native input's .value did not reliably
-    // re-fire after this kind of programmatic reset, leaving stale text
-    // visible even though the bound property was genuinely empty. Clearing
-    // the DOM value directly avoids depending on that sync working.
-    if (this.tagInputRef) {
-      this.tagInputRef.nativeElement.value = '';
-    }
   }
 
   private buildWritePayload(): EndpointWrite {

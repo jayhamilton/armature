@@ -43,7 +43,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
         [inConfig]="inConfig"
         [gadgetInstanceId]="instanceId"
         [gadgetPropertyPages]="propertyPages"
-        [gadgetTags]="tags"
+        [gadgetType]="componentType"
         [propertyChangeCallback]="propertyChangeEvent.bind(this)"
         [helpTopic]="helpTopic"
         [commands]="commands"

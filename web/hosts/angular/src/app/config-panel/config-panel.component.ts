@@ -2,7 +2,7 @@ import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRe
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventService } from '../eventservice/event.service';
-import { IPropertyPage, ITag } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
+import { IPropertyPage } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { DynamicFormComponent } from '../dynamic-form/dynamic-form.component';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
@@ -11,7 +11,7 @@ export interface IConfigPanelData {
   title: string;
   instanceId: number;
   propertyPages: IPropertyPage[];
-  tags: ITag[];
+  gadgetType: string;
   propertyChangeCallback: (propertiesJSON: string) => void;
 }
 
@@ -26,7 +26,7 @@ export class ConfigPanelComponent implements OnInit, OnDestroy {
   gadgetTitle: string = '';
   instanceId: number = -1;
   propertyPages: IPropertyPage[] = [];
-  tags: ITag[] = [];
+  gadgetType = '';
   hasData: boolean = false;
   private propertyChangeCallback: ((propertiesJSON: string) => void) | null = null;
   private destroy$ = new Subject<void>();
@@ -44,7 +44,7 @@ export class ConfigPanelComponent implements OnInit, OnDestroy {
         this.gadgetTitle = data.title;
         this.instanceId = data.instanceId;
         this.propertyPages = data.propertyPages;
-        this.tags = data.tags;
+        this.gadgetType = data.gadgetType;
         this.propertyChangeCallback = data.propertyChangeCallback;
         this.hasData = true;
         this.changeDetectorRef.detectChanges();
@@ -72,7 +72,7 @@ export class ConfigPanelComponent implements OnInit, OnDestroy {
     this.gadgetTitle = '';
     this.instanceId = -1;
     this.propertyPages = [];
-    this.tags = [];
+    this.gadgetType = '';
     this.hasData = false;
     this.propertyChangeCallback = null;
     this.changeDetectorRef.detectChanges();

@@ -123,7 +123,7 @@
         @case ('endpoint-picker') {
           <div class="endpoint-picker-field">
             <mat-label [attr.for]="property.key">{{ property.label }}</mat-label>
-            <app-endpoint-picker [formControlName]="property.key" [gadgetTags]="gadgetTags"></app-endpoint-picker>
+            <app-data-source-picker [formControlName]="property.key" [gadgetType]="gadgetType"></app-data-source-picker>
           </div>
         }
       }

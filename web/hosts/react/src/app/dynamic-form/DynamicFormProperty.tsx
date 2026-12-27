@@ -8,9 +8,9 @@ import TextField from '@mui/material/TextField';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { IconPicker } from '../shared/icon-picker/IconPicker';
 import { IllustrationPicker } from '../shared/illustrations/IllustrationPicker';
-import { EndpointPicker } from '../shared/endpoint-picker/EndpointPicker';
+import { DataSourcePicker } from '../shared/data-source-picker/DataSourcePicker';
 import { MarkdownEditor } from './markdown-editor/MarkdownEditor';
-import type { IProperty, ITag } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
+import type { IProperty } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import type { IPropertyOption } from './property.model';
 
 /**
@@ -28,12 +28,12 @@ export function DynamicFormProperty({
   property,
   value,
   onChange,
-  gadgetTags,
+  gadgetType,
 }: {
   property: IProperty;
   value: any;
   onChange: (value: any) => void;
-  gadgetTags: ITag[];
+  gadgetType: string;
 }) {
   const options = (property.options as unknown as IPropertyOption[]) ?? [];
 
@@ -226,7 +226,7 @@ export function DynamicFormProperty({
       return (
         <div className="endpoint-picker-field">
           <label>{property.label}</label>
-          <EndpointPicker value={value} onChange={onChange} gadgetTags={gadgetTags} />
+          <DataSourcePicker value={value} onChange={onChange} gadgetType={gadgetType} />
         </div>
       );
 

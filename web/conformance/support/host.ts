@@ -14,7 +14,7 @@ export async function login(page: Page): Promise<void> {
 }
 
 /** Opens Settings on the given tab. Returns the dialog. */
-export async function openSettings(page: Page, tab: 'Application' | 'Boards' | 'Endpoints' | 'Capabilities'): Promise<Locator> {
+export async function openSettings(page: Page, tab: 'Application' | 'Boards' | 'Endpoints' | 'Datasets' | 'Capabilities'): Promise<Locator> {
   await page.getByRole('button', { name: 'Settings', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Configuration' });
   await dialog.getByRole('tab', { name: tab }).click();
