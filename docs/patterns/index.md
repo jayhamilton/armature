@@ -104,6 +104,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | State | State | [`CompositionState`](../../backend/src/main/java/com/addf/backend/armature/board/CompositionState.java) | Open/Closed: A new composition state is a new record. |
 | State | State | [`PinnedAnswerState`](../../backend/src/main/java/com/addf/backend/armature/answer/PinnedAnswerState.java) | Open/Closed: A new pinned answer state is a new record. |
 | Strategy with registry | ConcreteStrategy | [`A2aSkillSource`](../../backend/src/main/java/com/addf/backend/armature/capability/A2aSkillSource.java) |  |
+| Strategy with registry | ConcreteStrategy | [`DatasetSource`](../../backend/src/main/java/com/addf/backend/armature/datasource/DatasetSource.java) |  |
 | Strategy with registry | ConcreteStrategy | [`JsonPatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/JsonPatch.java) |  |
 | Strategy with registry | ConcreteStrategy | [`McpToolSource`](../../backend/src/main/java/com/addf/backend/armature/capability/McpToolSource.java) |  |
 | Strategy with registry | ConcreteStrategy | [`MergePatch`](../../backend/src/main/java/com/addf/backend/armature/tmf/MergePatch.java) |  |

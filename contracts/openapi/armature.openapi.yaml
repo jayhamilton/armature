@@ -34,6 +34,9 @@ tags:
   name: Capabilities
 - description: Actions capabilities contribute to gadgets
   name: Commands
+- description: "Saved questions to a service, which gadgets show and the assistant\
+    \ answers from"
+  name: Datasets
 - description: REST data-source endpoint definitions
   name: Endpoints
 - description: "A board's events, as Server Sent Events"
@@ -1692,6 +1695,219 @@ paths:
       summary: Read one of a capability's MCP tools
       tags:
       - Capabilities
+  /dataset:
+    get:
+      description: "By name. Supports fields, filtering, sort, offset, and limit.\
+        \ For someone who may make one, the Link header offers arm:create."
+      operationId: listDataset
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DatasetResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DatasetResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List your organization's datasets
+      tags:
+      - Datasets
+    post:
+      description: "On an endpoint an administrator defined. Say what to take from\
+        \ its answer: columns, or a count or sum, or neither to keep it as it comes."
+      operationId: createDataset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatasetWrite"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Make a dataset
+      tags:
+      - Datasets
+  /dataset/preview:
+    post:
+      description: "Reads the endpoint now. answer is the start of what the service\
+        \ said, value the start of what a gadget would get. Needs no name or shape."
+      operationId: previewDataset
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DatasetWrite"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetPreview"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: "See what a dataset would give, without saving it"
+      tags:
+      - Datasets
+  /dataset/{id}:
+    delete:
+      description: Gadgets that name it then say that it is gone. Offered as arm:remove.
+      operationId: removeDataset
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Remove a dataset
+      tags:
+      - Datasets
+    get:
+      description: "Its definition, not its data. Supports fields."
+      operationId: readDataset
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read a dataset
+      tags:
+      - Datasets
+    patch:
+      description: Every gadget that names it shows the change when it next reads
+        its data. Offered as arm:configure.
+      operationId: patchDataset
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json-patch+json:
+            schema:
+              $ref: "#/components/schemas/JsonPatch"
+          application/merge-patch+json:
+            schema:
+              $ref: "#/components/schemas/MergePatch"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DatasetResource"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Change a dataset
+      tags:
+      - Datasets
   /digest:
     get:
       operationId: listDigest
@@ -2220,8 +2436,8 @@ paths:
   /gadgetInstance/{id}/data:
     get:
       description: "Fetches the gadget's data source on the server and shapes the\
-        \ answer (select, map). The ETag is a hash of the value; If-None-Match gets\
-        \ 304 when it is unchanged."
+        \ answer (select, map). The ETag is a hash of the value, its source, and its\
+        \ links; If-None-Match gets 304 when it is unchanged."
       operationId: readGadgetData
       parameters:
       - in: path
@@ -3474,6 +3690,13 @@ components:
           type: string
         version:
           type: string
+    Column:
+      type: object
+      properties:
+        from:
+          type: string
+        name:
+          type: string
     ColumnResource:
       type: object
       properties:
@@ -3488,6 +3711,108 @@ components:
           $ref: "#/components/schemas/Ref"
         proposal:
           $ref: "#/components/schemas/BoardProposal"
+    DatasetOwner:
+      type: object
+      properties:
+        '@type':
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+    DatasetPreview:
+      type: object
+      properties:
+        '@type':
+          type: string
+        answer:
+          type: object
+          description: Any JSON object.
+        milliseconds:
+          type: integer
+          format: int64
+        shortened:
+          type: boolean
+        value:
+          type: object
+          description: Any JSON object.
+    DatasetResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/Column"
+        description:
+          type: string
+        endpoint:
+          $ref: "#/components/schemas/EndpointRef"
+        href:
+          type: string
+        id:
+          type: string
+        lastUpdate:
+          type: string
+          format: date-time
+        name:
+          type: string
+        owner:
+          $ref: "#/components/schemas/DatasetOwner"
+        path:
+          type: string
+        pollSeconds:
+          type: integer
+          format: int32
+        select:
+          type: string
+        shape:
+          type: string
+          enum:
+          - points
+          - series
+          - bubbles
+          - rows
+          - statistic
+        summarize:
+          $ref: "#/components/schemas/Summary"
+    DatasetWrite:
+      type: object
+      properties:
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/Column"
+        description:
+          type: string
+        endpoint:
+          $ref: "#/components/schemas/EndpointRef"
+        name:
+          type: string
+        path:
+          type: string
+          description: Added to the endpoint's address; starts with / or ?.
+        pollSeconds:
+          type: integer
+          format: int32
+          description: How often an open board reads it again; 60 when left out.
+        select:
+          type: string
+          description: A JSON Pointer to the part of the answer to use; empty for
+            all of it.
+        shape:
+          type: string
+          enum:
+          - points
+          - series
+          - bubbles
+          - rows
+          - statistic
+        summarize:
+          $ref: "#/components/schemas/Summary"
     DigestRequest:
       type: object
       properties:
@@ -3524,6 +3849,11 @@ components:
           type: array
           items:
             $ref: "#/components/schemas/EndpointTag"
+    EndpointRef:
+      type: object
+      properties:
+        id:
+          type: string
     EndpointTag:
       type: object
       description: A label matched against a gadget's own tags to decide which endpoints
@@ -4023,6 +4353,15 @@ components:
         callback:
           type: string
         query:
+          type: string
+    Summary:
+      type: object
+      properties:
+        by:
+          type: string
+        measure:
+          type: string
+        of:
           type: string
     UserResource:
       type: object

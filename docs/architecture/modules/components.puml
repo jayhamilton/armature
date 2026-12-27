@@ -102,6 +102,7 @@ Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.Arma
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Identity, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Patterns, "depends on", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.Problem, "depends on", $techn="", $tags="", $link="")
+Rel(ArmatureApplication.ArmatureApplication.Datasource, ArmatureApplication.ArmatureApplication.TMF630, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Demoservices, ArmatureApplication.ArmatureApplication.Agent, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Demoservices, ArmatureApplication.ArmatureApplication.Board, "uses", $techn="", $tags="", $link="")
 Rel(ArmatureApplication.ArmatureApplication.Demoservices, ArmatureApplication.ArmatureApplication.Capability, "uses", $techn="", $tags="", $link="")

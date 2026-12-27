@@ -1,13 +1,9 @@
 package com.addf.backend.armature.datasource;
 
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
-import tools.jackson.databind.json.JsonMapper;
-import tools.jackson.databind.node.ArrayNode;
-import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Reads an endpoint as someone describes it, before it is saved (SPEC-INC-14, 14a), through the same
@@ -16,17 +12,14 @@ import tools.jackson.databind.node.ObjectNode;
 @Component
 class EndpointTester {
 
-    static final int MAX_ENTRIES = 5;
-    static final int MAX_TEXT = 200;
-
     private final EndpointClient client;
     private final EndpointStore store;
-    private final JsonMapper json;
+    private final Shortener shortener;
 
-    EndpointTester(EndpointClient client, EndpointStore store, JsonMapper json) {
+    EndpointTester(EndpointClient client, EndpointStore store, Shortener shortener) {
         this.client = client;
         this.store = store;
-        this.json = json;
+        this.shortener = shortener;
     }
 
     /**
@@ -45,8 +38,8 @@ class EndpointTester {
         EndpointClient.Answer answer = client.send(connection, "GET", "", null);
         long milliseconds = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         JsonNode value = answer.json(connection.name());
-        AtomicBoolean shortened = new AtomicBoolean();
-        return new EndpointTest("EndpointTest", milliseconds, shorten(value, shortened), shortened.get());
+        Shortener.Short few = shortener.shorten(value, Shortener.MAX_ENTRIES);
+        return new EndpointTest("EndpointTest", milliseconds, few.value(), few.shortened());
     }
 
     private static String name(EndpointWriteRequest request) {
@@ -55,25 +48,5 @@ class EndpointTester {
 
     private static String address(EndpointWriteRequest request) {
         return request.address() == null ? "" : request.address().trim();
-    }
-
-    /** The value with at most {@link #MAX_ENTRIES} entries in each list and {@link #MAX_TEXT} characters in each text. */
-    private JsonNode shorten(JsonNode value, AtomicBoolean shortened) {
-        if (value.isArray()) {
-            ArrayNode few = json.createArrayNode();
-            value.valueStream().limit(MAX_ENTRIES).forEach(entry -> few.add(shorten(entry, shortened)));
-            shortened.compareAndSet(false, value.size() > MAX_ENTRIES);
-            return few;
-        }
-        if (value.isObject()) {
-            ObjectNode copy = json.createObjectNode();
-            value.properties().forEach(member -> copy.set(member.getKey(), shorten(member.getValue(), shortened)));
-            return copy;
-        }
-        if (value.isString() && value.asString().length() > MAX_TEXT) {
-            shortened.set(true);
-            return json.getNodeFactory().stringNode(value.asString().substring(0, MAX_TEXT) + "…");
-        }
-        return value;
     }
 }

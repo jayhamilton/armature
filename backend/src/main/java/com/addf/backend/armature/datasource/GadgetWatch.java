@@ -95,7 +95,7 @@ public class GadgetWatch implements DisposableBean {
     @EventListener
     void externalDataChanged(ExternalDataChanged change) {
         for (String boardId : watchedBoards()) {
-            for (GadgetInstance gadget : gadgets(boardId)) {
+            for (GadgetInstance gadget : board(boardId).map(Board::gadgets).orElse(List.of())) {
                 data.dataSource(gadget).filter(spec -> mode(spec) == UpdateMode.PUSH)
                         .filter(spec -> covers(spec, change.address()))
                         .ifPresent(spec -> events.publishEvent(new GadgetDataChanged(boardId, gadget.id())));
@@ -107,25 +107,30 @@ public class GadgetWatch implements DisposableBean {
     private void poll() {
         Instant now = clock.instant();
         for (String boardId : watchedBoards()) {
-            for (GadgetInstance gadget : gadgets(boardId)) {
+            Optional<Board> board = board(boardId);
+            if (board.isEmpty()) {
+                continue;
+            }
+            String organizationId = board.get().ownership().organizationId();
+            for (GadgetInstance gadget : board.get().gadgets()) {
                 Optional<DataSourceSpec> source = data.dataSource(gadget).filter(spec -> mode(spec) == UpdateMode.POLL);
                 if (source.isEmpty()) {
                     continue;
                 }
                 Instant last = lastPolled.get(gadget.id());
-                if (last != null && now.isBefore(last.plusSeconds(source.get().pollSeconds()))
+                if (last != null && now.isBefore(last.plusSeconds(pollSeconds(source.get(), organizationId)))
                         || !polling.add(gadget.id())) {
                     continue;
                 }
                 lastPolled.put(gadget.id(), now);
-                fetches.submit(() -> pollOne(boardId, gadget.id(), source.get()));
+                fetches.submit(() -> pollOne(boardId, gadget.id(), source.get(), organizationId));
             }
         }
     }
 
-    private void pollOne(String boardId, String gadgetId, DataSourceSpec spec) {
+    private void pollOne(String boardId, String gadgetId, DataSourceSpec spec, String organizationId) {
         try {
-            JsonNode value = data.value(spec);
+            JsonNode value = data.value(spec, organizationId);
             JsonNode previous = lastValue.put(gadgetId, value);
             boolean recovered = failing.remove(gadgetId);
             if (recovered || previous != null && !previous.equals(value)) {
@@ -146,17 +151,26 @@ public class GadgetWatch implements DisposableBean {
         return watchers.values().stream().map(Watcher::boardId).distinct().toList();
     }
 
-    /** The board's gadgets, read as one of the people watching it; none when nobody may read it any more. */
-    private List<GadgetInstance> gadgets(String boardId) {
+    /** The board, read as one of the people watching it; empty when nobody may read it any more. */
+    private Optional<Board> board(String boardId) {
         Optional<Watcher> watcher = watchers.values().stream().filter(w -> w.boardId().equals(boardId)).findFirst();
         if (watcher.isEmpty()) {
-            return List.of();
+            return Optional.empty();
         }
         try {
-            Board board = ActingAs.actor(watcher.get().actor(), () -> boards.board(watcher.get().actor(), boardId));
-            return board.gadgets();
+            return Optional.of(ActingAs.actor(watcher.get().actor(),
+                    () -> boards.board(watcher.get().actor(), boardId)));
         } catch (ProblemException e) {
-            return List.of();
+            return Optional.empty();
+        }
+    }
+
+    /** The interval of the source that is read, which a dataset sets for all its gadgets. */
+    private int pollSeconds(DataSourceSpec named, String organizationId) {
+        try {
+            return data.resolve(named, organizationId).pollSeconds();
+        } catch (ProblemException e) {
+            return named.pollSeconds();
         }
     }
 

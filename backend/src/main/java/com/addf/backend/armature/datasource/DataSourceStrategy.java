@@ -51,6 +51,16 @@ public interface DataSourceStrategy {
     JsonNode fetch(DataSourceSpec spec);
 
     /**
+     * The source this one stands for, read for a gadget of this organization. Most stand for themselves; a source that
+     * names a saved one ({@code DatasetSource}) answers that one's spec, which is then read by its own strategy.
+     *
+     * @throws DataSourceInvalidException when what it names is not there for this organization
+     */
+    default DataSourceSpec resolve(DataSourceSpec spec, String organizationId) {
+        return spec;
+    }
+
+    /**
      * Whether a pushed change under {@code address} ({@link ExternalDataChanged}) may change what this
      * source reads. Sources that are never told of changes keep the default.
      */

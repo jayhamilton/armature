@@ -1,0 +1,94 @@
+# Datasets (SPEC-INC-14, 14b): connect a service, ask it a question once, and save the question for gadgets to
+# show. Sign in as Erin, the demo's Capability Admin, since defining the endpoint needs that role; anyone who may make
+# boards can make the dataset. Send each request in order. HttpFileTest replays this file in every build.
+
+@baseUrl = http://localhost:8080
+@token = {{token.response.body.$.access_token}}
+
+### Sign in, step 1: ask the issuer for a device code
+# @name device
+# @expect 200
+POST {{baseUrl}}/oauth2/device_authorization
+Content-Type: application/x-www-form-urlencoded
+
+client_id=armature-cli&scope=profile
+
+### Sign in, step 2: after confirming in the browser as erin@example.com, exchange the device code for a token
+# @approve-device device erin@example.com
+# @name token
+# @expect 200
+POST {{baseUrl}}/oauth2/token
+Content-Type: application/x-www-form-urlencoded
+
+grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### Connect the demo's device inventory
+# @name endpoint
+# @expect 200
+POST {{baseUrl}}/api/endpoints
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Devices walkthrough", "address": "/demo/devices", "authType": "none" }
+
+### Save a question: how many devices there are in each state
+# @name dataset
+# @expect 201
+POST {{baseUrl}}/dataset
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "name": "Devices by state",
+  "description": "How many devices are available, suspended, and so on",
+  "endpoint": { "id": "{{endpoint.response.body.$.id}}" },
+  "path": "/resource",
+  "summarize": { "measure": "count", "by": "/resourceStatus" },
+  "shape": "points"
+}
+
+### Datasets a chart can draw
+# @expect 200
+GET {{baseUrl}}/dataset?shape=points&fields=name,shape
+Authorization: Bearer {{token}}
+
+### Read it back: its maker is offered arm:configure and arm:remove
+# @expect 200
+GET {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Show the devices themselves instead: columns replace the count
+# @expect 200
+PATCH {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/merge-patch+json
+
+{
+  "name": "Devices",
+  "summarize": null,
+  "columns": [{ "name": "Device", "from": "/name" }, { "name": "State", "from": "/resourceStatus" }],
+  "shape": "rows"
+}
+
+### A path cannot leave the endpoint's address (400 invalid-request)
+# @expect 400
+PATCH {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
+Authorization: Bearer {{token}}
+Content-Type: application/merge-patch+json
+
+{ "path": "/../billing" }
+
+### Remove the dataset
+# @expect 204
+DELETE {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### It is gone
+# @expect 404
+GET {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
+Authorization: Bearer {{token}}
+
+### Remove the endpoint
+# @expect 204
+DELETE {{baseUrl}}/api/endpoints/{{endpoint.response.body.$.id}}
+Authorization: Bearer {{token}}
