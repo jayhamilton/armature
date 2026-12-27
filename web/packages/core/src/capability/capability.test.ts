@@ -179,6 +179,7 @@ describe("capability contributions in a host", () => {
   it("sums up what a capability adds in a few words", () => {
     assert.equal(contributionSummary(fiber), "1 gadget type, 1 command");
     assert.equal(contributionSummary({ ...fiber, contributes: { help: 2, endpoints: 1, menus: 1 } }), "1 endpoint, 2 help pages");
+    assert.equal(contributionSummary({ ...fiber, contributes: { skills: 1 } }), "1 assistant skill");
     assert.equal(contributionSummary({ ...fiber, contributes: {} }), "nothing yet");
   });
 

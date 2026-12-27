@@ -61,7 +61,8 @@
         },
         "configuration": { "$ref": "#/$defs/configuration" },
         "help": { "type": "array", "items": { "$ref": "#/$defs/help" } },
-        "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "description": "Events the capability's service sends, delivered to Armature by webhook from its hub (SPEC-INC-09)." }
+        "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "description": "Events the capability's service sends, delivered to Armature by webhook from its hub (SPEC-INC-09)." },
+        "skills": { "type": "array", "items": { "$ref": "#/$defs/skill" }, "description": "Steps the assistant follows for some requests; only from a trusted capability (SPEC-INC-13, ADR-0035)." }
       }
     }
   },
@@ -195,6 +196,18 @@
       "required": ["slug", "title"],
       "additionalProperties": false,
       "properties": { "slug": { "$ref": "#/$defs/id" }, "title": { "type": "string" }, "markdown": { "type": "string" }, "path": { "type": "string" } }
+    },
+    "skill": {
+      "type": "object",
+      "description": "A SKILL.md the assistant follows when a request has one of the words: inline markdown, or in a capability folder a path to the file.",
+      "required": ["name", "words"],
+      "additionalProperties": false,
+      "properties": {
+        "name": { "$ref": "#/$defs/id", "description": "The name in the SKILL.md's front matter." },
+        "words": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9-]*$" } },
+        "markdown": { "type": "string" },
+        "path": { "type": "string" }
+      }
     },
     "trust": {
       "enum": ["untrusted", "limited", "trusted"],

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -45,14 +46,17 @@ public class AgentService {
 
     private final ApplicationEventPublisher events;
     private final List<ContributedToolProvider> contributedTools;
+    private final AssistantSkills skills;
 
     public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
-            DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools) {
+            DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools,
+            AssistantSkills skills) {
         this.chatClient = chatClientBuilder.defaultTools(tools).build();
         this.library = library;
         this.views = views;
         this.events = events;
         this.contributedTools = List.copyOf(contributedTools);
+        this.skills = skills;
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -75,8 +79,9 @@ public class AgentService {
         // the model is still choosing tools, instead of showing an empty bubble.
         AtomicBoolean textStarted = new AtomicBoolean(false);
         List<ToolCallback> contributed = contributedTools(actor);
+        Optional<AssistantSkill> skill = skill(request.message(), actor);
         chatClient.prompt()
-                .system(systemPrompt(request, actor, contributed))
+                .system(systemPrompt(request, actor, contributed, skill))
                 .user(request.message())
                 .toolCallbacks(contributed)
                 .toolContext(context)
@@ -100,6 +105,9 @@ public class AgentService {
                                 send(emitter, new TextMessageStart(messageId));
                             }
                             send(emitter, new TextMessageEnd(messageId));
+                            // Someone else's words steered this reply, so the person is told whose (ADR-0035).
+                            skill.map(AssistantSkills::notice).ifPresent(notice -> send(emitter, new CustomEvent("ui-part",
+                                    new AgentUiPart(recorder.nextPartId(), "text", notice, null, null))));
                             recorder.parts().forEach(part -> send(emitter, new CustomEvent("ui-part", part)));
                             send(emitter, new RunFinished(threadId, runId));
                             emitter.complete();
@@ -122,7 +130,8 @@ public class AgentService {
             context.put(AgentTools.ACTOR_KEY, actor);
         }
         List<ToolCallback> contributed = contributedTools(actor);
-        String system = systemPrompt(new AgentRequest(message, null, null, null), actor, contributed)
+        String system = systemPrompt(new AgentRequest(message, null, null, null), actor, contributed,
+                skill(message, actor))
                 + (hint == null || hint.isBlank() ? "" : "\n\n" + hint.strip());
         String reply = chatClient.prompt()
                 .system(system)
@@ -152,8 +161,14 @@ public class AgentService {
         return tools;
     }
 
+    /** The skill for this turn, only for someone signed in: without a person there is nothing its steps could read. */
+    Optional<AssistantSkill> skill(String message, Actor actor) {
+        return actor == null ? Optional.empty() : skills.forRequest(message);
+    }
+
     /** What the model is told about Armature, the person, and the board on screen. */
-    String systemPrompt(AgentRequest request, Actor actor, List<ToolCallback> contributed) {
+    String systemPrompt(AgentRequest request, Actor actor, List<ToolCallback> contributed,
+            Optional<AssistantSkill> skill) {
         AgentBoardContext board = request.boardContext();
         String onScreen = board == null || board.boardTitle() == null ? "no board in particular"
                 : "the board \"%s\"%s".formatted(board.boardTitle(),
@@ -184,7 +199,8 @@ public class AgentService {
 
                 Keep replies short: two or three sentences.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
-                contributedCatalog(contributed), library.catalog(), views.catalog());
+                contributedCatalog(contributed), library.catalog(), views.catalog())
+                + AssistantSkills.section(skill);
     }
 
     /** One line per contributed tool, under a heading, or nothing when there are none. */

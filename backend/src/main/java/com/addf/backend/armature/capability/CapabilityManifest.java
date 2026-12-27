@@ -43,14 +43,15 @@ public record CapabilityManifest(String id, String publisher, String version, St
     /**
      * Every contribution point (decision 2): the plan's, plus {@code endpoints}, since SPEC-INC-07 the MCP
      * servers it reaches and the tools it offers from them, since SPEC-INC-08 the peer agents it reaches, and since
-     * SPEC-INC-09 the events its service sends.
+     * SPEC-INC-09 the events its service sends, and since SPEC-INC-13 the skills it teaches the assistant.
      */
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record Contributes(List<Endpoint> endpoints, List<McpServer> mcpServers, List<ToolFilter> tools,
             List<Agent> agents, List<DataSource> dataSources, List<Gadget> gadgets, List<Command> commands, Map<String, List<MenuItem>> menus,
-            Configuration configuration, List<Help> help, List<Event> events) {
+            Configuration configuration, List<Help> help, List<Event> events, List<Skill> skills) {
 
-        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null, null, null);
+        static final Contributes NONE = new Contributes(null, null, null, null, null, null, null, null, null, null, null,
+                null);
 
         public Contributes {
             endpoints = endpoints == null ? List.of() : List.copyOf(endpoints);
@@ -63,6 +64,7 @@ public record CapabilityManifest(String id, String publisher, String version, St
             menus = menus == null ? Map.of() : Map.copyOf(menus);
             help = help == null ? List.of() : List.copyOf(help);
             events = events == null ? List.of() : List.copyOf(events);
+            skills = skills == null ? List.of() : List.copyOf(skills);
         }
 
         /** The event this manifest declares with that type. */
@@ -83,6 +85,18 @@ public record CapabilityManifest(String id, String publisher, String version, St
         /** The peer agent this manifest declares with that id. */
         public Optional<Agent> agent(String id) {
             return agents.stream().filter(agent -> agent.id().equals(id)).findFirst();
+        }
+    }
+
+    /**
+     * Steps the assistant follows for a request with one of {@code words} (SPEC-INC-13, 13c; ADR-0035), as a
+     * {@code SKILL.md}: front matter with its name and description, then the steps. Only from a trusted capability.
+     */
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record Skill(String name, List<String> words, String markdown) {
+
+        public Skill {
+            words = words == null ? List.of() : List.copyOf(words);
         }
     }
 

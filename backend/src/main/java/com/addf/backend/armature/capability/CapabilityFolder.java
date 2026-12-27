@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Reads a manifest from a capability folder, as {@code capabilities/<id>/} keeps it (SPEC-INC-06, decision 12):
- * {@code manifest.json} with its help pages beside it, each named by a {@code path} relative to the folder.
+ * {@code manifest.json} with its help pages and skills beside it, each named by a {@code path} relative to the folder.
  * Each path is replaced by the page's {@code markdown}, so what is registered carries its pages inline, as a
  * manifest sent over HTTP must. A path that leaves the folder is left as it is, for the validator to refuse.
  */
@@ -21,7 +21,7 @@ public final class CapabilityFolder {
     private CapabilityFolder() {
     }
 
-    /** The manifest in {@code manifest}, with every help page beside it inlined. */
+    /** The manifest in {@code manifest}, with every help page and skill beside it inlined. */
     public static JsonNode read(Resource manifest, JsonMapper json) {
         JsonNode document;
         try (InputStream in = manifest.getInputStream()) {
@@ -29,7 +29,12 @@ public final class CapabilityFolder {
         } catch (IOException unreadable) {
             throw new UncheckedIOException(unreadable);
         }
-        JsonNode pages = document.path("contributes").path("help");
+        inline(document.path("contributes").path("help"), manifest);
+        inline(document.path("contributes").path("skills"), manifest);
+        return document;
+    }
+
+    private static void inline(JsonNode pages, Resource manifest) {
         if (pages.isArray()) {
             for (JsonNode page : pages) {
                 String path = page.path("path").asString("");
@@ -39,14 +44,13 @@ public final class CapabilityFolder {
                 }
             }
         }
-        return document;
     }
 
     private static String markdown(Resource manifest, String path) {
         try (InputStream in = manifest.createRelative(path).getInputStream()) {
             return new String(in.readAllBytes(), StandardCharsets.UTF_8);
         } catch (IOException unreadable) {
-            throw new UncheckedIOException("The help page '" + path + "' beside " + manifest.getDescription()
+            throw new UncheckedIOException("The file '" + path + "' beside " + manifest.getDescription()
                     + " cannot be read.", unreadable);
         }
     }

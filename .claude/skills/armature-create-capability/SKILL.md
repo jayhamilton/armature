@@ -94,7 +94,11 @@ part B, has the details.
    manifest's endpoints and a body with `${data.x}`, `${gadget.x}`, and `${config.x}`. Place it on
    `gadget/header` with a `when` clause that names your capability and the condition
    (`gadget.capability == <id> && data.value == Down`), so it shows only where it makes sense.
-8. **Settings** (optional). `contributes.configuration` with a `title` and properties in the dynamic form's
+8. **Skills** (optional, `trusted` capabilities only). If answering well takes several steps in a certain order, write them
+   as `skills/<name>/SKILL.md` and list the `words` that call for it under `contributes.skills`. Name data views and tools
+   by id, say what to do when one is missing, and keep it short. Pick words people use only for this. Set
+   `engines.armature` to `^1.4.0`, and measure: a skill nobody needed makes the assistant slower.
+9. **Settings** (optional). `contributes.configuration` with a `title` and properties in the dynamic form's
    shape; every value a command reads from `${config.x}` should be a setting with a default.
 
 ## Check the manifest first

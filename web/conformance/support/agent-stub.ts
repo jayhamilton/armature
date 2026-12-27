@@ -4,6 +4,7 @@ import type { Page } from '@playwright/test';
 /** The name of an AG-UI event sequence in `fixtures/agui/`. */
 export type AgUiFixture =
   | 'reply-text'
+  | 'reply-with-skill'
   | 'add-gadget'
   | 'board-list'
   | 'move-gadget'

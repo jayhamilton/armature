@@ -2,12 +2,13 @@
   "@type": "CapabilityManifest",
   "id": "fiber",
   "publisher": "armature-demo",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "displayName": "Fiber",
   "description": "Connection health, outages, and repair tickets for the main office fiber line (demo, TMF638, TMF642, TMF621).",
   "engines": {
-    "armature": "^1.3.0"
+    "armature": "^1.4.0"
   },
+  "trust": "trusted",
   "activationEvents": [
     "onBoardOpen",
     "onAsk:fiber"
@@ -257,6 +258,18 @@
         "slug": "connection-health",
         "title": "Connection health",
         "path": "help/connection-health.md"
+      }
+    ],
+    "skills": [
+      {
+        "name": "investigate-outage",
+        "words": [
+          "outage",
+          "down",
+          "offline",
+          "broken"
+        ],
+        "path": "skills/investigate-outage/SKILL.md"
       }
     ]
   }

@@ -130,6 +130,7 @@ const POINT_WORDS: Readonly<Record<string, readonly [string, string]>> = {
   commands: ["command", "commands"],
   configuration: ["setting", "settings"],
   help: ["help page", "help pages"],
+  skills: ["assistant skill", "assistant skills"],
 };
 
 /** What the capability adds, in a few words (`1 gadget type, 1 command, 2 help pages`); menus are left out. */
