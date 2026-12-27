@@ -30,6 +30,9 @@ npm start       # a live preview at http://localhost:3000/armature/
 | The check that every problem type has its page with that JSON-LD | `scripts/check-problem-pages.mjs` |
 | The landing page | `src/pages/index.md` |
 
-The **User guide** workflow builds it on every change to `docs/help`, `docs/developer`, the OpenAPI description, or this folder. Publishing to
-GitHub Pages is not set up yet: it needs Pages turned on for the repository (Settings, Pages, source
-GitHub Actions), and then a deploy job in that workflow.
+The **User guide** workflow builds it on every change to `docs/help`, `docs/developer`, the OpenAPI description, or this folder. On `main` it
+then publishes the site to GitHub Pages, <https://jayhamilton.github.io/armature/>, where the hosts' **Help** opens. So the guides change
+without a release of the backend or of a host. They describe `main`, which may be newer than an installation.
+
+To see your own changes from a host's **Help**, run `npm start` here and point the host at it: `VITE_HELP_URL` for React,
+and `npx ng serve --configuration local-help` for Angular.

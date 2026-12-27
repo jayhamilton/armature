@@ -119,8 +119,8 @@ Build: `npx ng build` &nbsp;&middot;&nbsp; Tests: `npx ng test --watch=false --b
 
 ### Guides (`docs/site/`)
 
-The user and developer guides, on `http://localhost:3000/armature/`, where the hosts' **Help** opens. See
-[`docs/site/README.md`](docs/site/README.md).
+The user and developer guides, published from `main` at <https://jayhamilton.github.io/armature/>, where the hosts' **Help**
+opens. See [`docs/site/README.md`](docs/site/README.md) to work on them.
 
 ### Diagrams (`docs/architecture/`)
 

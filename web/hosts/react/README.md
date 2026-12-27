@@ -32,7 +32,7 @@ can answer.
 | Setting | What it does | Default |
 | --- | --- | --- |
 | `ARMATURE_BACKEND_URL` | The backend the dev server and `vite preview` pass requests to | `http://localhost:8080` |
-| `VITE_HELP_URL` | Where the top bar's **Help** opens | `http://localhost:3000/armature/` (the [guides site](../../../docs/site/README.md)) |
+| `VITE_HELP_URL` | Where the top bar's **Help** opens | `https://jayhamilton.github.io/armature/` (the published [guides site](../../../docs/site/README.md)) |
 
 After changing `core` or `elements`, run `npm run core:refresh`, then start again with `npm run dev -- --force`. The
 host installs its own copy of both, and Vite keeps another.
