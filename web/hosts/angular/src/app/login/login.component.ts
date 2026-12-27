@@ -24,6 +24,7 @@ import { MatButton } from '@angular/material/button';
  * backend (standalone) the demo login works as before.
  */
 export class LoginComponent implements OnInit {
+  readonly helpUrl = environment.helpUrl;
   showMessage = false;
   readonly connection = signal<BackendConnection | undefined>(undefined);
   readonly signInFailed = new URLSearchParams(window.location.search).has('error');

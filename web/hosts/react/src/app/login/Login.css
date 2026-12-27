@@ -48,8 +48,20 @@
   color: var(--app-text-secondary);
 }
 
+.login-help {
+  margin-top: 24px;
+  border-radius: 4px;
+  color: var(--app-brand);
+  font-size: 0.875rem;
+}
+
+.login-help:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
 /* The card's own padding is enough; MUI adds more, and more again under the last child. */
-.login-card .MuiCardContent-root:last-child {
+.login-card .MuiCardContent-root {
   width: 100%;
   padding: 0;
 }

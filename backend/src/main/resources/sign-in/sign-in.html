@@ -59,6 +59,8 @@
       background: var(--app-brand-tint);
     }
     .login-message[role=alert] { background: var(--app-error-bg); color: var(--app-error); }
+    .login-help { margin-top: 24px; border-radius: 4px; color: var(--app-brand); font-size: 0.875rem; }
+    .login-help:focus-visible { outline: 2px solid var(--app-brand); outline-offset: 2px; }
   </style>
 </head>
 <body>
@@ -78,6 +80,7 @@
         <input type="hidden" name="{{csrfName}}" value="{{csrfToken}}">
         <button type="submit">Sign in</button>
       </form>
+      <a class="login-help" href="{{helpUrl}}" target="_blank" rel="noopener noreferrer">Help documentation</a>
     </div>
   </main>
 </body>

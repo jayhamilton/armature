@@ -27,6 +27,8 @@ the next time you sign in.
 
 ## If it does not work
 
+**Help documentation**, under the form, opens these pages without signing in.
+
 - "Signing in did not finish. Please try again." The sign in page did not complete; select **Sign in** again.
 - No **Sign in** button, but a username and password form: no server answered, so Armature runs on this device only.
 

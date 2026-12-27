@@ -35,4 +35,5 @@ then publishes the site to GitHub Pages, <https://jayhamilton.github.io/armature
 without a release of the backend or of a host. They describe `main`, which may be newer than an installation.
 
 To see your own changes from a host's **Help**, run `npm start` here and point the host at it: `VITE_HELP_URL` for React,
-and `npx ng serve --configuration local-help` for Angular.
+and `npx ng serve --configuration local-help` for Angular. The backend's sign in page has the
+same link, set by `ARMATURE_HELP_URL`.

@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import io.swagger.v3.oas.annotations.Hidden;
 import jakarta.servlet.http.HttpServletRequest;
 import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -30,8 +31,9 @@ class SignInPageController {
 
     private final String page;
 
-    SignInPageController() throws IOException {
-        this.page = new ClassPathResource("sign-in/sign-in.html").getContentAsString(StandardCharsets.UTF_8);
+    SignInPageController(@Value("${armature.help-url}") String helpUrl) throws IOException {
+        this.page = new ClassPathResource("sign-in/sign-in.html").getContentAsString(StandardCharsets.UTF_8)
+                .replace("{{helpUrl}}", HtmlUtils.htmlEscape(helpUrl));
     }
 
     @GetMapping("/login")
