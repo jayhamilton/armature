@@ -51,15 +51,15 @@ export interface GadgetDataRead {
 export function useGadgetData(gadget: IGadget): GadgetDataRead {
   const href = gadget.dataLink?.href;
   const boardId = gadget.dataLink?.boardId;
-  const endpointId = gadget.dataLink?.endpointId;
+  const sourceId = gadget.dataLink?.sourceId;
   const [state, setState] = useState<GadgetDataState>({ status: href ? 'loading' : 'none' });
   const followed = useRef<FollowedGadgetData | undefined>(undefined);
   useEffect(() => {
-    const link = href && boardId ? { href, boardId, ...(endpointId ? { endpointId } : {}) } : undefined;
+    const link = href && boardId ? { href, boardId, ...(sourceId ? { sourceId } : {}) } : undefined;
     const following = followGadgetData(syncController, link, setState);
     followed.current = following;
     return () => following.stop();
-  }, [href, boardId, endpointId]);
+  }, [href, boardId, sourceId]);
   const retry = useCallback(() => followed.current?.retry(), []);
   const { resource } = state;
   return { state, value: resource?.value, commands: commandsOf(resource), app: appLinkOf(resource), retry };

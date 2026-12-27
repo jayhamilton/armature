@@ -56,7 +56,7 @@
     @if (settings) {
       <section class="capability-settings" [attr.aria-label]="'Settings for ' + settings.capability.displayName">
         <div class="section-label">Settings: {{ settings.capability.displayName }}</div>
-        <app-dynamic-form [propertyPages]="settings.pages" [instanceId]="-1" [gadgetTags]="[]" (updatePropertiesEvent)="saveSettings($event)"></app-dynamic-form>
+        <app-dynamic-form [propertyPages]="settings.pages" [instanceId]="-1" gadgetType="" (updatePropertiesEvent)="saveSettings($event)"></app-dynamic-form>
       </section>
     }
 

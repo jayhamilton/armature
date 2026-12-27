@@ -99,8 +99,8 @@ public class AgentActions {
      */
     public Answered answer(Actor actor, String question, String view, String title, String type) {
         requirePeerGrant(actor, Permission.ANSWER_PIN);
-        DataView found = views.view(view).orElseThrow(() -> new UnknownChoice(
-                "There is no data view '" + view + "'.", "Use one of these ids:\n" + views.catalog()));
+        DataView found = views.view(view, actor.organizationId()).orElseThrow(() -> new UnknownChoice(
+                "There is no data view '" + view + "'.", "Use one of these ids:\n" + views.catalog(actor.organizationId())));
         String gadgetType = type == null || type.isBlank() ? found.gadgetType() : type.strip();
         if (library.entry(gadgetType).isEmpty()) {
             throw new UnknownChoice("There is no gadget type '" + gadgetType + "'.",

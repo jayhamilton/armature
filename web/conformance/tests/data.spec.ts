@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
+import { stubBackend } from '../support/backend-stub';
 import { DataStub } from '../support/data-stub';
 import { addGadget, configureGadget, createBoard, saveConfiguration } from '../support/host';
 
@@ -40,19 +41,13 @@ test('@sync a gadget bound to a data source shows its value and follows a change
   expect(data.reads.length).toBeGreaterThanOrEqual(2);
 });
 
-test("@sync the endpoint picker's Manual is never saved as an endpoint", async ({ browser }) => {
+test("@sync a picked dataset is what the gadget reads, and Manual is none", async ({ browser }) => {
   const server = new FakeBoardServer();
   const page = await browserOn(browser, server, baseURL());
   await new DataStub().serve(page);
-  await page.route('**/api/endpoints', (route) =>
-    route.fulfill({
-      status: 200,
-      contentType: 'application/json',
-      body: JSON.stringify([
-        { id: 'ep-plant', name: 'Plant API', address: 'https://plant.example.com/data', description: '', tags: [{ facet: '', name: 'bar' }], authType: 'none' },
-      ]),
-    })
-  );
+  await stubBackend(page, [], {
+    datasets: [{ id: 'ds-plant', name: 'Output', endpoint: { id: 'ep-plant' }, shape: 'points' }],
+  });
   const saved = () => [...server.boards.values()].flatMap((copy) => copy.gadgets).map((gadget) => gadget.properties?.['dataSource'] ?? 'none');
 
   await createBoard(page, 'Throughput');
@@ -61,13 +56,13 @@ test("@sync the endpoint picker's Manual is never saved as an endpoint", async (
 
   const panel = await configureGadget(page);
   await panel.getByRole('button', { name: 'Data source: Manual' }).click();
-  await page.getByRole('menuitem', { name: 'Plant API' }).click();
+  await page.getByRole('menuitem', { name: 'Output' }).click();
   await saveConfiguration(page);
-  await expect.poll(saved).toEqual([{ '@type': 'RestSource', endpoint: { id: 'ep-plant' }, updateMode: 'poll' }]);
+  await expect.poll(saved).toEqual([{ '@type': 'DatasetSource', dataset: { id: 'ds-plant' }, updateMode: 'poll' }]);
   // The gadget follows its new source at once, and this answer's rows have no name and value to draw as bars.
   await expect(page.getByText(/does not fit this gadget/)).toBeVisible();
 
-  await panel.getByRole('button', { name: 'Data source: Plant API' }).click();
+  await panel.getByRole('button', { name: 'Data source: Output' }).click();
   await page.getByRole('menuitem', { name: 'Manual' }).click();
   await saveConfiguration(page);
   await expect.poll(saved).toEqual(['none']);

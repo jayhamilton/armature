@@ -14,7 +14,7 @@ import { useDragHandle } from 'src/app/board/DragHandleContext';
 import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
 import type { CommandLink } from '@armature/core';
 import { CommandMenu } from '../command-menu/CommandMenu';
-import type { IPropertyPage, ITag } from '../gadget-base/gadget.model';
+import type { IPropertyPage } from '../gadget-base/gadget.model';
 import './GadgetHeader.css';
 
 export interface GadgetHeaderProps {
@@ -25,7 +25,7 @@ export interface GadgetHeaderProps {
   onToggleConfigMode: () => void;
   gadgetInstanceId: number;
   gadgetPropertyPages: IPropertyPage[];
-  gadgetTags: ITag[];
+  gadgetType: string;
   propertyChangeCallback: ((propertiesJSON: string) => void) | null;
   /** Slug matching a file under docs/help/gadgets/<helpTopic>.md (copied to public/assets/help), rendered in the help panel. */
   helpTopic?: string;
@@ -48,7 +48,7 @@ export function GadgetHeader({
   onToggleConfigMode,
   gadgetInstanceId,
   gadgetPropertyPages,
-  gadgetTags,
+  gadgetType,
   propertyChangeCallback,
   helpTopic = '',
   commands = [],
@@ -110,7 +110,7 @@ export function GadgetHeader({
           title,
           instanceId: gadgetInstanceId,
           propertyPages: gadgetPropertyPages,
-          tags: gadgetTags,
+          gadgetType,
           propertyChangeCallback,
         },
       });

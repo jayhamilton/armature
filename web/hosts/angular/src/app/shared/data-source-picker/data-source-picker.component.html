@@ -1,0 +1,33 @@
+<button
+  type="button"
+  #menuTrigger="matMenuTrigger"
+  class="data-source-picker-trigger"
+  [attr.aria-label]="'Data source: ' + label"
+  [matMenuTriggerFor]="sourceMenu"
+  [disabled]="disabled"
+  matTooltip="Choose a data source">
+  <mat-icon class="data-source-picker-trigger-icon">{{ value === manual ? 'edit_note' : 'cloud' }}</mat-icon>
+  <span class="data-source-picker-trigger-label">{{ label }}</span>
+</button>
+
+<!-- Empty spacer matching mat-form-field's subscript wrapper (hint/error
+     row), so this control's total height and top-aligned position lines
+     up with the outline form fields next to it in the same form row. -->
+<div class="data-source-picker-subscript-spacer"></div>
+
+<mat-menu #sourceMenu="matMenu" (closed)="menuClosed()">
+  <button mat-menu-item [class.selected]="value === manual" (click)="select(manual); menuTrigger.closeMenu()">
+    <mat-icon>edit_note</mat-icon>
+    Manual
+  </button>
+
+  @for (choice of sources?.choices; track choice.id) {
+    <button mat-menu-item [class.selected]="value === choice.id" (click)="select(choice.id); menuTrigger.closeMenu()">
+      <mat-icon>cloud</mat-icon>
+      {{ choice.name }}
+    </button>
+  }
+  @if (sources?.choices?.length === 0) {
+    <div class="data-source-picker-empty">No dataset fits this gadget yet. Make one in Configuration, under Datasets.</div>
+  }
+</mat-menu>

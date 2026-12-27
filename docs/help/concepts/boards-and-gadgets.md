@@ -15,7 +15,7 @@ archive it. What concerns the whole app, such as the assistant, settings, and yo
 
 A **gadget** is one card on the board. Its header shows its title and, when you may change the board, buttons to
 configure it, open its help, run its commands, and remove it. What the gadget draws comes from its configuration and,
-for most gadgets, from a **data source**: fixed values you type in, or an endpoint Armature reads for you (see
+for most gadgets, from a **data source**: fixed values you type in, or a dataset Armature reads for you (see
 [Data sources and endpoints](data-sources-and-endpoints.md)).
 
 ## Built in gadget types

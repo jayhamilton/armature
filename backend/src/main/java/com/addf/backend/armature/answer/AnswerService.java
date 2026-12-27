@@ -62,7 +62,7 @@ public class AnswerService {
         if (!problems.isEmpty()) {
             throw new InvalidRequestException(problems);
         }
-        JsonNode value = data.value(new DataSourceSpec(json.valueToTree(gadget.dataSource())));
+        JsonNode value = data.value(new DataSourceSpec(json.valueToTree(gadget.dataSource())), actor.organizationId());
         String asked = question.strip();
         return answers.save(new Answer(UUID.randomUUID().toString(), actor.organizationId(), actor.userId(),
                 asked.length() > MAX_QUESTION ? asked.substring(0, MAX_QUESTION) : asked, gadget, value,

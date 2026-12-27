@@ -32,7 +32,6 @@ import { PropertyControlService } from './property-control.service';
 import { EventService } from '../eventservice/event.service';
 import {
   IPropertyPage,
-  ITag,
 } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { MatTabGroup, MatTab } from '@angular/material/tabs';
 import { DynamicFormPropertyComponent } from './dynamic-form-property.component';
@@ -72,7 +71,7 @@ import { MatButton } from '@angular/material/button';
     imports: [FormsModule, ReactiveFormsModule, MatTabGroup, MatTab, DynamicFormPropertyComponent, MatButton]
 })
 export class DynamicFormComponent implements OnInit, OnChanges, AfterViewInit, OnDestroy {
-  @Input() gadgetTags: ITag[]; //todo - use to control what endpoints are displayed
+  @Input() gadgetType: string;
   @Input() propertyPages: IPropertyPage[];
   @Input() instanceId: number;
   @Output() updatePropertiesEvent: EventEmitter<any> = new EventEmitter(true);
@@ -98,7 +97,7 @@ export class DynamicFormComponent implements OnInit, OnChanges, AfterViewInit, O
     private eventService: EventService,
     private changeDetectionRef: ChangeDetectorRef
   ) {
-    this.gadgetTags = []; //todo - use to control what endpoints are displayed
+    this.gadgetType = '';
     this.propertyPages = [];
     this.instanceId = -20;
     this.tabIndex = this.selected.value;

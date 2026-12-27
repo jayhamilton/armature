@@ -6,7 +6,6 @@ import { UntypedFormBuilder, UntypedFormGroup, FormsModule, ReactiveFormsModule 
 import { PropertyBase } from './property-base';
 
 import { style, trigger, animate, transition } from '@angular/animations';
-import { ITag } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { MatFormField, MatLabel, MatHint, MatSuffix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
 import { MatSelect, MatOption } from '@angular/material/select';
@@ -19,7 +18,7 @@ import { MarkdownEditorComponent } from './markdown-editor/markdown-editor.compo
 import { MatCheckbox } from '@angular/material/checkbox';
 import { IconPickerComponent } from '../shared/icon-picker/icon-picker.component';
 import { IllustrationPickerComponent } from '../shared/illustrations/illustration-picker/illustration-picker.component';
-import { EndpointPickerComponent } from '../shared/endpoint-picker/endpoint-picker.component';
+import { DataSourcePickerComponent } from '../shared/data-source-picker/data-source-picker.component';
 
 @Component({
     selector: 'app-df-property',
@@ -39,12 +38,12 @@ import { EndpointPickerComponent } from '../shared/endpoint-picker/endpoint-pick
         ]),
     ],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatIcon, FileUploadComponent, MatDatepickerInput, MatHint, MatDatepickerToggle, MatSuffix, MatDatepicker, AceEditorComponent, JsonFormsEditorComponent, MarkdownEditorComponent, MatCheckbox, IconPickerComponent, IllustrationPickerComponent, EndpointPickerComponent]
+    imports: [FormsModule, ReactiveFormsModule, MatFormField, MatLabel, MatInput, MatSelect, MatOption, MatIcon, FileUploadComponent, MatDatepickerInput, MatHint, MatDatepickerToggle, MatSuffix, MatDatepicker, AceEditorComponent, JsonFormsEditorComponent, MarkdownEditorComponent, MatCheckbox, IconPickerComponent, IllustrationPickerComponent, DataSourcePickerComponent]
 })
 export class DynamicFormPropertyComponent implements AfterContentInit {
   @Input() property: PropertyBase<any>;
   @Input() form: UntypedFormGroup;
-  @Input() gadgetTags: ITag[];
+  @Input() gadgetType: string;
   endPoints: string[] = [];
 
   colors:string[] = ['red', 'blue', 'orange', 'black', 'green'];
@@ -63,7 +62,7 @@ export class DynamicFormPropertyComponent implements AfterContentInit {
       controlType: '',
       options: []
     };
-    this.gadgetTags = [];
+    this.gadgetType = '';
     this.form = formBuilder.group({});
   }
 

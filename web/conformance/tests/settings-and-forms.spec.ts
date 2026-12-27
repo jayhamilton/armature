@@ -84,13 +84,10 @@ test('endpoints can be created, edited, and deleted in Settings', async ({ page 
   await expect(dialog.getByText('Answered in 12 ms. Can be drawn as it is by: Table.')).toBeVisible();
   await expect(dialog.getByLabel('What the endpoint answered')).toContainText('"output": 1240');
   expect(endpoints).toHaveLength(0);
-  await dialog.getByRole('combobox', { name: 'Tags' }).click();
-  await page.getByRole('option', { name: /^table/ }).click();
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();
 
   const row = dialog.getByRole('row', { name: /Line sensors/ });
   await expect(row).toContainText('https://sensors.example.com');
-  await expect(row).toContainText('table');
   expect(endpoints).toHaveLength(1);
 
   await dialog.getByRole('button', { name: 'Edit Line sensors' }).click();
@@ -115,23 +112,27 @@ test('someone who may not change endpoints sees them without a form', async ({ p
   await expect(dialog.getByRole('button', { name: /^(Edit|Delete) Plant API$/ })).toHaveCount(0);
 });
 
-test("the Bar Chart gadget's data source is picked from endpoints that share its tags", async ({ page }) => {
-  await stubBackend(page, [
-    PLANT_API,
-    { ...PLANT_API, id: 'ep-video', name: 'Video API', tags: [{ facet: '', name: 'media' }] },
-  ]);
+test("a gadget's data source is picked from the datasets it can draw", async ({ page }) => {
+  const dataset = { endpoint: { id: 'ep-plant' }, select: '', columns: [], summarize: null };
+  await stubBackend(page, [PLANT_API], {
+    datasets: [
+      { ...dataset, id: 'ds-status', name: 'Machines by status', shape: 'points' },
+      { ...dataset, id: 'ds-count', name: 'Machines', shape: 'statistic' },
+    ],
+  });
   await login(page);
   await createBoard(page, 'Throughput');
   await addGadget(page, 'Bar Chart');
 
   let panel = await configureGadget(page);
   await panel.getByRole('button', { name: 'Data source: Manual' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Video API' })).toHaveCount(0);
-  await page.getByRole('menuitem', { name: 'Plant API' }).click();
-  await expect(panel.getByRole('button', { name: 'Data source: Plant API' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Machines by status' })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: 'Machines', exact: true })).toHaveCount(0);
+  await page.getByRole('menuitem', { name: 'Machines by status' }).click();
+  await expect(panel.getByRole('button', { name: 'Data source: Machines by status' })).toBeVisible();
   await saveConfiguration(page);
   await closeConfiguration(page);
 
   panel = await configureGadget(page);
-  await expect(panel.getByRole('button', { name: 'Data source: Plant API' })).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Data source: Machines by status' })).toBeVisible();
 });

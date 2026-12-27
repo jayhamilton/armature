@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
-import Autocomplete from '@mui/material/Autocomplete';
 import Button from '@mui/material/Button';
-import Chip from '@mui/material/Chip';
 import IconButton from '@mui/material/IconButton';
 import MenuItem from '@mui/material/MenuItem';
 import Snackbar from '@mui/material/Snackbar';
@@ -17,8 +15,6 @@ import { describeAnswer } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from '../../shared/mat-icon/MatIcon';
-import { gadgetTagOptionsService, type GadgetTagOption } from '../../shared/gadget-tags/gadget-tag-options.service';
-import type { ITag } from '../../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { ENDPOINT_AUTH_TYPES, type EndpointAuthType } from './endpoint.model';
 import '../Configuration.css';
 
@@ -57,11 +53,8 @@ export function TabEndpoints() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [test, setTest] = useState<TestOutcome | null>(null);
   const [form, setForm] = useState<EndpointForm>(EMPTY_FORM);
-  // Tags are picked from the library's existing vocabulary only (no free
-  // typing), so an endpoint's tags can never fail to match a gadget through
-  // a typo.
-  const [tags, setTags] = useState<ITag[]>([]);
-  const [tagOptions, setTagOptions] = useState<GadgetTagOption[]>([]);
+  // Kept as they are: nothing on screen uses them since gadgets pick datasets (INC-14b).
+  const [tags, setTags] = useState<EndpointResource['tags']>([]);
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [editMode, setEditMode] = useState(false);
   const [dirty, setDirty] = useState(false);
@@ -81,8 +74,6 @@ export function TabEndpoints() {
 
   useEffect(() => {
     loadData();
-    const subscription = gadgetTagOptionsService.getTagOptions().subscribe(setTagOptions);
-    return () => subscription.unsubscribe();
   }, []);
 
   function setField<K extends keyof EndpointForm>(key: K, value: EndpointForm[K]) {
@@ -163,7 +154,7 @@ export function TabEndpoints() {
       // leaving this blank on edit means "keep the existing one".
       credentialValue: '',
     });
-    setTags(item.tags.map((t) => ({ ...t })));
+    setTags(item.tags);
     setSelectedId(item.id);
     setEditMode(true);
     setDirty(true);
@@ -184,8 +175,6 @@ export function TabEndpoints() {
     );
   }
 
-  const selectedTagNames = new Set(tags.map((t) => t.name.toLowerCase()));
-  const availableTagOptions = tagOptions.filter((option) => !selectedTagNames.has(option.name));
 
   return (
     <div>
@@ -220,53 +209,6 @@ export function TabEndpoints() {
             onChange={(e) => setField('description', e.target.value)}
             className="form-field-desc"
           />
-
-          <Autocomplete
-            multiple
-            size="small"
-            className="form-field-tags"
-            options={availableTagOptions}
-            value={[]}
-            getOptionLabel={(option) => option.name}
-            noOptionsText="No matching tags"
-            onChange={(_, picked) => {
-              const option = picked[picked.length - 1];
-              if (!option) return;
-              setTags((current) => [...current, { facet: '', name: option.name }]);
-              setDirty(true);
-            }}
-            renderOption={(props, option) => (
-              <li {...props} key={option.name}>
-                <span>
-                  <span className="tag-option-name">{option.name}</span>
-                  <span className="tag-option-gadgets">{option.gadgetTitles.join(', ')}</span>
-                </span>
-              </li>
-            )}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                label="Tags"
-                placeholder="Pick a tag…"
-                helperText="Pick from tags already used by gadgets in the library."
-              />
-            )}
-          />
-          {tags.length > 0 && (
-            <div className="endpoint-tag-chips" aria-label="Endpoint tags">
-              {tags.map((tag) => (
-                <Chip
-                  key={tag.name}
-                  size="small"
-                  label={tag.name}
-                  onDelete={() => {
-                    setTags((current) => current.filter((t) => t !== tag));
-                    setDirty(true);
-                  }}
-                />
-              ))}
-            </div>
-          )}
 
           <TextField
             select
@@ -350,7 +292,6 @@ export function TabEndpoints() {
             <TableRow>
               <TableCell>Name</TableCell>
               <TableCell>Address</TableCell>
-              <TableCell>Tags</TableCell>
               {canChange && <TableCell>Actions</TableCell>}
             </TableRow>
           </TableHead>
@@ -359,13 +300,6 @@ export function TabEndpoints() {
               <TableRow key={endpoint.id}>
                 <TableCell>{endpoint.name}</TableCell>
                 <TableCell className="address-cell">{endpoint.address}</TableCell>
-                <TableCell>
-                  {endpoint.tags.map((tag) => (
-                    <span key={tag.name} className="tag-pill">
-                      {tag.name}
-                    </span>
-                  ))}
-                </TableCell>
                 {canChange && <TableCell>
                   <div className="action-buttons">
                     <Tooltip title="Edit">

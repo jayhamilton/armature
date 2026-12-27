@@ -152,18 +152,18 @@ describe("a gadget's data source (INC-04)", () => {
 
   it("carries the source and its data link on the host's gadget, and keeps the source when saved", () => {
     const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
-    assert.deepEqual(gadget?.dataLink, { href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data", boardId: "b", endpointId: "demo-billing" });
+    assert.deepEqual(gadget?.dataLink, { href: "/gadgetInstance/0a1b2c3d-4e5f-4000-8000-000000000001/data", boardId: "b", sourceId: "demo-billing" });
     const saved = gadgetProperties(gadget as HostGadget);
     assert.deepEqual(saved["dataSource"], instance.properties.dataSource);
     assert.equal((saved["gadget"] as Record<string, unknown>)["dataLink"], undefined);
   });
 
-  it("makes a polled REST source of an endpoint chosen in the picker, and none for a gadget without one", () => {
+  it("makes a polled dataset source of a dataset chosen in the picker, and none for a gadget without one", () => {
     const gadget = hostGadgetOf<HostGadget & { propertyPages: { properties: { key: string; value: string }[] }[] }>(instance);
-    gadget!.propertyPages[0]!.properties[0]!.value = "my-endpoint";
+    gadget!.propertyPages[0]!.properties[0]!.value = "my-dataset";
     assert.deepEqual(gadgetProperties(gadget as HostGadget)["dataSource"], {
-      "@type": "RestSource",
-      endpoint: { id: "my-endpoint" },
+      "@type": "DatasetSource",
+      dataset: { id: "my-dataset" },
       updateMode: "poll",
     });
     assert.equal(gadgetProperties({ componentType: "TextComponent", title: "Notes", instanceId: 1 })["dataSource"], undefined);
@@ -180,7 +180,9 @@ describe("a gadget's data source (INC-04)", () => {
   };
   const polled = (id: string) => ({ "@type": "RestSource", endpoint: { id }, updateMode: "poll" });
 
-  it("lets a person pick an endpoint for every gadget that draws data", () => {
+  const dataset = (id: string) => ({ "@type": "DatasetSource", dataset: { id }, updateMode: "poll" });
+
+  it("lets a person pick a dataset for every gadget that draws data", () => {
     const picks = LIBRARY.filter((gadget) => gadget.propertyPages.some((page) => page.properties.some((property) => property.key === "dataSource")));
     assert.deepEqual(
       picks.map((gadget) => gadget.componentType.replace("Component", "")).sort(),
@@ -201,7 +203,7 @@ describe("a gadget's data source (INC-04)", () => {
     assert.deepEqual(gadgetProperties(barChart(plain))["dataSource"], plain);
   });
 
-  it("shows no endpoint picker on a gadget whose data comes from a capability, and still keeps its source", () => {
+  it("shows no data source picker on a gadget whose data comes from a capability, and still keeps its source", () => {
     const charges = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/charges", updateMode: "push", capability: "billing" };
     const shown = hostGadgetOf<ReturnType<typeof barChart>>({ ...instance, properties: gadgetProperties(barChart(charges)) } as unknown as GadgetInstanceResource)!;
     assert.equal(shown.propertyPages.flatMap((page) => page.properties).some((property) => property.key === "dataSource"), false);
@@ -215,12 +217,29 @@ describe("a gadget's data source (INC-04)", () => {
     assert.deepEqual(gadgetProperties(barChart(typed))["dataSource"], typed);
   });
 
-  it("removes a picked endpoint's source when the picker goes back to manual", () => {
-    const picked = gadgetProperties(pick(barChart(), "plant"));
-    assert.deepEqual(picked["dataSource"], polled("plant"));
-    const saved = hostGadgetOf<ReturnType<typeof barChart>>({ ...instance, properties: picked } as unknown as GadgetInstanceResource)!;
-    assert.deepEqual(gadgetProperties(saved)["dataSource"], polled("plant"));
-    assert.equal("dataSource" in gadgetProperties(pick(saved, "manual")), false);
+  const saved = (properties: Record<string, JsonValue>) =>
+    hostGadgetOf<ReturnType<typeof barChart>>({ ...instance, properties } as unknown as GadgetInstanceResource)!;
+
+  it("removes a picked dataset when the picker goes back to manual", () => {
+    const picked = gadgetProperties(pick(barChart(), "tickets"));
+    assert.deepEqual(picked["dataSource"], dataset("tickets"));
+    assert.equal(saved(picked).dataLink?.sourceId, "tickets");
+    assert.deepEqual(gadgetProperties(saved(picked))["dataSource"], dataset("tickets"));
+    assert.equal("dataSource" in gadgetProperties(pick(saved(picked), "manual")), false);
+  });
+
+  it("keeps an endpoint picked before there were datasets, until something else is picked", () => {
+    const old = gadgetProperties(pick(barChart(polled("plant")), "plant"));
+    assert.deepEqual(old["dataSource"], polled("plant"));
+    assert.deepEqual(gadgetProperties(pick(saved(old), "tickets"))["dataSource"], dataset("tickets"));
+    assert.equal("dataSource" in gadgetProperties(pick(saved(old), "manual")), false);
+  });
+
+  it("shows and keeps the dataset of a gadget the assistant made, whose own picker says manual", () => {
+    const made = saved({ gadget: JSON.parse(JSON.stringify(barChart())) as JsonValue, dataSource: dataset("tickets") });
+    const picker = made.propertyPages.flatMap((page) => page.properties).find((property) => property.key === "dataSource");
+    assert.equal(picker?.value, "tickets");
+    assert.deepEqual(gadgetProperties(made)["dataSource"], dataset("tickets"));
   });
 
   it("drops the source an earlier version saved for the endpoint manual", () => {

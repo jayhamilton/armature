@@ -1,6 +1,6 @@
 # Link relations
 
-Every board, gadget instance, gadget's data, board composition, answer, pinned answer, and capability carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
+Every board, gadget instance, gadget's data, dataset, board composition, answer, pinned answer, and capability carries plain HAL `_links` ([ADR-0004](../adr/0004-plain-hal-state-gated-links.md),
 [ADR-0028](../adr/0028-links-assembled-in-house.md)). A link is present only when the resource's
 lifecycle allows the action **and** `AccessPolicy` permits the caller, the same two checks the API
 makes before it acts, so a client shows an action because its link is there and never decides from
@@ -17,6 +17,7 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:configure`](../help/relations/configure.md) | board, gadget instance | board `DRAFT` or `PUBLISHED`, and `board:edit` | `PATCH`; a board's rows through `/board/{id}/row` |
 | [`arm:remove`](../help/relations/remove.md) | board | `board:archive` | `DELETE` |
 | | gadget instance | as `arm:configure` | `DELETE` |
+| `arm:configure`, `arm:remove` | dataset | you made it, or `board:edit` in its organization | `PATCH`, `DELETE` |
 | [`arm:data`](../help/relations/data.md) | gadget instance | the gadget has a data source (`properties.dataSource`) | `GET` |
 | [`arm:share`](../help/relations/share.md) | board | `board:share` | `POST /roleAssignment` |
 | [`arm:publish`](../help/relations/publish.md) | board | `DRAFT`, and `board:publish` | `POST`, no body, `If-Match` |

@@ -10,7 +10,7 @@ export type { GadgetConfig, Point, Series, Statistic } from "./values.js";
 export { points, seriesOf, statistic, table, trend, youtubeEmbed, illustrationSrc } from "./values.js";
 export { barChart, lineChart, pieChart, bubbleChart, bubbles, PALETTE } from "./chart-config.js";
 
-export { describeAnswer, gadgetsThatDraw, misfit, type DataShape } from "./fit.js";
+export { describeAnswer, gadgetsForShape, gadgetsThatDraw, misfit, showsShape, type DataShape } from "./fit.js";
 
 export { stillGadget } from "./gadget-still.js";
 
@@ -36,6 +36,15 @@ export const GADGET_ELEMENTS: Readonly<Record<string, GadgetElementEntry>> = {
   VideoComponent: { tag: "armature-video", load: () => import("./elements/video.js") },
   IllustrationComponent: { tag: "armature-illustration", load: () => import("./elements/illustration.js") },
 };
+
+/**
+ * Loads (and so defines) `armature-dataset-editor`, the *Datasets* tab of every host's settings (INC-14b); resolves to
+ * its tag. A host sets its `datasets` and `endpoints` clients.
+ */
+export async function defineDatasetEditor(): Promise<string> {
+  await import("./dataset-editor.js");
+  return "armature-dataset-editor";
+}
 
 /** The element for a `componentType`, if one exists. */
 export function gadgetElement(componentType: string): GadgetElementEntry | undefined {

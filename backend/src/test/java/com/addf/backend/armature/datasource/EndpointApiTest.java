@@ -55,8 +55,8 @@ class EndpointApiTest extends ApiTest {
 
         assertThat(tested.get("@type").asString()).isEqualTo("EndpointTest");
         assertThat(tested.at("/value/total").asInt()).isEqualTo(7);
-        assertThat(tested.at("/value/issues").size()).isEqualTo(EndpointTester.MAX_ENTRIES);
-        assertThat(tested.at("/value/note").asString()).hasSize(EndpointTester.MAX_TEXT + 1);
+        assertThat(tested.at("/value/issues").size()).isEqualTo(Shortener.MAX_ENTRIES);
+        assertThat(tested.at("/value/note").asString()).hasSize(Shortener.MAX_TEXT + 1);
         assertThat(tested.get("shortened").asBoolean()).isTrue();
         assertThat(lastApiKey.get()).isEqualTo("s3cret");
         assertThat(signedIn.as(SignedInClients.ERIN).get().uri("/api/endpoints").exchange().expectBody(String.class)

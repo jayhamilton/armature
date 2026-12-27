@@ -16,6 +16,7 @@ const proxy = Object.fromEntries(
     '^/(board|boardComposition|gadgetInstance|gadgetType|capability|roleAssignment|user|role|eventStream)(/|\\?|$)',
     '^/api/agent/',
     '^/api/endpoints(/|\\?|$)',
+    '^/dataset(/|\\?|$)',
     '^/oauth2/authorization/',
     '^/login/oauth2/',
     '^/logout$',

@@ -199,7 +199,7 @@ public class AgentService {
 
                 Keep replies short: two or three sentences.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
-                contributedCatalog(contributed), library.catalog(), views.catalog())
+                contributedCatalog(contributed), library.catalog(), views.catalog(actor == null ? null : actor.organizationId()))
                 + AssistantSkills.section(skill);
     }
 

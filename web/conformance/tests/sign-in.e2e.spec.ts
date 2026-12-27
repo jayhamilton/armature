@@ -43,7 +43,7 @@ test('a person signs in through the backend, and their board reaches another bro
   await expect(phone.getByRole('navigation')).toContainText(title);
 });
 
-test("an administrator defines an endpoint, and someone else's gadget shows its data (INC-14a)", async ({ browser }) => {
+test("an administrator defines an endpoint, someone else makes a dataset of it, and their gadgets show it (INC-14)", async ({ browser }) => {
   const name = `Devices ${Date.now()}`;
   const erin = await signedIn(browser, 'erin@example.com');
   const dialog = await openSettings(erin, 'Endpoints');
@@ -51,22 +51,29 @@ test("an administrator defines an endpoint, and someone else's gadget shows its 
   await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/devices/resource');
   await dialog.getByRole('button', { name: 'Test', exact: true }).click();
   await expect(dialog.getByText(/Can be drawn as it is by: .*Table/)).toBeVisible();
-  await dialog.getByRole('combobox', { name: 'Tags' }).click();
-  await erin.getByRole('option', { name: /^table/ }).click();
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(dialog.getByRole('row', { name: new RegExp(name) })).toBeVisible();
 
   const alice = await signedIn(browser, 'alice@example.com');
-  const answer = (await (await alice.request.get('/api/endpoints', { headers: { Accept: 'application/json' } })).json()) as { name: string }[];
-  expect(answer.map((endpoint) => endpoint.name)).toContain(name);
   await createBoard(alice, `Data ${Date.now()}`);
+  const datasets = await openSettings(alice, 'Datasets');
+  await datasets.getByRole('combobox', { name: 'Endpoint', exact: true }).selectOption(name);
+  await datasets.getByRole('button', { name: 'Read', exact: true }).click();
+  await expect(datasets.getByRole('group', { name: 'Preview' }).getByRole('columnheader', { name: 'resourceStatus' })).toBeVisible();
+  await datasets.getByRole('combobox', { name: 'What to show' }).selectOption({ label: 'How many rows there are of each…' });
+  await datasets.getByRole('combobox', { name: 'Of each' }).selectOption('/resourceStatus');
+  await datasets.getByRole('textbox', { name: 'Name', exact: true }).fill(`${name} by status`);
+  await datasets.getByRole('button', { name: 'Save dataset' }).click();
+  await expect(datasets.getByRole('row', { name: new RegExp(`${name} by status`) })).toBeVisible();
+  await datasets.getByRole('button', { name: 'Close' }).click();
+
   await addGadget(alice, 'Table');
   const panel = await configureGadget(alice);
   await panel.getByRole('button', { name: 'Data source: Manual' }).click();
-  await alice.getByRole('menuitem', { name }).click();
+  await alice.getByRole('menuitem', { name: `${name} by status` }).click();
   await saveConfiguration(alice);
 
-  // The service's own field names, and none of the sample's rows.
-  await expect(alice.getByRole('columnheader', { name: 'resourceStatus' })).toBeVisible();
+  // The server's count, and none of the sample's rows.
+  await expect(alice.getByRole('columnheader', { name: 'value' })).toBeVisible();
   await expect(alice.getByRole('cell', { name: 'Line A' })).toHaveCount(0);
 });

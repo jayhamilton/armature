@@ -13,7 +13,7 @@ import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { commandOutcome, type CommandLink } from '@armature/core';
 import { GadgetMoveService } from 'src/app/board/gadget-move.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
-import { IPropertyPage, ITag } from '../gadget-base/gadget.model';
+import { IPropertyPage } from '../gadget-base/gadget.model';
 import { AnimationService } from 'src/app/animation/animation.service';
 
 @Component({
@@ -32,7 +32,7 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   @Input() inConfig: boolean;
   @Input() gadgetInstanceId: number = -1;
   @Input() gadgetPropertyPages: IPropertyPage[] = [];
-  @Input() gadgetTags: ITag[] = [];
+  @Input() gadgetType = '';
   @Input() propertyChangeCallback: ((propertiesJSON: string) => void) | null = null;
   // Slug matching a file under docs/help/gadgets/<helpTopic>.md (copied to
   // src/assets/help at install and build), rendered in the help panel. Set as a literal per gadget component (see its .html),
@@ -153,7 +153,7 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
           title: this.title,
           instanceId: this.gadgetInstanceId,
           propertyPages: this.gadgetPropertyPages,
-          tags: this.gadgetTags,
+          gadgetType: this.gadgetType,
           propertyChangeCallback: this.propertyChangeCallback
         }
       });

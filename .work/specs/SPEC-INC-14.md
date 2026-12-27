@@ -1,7 +1,7 @@
 # SPEC-INC-14: Bring your own data
 
-Status: **asked for by the owner on 2026-12-27,** after an assessment of endpoints as data sources. Step 1 (14a) is to be
-built now; 14b and 14c wait for the owner.
+Status: **asked for by the owner on 2026-12-27,** after an assessment of endpoints as data sources. Step 1 (14a) is
+merged. The owner asked for step 2 (14b) on 2026-12-27. 14c waits for the owner.
 
 ## Goal and vision outcome
 
@@ -42,7 +42,7 @@ Out of scope: choosing fields, saving endpoints in the database, and approving h
    value. No JSON Pointer is typed.
 3. **Count, sum, and group** in the server's shaping, so "tickets by status" needs no change to the service.
 4. **Gadgets name a dataset,** and the picker lists datasets that fit the gadget, by the shape of their rows instead of by
-   tags. A gadget may no longer name any path on an endpoint; sources already saved keep working.
+   tags. Sources already saved keep working. (Amended while building, decision 10: a gadget may still name a path.)
 5. **Datasets are data views,** so the assistant can answer from them and pin the answers.
 
 ## Scope of 14c: ready for real use
@@ -67,3 +67,27 @@ organization's gadgets can read through another's.
    endpoint a host does not show the old one's data as the new one's.
 6. **The elements decide what fits.** `@armature/elements` draws the values, so it also says which gadgets can draw an
    answer; the server does not know the shapes.
+
+### Taken for 14b
+
+7. **A path only adds to the endpoint's address.** It starts with `/` or `?` and has no `..`, however it is written. The
+   administrator chose the address, and its credential goes with the request.
+8. **A gadget keeps the dataset's id, not a copy.** `DatasetSource` resolves to the source its dataset describes, for the
+   gadget's organization, through a new default method `resolve` on `DataSourceStrategy`. So a corrected dataset corrects
+   every gadget, and no strategy knows another.
+9. **`columns` is a list, not the `map` object,** so a merge patch replaces it whole and its order is kept.
+10. **Gadgets may still name a path.** The scope said they may not. Anyone who can change a board can make a dataset for the
+    same path, so refusing it would protect nothing and would break the API's users.
+11. **A dataset says its shape** (`points`, `series`, `bubbles`, `rows`, `statistic`, the elements' words), because a picker
+    cannot read every service to find out. The server refuses a shape that its columns or summary cannot give.
+12. **Changing one is for its maker, or for `board:edit` in the organization.** Everyone in the organization may use it.
+    Another organization's is not found.
+13. **The editor is one element in `@armature/elements`,** not a form in each host, since all of it would be the same.
+14. **At most 20 datasets are listed to the assistant,** each on one line, because people write the descriptions and a small
+    model has to choose.
+
+## Tests and docs of 14b
+
+`DatasetApiTest`, `DataShapingTest`, `EndpointClientPathTest`, `dataset-form.test.ts`, `host-boards.test.ts`,
+`datasets.spec.ts` in both hosts, and `sign-in.e2e.spec.ts` with a real backend. Docs: *Make a dataset*, the data source
+topics, the TMF 630 page, link relations, the security page, the C4 data source diagram, and `backend/http/datasets.http`.

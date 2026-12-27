@@ -23,17 +23,24 @@ public class DataViewCatalog {
         this.providers = List.copyOf(providers);
     }
 
+    /** A view everybody has. */
     public Optional<DataView> view(String id) {
-        return Optional.ofNullable(id == null ? null : all().get(id.trim()));
+        return view(id, null);
     }
 
-    public Collection<DataView> views() {
-        return all().values();
+    /** A view a member of this organization has. */
+    public Optional<DataView> view(String id, String organizationId) {
+        return Optional.ofNullable(id == null ? null : all(organizationId).get(id.trim()));
+    }
+
+    /** Every view the members of an organization have; with {@code null}, those everybody has. */
+    public Collection<DataView> views(String organizationId) {
+        return all(organizationId).values();
     }
 
     /** One line per view, {@code id: description (shown as type)}, for the assistant's prompt and tools. */
-    public String catalog() {
-        Collection<DataView> views = views();
+    public String catalog(String organizationId) {
+        Collection<DataView> views = views(organizationId);
         if (views.isEmpty()) {
             return "(no data views)";
         }
@@ -42,10 +49,11 @@ public class DataViewCatalog {
                 .toList());
     }
 
-    private Map<String, DataView> all() {
+    private Map<String, DataView> all(String organizationId) {
         Map<String, DataView> views = new LinkedHashMap<>();
         for (DataViewProvider provider : providers) {
-            for (DataView view : provider.dataViews()) {
+            for (DataView view : organizationId == null ? provider.dataViews()
+                    : provider.dataViews(organizationId)) {
                 views.putIfAbsent(view.id(), view);
             }
         }

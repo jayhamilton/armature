@@ -55,6 +55,6 @@ The [conformance suite](../../conformance/README.md) runs the same scenarios aga
 | `gadgets` | The registry and the card around each gadget element |
 | `config-panel`, `dynamic-form`, `help-panel` | A gadget's configuration form and help |
 | `agent` | The assistant panel and its cards |
-| `configuration` | Settings: application, boards, endpoints, capabilities |
+| `configuration` | Settings: application, boards, endpoints, datasets, capabilities |
 
 [`PORTING_STATUS.md`](PORTING_STATUS.md) records how this host was ported from the Angular one.

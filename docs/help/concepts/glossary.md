@@ -20,11 +20,14 @@ and help to Armature.
 
 **Command.** An action a capability offers on a gadget, such as opening a repair ticket.
 
-**Data source.** Where a gadget's data comes from: manual values, an endpoint, or a capability's data view.
+**Dataset.** Something a service answers, chosen and named by a person, such as *Open tickets by status*. Gadgets show it,
+and the assistant answers from it.
+
+**Data source.** Where a gadget's data comes from: manual values, a dataset, or a capability's data view.
 
 **Digest.** A scheduled summary of a board, sent on the channels you choose.
 
-**Endpoint.** An HTTP address that answers JSON, defined once and chosen in gadgets by its tags.
+**Endpoint.** An HTTP address that answers JSON, connected once by an administrator, from which people make datasets.
 
 **Gadget.** One card on a board: a chart, number, table, text, video, illustration, or app.
 

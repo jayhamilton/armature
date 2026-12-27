@@ -51,7 +51,8 @@ public class GadgetDataService {
                 .orElseThrow(() -> new ResourceNotFoundException("data source on gadget instance", gadgetId));
         String href = GadgetDataController.gadgetHref(gadgetId);
         try {
-            return new GadgetData(gadgetId, placed.board().id(), spec, value(spec), clock.instant());
+            return new GadgetData(gadgetId, placed.board().id(), spec,
+                    value(spec, placed.board().ownership().organizationId()), clock.instant());
         } catch (DataSourceInvalidException e) {
             throw e.forGadget(href);
         } catch (DataSourceUnavailableException e) {
@@ -67,10 +68,16 @@ public class GadgetDataService {
         return all;
     }
 
-    /** The data a source describes, shaped, without any gadget: for polling and previews. */
-    public JsonNode value(DataSourceSpec spec) {
+    /** The data a source describes, shaped, for this organization, without any gadget: for polling and answers. */
+    public JsonNode value(DataSourceSpec named, String organizationId) {
+        DataSourceSpec spec = resolve(named, organizationId);
         guards.forEach(guard -> guard.check(spec));
         return shaping.shape(registry.strategyFor(spec).fetch(spec), spec);
+    }
+
+    /** The source that is read for a source a gadget keeps: the same one, or the one a dataset describes now. */
+    DataSourceSpec resolve(DataSourceSpec named, String organizationId) {
+        return registry.strategyFor(named).resolve(named, organizationId);
     }
 
     /** The gadget's data source, when it has one. */

@@ -32,6 +32,8 @@ import tools.jackson.databind.json.JsonMapper;
 @Component
 public class EndpointClient {
 
+    static final String PATH_RULE = "a path starts with / or ? and does not go up with '..'.";
+
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(3);
     private static final Duration READ_TIMEOUT = Duration.ofSeconds(10);
 
@@ -126,7 +128,25 @@ public class EndpointClient {
     }
 
     private static String written(EndpointStore.Connection connection, String path) {
-        return connection.address() + (path == null ? "" : path);
+        String added = path == null ? "" : path;
+        if (!staysUnder(added)) {
+            throw new DataSourceInvalidException(PATH_RULE, "/path");
+        }
+        return connection.address() + added;
+    }
+
+    /**
+     * Whether a path only adds to the address an administrator gave, whose credential goes with the request
+     * (SPEC-INC-14, decision 7): {@code @other.example/} would make the address a user name, and {@code ..} would climb
+     * out of it.
+     */
+    static boolean staysUnder(String path) {
+        if (path.isEmpty()) {
+            return true;
+        }
+        String plain = path.split("[?#]", 2)[0].toLowerCase(Locale.ROOT).replace("%2e", ".").replace("%2f", "/")
+                .replace("%5c", "/").replace('\\', '/');
+        return (path.startsWith("/") || path.startsWith("?")) && !List.of(plain.split("/")).contains("..");
     }
 
     /**
@@ -137,11 +157,11 @@ public class EndpointClient {
      * @throws DataSourceInvalidException when the address may not be reached
      */
     public URI allowed(String text) {
-        if (text.startsWith("/") && !text.startsWith("//")) {
-            return URI.create(localBase() + text);
-        }
         URI uri;
         try {
+            if (text.startsWith("/") && !text.startsWith("//")) {
+                return URI.create(localBase() + text);
+            }
             uri = URI.create(text);
         } catch (IllegalArgumentException e) {
             throw new DataSourceInvalidException("'" + text + "' is not an address.", "/path");

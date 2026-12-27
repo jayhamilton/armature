@@ -3,7 +3,7 @@
     flex-direction: column;
 }
 
-.endpoint-picker-trigger {
+.data-source-picker-trigger {
     display: inline-flex;
     align-items: center;
     gap: 8px;
@@ -18,18 +18,18 @@
     font: inherit;
 }
 
-.endpoint-picker-trigger-icon {
+.data-source-picker-trigger-icon {
     color: var(--app-text-secondary);
 }
 
 // Matches .mat-mdc-form-field-subscript-wrapper's reserved height so this
 // control's total height/top position matches the outline mat-form-fields
 // beside it in the same form row.
-.endpoint-picker-subscript-spacer {
+.data-source-picker-subscript-spacer {
     height: 21px;
 }
 
-.endpoint-picker-trigger-label {
+.data-source-picker-trigger-label {
     font-size: 0.9rem;
     white-space: nowrap;
     overflow: hidden;
@@ -42,7 +42,7 @@
     color: var(--app-brand);
 }
 
-.endpoint-picker-empty {
+.data-source-picker-empty {
     padding: 8px 16px;
     color: var(--app-text-secondary);
     font-size: 0.85rem;

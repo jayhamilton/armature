@@ -43,7 +43,7 @@ const UNREACHABLE = "Armature's server could not be reached.";
  * made up values as if they were current.
  *
  * A gadget is drawn as soon as a person changes it, before the change reaches the server. Until the server's data comes
- * from the endpoint the gadget names now, this waits instead of showing the previous endpoint's data.
+ * from the dataset the gadget names now, this waits instead of showing the previous one's data.
  */
 export function followGadgetData(
   sync: GadgetDataSync,
@@ -75,8 +75,8 @@ export function followGadgetData(
     try {
       const resource = await sync.gadgetData().read(link.href);
       if (!current()) return;
-      const from = resource?.dataSource?.endpoint?.id;
-      if (resource && (link.endpointId === undefined || from === undefined || from === link.endpointId)) {
+      const from = resource?.dataSource?.dataset?.id ?? resource?.dataSource?.endpoint?.id;
+      if (resource && (link.sourceId === undefined || from === undefined || from === link.sourceId)) {
         waits = 0;
         last = resource;
         show({ status: "ready", resource });

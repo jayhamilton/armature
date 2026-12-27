@@ -216,7 +216,7 @@ export function TabCapabilities() {
             key={settings.capability.id}
             propertyPages={settingsPage(settings.configuration)}
             instanceId={-1}
-            gadgetTags={[]}
+            gadgetType=""
             onUpdateProperties={(json) => void saveSettings(json)}
           />
         </section>
