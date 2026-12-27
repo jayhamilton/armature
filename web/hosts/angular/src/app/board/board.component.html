@@ -10,17 +10,19 @@
       <mat-tab [label]="tab.title">
         <!-- One drop list group spanning every row, so gadgets can be dragged
              between rows and not just between columns of the same row. The
-             board-width-* class scales each row structure's side padding
-             (see board.component.scss) via the whole-board Width setting. -->
-        <div cdkDropListGroup [ngClass]="boardWidthClass()">
+             board-width-* class sets how far in from the sides the whole
+             grid starts, and every row shares its twelve columns. -->
+        <div cdkDropListGroup class="board-grid" [ngClass]="boardWidthClass()">
           @for (row of boardData.rows; track $index; let r = $index) {
-            <div class="board-row" [ngClass]="[structureForRow(r), rowWidthClass(r)]">
+            @let spans = spansOf(r);
+            <div class="board-row">
               @for (col of row.columns; track $index; let c = $index) {
                 <div
                   cdkDropList
                   [id]="getColumnDropListId(r, c)"
                   [cdkDropListData]="col.gadgets"
                   [cdkDropListDisabled]="locked"
+                  [style.grid-column]="'span ' + spans[c]"
                   [class.column-accepts-drop]="!!gadgetMove.moving()"
                   [attr.data-drop-target]="isMoveTarget(r, c) ? 'true' : null"
                   (cdkDropListDropped)="drop($event)"

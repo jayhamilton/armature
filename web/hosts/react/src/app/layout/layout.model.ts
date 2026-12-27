@@ -8,16 +8,6 @@ export enum LayoutType {
   MASONRY = 'masonry',
 }
 
-export const layouts = [
-  { id: 0, structure: LayoutType.ONE_COL, label: 'One column' },
-  { id: 1, structure: LayoutType.TWO_COL_EQUAL, label: 'Two equal columns' },
-  { id: 2, structure: LayoutType.TWO_COL_NARROW_WIDE, label: 'Two columns, narrow then wide' },
-  { id: 3, structure: LayoutType.TWO_COL_WIDE_NARROW, label: 'Two columns, wide then narrow' },
-  { id: 4, structure: LayoutType.THREE_COL_EQUAL, label: 'Three equal columns' },
-  { id: 5, structure: LayoutType.ONE_COL_FULL, label: 'One full width column' },
-  { id: 6, structure: LayoutType.MASONRY, label: 'Masonry, four columns' },
-];
-
 export enum BoardWidth {
   FULL = 'full',
   NORMAL = 'normal',

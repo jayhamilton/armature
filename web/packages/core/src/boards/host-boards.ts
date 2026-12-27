@@ -1,6 +1,7 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import type { BoardSync } from "./board-sync.js";
-import { gadgetHref, ROW_LAYOUT_COLUMNS, type GadgetInstanceResource } from "./board-resources.js";
+import { gadgetHref, type GadgetInstanceResource } from "./board-resources.js";
+import { ROW_LAYOUT_COLUMNS } from "./row-layouts.js";
 import type { BoardCopy } from "./board-store.js";
 
 /**
@@ -31,7 +32,7 @@ export interface HostColumn<G extends HostGadget = HostGadget> {
 export interface HostRow<G extends HostGadget = HostGadget> {
   columns: HostColumn<G>[];
   structure?: string;
-  /** The row's own width; left out when it follows the board's (INC-11b). */
+  /** A width set on the row alone. Kept, so saving a board does not lose it, and no longer shown (INC-12c). */
   contentWidth?: string;
 }
 

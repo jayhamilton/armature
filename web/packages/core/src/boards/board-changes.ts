@@ -4,13 +4,13 @@ import { detailsPatch, type ChangeRequest } from "./board-api.js";
 import {
   boardHref,
   gadgetHref,
-  ROW_LAYOUT_COLUMNS,
   rowHref,
   type BoardDetails,
   type BoardResource,
   type GadgetInstanceResource,
   type RowResource,
 } from "./board-resources.js";
+import { ROW_LAYOUT_COLUMNS } from "./row-layouts.js";
 import type { BoardCopy } from "./board-store.js";
 
 /** A gadget to place: its id is chosen here, like every id the client creates (SPEC-INC-01d, decision 2). */

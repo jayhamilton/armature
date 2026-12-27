@@ -37,12 +37,12 @@ export function compositionActions(composition: BoardCompositionResource): Compo
 
 const COLUMNS: Readonly<Record<string, string>> = {
   one_col: "one column",
-  one_col_full: "one full width column",
+  one_col_full: "one column",
   two_col_equal: "two equal columns",
-  two_col_narrow_wide: "two columns, narrow then wide",
-  two_col_wide_narrow: "two columns, wide then narrow",
+  two_col_narrow_wide: "two columns, one third then two thirds",
+  two_col_wide_narrow: "two columns, two thirds then one third",
   three_col_equal: "three equal columns",
-  masonry: "a masonry layout",
+  masonry: "four equal columns",
 };
 
 /** A diff line in plain words, for the panel: "Adds Revenue", "Changes a row to three equal columns". */

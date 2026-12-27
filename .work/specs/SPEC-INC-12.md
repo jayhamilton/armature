@@ -47,3 +47,22 @@ Out of scope: moving rows in the layout panel with the keyboard.
 4. **Decision: one move button, not the whole header.** React's header claimed to be a button while holding four real
    ones, which screen readers handle badly.
 5. **Decision: the gadget stays where it is until dropped,** faded, so the focus and a running app are kept.
+
+## Scope of 12c
+
+Asked for by the owner on 2026-12-27, after a row's own width made the board's width look broken. What they wanted was a
+gadget that spans the columns of the row below it.
+
+1. **Core:** `row-layouts.ts` holds the board's grid of twelve columns and what each layout spans.
+2. **Both hosts:** every row uses that grid, so columns line up. The board's width applies to every row; a row's own
+   width is gone from the panel. The layout pictures are drawn from the spans.
+3. **Tests:** `row-layouts.test.ts` in core, and one in `layout.spec.ts` that measures the edges.
+4. **Docs:** the help page on layouts, and both READMEs.
+
+Out of scope: gadgets that span several rows, and placing gadgets freely.
+
+6. **Decision: a grid, not flexbox.** Flexbox lays out one row at a time and knows nothing of the next.
+7. **Decision: stored layout names stay,** so no board changes. `one_col_full` reads as `one_col`, 70/30 becomes 67/33,
+   and `masonry` is called four equal columns, which is what it was.
+8. **Decision: the API keeps a row's `contentWidth`.** Removing it would delete stored data, which is the owner's call.
+9. **Decision: rows are 25px apart, like columns.** They were up to 74px apart, too far to read as one grid.

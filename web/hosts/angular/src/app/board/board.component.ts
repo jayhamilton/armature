@@ -4,7 +4,7 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkD
 import { IEvent, EventService } from '../eventservice/event.service';
 import { BoardType, IBoard } from './board.model';
 import { BoardService } from './board.service';
-import { MOVE_INSTRUCTIONS, moveToSlot, type GadgetSlot } from '@armature/core';
+import { columnSpans, MOVE_INSTRUCTIONS, moveToSlot, type GadgetSlot } from '@armature/core';
 import { BoardEditingService } from './board-editing.service';
 import { GadgetMoveService } from './gadget-move.service';
 import { animate, style, transition, trigger } from '@angular/animations';
@@ -126,12 +126,6 @@ export class BoardComponent implements OnInit {
           this.layoutService.updateBoardWidth(this.boardData, event.data.contentWidth)
         );
       });
-
-    this.eventService.listenForRowWidthChangeEvent().subscribe((event: IEvent) => {
-      this.applyLayoutChange(() =>
-        this.layoutService.updateRowWidth(this.boardData, event.data.rowIndex, event.data.contentWidth)
-      );
-    });
 
     this.eventService.listenForBoardAddRowEvent().subscribe(() => {
       this.applyLayoutChange(() => this.layoutService.addRow(this.boardData));
@@ -309,10 +303,9 @@ export class BoardComponent implements OnInit {
     return 'board-width-' + (this.boardData.contentWidth || 'normal');
   }
 
-  /** A row's own width wins over the board's, whose class wraps every row (INC-11b). */
-  rowWidthClass(rowIndex: number) {
-    const width = this.boardData.rows[rowIndex]?.contentWidth;
-    return width ? 'board-width-' + width : '';
+  /** Where each of a row's columns lies on the board's grid of twelve. */
+  spansOf(rowIndex: number) {
+    return columnSpans(this.structureForRow(rowIndex), this.boardData.rows[rowIndex]?.columns.length ?? 0);
   }
 
   readonly moveInstructions = MOVE_INSTRUCTIONS;

@@ -11,12 +11,13 @@ import { CSS } from '@dnd-kit/utilities';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
+import { ROW_LAYOUTS, rowLayoutOf } from '@armature/core';
 import { useObservableValue } from 'src/lib/useObservable';
 import { boardOnScreen } from '../board/board-on-screen';
 import { eventService } from '../eventservice/event.service';
 import { layoutService, LayoutService } from './layout.service';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
-import { boardWidths, BoardWidth, layouts, type LayoutType } from './layout.model';
+import { boardWidths, BoardWidth, type LayoutType } from './layout.model';
 import type { IBoard } from '../board/board.model';
 import './Layout.css';
 
@@ -25,8 +26,6 @@ interface IRowSummary {
   structure: string;
   columnCount: number;
   gadgetCount: number;
-  /** The row's own width; undefined when it follows the board's. */
-  contentWidth?: string;
 }
 
 function summarizeRows(board: IBoard): IRowSummary[] {
@@ -41,12 +40,10 @@ function summarizeRows(board: IBoard): IRowSummary[] {
         (total, column) => total + (column.gadgets?.length ?? 0),
         0
       ),
-      contentWidth: row.contentWidth,
     };
   });
 }
 
-const widthLabel = (value?: string) => boardWidths.find((width) => width.value === value)?.label ?? '';
 const rowDragId = (index: number) => `row-${index}`;
 const rowIndexOf = (dragId: string | number) => Number(String(dragId).replace('row-', ''));
 
@@ -84,7 +81,6 @@ function RowItem({
       <span className="row-item-meta">
         {row.columnCount} {row.columnCount === 1 ? 'column' : 'columns'} &middot; {row.gadgetCount}{' '}
         {row.gadgetCount === 1 ? 'gadget' : 'gadgets'}
-        {row.contentWidth && <> &middot; {widthLabel(row.contentWidth)}</>}
       </span>
       {canRemove && (
         <Tooltip
@@ -96,39 +92,6 @@ function RowItem({
         </Tooltip>
       )}
     </li>
-  );
-}
-
-/** The three width presets, and for a row a first choice that follows the board. */
-function WidthChoice({
-  label,
-  value,
-  boardDefault,
-  onChoose,
-}: {
-  label: string;
-  value: string | undefined;
-  /** The board's width, when choosing for a row. */
-  boardDefault?: BoardWidth;
-  onChoose: (width: BoardWidth | undefined) => void;
-}) {
-  return (
-    <div className="width-choice" role="group" aria-label={label}>
-      {boardDefault && (
-        <Tooltip title={`Follows the board: ${widthLabel(boardDefault)}`} describeChild>
-          <button type="button" aria-pressed={value === undefined} onClick={() => onChoose(undefined)}>
-            Board default
-          </button>
-        </Tooltip>
-      )}
-      {boardWidths.map((width) => (
-        <Tooltip key={width.value} title={width.description} describeChild>
-          <button type="button" aria-pressed={value === width.value} onClick={() => onChoose(width.value)}>
-            {width.label}
-          </button>
-        </Tooltip>
-      ))}
-    </div>
   );
 }
 
@@ -188,10 +151,6 @@ export function Layout() {
     eventService.emitBoardWidthChangeEvent({ data: { contentWidth } });
   }
 
-  function selectRowWidth(contentWidth: BoardWidth | undefined) {
-    eventService.emitRowWidthChangeEvent({ data: { rowIndex: selectedRowIndex, contentWidth } });
-  }
-
   function close() {
     eventService.emitBoardSideLayoutClickEvent();
   }
@@ -208,7 +167,15 @@ export function Layout() {
       <div className="layout-panel-body">
         <div className="width-section">
           <h3 className="section-label">Board width</h3>
-          <WidthChoice label="Board width" value={selectedWidth} onChoose={(width) => width && selectBoardWidth(width)} />
+          <div className="width-choice" role="group" aria-label="Board width">
+            {boardWidths.map((width) => (
+              <Tooltip key={width.value} title={width.description} describeChild>
+                <button type="button" aria-pressed={selectedWidth === width.value} onClick={() => selectBoardWidth(width.value)}>
+                  {width.label}
+                </button>
+              </Tooltip>
+            ))}
+          </div>
         </div>
 
         <div className="row-section">
@@ -240,27 +207,23 @@ export function Layout() {
           <div className="layout-section">
             <h3 className="section-label">Row {selectedRowIndex + 1} columns</h3>
             <div className="layout-choice" role="group" aria-label={`Row ${selectedRowIndex + 1} columns`}>
-              {layouts.map((layout) => (
-                <Tooltip key={layout.id} title={layout.label}>
+              {ROW_LAYOUTS.map((layout) => (
+                <Tooltip key={layout.structure} title={layout.label}>
                   <button
                     type="button"
                     aria-label={layout.label}
-                    aria-pressed={selectedRow.structure === layout.structure}
-                    onClick={() => selectBoardLayout(layout.structure)}
+                    aria-pressed={rowLayoutOf(selectedRow.structure) === layout}
+                    onClick={() => selectBoardLayout(layout.structure as LayoutType)}
                   >
-                    <img src={`/assets/images/layout/${layout.structure}.png`} alt="" />
+                    <span className="layout-picture">
+                      {layout.spans.map((span, index) => (
+                        <span key={index} style={{ gridColumn: `span ${span}` }} />
+                      ))}
+                    </span>
                   </button>
                 </Tooltip>
               ))}
             </div>
-
-            <h3 className="section-label">Row {selectedRowIndex + 1} width</h3>
-            <WidthChoice
-              label={`Row ${selectedRowIndex + 1} width`}
-              value={selectedRow.contentWidth}
-              boardDefault={selectedWidth}
-              onChoose={selectRowWidth}
-            />
           </div>
         )}
       </div>

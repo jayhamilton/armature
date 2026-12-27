@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { ROW_LAYOUT_COLUMNS } from '@armature/core';
 import { IEvent } from '../eventservice/event.service';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { IBoard, IRow } from '../board/board.model';
@@ -12,21 +13,7 @@ export class LayoutService {
   constructor(private boardService: BoardService) {}
 
   static columnCountFor(structure: string): number {
-    switch (structure) {
-      case LayoutType.ONE_COL:
-      case LayoutType.ONE_COL_FULL:
-        return 1;
-      case LayoutType.TWO_COL_EQUAL:
-      case LayoutType.TWO_COL_NARROW_WIDE:
-      case LayoutType.TWO_COL_WIDE_NARROW:
-        return 2;
-      case LayoutType.THREE_COL_EQUAL:
-        return 3;
-      case LayoutType.MASONRY:
-        return 4;
-      default:
-        return 2;
-    }
+    return ROW_LAYOUT_COLUMNS[structure] ?? 2;
   }
 
   /**
@@ -84,15 +71,6 @@ export class LayoutService {
   updateBoardWidth(board: IBoard, contentWidth: string) {
     board.contentWidth = contentWidth;
     this.boardService.updateBoardDueToWidthChange(board);
-  }
-
-  /** Gives one row its own width; undefined makes it follow the board's again (INC-11b). */
-  updateRowWidth(board: IBoard, rowIndex: number, contentWidth: string | undefined) {
-    const row = board.rows?.[rowIndex];
-    if (!row) return;
-    if (contentWidth === undefined) delete row.contentWidth;
-    else row.contentWidth = contentWidth;
-    this.boardService.updateBoardDueToLayoutChange(board);
   }
 
   /** Appends an empty row using the given layout. */
