@@ -18,7 +18,8 @@ name, defaults, and data. Write an element only for a way of drawing that no ele
 3. **Register it** in `GADGET_ELEMENTS` (`web/packages/elements/src/index.ts`) with a lazy `load`. Both hosts pick it
    up from there.
 4. **Add the library entry** to `web/hosts/react/public/assets/api/library.json` and the Angular host's copy, with
-   property pages whose properties each have a `schema` (the assistant fills them from it).
+   property pages whose properties each have a `schema` (the assistant fills them from it). Then raise both counts in
+   `GadgetLibraryTest` by one: the built in types, and those plus the one its contributed type test adds.
 5. **Write its help page** in `docs/help/gadgets/<slug>.md`: what it shows, the data it expects with an example,
    its properties. It appears in the help panel and in the user guide.
 6. **Check:** `cd web/packages/elements && npm run build && npm test`, build both hosts, and run

@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
 import { DataStub } from '../support/data-stub';
-import { addGadget, createBoard } from '../support/host';
+import { addGadget, configureGadget, createBoard, saveConfiguration } from '../support/host';
 
 /**
  * INC-04e: a built in gadget is drawn by its element from @armature/elements in every host, reads its
@@ -38,4 +38,35 @@ test('@sync a gadget bound to a data source shows its value and follows a change
   data.changed(gadget.id);
   await expect(page.getByRole('cell', { name: 'Down' })).toBeVisible();
   expect(data.reads.length).toBeGreaterThanOrEqual(2);
+});
+
+test("@sync the endpoint picker's Manual is never saved as an endpoint", async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  await new DataStub().serve(page);
+  await page.route('**/api/endpoints', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { id: 'ep-plant', name: 'Plant API', address: 'https://plant.example.com/data', description: '', tags: [{ facet: '', name: 'bar' }], authType: 'none' },
+      ]),
+    })
+  );
+  const saved = () => [...server.boards.values()].flatMap((copy) => copy.gadgets).map((gadget) => gadget.properties?.['dataSource'] ?? 'none');
+
+  await createBoard(page, 'Throughput');
+  await addGadget(page, 'Bar Chart');
+  await expect.poll(saved).toEqual(['none']);
+
+  const panel = await configureGadget(page);
+  await panel.getByRole('button', { name: 'Data source: Manual' }).click();
+  await page.getByRole('menuitem', { name: 'Plant API' }).click();
+  await saveConfiguration(page);
+  await expect.poll(saved).toEqual([{ '@type': 'RestSource', endpoint: { id: 'ep-plant' }, updateMode: 'poll' }]);
+
+  await panel.getByRole('button', { name: 'Data source: Plant API' }).click();
+  await page.getByRole('menuitem', { name: 'Manual' }).click();
+  await saveConfiguration(page);
+  await expect.poll(saved).toEqual(['none']);
 });
