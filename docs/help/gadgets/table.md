@@ -24,4 +24,4 @@ Edit **Table Data (JSON array of row objects)** as an array of plain objects —
 
 ### Data Source
 
-Choose an endpoint to show live data instead of the values typed in. See [Connect a gadget to data](../tasks/connect-a-gadget-to-data.md).
+Choose a dataset to show live data instead of the values typed in. See [Connect a gadget to data](../tasks/connect-a-gadget-to-data.md).

@@ -16,7 +16,7 @@ Armature could not read this gadget's data because its data source, as configure
 A gadget's data source names a kind of source by `@type` (for example `RestSource`) and the settings that kind needs. The usual causes are:
 
 - an `@type` that no data source in this Armature has;
-- a `RestSource` whose endpoint was deleted, or that names none;
+- a dataset, or the endpoint it reads, that was deleted, or that is another organization's;
 - an endpoint address on a host Armature is not allowed to read (the deployment's `armature.datasource.allowed-hosts`), which keeps a board from being used to reach internal systems;
 - a `select` or `map` entry that is not a JSON Pointer.
 

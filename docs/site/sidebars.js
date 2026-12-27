@@ -41,7 +41,8 @@ module.exports = {
     {
       type: 'category', label: 'Data and capabilities',
       items: [
-        'concepts/data-sources-and-endpoints', 'tasks/connect-a-gadget-to-data', 'tasks/define-an-endpoint',
+        'concepts/data-sources-and-endpoints', 'tasks/connect-a-gadget-to-data', 'tasks/make-a-dataset',
+        'tasks/define-an-endpoint',
         'concepts/capabilities', 'tasks/register-a-capability', 'tasks/manage-a-capability', 'tasks/run-a-command',
       ],
     },

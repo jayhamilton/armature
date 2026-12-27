@@ -12,9 +12,9 @@ being true.
 
 ## First, check you need one
 
-- Data behind an HTTP API that answers JSON is a `RestSource` with an endpoint under
-  Configuration, Endpoints. Shape it with `select` and `map`; do not write a strategy for a new
-  JSON layout.
+- Data behind an HTTP API that answers JSON is a dataset (Configuration, Datasets) on an endpoint
+  (Configuration, Endpoints), or a `RestSource` in a manifest. Shape it with `select`, then `map` or
+  `summarize`; do not write a strategy for a new JSON layout.
 - Fixed numbers are a `StaticJsonSource`.
 - A new strategy is for a new way of reaching data (MCP, A2A, a message queue), not a new address.
 
