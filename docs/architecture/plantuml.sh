@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Shared by render.sh and check-svg.sh: fetches the pinned PlantUML jar (checksum verified)
-# into .cache/plantuml/ and defines run_plantuml. Source it; do not run it directly.
-# The version is pinned so every machine and CI draw with the same PlantUML (ADR-0013).
+# into .cache/plantuml/ and defines check_plantuml. Source it; do not run it directly.
+# The drawings are made by draw/draw.mjs; PlantUML only says whether each source is valid, so the sources
+# stay usable with any PlantUML tool. The version is pinned so every machine agrees (ADR-0013).
 
 PLANTUML_VERSION="1.2026.8"
 PLANTUML_SHA256="0f77e5f769836b3dee340e207fe497c3e4c43e973d559e3c306915da9c32e34c"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-DIAGRAM_STYLE="$REPO_ROOT/docs/architecture/diagram-style.iuml"
 PLANTUML_JAR="$REPO_ROOT/.cache/plantuml/plantuml-$PLANTUML_VERSION.jar"
 
 if [[ -n "${JAVA_HOME:-}" ]]; then
@@ -43,12 +43,10 @@ fetch_plantuml() {
   fi
 }
 
-# run_plantuml <args...>: headless, SVG output, fail on syntax errors. Smetana is PlantUML's
-# built in layout engine, so no Graphviz install is needed, including for generated diagrams
-# (the Spring Modulith Documenter output) that cannot carry a layout pragma of their own.
-# diagram-style.iuml gives them all one look, the generated ones included.
-run_plantuml() {
-  "$JAVA" -Djava.awt.headless=true -jar "$PLANTUML_JAR" -tsvg -failfast2 -Playout=smetana -config "$DIAGRAM_STYLE" "$@"
+# check_plantuml <files...>: headless, fails on a syntax error, draws nothing. Smetana is PlantUML's built in layout
+# engine, so no Graphviz install is needed.
+check_plantuml() {
+  "$JAVA" -Djava.awt.headless=true -jar "$PLANTUML_JAR" -checkonly -failfast2 -Playout=smetana "$@"
 }
 
 # All diagram sources under docs/, relative to the repository root.

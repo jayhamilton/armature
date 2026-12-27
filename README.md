@@ -130,7 +130,7 @@ opens. See [`docs/site/README.md`](docs/site/README.md) to work on them.
 ### Diagrams (`docs/architecture/`)
 
 ```bash
-docs/architecture/render.sh      # render every docs/**/*.puml to SVG (needs Java 17+)
+docs/architecture/render.sh      # draw every docs/**/*.puml as SVG (needs Node)
 docs/architecture/check-svg.sh   # fail if a committed SVG is stale or shown on no page (what CI runs)
 ```
 

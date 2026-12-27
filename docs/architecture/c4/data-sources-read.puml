@@ -1,0 +1,22 @@
+@startuml data-sources-read
+' From the gadget to the service and back, and how a change at the service reaches an open board.
+' A view of data-sources.puml: change the boxes and lines there, and which of them show here.
+!include data-sources.puml
+title Data sources: how a gadget gets its data
+remove *
+restore customer
+restore element
+restore dataClient
+restore stream
+restore dataController
+restore dataService
+restore boards
+restore registry
+restore staticSource
+restore restSource
+restore datasetSource
+restore streamController
+restore watch
+restore log
+restore services
+@enduml

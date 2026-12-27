@@ -30,14 +30,14 @@ C4-PlantUML, sequences use the same tool, and committed SVGs render anywhere.
 
 ### Consequences
 
-- `docs/architecture/render.sh` renders every `docs/**/*.puml` with a pinned, checksum verified
-  PlantUML jar using its bundled C4 library and Smetana layout (no Graphviz).
-- `docs/architecture/check-svg.sh` (run by the Docs workflow) fails on a stale, missing, or
-  orphaned SVG. It compares the source PlantUML embeds in each SVG rather than the drawn output,
-  so it does not flap on font metric differences between macOS and Linux.
-- `docs/architecture/diagram-style.iuml` gives every diagram, generated ones included, one look: the web hosts'
-  palette, rounded shapes, wrapped messages. Sources say only what they show. (Added 2026-12-27.)
-- Pages embed the SVG and link to the `.puml`; the check also fails on a diagram no page shows. (Added 2026-12-27.)
+- `docs/architecture/render.sh` draws every `docs/**/*.puml` with the program in `docs/architecture/draw`, which needs
+  Node and no package. The sources stay PlantUML, and `check-svg.sh` has the pinned, checksum verified PlantUML jar
+  confirm that each one is valid. (Changed 2026-12-27: PlantUML used to draw them too. Its layout, boxes, and figures
+  could be recolored but not made presentable, which the owner asked for.)
+- `docs/architecture/check-svg.sh` (run by the Docs workflow) fails on a stale, missing, or orphaned SVG, and on one no
+  page shows. The drawings do not depend on a machine's fonts, so it compares them byte for byte.
+- The project maintains that program. It refuses a PlantUML line it does not know, so nothing is left out quietly; the
+  first use of a new PlantUML feature needs a change to it.
 - State diagrams are generated from the XState machine or JSON lifecycle definition (ADR-0006).
 - Every diagram element maps to a real package, module, or deployable; target views say so.
 
