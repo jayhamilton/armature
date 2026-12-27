@@ -5,7 +5,7 @@
 !pragma layout smetana
 !include <C4/C4_Context>
 
-title Armature: system context (current)
+title Armature: system context
 
 Person(customer, "Customer", "Builds and reads boards of gadgets; asks the assistant for changes")
 System_Ext(mcpClient, "MCP client", "An MCP Apps capable host such as Claude Desktop or VS Code")

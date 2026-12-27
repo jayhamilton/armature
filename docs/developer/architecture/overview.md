@@ -6,7 +6,16 @@ topic: concept
 
 # Architecture overview
 
-![Armature's containers](../../architecture/c4/container-current.svg)
+[![Armature at a glance: people, agents, and other systems reach the server, which holds boards, the assistant, data sources, and capabilities](../../architecture/c4/overview.svg)](../../architecture/c4/overview.svg)
+
+People work in a web app; AI apps, peer agents, and other systems reach the same server through its other doors.
+Every one of them acts as a signed in person, under the same rules.
+
+## The containers
+
+The same picture in detail, with what each part runs on. Select a picture to open it at full size.
+
+[![Armature's containers](../../architecture/c4/container-current.svg)](../../architecture/c4/container-current.svg)
 
 | Container | Where | Owns |
 | --- | --- | --- |

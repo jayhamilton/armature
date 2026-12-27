@@ -7,6 +7,7 @@ PLANTUML_VERSION="1.2026.8"
 PLANTUML_SHA256="0f77e5f769836b3dee340e207fe497c3e4c43e973d559e3c306915da9c32e34c"
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+DIAGRAM_STYLE="$REPO_ROOT/docs/architecture/diagram-style.iuml"
 PLANTUML_JAR="$REPO_ROOT/.cache/plantuml/plantuml-$PLANTUML_VERSION.jar"
 
 if [[ -n "${JAVA_HOME:-}" ]]; then
@@ -45,8 +46,9 @@ fetch_plantuml() {
 # run_plantuml <args...>: headless, SVG output, fail on syntax errors. Smetana is PlantUML's
 # built in layout engine, so no Graphviz install is needed, including for generated diagrams
 # (the Spring Modulith Documenter output) that cannot carry a layout pragma of their own.
+# diagram-style.iuml gives them all one look, the generated ones included.
 run_plantuml() {
-  "$JAVA" -Djava.awt.headless=true -jar "$PLANTUML_JAR" -tsvg -failfast2 -Playout=smetana "$@"
+  "$JAVA" -Djava.awt.headless=true -jar "$PLANTUML_JAR" -tsvg -failfast2 -Playout=smetana -config "$DIAGRAM_STYLE" "$@"
 }
 
 # All diagram sources under docs/, relative to the repository root.

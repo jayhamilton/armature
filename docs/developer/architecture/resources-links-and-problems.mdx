@@ -35,7 +35,9 @@ otherwise:
 
 Each relation has a page in the user guide under Link relations, which says its method and body; the `arm` CURIE
 points there. Lifecycles are the State pattern behind `LifecycleEngine` in the backend and XState machines in the
-hosts, tested against one definition.
+hosts, tested against one definition. A board's:
+
+[![A board's lifecycle: draft, published, locked, and archived](../../architecture/state/board-lifecycle.svg)](../../architecture/state/board-lifecycle.svg)
 
 ## 3. Errors are problems
 
@@ -43,6 +45,10 @@ Every error is an RFC 9457 problem with a stable `code` and a `type` URI that is
 what happened, why, what to do, and a section for the assistant. `_links.help` points at the deployment's copy, and
 other links help recover (`current` for the board as it is now). Domain code throws a `ProblemException` naming a
 `ProblemType`; only `ProblemBuilder` makes the body, and `ProblemCatalogTest` keeps types and pages in step.
+
+Here two people change the same board, and the second recovers by following a link:
+
+[![Two clients change the same board; the second is refused, reads the current board, and applies its change again](../../architecture/sequences/board-version-conflict.svg)](../../architecture/sequences/board-version-conflict.svg)
 
 ## Related topics
 

@@ -3,15 +3,73 @@
 These views show who reaches Armature and through which doors, which is how the plan's claim of
 one set of boards delivered anywhere is checked against what actually runs.
 
-| View | File | Shows |
-| --- | --- | --- |
-| Context (current) | [`context.puml`](context.puml), [`context.svg`](context.svg) | Armature today, its users, and the model providers, clients, agents, services, subscribers, and channels it talks to |
-| Container (current) | [`container-current.puml`](container-current.puml), [`container-current.svg`](container-current.svg) | The deployables as built after INC-10: `armature-ms` and its facades, the React and Angular hosts over IndexedDB, PostgreSQL with row level security, the demo portals, and everything they talk to |
-| Container (target) | [`container-target.puml`](container-target.puml), [`container-target.svg`](container-target.svg) | The plan's target: four facades over one domain layer, a capability registry, PostgreSQL |
-| Answers (INC-05) | [`answers.puml`](answers.puml), [`answers.svg`](answers.svg) | How the assistant answers from a data view, and how an answer is pinned to a board and kept current: the tool, the data view catalog, answers, pinned answers, their lifecycle, and the refresher |
-| Capabilities (INC-06) | [`capabilities.puml`](capabilities.puml), [`capabilities.svg`](capabilities.svg) | How a capability's manifest is checked and kept, how it activates, and how its gadget types, data views, help, and endpoints reach the modules that use them through ports those modules own |
-| Data sources (INC-04) | [`data-sources.puml`](data-sources.puml), [`data-sources.svg`](data-sources.svg) | How a gadget gets its data: the element, core's data and stream clients, the data source strategies and registry, the demo services, and the event stream |
-| Web layers (target) | [`web-layers-target.puml`](web-layers-target.puml), [`web-layers-target.svg`](web-layers-target.svg) | Five hosts over `@armature/elements` and `@armature/core`; the React and Angular hosts exist, the Svelte, Lit, and vanilla hosts are not built |
+Select a picture to open it at full size.
+
+## At a glance
+
+Start here: who uses Armature, what the server does, and what it reaches. The views below add the detail.
+
+[![Armature at a glance: people, agents, and other systems reach the server, which holds boards, the assistant, data sources, and capabilities](overview.svg)](overview.svg)
+
+Source: [`overview.puml`](overview.puml).
+
+## Context (current)
+
+Armature today, its users, and the model providers, clients, agents, services, subscribers, and channels it talks to.
+
+[![Context (current) view](context.svg)](context.svg)
+
+Source: [`context.puml`](context.puml).
+
+## Container (current)
+
+The deployables as built after INC-10: `armature-ms` and its facades, the React and Angular hosts over IndexedDB, PostgreSQL with row level security, the demo portals, and everything they talk to.
+
+[![Container (current) view](container-current.svg)](container-current.svg)
+
+Source: [`container-current.puml`](container-current.puml).
+
+## Container (target)
+
+The plan's target: four facades over one domain layer, a capability registry, PostgreSQL.
+
+[![Container (target) view](container-target.svg)](container-target.svg)
+
+Source: [`container-target.puml`](container-target.puml).
+
+## Answers (INC-05)
+
+How the assistant answers from a data view, and how an answer is pinned to a board and kept current: the tool, the data view catalog, answers, pinned answers, their lifecycle, and the refresher.
+
+[![Answers (INC-05) view](answers.svg)](answers.svg)
+
+Source: [`answers.puml`](answers.puml).
+
+## Capabilities (INC-06)
+
+How a capability's manifest is checked and kept, how it activates, and how its gadget types, data views, help, and endpoints reach the modules that use them through ports those modules own.
+
+[![Capabilities (INC-06) view](capabilities.svg)](capabilities.svg)
+
+Source: [`capabilities.puml`](capabilities.puml).
+
+## Data sources (INC-04)
+
+How a gadget gets its data: the element, core's data and stream clients, the data source strategies and registry, the demo services, and the event stream.
+
+[![Data sources (INC-04) view](data-sources.svg)](data-sources.svg)
+
+Source: [`data-sources.puml`](data-sources.puml).
+
+## Web layers (target)
+
+Five hosts over `@armature/elements` and `@armature/core`; the React and Angular hosts exist, the Svelte, Lit, and vanilla hosts are not built.
+
+[![Web layers (target) view](web-layers-target.svg)](web-layers-target.svg)
+
+Source: [`web-layers-target.puml`](web-layers-target.puml).
+
+## About these views
 
 Every element in a *current* view maps to a real directory or deployable; the set was checked against the code at the end of the plan (INC-10f). The *target* view is the
 plan's destination; as each increment builds part of it, that increment updates the current view.

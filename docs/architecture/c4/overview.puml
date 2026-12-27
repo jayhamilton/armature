@@ -1,0 +1,44 @@
+@startuml overview
+' The first picture to show someone: who uses Armature, what the server does, and what it reaches.
+' Each box stands for real parts: the web hosts (web/hosts), and the backend modules named in ../modules/README.md.
+!pragma layout smetana
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+skinparam nodesep 30
+skinparam ranksep 45
+
+title Armature at a glance
+
+rectangle "**People**\nin a browser" as people #303F9F;text:white
+rectangle "**AI apps and agents**\nClaude Desktop, peer agents" as agents #303F9F;text:white
+rectangle "**Other systems**\nscripts and services" as systems #303F9F;text:white
+
+rectangle "**Web app**\nReact or Angular\nworks offline, then syncs" as web #E8EAF6;line:3F51B5
+
+' The spaces keep the name left of the arrows that enter the box.
+rectangle "Armature server<U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0>" as server #FAFAFF;line:7986CB {
+  rectangle "**Boards**\nand their gadgets" as boards #E8EAF6;line:3F51B5
+  rectangle "**Assistant**\nanswers and proposes" as assistant #E8EAF6;line:3F51B5
+  rectangle "**Data sources**\nendpoints and datasets" as data #E8EAF6;line:3F51B5
+  rectangle "**Capabilities**\nservices that plug in" as caps #E8EAF6;line:3F51B5
+  rectangle "**Identity, access, and audit**\nwho may do what, and who did" as access #C5CAE9;line:3F51B5
+}
+
+database "**PostgreSQL**\nor memory, for demos" as db #E0F2F1;line:00796B
+rectangle "**Your services**\nREST, MCP, A2A" as services #ECEFF1;line:90A4AE
+rectangle "**AI models**\nOllama or Anthropic" as models #ECEFF1;line:90A4AE
+
+people --> web
+web --> access : REST and live events
+agents --> access : MCP, A2A
+systems --> access : REST, webhooks
+access --> boards
+access --> assistant
+access --> data
+access --> caps
+boards --> db
+assistant --> models
+data --> services
+caps --> services
+@enduml

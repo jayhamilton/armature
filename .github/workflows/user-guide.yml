@@ -11,6 +11,7 @@ on:
     paths:
       - "docs/help/**"
       - "docs/developer/**"
+      - "docs/architecture/**/*.svg"
       - "docs/site/**"
       - "contracts/openapi/**"
       - ".github/workflows/user-guide.yml"
@@ -18,6 +19,7 @@ on:
     paths:
       - "docs/help/**"
       - "docs/developer/**"
+      - "docs/architecture/**/*.svg"
       - "docs/site/**"
       - "contracts/openapi/**"
       - ".github/workflows/user-guide.yml"

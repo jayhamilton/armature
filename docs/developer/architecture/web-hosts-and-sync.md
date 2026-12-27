@@ -13,12 +13,18 @@ A host is a thin app shell. What a host does that matters is in two packages eve
 - **`@armature/elements`**, Lit custom elements, one per gadget. An element draws from two properties, `config` and
   `data`, and nothing else, so every host renders it unchanged.
 
+The layers, with hosts that are planned but not built (Svelte, Lit, and plain HTML):
+
+[![Web hosts over the elements and core packages](../../architecture/c4/web-layers-target.svg)](../../architecture/c4/web-layers-target.svg)
+
 ## Local first
 
 The host works on a copy in IndexedDB. A change is applied to the copy at once and queued in an outbox; `BoardSync`
 sends queued changes one at a time as `PATCH`, `POST`, or `DELETE` with `If-Match`, and applies the server's
 answer. A sync state machine (XState) reports On this device, Sign in to sync, Syncing, Synced, Offline, Sync conflict,
 or Sync error. A `412` is a conflict the person resolves; nothing is overwritten silently.
+
+[![Board sync: a board made offline is sent when the network returns, and a stale change is applied again](../../architecture/sequences/board-sync.svg)](../../architecture/sequences/board-sync.svg)
 
 The host pulls on start, focus, and reconnect. Gadget data and lifecycle changes arrive at once over one Server Sent
 Events stream per board (`/eventStream?board={id}`), as thin events with links to follow.

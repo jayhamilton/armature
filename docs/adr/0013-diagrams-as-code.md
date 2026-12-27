@@ -35,6 +35,9 @@ C4-PlantUML, sequences use the same tool, and committed SVGs render anywhere.
 - `docs/architecture/check-svg.sh` (run by the Docs workflow) fails on a stale, missing, or
   orphaned SVG. It compares the source PlantUML embeds in each SVG rather than the drawn output,
   so it does not flap on font metric differences between macOS and Linux.
+- `docs/architecture/diagram-style.iuml` gives every diagram, generated ones included, one look: the web hosts'
+  palette, rounded shapes, wrapped messages. Sources say only what they show. (Added 2026-12-27.)
+- Pages embed the SVG and link to the `.puml`; the check also fails on a diagram no page shows. (Added 2026-12-27.)
 - State diagrams are generated from the XState machine or JSON lifecycle definition (ADR-0006).
 - Every diagram element maps to a real package, module, or deployable; target views say so.
 
