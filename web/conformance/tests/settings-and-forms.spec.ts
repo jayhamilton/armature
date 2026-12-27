@@ -101,13 +101,50 @@ test('endpoints can be created, edited, and deleted in Settings', async ({ page 
   expect(endpoints).toHaveLength(0);
 });
 
+test("an endpoint's host is approved where its address is typed, and can be taken back", async ({ page }) => {
+  const hosts: string[] = [];
+  await stubBackend(page, [{ ...PLANT_API, contributed: true }], {
+    hosts,
+    test: () => ({ status: 400, body: { type: 'about:blank', title: 'Not allowed', status: 400, detail: 'Not one Armature may read.' } }),
+  });
+  await login(page);
+
+  const dialog = await openSettings(page, 'Endpoints');
+  await expect(dialog.getByRole('row', { name: /Plant API/ })).toBeVisible();
+  // It came with a capability, so it offers no change.
+  await expect(dialog.getByRole('button', { name: /^(Edit|Delete) Plant API$/ })).toHaveCount(0);
+
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/devices');
+  await expect(dialog.getByText('Approved hosts (0)')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Approve/ })).toHaveCount(0);
+
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('http://10.0.0.9/');
+  await dialog.getByRole('button', { name: 'Approve 10.0.0.9' }).click();
+  await expect(dialog.getByText("'10.0.0.9' is not public.", { exact: true })).toBeVisible();
+
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('https://sensors.example.com/v2');
+  await expect(dialog.getByText(/is not public/)).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Test', exact: true }).click();
+  await expect(dialog.getByText('Not one Armature may read.')).toBeVisible();
+  await dialog.getByRole('button', { name: 'Approve sensors.example.com' }).click();
+  await expect(dialog.getByText('Approved hosts (1)')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /^Approve/ })).toHaveCount(0);
+  await expect(dialog.getByText('Not one Armature may read.')).toHaveCount(0);
+  expect(hosts).toEqual(['sensors.example.com']);
+
+  await dialog.getByText('Approved hosts (1)').click();
+  await dialog.getByRole('button', { name: 'Remove sensors.example.com' }).click();
+  await expect(dialog.getByRole('button', { name: 'Approve sensors.example.com' })).toBeVisible();
+  expect(hosts).toEqual([]);
+});
+
 test('someone who may not change endpoints sees them without a form', async ({ page }) => {
   await stubBackend(page, [PLANT_API], { canChange: false });
   await login(page);
 
   const dialog = await openSettings(page, 'Endpoints');
   await expect(dialog.getByRole('row', { name: /Plant API/ })).toBeVisible();
-  await expect(dialog.getByText(/Defining endpoints needs the Capability Admin role/)).toBeVisible();
+  await expect(dialog.getByText(/Your organization's administrator defines them/)).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Address' })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: /^(Edit|Delete) Plant API$/ })).toHaveCount(0);
 });

@@ -15,6 +15,7 @@ import { describeAnswer } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from '../../shared/mat-icon/MatIcon';
+import { ApprovedHosts } from './ApprovedHosts';
 import { ENDPOINT_AUTH_TYPES, type EndpointAuthType } from './endpoint.model';
 import '../Configuration.css';
 
@@ -283,6 +284,7 @@ export function TabEndpoints() {
             )}
           </div>
         )}
+        <ApprovedHosts address={form.address} onChange={() => setTest(null)} />
       </div>}
 
       <div className="boards-table-section">
@@ -302,12 +304,12 @@ export function TabEndpoints() {
                 <TableCell className="address-cell">{endpoint.address}</TableCell>
                 {canChange && <TableCell>
                   <div className="action-buttons">
-                    <Tooltip title="Edit">
+                    {endpoint._links?.['arm:configure'] !== undefined && <Tooltip title="Edit">
                       <IconButton color="primary" size="small" aria-label={`Edit ${endpoint.name}`} onClick={() => edit(endpoint)}>
                         <MatIcon>edit</MatIcon>
                       </IconButton>
-                    </Tooltip>
-                    <Tooltip title="Delete">
+                    </Tooltip>}
+                    {endpoint._links?.['arm:remove'] !== undefined && <Tooltip title="Delete">
                       <IconButton
                         color="error"
                         size="small"
@@ -316,7 +318,7 @@ export function TabEndpoints() {
                       >
                         <MatIcon>delete</MatIcon>
                       </IconButton>
-                    </Tooltip>
+                    </Tooltip>}
                   </div>
                 </TableCell>}
               </TableRow>
@@ -326,7 +328,7 @@ export function TabEndpoints() {
         {loadError && <p className="endpoints-empty">The endpoints could not be read. {loadError}</p>}
         {!loadError && endpoints.length === 0 && <p className="endpoints-empty">No endpoints defined yet.</p>}
         {!loadError && !canChange && (
-          <p className="endpoints-empty">Choose one in a gadget's configuration. Defining endpoints needs the Capability Admin role.</p>
+          <p className="endpoints-empty">Make datasets from these under Datasets. Your organization's administrator defines them.</p>
         )}
       </div>
 

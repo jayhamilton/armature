@@ -12,10 +12,20 @@ export interface EndpointResource {
   readonly authType: "none" | "header" | "basic";
   readonly authHeaderName?: string;
   readonly credentialUser?: string;
+  /** `arm:configure` and `arm:remove` are there when the person may do so. A capability's endpoint offers neither. */
+  readonly _links?: Readonly<Record<string, unknown>>;
+}
+
+/** A host the organization's endpoints may be on. `arm:remove` is there when it can be taken back on screen. */
+export interface ApprovedHostResource {
+  readonly host: string;
+  /** Allowed by whoever runs Armature, for every organization. */
+  readonly configured: boolean;
+  readonly _links?: Readonly<Record<string, unknown>>;
 }
 
 /** What a form sends to save or test an endpoint; the only place a credential's value appears. */
-export type EndpointWrite = Omit<EndpointResource, "id"> & { readonly credentialValue?: string };
+export type EndpointWrite = Omit<EndpointResource, "id" | "_links"> & { readonly credentialValue?: string };
 
 export interface EndpointCatalog {
   readonly endpoints: EndpointResource[];
@@ -31,8 +41,11 @@ export interface EndpointTestResult {
 }
 
 const PATH = "/api/endpoints";
+const HOSTS = "/approvedHost";
+/** The most resources one answer may hold. */
+const PAGE = 100;
 
-/** Lists, changes, and tests the endpoints gadgets can read (INC-14a). Every refusal is a {@link ProblemError}. */
+/** Lists, changes, and tests the endpoints gadgets can read (INC-14a), and approves the hosts they are on (INC-14c). Every refusal is a {@link ProblemError}. */
 export class EndpointClient {
   constructor(private readonly options: GadgetDataClientOptions) {}
 
@@ -48,7 +61,7 @@ export class EndpointClient {
     return (await this.send("POST", PATH, endpoint)).json() as Promise<EndpointResource>;
   }
 
-  /** A blank `credentialValue` keeps the saved one. */
+  /** A blank `credentialValue` keeps the saved one, as long as the address stays on the same service. */
   async update(id: string, endpoint: EndpointWrite): Promise<EndpointResource> {
     return (await this.send("PUT", `${PATH}/${encodeURIComponent(id)}`, endpoint)).json() as Promise<EndpointResource>;
   }
@@ -61,6 +74,25 @@ export class EndpointClient {
   async test(endpoint: EndpointWrite, id?: string): Promise<EndpointTestResult> {
     const query = id === undefined ? "" : `?id=${encodeURIComponent(id)}`;
     return (await this.send("POST", `${PATH}/test${query}`, endpoint)).json() as Promise<EndpointTestResult>;
+  }
+
+  /** The hosts the organization's endpoints may be on. Refused to someone who may not define endpoints. */
+  async hosts(): Promise<ApprovedHostResource[]> {
+    const hosts: ApprovedHostResource[] = [];
+    for (;;) {
+      const page = (await (await this.send("GET", `${HOSTS}?limit=${PAGE}&offset=${hosts.length}`)).json()) as ApprovedHostResource[];
+      hosts.push(...page);
+      if (page.length < PAGE) return hosts;
+    }
+  }
+
+  async approve(host: string): Promise<ApprovedHostResource> {
+    return (await this.send("POST", HOSTS, { host })).json() as Promise<ApprovedHostResource>;
+  }
+
+  /** Takes an approval back: endpoints on the host stay, but are not read. */
+  async withdraw(host: string): Promise<void> {
+    await this.send("DELETE", `${HOSTS}/${encodeURIComponent(host)}`);
   }
 
   private async send(method: string, path: string, body?: unknown): Promise<Response> {

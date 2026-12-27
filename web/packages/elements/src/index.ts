@@ -46,6 +46,15 @@ export async function defineDatasetEditor(): Promise<string> {
   return "armature-dataset-editor";
 }
 
+/**
+ * Loads (and so defines) `armature-approved-hosts`, which the *Endpoints* tab of every host shows (INC-14c); resolves to
+ * its tag. A host sets its `client`, and the `address` being typed.
+ */
+export async function defineApprovedHosts(): Promise<string> {
+  await import("./approved-hosts.js");
+  return "armature-approved-hosts";
+}
+
 /** The element for a `componentType`, if one exists. */
 export function gadgetElement(componentType: string): GadgetElementEntry | undefined {
   return Object.prototype.hasOwnProperty.call(GADGET_ELEMENTS, componentType) ? GADGET_ELEMENTS[componentType] : undefined;
