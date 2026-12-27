@@ -21,3 +21,7 @@ Edit **Table Data (JSON array of row objects)** as an array of plain objects —
   { "name": "Widget B", "units": 85, "region": "East" }
 ]
 ```
+
+### Data Source
+
+Choose a dataset to show live data instead of the values typed in. See [Connect a gadget to data](../tasks/connect-a-gadget-to-data.md).
