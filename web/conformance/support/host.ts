@@ -52,6 +52,8 @@ export async function addGadget(page: Page, name: string): Promise<void> {
   for (const deltaY of [200, -200]) {
     for (let i = 0; i < 20 && (await entry.count()) === 0; i++) {
       await page.mouse.wheel(0, deltaY);
+      // The list draws what it scrolled to a moment later; scrolling on at once can pass the entry unseen.
+      await page.waitForTimeout(100);
     }
   }
   await entry.click();
