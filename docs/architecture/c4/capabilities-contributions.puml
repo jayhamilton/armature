@@ -1,0 +1,20 @@
+@startuml capabilities-contributions
+' How gadget types, data views, help pages, and endpoints reach the modules that use them, and what wakes a capability.
+' A view of capabilities.puml: change the boxes and lines there, and which of them show here.
+!include capabilities.puml
+title Capabilities: what a live one adds
+remove *
+restore customer
+restore registry
+restore contributions
+restore library
+restore views
+restore help
+restore agent
+restore endpoints
+restore store
+restore guard
+restore data
+restore events
+restore stream
+@enduml

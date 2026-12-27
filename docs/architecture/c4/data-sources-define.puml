@@ -1,0 +1,19 @@
+@startuml data-sources-define
+' Defining an endpoint, approving its host, and making a dataset from what it answers.
+' A view of data-sources.puml: change the boxes and lines there, and which of them show here.
+!include data-sources.puml
+title Data sources: bringing your own service
+remove *
+restore customer
+restore endpointsTab
+restore datasetEditor
+restore endpointClient
+restore datasets
+restore endpointController
+restore endpoints
+restore hosts
+restore kept
+restore restSource
+restore datasetSource
+restore services
+@enduml

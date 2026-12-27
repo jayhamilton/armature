@@ -1,0 +1,20 @@
+@startuml answers-pin
+' How an answer becomes a gadget on a board, and what refreshes it.
+' A view of answers.puml: change the boxes and lines there, and which of them show here.
+!include answers.puml
+title Answers: pinned to a board, and kept current
+remove *
+restore customer
+restore mcpHost
+restore charts
+restore answers
+restore pinController
+restore pins
+restore lifecycle
+restore pinRepository
+restore boards
+restore stream
+restore refresher
+restore dataService
+restore services
+@enduml

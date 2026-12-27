@@ -31,11 +31,16 @@ jobs:
           distribution: temurin
           java-version: "25"
 
+      # The drawings are made by docs/architecture/draw, which needs Node and nothing else.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
       - uses: actions/cache@v4
         with:
           path: .cache/plantuml
           key: plantuml-${{ hashFiles('docs/architecture/plantuml.sh') }}
 
-      # Fails when a .puml was edited without re-rendering its .svg (ADR-0013).
+      # Fails when a .puml was edited without drawing its .svg again (ADR-0013).
       - name: Check diagrams are up to date
         run: docs/architecture/check-svg.sh

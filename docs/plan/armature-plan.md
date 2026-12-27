@@ -236,32 +236,16 @@ armature/
 | State | XState machine file (UI) and JSON lifecycle definition (shared) | SVG export, plus live view in Stately inspector | The diagram is generated from the machine that runs, never drawn by hand |
 | API | OpenAPI from springdoc | HTML via Swagger UI | Link relations documented in `api/link-relations.md` |
 
-A CI job renders `.puml` to SVG (PlantUML jar or the `plantuml` Maven plugin) and fails the build when a committed SVG is stale.
+`docs/architecture/draw` draws each `.puml` as an SVG, and a CI job fails when a committed SVG is stale ([ADR-0013](../adr/0013-diagrams-as-code.md)).
 
 ### Example sequence: ask, answer, pin, return
 
-Built in INC-05; the real sequence, drawn from the classes that run it, is
-[`docs/architecture/sequences/ask-answer-pin.puml`](../architecture/sequences/ask-answer-pin.svg). The
-sketch below is the plan as first written: the pin returns a pinned answer (which links its gadget) rather
-than the gadget, and the answer comes from a data view rather than from capability tools, which arrive in
-INC-06.
+[![Ask, answer, pin, return](../architecture/sequences/ask-answer-pin.svg)](../architecture/sequences/ask-answer-pin.svg)
 
-```text
-@startuml ask-answer-pin
-actor Customer
-participant "Armature UI" as UI
-participant "AgentRuntime" as Agent
-participant "CapabilityRegistry" as Reg
-participant "BoardService" as Boards
-Customer -> UI : "Why was my bill higher?"
-UI -> Agent : POST /agentRun (AG-UI stream)
-Agent -> Reg : active tools for onAsk:billing
-Agent --> UI : answer + gadget spec + _links.pin
-Customer -> UI : Pin
-UI -> Boards : POST {pin.href}
-Boards --> UI : 201 GadgetInstance (_links.refresh, remove)
-@enduml
-```
+Built in INC-05 and drawn from the classes that run it
+([source](../architecture/sequences/ask-answer-pin.puml)). The plan as first written differed in two ways: the pin
+returned the gadget rather than a pinned answer that links its gadget, and the answer came from capability tools
+(INC-06) rather than from a data view.
 
 ### Increment report template (`docs/increments/INC-nn.md`)
 

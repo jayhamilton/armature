@@ -1,0 +1,19 @@
+@startuml capabilities-register
+' How a manifest is checked and kept, and what must answer before a capability is active.
+' A view of capabilities.puml: change the boxes and lines there, and which of them show here.
+!include capabilities.puml
+title Capabilities: registering and activating one
+remove *
+restore admin
+restore controller
+restore demo
+restore registry
+restore lifecycle
+restore repository
+restore check
+restore discovery
+restore connections
+restore peers
+restore mcpServer
+restore peerAgent
+@enduml

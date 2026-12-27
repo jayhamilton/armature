@@ -12,8 +12,9 @@ diagrams and decisions rather than diffs (the plan's guardrail 7).
 | [`state/`](state/README.md) | State diagrams generated from lifecycle definitions |
 | [`modules/`](modules/README.md) | Spring Modulith module diagrams and canvases |
 | [`dependency-audit.md`](dependency-audit.md) | A verdict for every direct dependency under ADR-0005 |
-| [`diagram-style.iuml`](diagram-style.iuml) | The colors, shapes, and type every diagram shares |
+| [`draw/`](draw/README.md) | The program that draws the SVGs: their colors, icons, layout, and type |
 | `render.sh`, `check-svg.sh`, `plantuml.sh` | Render diagrams and check that committed SVGs are current and shown on a page |
 
-Rendering needs Java 17 or later on the path (or `JAVA_HOME`) and downloads a pinned PlantUML jar
-into `.cache/plantuml/` on first use.
+The sources are PlantUML; the pictures are drawn from them by [`draw/`](draw/README.md), which needs only Node. The check
+also asks PlantUML whether each source is valid: that needs Java 17 or later on the path (or `JAVA_HOME`), and
+downloads a pinned PlantUML jar into `.cache/plantuml/` on first use.

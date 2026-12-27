@@ -20,7 +20,7 @@ their arrows hide all the others. Select a picture to open it at full size.
 
 ## Module by module
 
-Each picture shows one module and what it reaches.
+Each picture shows one module and what it reaches directly, grouped by how.
 
 <details>
 <summary>A2A agent (<code>a2a</code>)</summary>
@@ -184,9 +184,9 @@ files from the same `ApplicationModules` that `ModularityTest` verifies
 
 | File | Contents |
 | --- | --- |
-| [`components-overview.svg`](components-overview.svg) | The same without the shared foundations |
-| [`components.svg`](components.svg) | Every module and the dependencies between them |
-| `module-<name>.svg` | One module and its direct neighbors |
+| [`components-overview.svg`](components-overview.svg) | The modules that do the work, without the shared foundations |
+| [`components.svg`](components.svg) | Every module, and what it needs, as a grid |
+| `module-<name>.svg` | One module and what it reaches directly: uses, listens to, depends on |
 | `module-<name>.adoc` | The module canvas: base package, Spring components, events, configuration |
 
 To update after changing module structure:

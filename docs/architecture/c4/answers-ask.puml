@@ -1,0 +1,17 @@
+@startuml answers-ask
+' How the assistant answers from a data view, and keeps the answer.
+' A view of answers.puml: change the boxes and lines there, and which of them show here.
+!include answers.puml
+title Answers: from a question to an answer
+remove *
+restore customer
+restore chat
+restore tools
+restore views
+restore demoViews
+restore answers
+restore answerController
+restore repository
+restore dataService
+restore services
+@enduml

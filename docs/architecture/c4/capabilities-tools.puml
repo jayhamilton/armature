@@ -1,0 +1,18 @@
+@startuml capabilities-tools
+' How the assistant and the gadgets reach a capability's MCP server or A2A agent.
+' A view of capabilities.puml: change the boxes and lines there, and which of them show here.
+!include capabilities.puml
+title Capabilities: using its tools, apps, and agents
+remove *
+restore customer
+restore agent
+restore tools
+restore apps
+restore data
+restore toolSource
+restore skillSource
+restore connections
+restore peers
+restore mcpServer
+restore peerAgent
+@enduml
