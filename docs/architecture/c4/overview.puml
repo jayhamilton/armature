@@ -1,6 +1,6 @@
 @startuml overview
 ' The first picture to show someone: who uses Armature, what the server does, and what it reaches.
-' Each box stands for real parts: the web hosts (web/hosts), and the backend modules named in ../modules/README.md.
+' Dashed: options nobody has built yet. Each other box stands for real parts: the web hosts (web/hosts), and the backend modules named in ../modules/README.md.
 !pragma layout smetana
 top to bottom direction
 skinparam packageStyle rectangle
@@ -12,6 +12,7 @@ title Armature at a glance
 
 rectangle "**People**\nin a browser" as people #303F9F;text:white
 rectangle "**AI apps and agents**\nClaude Desktop, GitHub Copilot, peer agents" as agents #303F9F;text:white
+rectangle "**OpenAI Codex**\nnot built yet" as codex #FFFFFF;line:78909C;line.dashed;text:455A64
 rectangle "**Other systems**\nscripts and services" as systems #303F9F;text:white
 
 rectangle "**Web app**\nReact or Angular\nworks offline, then syncs" as web #E8EAF6;line:3F51B5
@@ -28,10 +29,12 @@ rectangle "Armature server<U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A
 database "**PostgreSQL**\nor memory, for demos" as db #E0F2F1;line:00796B
 rectangle "**Your services**\nREST, MCP, A2A" as services #ECEFF1;line:90A4AE
 rectangle "**AI models**\nOllama or Anthropic" as models #ECEFF1;line:90A4AE
+rectangle "**OpenAI (Codex) and Copilot models**\nnot built yet" as moreModels #FFFFFF;line:78909C;line.dashed;text:455A64
 
 people --> web
 web --> access : REST and live events
 agents --> access : MCP, A2A
+codex ..> access : MCP
 systems --> access : REST, webhooks
 access --> boards
 access --> assistant
@@ -39,6 +42,7 @@ access --> data
 access --> caps
 boards --> db
 assistant --> models
+assistant ..> moreModels
 data --> services
 caps --> services
 @enduml

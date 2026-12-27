@@ -9,7 +9,8 @@ topic: concept
 [![Armature at a glance: people, agents, and other systems reach the server, which holds boards, the assistant, data sources, and capabilities](../../architecture/c4/overview.svg)](../../architecture/c4/overview.svg)
 
 People work in a web app; AI apps, peer agents, and other systems reach the same server through its other doors.
-Every one of them acts as a signed in person, under the same rules.
+Every one of them acts as a signed in person, under the same rules. The dashed boxes, OpenAI Codex and the OpenAI and
+Copilot models, are options that are not built yet: see [Use Copilot and Codex](../extend/copilot-and-codex.md).
 
 ## The containers
 

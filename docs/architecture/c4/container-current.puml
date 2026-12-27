@@ -5,10 +5,15 @@
 !pragma layout smetana
 !include <C4/C4_Container>
 
+' Dashed: options nobody has built yet (docs/developer/extend/copilot-and-codex.md).
+AddElementTag("option", $bgColor="#FFFFFF", $fontColor="#455A64", $borderColor="#78909C", $borderStyle=DashedLine())
+AddRelTag("option", $lineStyle=DashedLine())
+
 title Armature: containers
 
 Person(customer, "Customer", "Builds and reads boards; talks to the assistant")
 System_Ext(mcpClient, "MCP client", "Such as Claude Desktop, or GitHub Copilot in VS Code")
+System_Ext(codex, "OpenAI Codex", "Would use the same tools; needs streamable HTTP, not built yet", $tags="option")
 System_Ext(apiClient, "API client", "Scripts, peer services, the .http file; signs in with the device flow")
 System_Ext(a2aPeer, "A2A peer agent", "Acts for a person with an exchanged token")
 System_Ext(capService, "Capability services", "Fiber, 5G, Device Management, Billing, Field crews: a manifest plus REST, MCP, or A2A")
@@ -16,6 +21,7 @@ System_Ext(subscriber, "Hub subscriber", "Signed webhooks")
 System_Ext(channels, "Messaging channels", "Email, SMS, Teams, Slack; not connected: deliveries go to the outbox")
 System_Ext(ollama, "Ollama", "Local model; heads the fallback chain by default")
 System_Ext(anthropic, "Anthropic API", "Joins the fallback chain only when named and its key is set")
+System_Ext(moreModels, "OpenAI (Codex) and Copilot models", "Would join the fallback chain, through the OpenAI API or the Copilot SDK; not built yet", $tags="option")
 
 System_Boundary(armature, "Armature") {
   Container(react, "React host", "React 19, Vite, web/hosts/react", "Reference UI over @armature/core and @armature/elements: boards, gadgets, assistant panel, capabilities, help")
@@ -36,6 +42,7 @@ Rel(angular, backend, "REST with If-Match; agent chat; one event stream", "HAL+J
 Rel(portals, backend, "Reads the demo services", "HTTP, JSON")
 Rel(apiClient, backend, "TMF 630 resources with a bearer token; device authorization", "HTTP, OAuth 2.1")
 Rel(mcpClient, backend, "Board and capability tools, MCP Apps", "MCP")
+Rel(codex, backend, "Not built yet: the same tools", "MCP over HTTP", $tags="option")
 Rel(a2aPeer, backend, "Boards, answers, summaries as artifacts", "A2A JSON-RPC")
 Rel(backend, capService, "Loads manifests; calls data views, tools, and skills; subscribes to events", "HTTP, MCP, A2A, TMF events")
 Rel(backend, subscriber, "Delivers events it may see", "CloudEvents, signed webhooks")
@@ -43,6 +50,7 @@ Rel(backend, channels, "Notices and digests", "Channel adapters")
 Rel(backend, postgres, "Reads and writes as armature_app with the person's organization set", "Spring Data JDBC, JdbcClient")
 Rel(backend, ollama, "Chat with tools; falls back on failure", "HTTP")
 Rel(backend, anthropic, "Chat with tools, when in the chain", "HTTPS")
+Rel(backend, moreModels, "Not built yet: chat with tools", "HTTPS", $tags="option")
 
 SHOW_LEGEND()
 @enduml

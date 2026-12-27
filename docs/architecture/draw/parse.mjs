@@ -1,6 +1,6 @@
 // Reads the part of PlantUML the sources in docs/ use, and refuses a line it does not know, so a drawing never leaves
 // something out quietly. Four kinds: graph (C4 and plain boxes), modules (Spring Modulith's), sequence, state, class.
-const IGNORED = /^(@startuml|@enduml|!pragma|!include|skinparam|hide |set separator|top to bottom|SHOW_LEGEND|$)/;
+const IGNORED = /^(@startuml|@enduml|!pragma|!include|skinparam|hide |set separator|top to bottom|SHOW_LEGEND|Add(Element|Rel)Tag\(|$)/;
 
 /** The arguments of a C4 macro; named ones ($techn="...") become properties. */
 function args(text) {
@@ -76,10 +76,10 @@ function graph(body, fail) {
       const { positional: [id, name, third = '', fourth = ''], named } = args(match[4]);
       const detailed = match[1] === 'Container' || match[1] === 'Component';
       nodes.push({ id, name, tech: named.techn ?? (detailed ? third : ''), text: detailed ? fourth : third, group: open.at(-1),
-        look: match[1] === 'Person' ? 'person' : match[2] ? 'store' : match[3] ? 'external' : match[1] === 'System' ? 'accent' : 'plain' });
+        look: named.tags === 'option' ? 'option' : match[1] === 'Person' ? 'person' : match[2] ? 'store' : match[3] ? 'external' : match[1] === 'System' ? 'accent' : 'plain' });
     } else if ((match = line.match(/^Rel(?:_[UDLR])?\((.*)\)$/))) {
       const { positional: [from, to, label, tech = ''], named } = args(match[1]);
-      edges.push({ from, to, label, tech: named.techn ?? tech });
+      edges.push({ from, to, label, tech: named.techn ?? tech, dashed: named.tags === 'option' });
     } else if ((match = line.match(/^(rectangle|database) "(.*)" as (\w+)(?: (#\w+)\S*)?( \{)?$/))) {
       const text = match[2].replace(/<U\+00A0>/g, '');
       if (match[5]) {

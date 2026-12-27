@@ -5,15 +5,21 @@
 !pragma layout smetana
 !include <C4/C4_Context>
 
+' Dashed: options nobody has built yet (docs/developer/extend/copilot-and-codex.md).
+AddElementTag("option", $bgColor="#FFFFFF", $fontColor="#455A64", $borderColor="#78909C", $borderStyle=DashedLine())
+AddRelTag("option", $lineStyle=DashedLine())
+
 title Armature: system context
 
 Person(customer, "Customer", "Builds and reads boards of gadgets; asks the assistant for changes")
 System_Ext(mcpClient, "MCP client", "An MCP Apps capable host such as Claude Desktop, or GitHub Copilot in VS Code")
+System_Ext(codex, "OpenAI Codex", "Would use the same tools; needs streamable HTTP, not built yet", $tags="option")
 
 System(armature, "Armature", "Boards of configurable gadgets in the browser, an agentic assistant that edits them, and one audit trail of every change")
 
 System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); heads the model fallback chain by default")
 System_Ext(anthropic, "Anthropic API", "Joins the fallback chain when named in armature.model.chain and its key is set")
+System_Ext(moreModels, "OpenAI (Codex) and Copilot models", "Would join the fallback chain, through the OpenAI API or the Copilot SDK; not built yet", $tags="option")
 System_Ext(a2aPeer, "A2A peer agent", "Another agent acting for a person, with a client registered at Armature's issuer")
 System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Field crews")
 System_Ext(capabilityService, "Capability service", "A service a capability's manifest describes, such as the demo's Fiber service, with a TMF event hub")
@@ -22,8 +28,10 @@ System_Ext(channels, "Messaging channels", "Email, SMS, Microsoft Teams, Slack (
 
 Rel(customer, armature, "Uses", "HTTPS, browser")
 Rel(mcpClient, armature, "Lists and calls board tools, renders the board summary MCP App", "MCP over SSE")
+Rel(codex, armature, "Not built yet", "MCP over HTTP", $tags="option")
 Rel(armature, ollama, "Chat completions with tools", "HTTP")
 Rel(armature, anthropic, "Chat completions with tools", "HTTPS")
+Rel(armature, moreModels, "Not built yet", "HTTPS", $tags="option")
 Rel_U(a2aPeer, armature, "Asks for boards, answers, summaries with a token exchanged for the person", "A2A JSON-RPC")
 Rel(armature, peerService, "Reads its card and asks its skills for data", "A2A JSON-RPC")
 Rel(capabilityService, armature, "Sends the events Armature subscribed to at its hub", "TMF events, signed webhooks")

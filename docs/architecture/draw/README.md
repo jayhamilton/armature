@@ -15,5 +15,6 @@ looks**. It has no dependencies. ([ADR-0013](../../adr/0013-diagrams-as-code.md)
 | `text.mjs` | Measures and wraps text the same way on every machine |
 
 - **More than 11 labels** in a C4 view become numbers, with a key below the picture.
+- **An option nobody has built yet** is dashed: `$tags="option"` on a C4 box and its line, or `#FFFFFF;line.dashed` and `..>`.
 - **A view** shows part of a larger diagram: `!include whole.puml`, `remove *`, then `restore <box>` for each box.
 - **A PlantUML feature no source has used yet** needs a line in `parse.mjs`, and usually a shape in the file that draws it.

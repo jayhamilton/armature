@@ -3,7 +3,7 @@
 These views show who reaches Armature and through which doors, which is how the plan's claim of
 one set of boards delivered anywhere is checked against what actually runs.
 
-Select a picture to open it at full size.
+Select a picture to open it at full size. Dashed boxes and lines are options nobody has built yet.
 
 ## At a glance
 
