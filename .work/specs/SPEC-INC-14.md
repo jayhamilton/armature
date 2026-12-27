@@ -1,7 +1,7 @@
 # SPEC-INC-14: Bring your own data
 
 Status: **asked for by the owner on 2026-12-27,** after an assessment of endpoints as data sources. Step 1 (14a) is
-merged. The owner asked for step 2 (14b) on 2026-12-27. 14c waits for the owner.
+merged, and so is step 2 (14b). The owner asked for step 3 (14c) on 2026-12-27.
 
 ## Goal and vision outcome
 
@@ -85,6 +85,32 @@ organization's gadgets can read through another's.
 13. **The editor is one element in `@armature/elements`,** not a form in each host, since all of it would be the same.
 14. **At most 20 datasets are listed to the assistant,** each on one line, because people write the descriptions and a small
     model has to choose.
+
+### Taken for 14c
+
+15. **An organization's administrator defines its endpoints and approves hosts** (`org:manage`), and so does a Capability
+    Admin (`capability:manage`) for the organization they are in. Until now only the latter could, because endpoints were
+    everyone's.
+16. **An endpoint that came with a capability stays the platform's:** every organization reads it, nobody changes it on
+    screen, and it is not in the database, because the manifest already keeps it.
+17. **Two lists of hosts.** The operator's, in `armature.datasource.allowed-hosts`, is for everyone and may name a private
+    host. An organization's is made on screen, is for its endpoints alone, and holds public hosts only. MCP servers, A2A
+    agents, and hub callbacks keep to the operator's.
+18. **A host's addresses are checked before every request,** not only when it is approved, since a name can be pointed
+    elsewhere later. Link local addresses are refused on both lists.
+19. **A saved credential stays with its service.** This narrows decision 3: moving an endpoint to another scheme, host, or
+    port, or testing that, needs the credential again. Otherwise one administrator could read a key another had entered.
+20. **Without an encryption key Armature starts,** and refuses to save a credential, saying what to set. It never saves one
+    as it is. In memory nothing is encrypted, since the key would be beside it.
+21. **`DataSourceStrategy.resolve` settles whose a source is,** so `fetch` and the strategies that have no owner stay as
+    they were.
+
+## Tests and docs of 14c
+
+`ApprovedHostApiTest`, `EndpointApiTest`, `PublicAddressesTest`, `CredentialCipherTest`, `ConnectionRepositoriesContract` for
+both kinds of storage, `RowLevelSecurityTest`, `RestPenetrationTest`, `host-of.test.ts`, and `settings-and-forms.spec.ts` in both
+hosts. Docs: ADR-0036, *Define an endpoint*, the security pages, the TMF 630 page, link relations, and the C4 data source
+diagram.
 
 ## Tests and docs of 14b
 

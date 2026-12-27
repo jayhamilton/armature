@@ -4,12 +4,18 @@
 |`com.addf.backend.armature.demo`
 |Spring components
 |* `c.a.b.a.d.DemoScenario`
+* `c.a.b.a.d.FiberHub`
+* `c.a.b.a.d.FieldCrewsAgent`
+* `c.a.b.a.d.OutageMapServer`
 |Bean references
-|* `c.a.b.a.d.EndpointStore` (in Data source)
-* `c.a.b.a.b.BoardService` (in Board)
+|* `c.a.b.a.c.CapabilityRegistry` (in Capability)
 * `c.a.b.a.i.ActorResolver` (in Identity)
+* `c.a.b.a.c.NotificationPreferences` (in Channel)
+* `c.a.b.a.b.BoardService` (in Board)
 * `c.a.b.a.a.GadgetLibrary` (in Agent)
 * `c.a.b.a.d.DataViewCatalog` (in Data source)
 |Events listened to
-|* `c.a.b.a.i.DemoUserReady` 
+|* `org.springframework.boot.context.event.ApplicationStartedEvent` 
+* `c.a.b.a.i.DemoUserReady` 
+* `c.a.b.a.i.DemoUserReady` 
 |===

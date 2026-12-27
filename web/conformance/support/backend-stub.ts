@@ -12,6 +12,8 @@ export interface StubEndpoint {
   authType: 'none' | 'header' | 'basic';
   authHeaderName?: string;
   credentialUser?: string;
+  /** It came with a capability, so nobody may change it. */
+  contributed?: boolean;
 }
 
 /** A dataset as the suite needs it; the rest of its definition is kept as the host sent it. */
@@ -23,6 +25,7 @@ export type StubDataset = { id: string; name: string; endpoint: { id: string }; 
  * running backend. Any other call to the backend's own address answers 404,
  * which both hosts already treat as "no backend yet". The hosts ask for the
  * endpoints at their own address, with the session (INC-14a).
+ * `/approvedHost` lists `hosts`, to which approving one adds (INC-14c).
  * The same goes for `/dataset` (INC-14b), whose preview is what `preview` answers.
  */
 export async function stubBackend(
@@ -33,10 +36,12 @@ export async function stubBackend(
     test,
     datasets = [],
     preview,
+    hosts = [],
   }: {
     canChange?: boolean;
     test?: (endpoint: StubEndpoint) => { status: number; body: unknown };
     datasets?: StubDataset[];
+    hosts?: string[];
     preview?: (definition: Record<string, any>) => { status: number; body: unknown };
   } = {}
 ): Promise<StubEndpoint[]> {
@@ -52,18 +57,38 @@ export async function stubBackend(
     });
 
   await page.route(`${API_ORIGIN}/**`, (route) => json(route, 404));
+  const linked = (endpoint: StubEndpoint) => ({
+    ...endpoint,
+    _links: canChange && !endpoint.contributed ? { 'arm:configure': {}, 'arm:remove': {} } : {},
+  });
+
+  await page.route(/\/approvedHost([/?]|$)/, async (route) => {
+    const request = route.request();
+    const shown = (host: string) => ({ host, configured: false, _links: { 'arm:remove': {} } });
+    if (request.method() === 'GET') return json(route, 200, hosts.map(shown));
+    if (request.method() === 'POST') {
+      if (request.postDataJSON().host.startsWith('10.')) {
+        return json(route, 400, { type: 'about:blank', title: 'Not valid', status: 400, detail: "/host: '10.0.0.9' is not public." });
+      }
+      hosts.push(request.postDataJSON().host);
+      return json(route, 201, shown(hosts.at(-1)!));
+    }
+    hosts.splice(hosts.indexOf(decodeURIComponent(new URL(request.url()).pathname.split('/').pop()!)), 1);
+    return route.fulfill({ status: 204 });
+  });
+
   await page.route(/\/api\/endpoints([/?]|$)/, async (route) => {
     const request = route.request();
     const path = new URL(request.url()).pathname;
     const method = request.method();
 
     if (path === '/api/endpoints') {
-      if (method === 'GET') return json(route, 200, endpoints, canChange ? { Link: '</api/endpoints>; rel="arm:create"' } : {});
+      if (method === 'GET') return json(route, 200, endpoints.map(linked), canChange ? { Link: '</api/endpoints>; rel="arm:create"' } : {});
       if (method === 'POST') {
         const { credentialValue: _secret, ...created } = request.postDataJSON();
         const endpoint = { ...created, id: `ep-${nextId++}` } as StubEndpoint;
         endpoints.push(endpoint);
-        return json(route, 201, endpoint);
+        return json(route, 201, linked(endpoint));
       }
     }
 
@@ -79,7 +104,7 @@ export async function stubBackend(
       if (method === 'PUT') {
         const { credentialValue: _secret, ...updated } = request.postDataJSON();
         endpoints[index] = { ...updated, id: match[1] };
-        return json(route, 200, endpoints[index]);
+        return json(route, 200, linked(endpoints[index]!));
       }
       if (method === 'DELETE') {
         endpoints.splice(index, 1);

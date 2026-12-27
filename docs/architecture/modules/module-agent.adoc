@@ -6,6 +6,7 @@
 |_Primary adapters_
 
 * `c.a.b.a.a.AgentController`
+* `c.a.b.a.a.GadgetTypeController`
 
 _Services_
 
@@ -13,16 +14,21 @@ _Services_
 
 _Others_
 
+* `c.a.b.a.a.AgentActions`
 * `c.a.b.a.a.AgentToolConfig`
 * `c.a.b.a.a.AgentTools`
 * `c.a.b.a.a.BoardSnapshotStore`
 * `c.a.b.a.a.GadgetLibrary`
 |Bean references
-|* `c.a.b.a.d.DataViewCatalog` (in Data source)
-* `c.a.b.a.b.BoardService` (in Board)
-* `c.a.b.a.b.BoardLinks` (in Board)
+|* `c.a.b.a.b.BoardService` (in Board)
 * `c.a.b.a.b.BoardCompositionService` (in Board)
+* `c.a.b.a.d.DataViewCatalog` (in Data source)
+* `c.a.b.a.a.AnswerService` (in Answer)
+* `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.b.BoardLinks` (in Board)
 * `c.a.b.a.b.BoardCompositionLinks` (in Board)
 * `c.a.b.a.h.HelpSearch` (in Help)
-* `c.a.b.a.a.AnswerService` (in Answer)
+* `c.a.b.a.t.QueryEngine` (in TMF 630)
+|Value types
+|* `c.a.b.a.a.AssistantSkill`
 |===

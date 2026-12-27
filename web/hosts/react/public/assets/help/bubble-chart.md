@@ -25,3 +25,7 @@ Edit **Chart Data (JSON)** directly as an array of series, each with a `name` an
   }
 ]
 ```
+
+### Data Source
+
+Choose a dataset to show live data instead of the values typed in. See [Connect a gadget to data](../tasks/connect-a-gadget-to-data.md).

@@ -10,8 +10,8 @@ import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.stereotype.Component;
 import tools.jackson.core.JacksonException;
@@ -21,8 +21,8 @@ import tools.jackson.databind.json.JsonMapper;
 /**
  * Talks HTTP to a REST endpoint defined under {@code /api/endpoints} (SPEC-73), the one place that turns an
  * endpoint and a path into an address and applies its credential. Addresses are limited (SPEC-INC-04, decision
- * 3): one starting with {@code /} is this backend's own (the demo services); any other needs its host in
- * {@code armature.datasource.allowed-hosts}. Redirects are not followed, so an allowed host cannot send the
+ * 3): one starting with {@code /} is this backend's own (the demo services); any other needs its host to be one of
+ * the {@link ReachableHosts}. Redirects are not followed, so an allowed host cannot send the
  * request somewhere else.
  *
  * <p>{@code RestSource} reads through it, and since SPEC-INC-06, 06c, a capability's commands write through it,
@@ -40,17 +40,15 @@ public class EndpointClient {
     private final EndpointStore endpoints;
     private final JsonMapper json;
     private final Environment environment;
-    private final List<String> allowedHosts;
+    private final ReachableHosts hosts;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(CONNECT_TIMEOUT)
             .followRedirects(HttpClient.Redirect.NEVER).build();
 
-    public EndpointClient(EndpointStore endpoints, JsonMapper json, Environment environment,
-            @Value("${armature.datasource.allowed-hosts:}") List<String> allowedHosts) {
+    public EndpointClient(EndpointStore endpoints, JsonMapper json, Environment environment, ReachableHosts hosts) {
         this.endpoints = endpoints;
         this.json = json;
         this.environment = environment;
-        this.allowedHosts = allowedHosts.stream().map(host -> host.trim().toLowerCase(Locale.ROOT))
-                .filter(host -> !host.isEmpty()).toList();
+        this.hosts = hosts;
     }
 
     /** What an endpoint answered: its status and its body, when it sent JSON. */
@@ -89,7 +87,8 @@ public class EndpointClient {
 
     /** The same for an endpoint that need not be saved, so it can be tested first (SPEC-INC-14, 14a). */
     Answer send(EndpointStore.Connection connection, String method, String path, JsonNode body) {
-        HttpRequest.Builder request = HttpRequest.newBuilder(allowed(written(connection, path))).timeout(READ_TIMEOUT)
+        HttpRequest.Builder request = HttpRequest.newBuilder(allowed(connection.organizationId(),
+                joined(connection.address(), path))).timeout(READ_TIMEOUT)
                 .header("Accept", "application/json");
         if (body == null) {
             request.method(method, HttpRequest.BodyPublishers.noBody());
@@ -119,20 +118,20 @@ public class EndpointClient {
 
     /** The endpoint's name, for messages. */
     public String name(String endpointId) {
-        return connection(endpointId).name();
+        return found(endpoints.find(endpointId), endpointId).name();
     }
 
     /** The address as written, before it is resolved: the endpoint's address plus the path. */
     public String written(String endpointId, String path) {
-        return written(connection(endpointId), path);
+        return joined(found(endpoints.find(endpointId), endpointId).address(), path);
     }
 
-    private static String written(EndpointStore.Connection connection, String path) {
+    private static String joined(String address, String path) {
         String added = path == null ? "" : path;
         if (!staysUnder(added)) {
             throw new DataSourceInvalidException(PATH_RULE, "/path");
         }
-        return connection.address() + added;
+        return address + added;
     }
 
     /**
@@ -150,13 +149,17 @@ public class EndpointClient {
     }
 
     /**
-     * An address as written, checked against the same allow list as an endpoint's (SPEC-INC-07, 07a, so an MCP
-     * server is reached only where a REST endpoint could be): one starting with {@code /} is this backend's own,
-     * any other needs {@code http} or {@code https} and its host in {@code armature.datasource.allowed-hosts}.
+     * An address of the platform's own as written, such as an MCP server's (SPEC-INC-07, 07a): one starting with
+     * {@code /} is this backend's own, any other needs {@code http} or {@code https} and its host in
+     * {@code armature.datasource.allowed-hosts}. What one organization approved does not count here.
      *
      * @throws DataSourceInvalidException when the address may not be reached
      */
     public URI allowed(String text) {
+        return allowed(null, text);
+    }
+
+    private URI allowed(String organizationId, String text) {
         URI uri;
         try {
             if (text.startsWith("/") && !text.startsWith("//")) {
@@ -168,16 +171,21 @@ public class EndpointClient {
         }
         String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(Locale.ROOT);
-        if (!List.of("http", "https").contains(scheme) || !allowedHosts.contains(host)) {
-            throw new DataSourceInvalidException("the address's host '" + host + "' is not one Armature may read "
-                    + "(armature.datasource.allowed-hosts).", "/endpoint/id");
+        if (!List.of("http", "https").contains(scheme) || host.isEmpty()) {
+            throw new DataSourceInvalidException("'" + text + "' does not start with http:// or https:// and a host.",
+                    "/endpoint/id");
         }
+        hosts.check(organizationId, host);
         return uri;
     }
 
     private EndpointStore.Connection connection(String id) {
-        return endpoints.connection(id).orElseThrow(() -> new DataSourceInvalidException("there is no endpoint '" + id
-                + "'.", "/endpoint/id"));
+        return found(endpoints.connection(id), id);
+    }
+
+    private static <T> T found(Optional<T> endpoint, String id) {
+        return endpoint.orElseThrow(() -> new DataSourceInvalidException("there is no endpoint '" + id + "'.",
+                "/endpoint/id"));
     }
 
     private static void authenticate(HttpRequest.Builder request, EndpointStore.Connection connection) {

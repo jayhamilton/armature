@@ -20,6 +20,8 @@ tags:
   name: A2A agent
 - description: "What the assistant answered with data, ready to pin"
   name: Answers
+- description: The hosts an organization's endpoints may be on
+  name: Approved hosts
 - description: Conversational dashboard assistant (AG-UI event-stream chat contract)
   name: Assistant
 - description: "Who did what, and whether it was allowed"
@@ -288,7 +290,8 @@ paths:
       - Assistant
   /api/endpoints:
     get:
-      description: "For someone who may change them, the Link header offers arm:create."
+      description: "Its own, and those that came with a capability. For someone who\
+        \ may change them, the Link header offers arm:create."
       operationId: listEndpoint
       responses:
         "200":
@@ -307,11 +310,11 @@ paths:
       - bearer: []
       - session: []
       - armature: []
-      summary: List all configured endpoints
+      summary: List the endpoints your organization can read
       tags:
       - Endpoints
     post:
-      description: Needs capability:manage.
+      description: Needs org:manage or capability:manage.
       operationId: createEndpoint
       requestBody:
         content:
@@ -341,7 +344,7 @@ paths:
     post:
       description: "Reads the address with GET, as a gadget would, and answers a short\
         \ version of what it said. With id, a blank credentialValue means the saved\
-        \ one. Needs capability:manage."
+        \ one. Needs org:manage or capability:manage."
       operationId: testEndpoint
       parameters:
       - in: query
@@ -375,7 +378,7 @@ paths:
       - Endpoints
   /api/endpoints/{id}:
     delete:
-      description: Needs capability:manage.
+      description: Needs org:manage or capability:manage.
       operationId: deleteEndpoint
       parameters:
       - in: path
@@ -398,7 +401,7 @@ paths:
       tags:
       - Endpoints
     put:
-      description: Needs capability:manage.
+      description: Needs org:manage or capability:manage.
       operationId: updateEndpoint
       parameters:
       - in: path
@@ -430,6 +433,155 @@ paths:
       summary: Update an existing endpoint
       tags:
       - Endpoints
+  /approvedHost:
+    get:
+      description: "Those allowed for every organization come first. Supports fields,\
+        \ filtering, sort, offset, and limit. Needs org:manage or capability:manage."
+      operationId: listApprovedHost
+      parameters:
+      - $ref: "#/components/parameters/fields"
+      - $ref: "#/components/parameters/sort"
+      - $ref: "#/components/parameters/offset"
+      - $ref: "#/components/parameters/limit"
+      - $ref: "#/components/parameters/filter"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApprovedHostResource"
+          description: OK. Each with the fields asked for.
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "206":
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ApprovedHostResource"
+          description: One page of the matching resources; more remain past it (TMF
+            630).
+          headers:
+            X-Result-Count:
+              description: How many resources this answer holds.
+              schema:
+                type: integer
+                format: int32
+            X-Total-Count:
+              description: How many resources match the query.
+              schema:
+                type: integer
+                format: int32
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: List the hosts your organization's endpoints may be on
+      tags:
+      - Approved hosts
+    post:
+      description: "Your organization's endpoints may then be on it. It has to be\
+        \ on the public internet: a private or link local address is refused, now\
+        \ and whenever it is read."
+      operationId: approveApprovedHost
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ApprovedHostWrite"
+        required: true
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovedHostResource"
+          description: Created. Location names the new resource.
+          headers:
+            Location:
+              description: Where the new resource is.
+              schema:
+                type: string
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Approve a host
+      tags:
+      - Approved hosts
+  /approvedHost/{id}:
+    delete:
+      description: "Endpoints on the host stay, but are no longer read. Offered as\
+        \ arm:remove."
+      operationId: withdrawApprovedHost
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      responses:
+        "204":
+          description: Done; there is nothing to return.
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Take an approval back
+      tags:
+      - Approved hosts
+    get:
+      description: Supports fields.
+      operationId: readApprovedHost
+      parameters:
+      - in: path
+        name: id
+        required: true
+        schema:
+          type: string
+      - $ref: "#/components/parameters/fields"
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApprovedHostResource"
+          description: "OK, with the fields asked for."
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read one of them
+      tags:
+      - Approved hosts
   /auditEvent:
     get:
       description: "Your organization's entries, newest first (every organization's\
@@ -3499,6 +3651,43 @@ components:
         value:
           type: object
           description: Any JSON object.
+    ApprovedBy:
+      type: object
+      properties:
+        '@type':
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+    ApprovedHostResource:
+      type: object
+      properties:
+        '@type':
+          type: string
+        _links:
+          $ref: "#/components/schemas/HalLinks"
+        approvedAt:
+          type: string
+          format: date-time
+        approvedBy:
+          $ref: "#/components/schemas/ApprovedBy"
+        configured:
+          type: boolean
+          description: "Allowed by whoever runs Armature, for every organization;\
+            \ it cannot be removed here."
+        host:
+          type: string
+        href:
+          type: string
+        id:
+          type: string
+    ApprovedHostWrite:
+      type: object
+      properties:
+        host:
+          type: string
+          description: A name such as api.example.com.
     BoardChange:
       type: object
       properties:
@@ -3828,6 +4017,8 @@ components:
       type: object
       description: "A REST data-source endpoint definition, as read back by the frontend."
       properties:
+        _links:
+          $ref: "#/components/schemas/HalLinks"
         address:
           type: string
         authHeaderName:

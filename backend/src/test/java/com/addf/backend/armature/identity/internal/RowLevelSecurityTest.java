@@ -79,6 +79,30 @@ class RowLevelSecurityTest extends PostgresTest {
     }
 
     @Test
+    void anOrganizationsServicesAreItsOwn() throws SQLException {
+        try (Connection connection = dataSource.getConnection()) {
+            set(connection, "default");
+            execute(connection, "INSERT INTO endpoint (id, organization_id, name, address, description, tags, auth_type, "
+                    + "last_update) VALUES ('rls-endpoint', 'default', 'Probe', '/demo', '', '[]', 'none', now())");
+            execute(connection, "INSERT INTO dataset (id, organization_id, owner_id, definition, last_update) "
+                    + "VALUES ('rls-dataset', 'default', 'someone', '{}', now())");
+            execute(connection, "INSERT INTO approved_host (organization_id, host, approved_by, approved_at) "
+                    + "VALUES ('default', 'rls.example', 'someone', now())");
+            for (String table : new String[] { "endpoint", "dataset", "approved_host" }) {
+                set(connection, "globex");
+                assertThat(count(connection, "SELECT count(*) FROM " + table + " WHERE organization_id = 'default'"))
+                        .as(table).isZero();
+                assertThat(execute(connection, "DELETE FROM " + table + " WHERE organization_id = 'default'")).isZero();
+                set(connection, "default");
+                assertThat(count(connection, "SELECT count(*) FROM " + table)).as(table).isPositive();
+            }
+            execute(connection, "DELETE FROM endpoint WHERE id = 'rls-endpoint'");
+            execute(connection, "DELETE FROM dataset WHERE id = 'rls-dataset'");
+            execute(connection, "DELETE FROM approved_host WHERE host = 'rls.example'");
+        }
+    }
+
+    @Test
     void theAuditTrailCanBeAddedToButNotChangedOrRemoved() throws SQLException {
         try (Connection connection = dataSource.getConnection()) {
             set(connection, "");

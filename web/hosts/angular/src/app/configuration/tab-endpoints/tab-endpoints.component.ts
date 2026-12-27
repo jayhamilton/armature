@@ -15,6 +15,7 @@ import { ConfirmDialogComponent } from 'src/app/shared/confirm-dialog/confirm-di
 import type { EndpointResource, EndpointWrite } from '@armature/core';
 import { describeAnswer } from '@armature/elements';
 import { SyncController } from 'src/app/board/sync-controller.service';
+import { ApprovedHostsComponent } from './approved-hosts.component';
 import { ENDPOINT_AUTH_TYPES } from './endpoint.model';
 
 /** What *Test* found out about the endpoint in the form. */
@@ -33,7 +34,7 @@ const reasonOf = (error: unknown) => (error instanceof Error ? error.message : S
     styleUrls: ['./tab-endpoints.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
     imports: [
-        ReactiveFormsModule,
+        ApprovedHostsComponent, ReactiveFormsModule,
         MatFormField, MatLabel, MatHint, MatInput, MatSelect, MatOption, MatButton, MatIcon,
         MatTable, MatColumnDef, MatHeaderCellDef, MatHeaderCell, MatCellDef, MatCell,
         MatIconButton, MatTooltip, MatHeaderRowDef, MatHeaderRow, MatRowDef, MatRow,

@@ -6,7 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 // Create/update request shape - the only place a credential *value* ever
 // appears on the wire. On update, a blank credentialValue means "keep the
-// existing one" (see EndpointStore.update()), since the frontend never has
+// existing one" (see EndpointStore.credentialFor()), since the frontend never has
 // the real value to send back.
 @Schema(description = "Create/update payload for an endpoint definition.")
 public record EndpointWriteRequest(

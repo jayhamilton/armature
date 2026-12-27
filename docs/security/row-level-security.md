@@ -7,7 +7,7 @@ already applies the tenant rule in the application; PostgreSQL applies it again 
 
 1. **Every tenant table has a policy** (migration `V14__row_level_security.sql`): `board`, `board_row` and
    `gadget_instance` (through their board), `board_composition`, `answer`, `pinned_answer`, `hub_subscription`,
-   `notification_preference`, `digest`, and `audit_event`. A row is visible, and may be written, only when its
+   `notification_preference`, `digest`, and `audit_event`; and, since V18, `endpoint`, `dataset`, and `approved_host`. A row is visible, and may be written, only when its
    `organization_id` equals the connection's `armature.organization` setting, or that setting is `*`. An unset or
    empty setting sees nothing. `FORCE ROW LEVEL SECURITY` holds the tables' owner to the policies too.
 2. **Every connection carries the setting.** On the `postgres` profile the application's `DataSource` is wrapped in

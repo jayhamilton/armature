@@ -216,12 +216,20 @@ class RestPenetrationTest {
     @Test
     void platformAndOrganizationWideChangesNeedTheirPermission() throws Exception {
         String endpoint = "{\"name\":\"Probe\",\"address\":\"http://probe.example\",\"authType\":\"none\"}";
-        assertThat(send("POST", "/api/endpoints", signedIn.token(SignedInClients.ALICE), endpoint).statusCode())
-                .as("an Org Admin may not change the platform's endpoints").isEqualTo(403);
-        HttpResponse<String> made = send("POST", "/api/endpoints", signedIn.token(SignedInClients.ERIN), endpoint);
+        assertThat(send("POST", "/api/endpoints", signedIn.token(SignedInClients.BOB), endpoint).statusCode())
+                .as("Bob holds neither org:manage nor capability:manage").isEqualTo(403);
+        HttpResponse<String> made = send("POST", "/api/endpoints", signedIn.token(SignedInClients.ALICE), endpoint);
         assertThat(made.statusCode()).isEqualTo(200);
-        assertThat(send("DELETE", "/api/endpoints/" + JSON.readTree(made.body()).get("id").asString(),
-                signedIn.token(SignedInClients.ALICE), null).statusCode()).isEqualTo(403);
+        String href = "/api/endpoints/" + JSON.readTree(made.body()).get("id").asString();
+        assertThat(send("DELETE", href, signedIn.token(SignedInClients.BOB), null).statusCode()).isEqualTo(403);
+        assertThat(send("PUT", href, signedIn.token(SignedInClients.CAROL), endpoint).statusCode())
+                .as("another organization's administrator").isEqualTo(404);
+        assertThat(send("DELETE", href, signedIn.token(SignedInClients.CAROL), null).statusCode()).isEqualTo(404);
+        assertThat(send("DELETE", href, signedIn.token(SignedInClients.ALICE), null).statusCode()).isEqualTo(204);
+        for (String host : List.of("169.254.169.254", "localhost", "127.0.0.1", "10.0.0.1", "0x7f.1", "[::1]")) {
+            assertThat(send("POST", "/approvedHost", signedIn.token(SignedInClients.ALICE),
+                    "{\"host\":\"" + host + "\"}").statusCode()).as(host).isEqualTo(400);
+        }
 
         assertThat(send("POST", "/hub", signedIn.token(SignedInClients.BOB),
                 "{\"callback\":\"/hub-probe\"}").statusCode()).as("Bob holds no hub:subscribe").isEqualTo(403);

@@ -14,9 +14,9 @@ when you may use it, so the screen already reflects your role.
 | Viewer | One board | Read it |
 | Editor | One board | Read and change it, ask the assistant to change it, pin answers to it |
 | Owner | One board (the person who created a board owns it) | Everything an Editor may, and publish, lock, share, and archive |
-| Org Admin | The whole organization | Read, change, publish, lock, share, and archive every board in it; read the audit trail; subscribe to events |
+| Org Admin | The whole organization | Read, change, publish, lock, share, and archive every board in it; define endpoints and approve their hosts; read the audit trail; subscribe to events |
 | Support Agent | The whole organization | Read every board in it; read the audit trail |
-| Capability Admin | The platform | Register and manage capabilities |
+| Capability Admin | The platform | Register and manage capabilities; define endpoints for their own organization |
 
 Some details matter in practice:
 

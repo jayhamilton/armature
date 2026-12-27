@@ -5,7 +5,7 @@ import java.util.Optional;
 
 import org.jmolecules.architecture.hexagonal.SecondaryPort;
 
-/** Where datasets are kept: in memory now, in PostgreSQL with INC-14c, as endpoints are. */
+/** Where datasets are kept: in PostgreSQL on the {@code postgres} profile, otherwise in memory. */
 @SecondaryPort
 public interface DatasetRepository {
 

@@ -18,7 +18,8 @@ strategy only for a new way of reaching data.
    throw `DataSourceInvalidException(reason, pointer)` for a configuration you cannot use, and
    `DataSourceUnavailableException(reason)` when the source does not answer. Never refer to another strategy.
 3. **Keep the network rule:** nothing leaves the process to an address that is not on
-   `armature.datasource.allowed-hosts`, and no redirects are followed.
+   `armature.datasource.allowed-hosts`, and no redirects are followed. A source that reads through something an
+   organization owns also checks that it is this organization's, in `resolve`, as `RestSource` does.
 4. **Mark it** `@DesignPattern(pattern = Pattern.STRATEGY_REGISTRY, role = "ConcreteStrategy", ...)` and regenerate the
    pattern catalog: `./mvnw -q test -Dtest=PatternCatalogTest -Dpatterns.write=true`.
 5. **Test it** like `GadgetDataApiTest`: place a gadget with your source, follow its `arm:data` link, check the

@@ -18,6 +18,8 @@ the user guide: `https://jayhamilton.github.io/armature/relations/{rel}`, built 
 | [`arm:remove`](../help/relations/remove.md) | board | `board:archive` | `DELETE` |
 | | gadget instance | as `arm:configure` | `DELETE` |
 | `arm:configure`, `arm:remove` | dataset | you made it, or `board:edit` in its organization | `PATCH`, `DELETE` |
+| `arm:configure`, `arm:remove` | endpoint | `org:manage` or `capability:manage`, and it did not come with a capability | `PUT`, `DELETE` |
+| `arm:remove` | approved host | `org:manage` or `capability:manage`, and it was approved on screen | `DELETE` |
 | [`arm:data`](../help/relations/data.md) | gadget instance | the gadget has a data source (`properties.dataSource`) | `GET` |
 | [`arm:share`](../help/relations/share.md) | board | `board:share` | `POST /roleAssignment` |
 | [`arm:publish`](../help/relations/publish.md) | board | `DRAFT`, and `board:publish` | `POST`, no body, `If-Match` |

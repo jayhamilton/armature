@@ -440,7 +440,7 @@ export class DatasetEditorElement extends LitElement {
     const { form } = this;
     if (this.services.length === 0) {
       return html`<h3>Make a dataset</h3>
-        <p class="note">A dataset reads an endpoint, and there is none yet. Someone with the Capability Admin role can define one under Endpoints.</p>`;
+        <p class="note">A dataset reads an endpoint, and there is none yet. Your organization's administrator can define one under Endpoints.</p>`;
     }
     return html`<h3 id="making">${form.id === undefined ? "Make a dataset" : "Change a dataset"}</h3>
       <form aria-labelledby="making" @submit=${(event: Event) => void this.save(event)}>

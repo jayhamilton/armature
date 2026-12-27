@@ -112,6 +112,6 @@ test('without an endpoint there is nothing to read, and the tab says who can def
   await stubBackend(page, []);
   await login(page);
   const dialog = await openSettings(page, 'Datasets');
-  await expect(dialog.getByText(/there is none yet. Someone with the Capability Admin role can define one/)).toBeVisible();
+  await expect(dialog.getByText(/there is none yet. Your organization's administrator can define one/)).toBeVisible();
   await expect(dialog.getByRole('button', { name: 'Read', exact: true })).toHaveCount(0);
 });

@@ -77,7 +77,8 @@ public class GadgetDataService {
 
     /** The source that is read for a source a gadget keeps: the same one, or the one a dataset describes now. */
     DataSourceSpec resolve(DataSourceSpec named, String organizationId) {
-        return registry.strategyFor(named).resolve(named, organizationId);
+        DataSourceSpec source = registry.strategyFor(named).resolve(named, organizationId);
+        return source == named ? source : resolve(source, organizationId);
     }
 
     /** The gadget's data source, when it has one. */

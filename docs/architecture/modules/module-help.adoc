@@ -14,4 +14,8 @@ _Secondary adapters_
 _Services_
 
 * `c.a.b.a.h.HelpSearch`
+
+_Others_
+
+* `c.a.b.a.h.HelpCatalog` (via `c.a.b.a.h.internal.CompositeHelpCatalog`)
 |===

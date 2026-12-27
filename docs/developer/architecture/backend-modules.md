@@ -17,7 +17,7 @@ depend on. `ModularityTest` fails the build when a dependency breaks those rules
 | `answer` | The assistant's answers and pinned answers that keep themselves current |
 | `agent` | The assistant: AG-UI chat, its tools, help as MCP resources |
 | `capability` | Manifests, the registry, the capability lifecycle, commands, settings, MCP Apps |
-| `datasource` | Data source strategies (static, REST, dataset, MCP tool, A2A skill), endpoints, and datasets |
+| `datasource` | Data source strategies (static, REST, dataset, MCP tool, A2A skill), endpoints and the hosts they may be on, and datasets |
 | `stream` | The Server Sent Events stream per board |
 | `hub` | Webhook subscriptions to Armature's events |
 | `channel` | Notices, routing, renderers, channels, digests |

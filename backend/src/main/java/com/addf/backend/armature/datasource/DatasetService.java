@@ -64,12 +64,12 @@ public class DatasetService {
     public Dataset create(Actor actor, Dataset.Definition definition) {
         requireCreate(actor);
         return datasets.save(new Dataset(UUID.randomUUID().toString(), actor.organizationId(), actor.userId(),
-                known(definition.validated()), clock.instant()));
+                known(actor, definition.validated()), clock.instant()));
     }
 
     public Dataset change(Actor actor, String id, Dataset.Definition definition) {
         Dataset current = changeable(actor, id);
-        return datasets.save(new Dataset(id, current.organizationId(), current.ownerId(), known(definition.validated()),
+        return datasets.save(new Dataset(id, current.organizationId(), current.ownerId(), known(actor, definition.validated()),
                 clock.instant()));
     }
 
@@ -80,7 +80,7 @@ public class DatasetService {
     /** Reads a definition without saving it, for its maker to look at. */
     public Preview preview(Actor actor, Dataset.Definition definition) {
         requireCreate(actor);
-        DataSourceSpec spec = known(definition.readable()).source(json);
+        DataSourceSpec spec = known(actor, definition.readable()).source(json);
         long started = System.nanoTime();
         JsonNode answer = client.send(definition.endpointId(), "GET", definition.path(), null)
                 .json(client.name(definition.endpointId()));
@@ -113,8 +113,9 @@ public class DatasetService {
         return dataset;
     }
 
-    private Dataset.Definition known(Dataset.Definition definition) {
-        if (endpoints.connection(definition.endpointId()).isEmpty()) {
+    private Dataset.Definition known(Actor actor, Dataset.Definition definition) {
+        if (definition.endpointId() == null
+                || !endpoints.isFor(actor.organizationId(), definition.endpointId())) {
             throw new InvalidRequestException(List.of(new FieldProblem("/endpoint/id", "there is no endpoint '"
                     + definition.endpointId() + "'.")));
         }

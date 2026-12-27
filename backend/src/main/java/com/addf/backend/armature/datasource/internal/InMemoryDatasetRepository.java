@@ -9,11 +9,13 @@ import java.util.concurrent.ConcurrentHashMap;
 import com.addf.backend.armature.datasource.Dataset;
 import com.addf.backend.armature.datasource.DatasetRepository;
 import org.jmolecules.architecture.hexagonal.SecondaryAdapter;
+import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Repository;
 
-/** Datasets in memory, on every profile, because the endpoints they read are too (until INC-14c). */
+/** Datasets in memory, the zero setup default. */
 @SecondaryAdapter
 @Repository
+@Profile("!postgres")
 class InMemoryDatasetRepository implements DatasetRepository {
 
     private final Map<String, Dataset> datasets = new ConcurrentHashMap<>();
