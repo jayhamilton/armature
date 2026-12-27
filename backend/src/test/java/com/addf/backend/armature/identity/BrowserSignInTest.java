@@ -83,7 +83,11 @@ class BrowserSignInTest {
     void theSignInPageIsArmaturesAndSaysWhenSigningInFailed() throws Exception {
         HttpResponse<String> page = browser.send(get("/login"), HttpResponse.BodyHandlers.ofString());
         assertThat(page.statusCode()).isEqualTo(200);
-        assertThat(page.body()).contains("Sign in to Armature").doesNotContain("{{", "role=\"alert\"", "<script", "http");
+        String help = "<a class=\"login-help\" href=\"https://jayhamilton.github.io/armature/\" target=\"_blank\" "
+                + "rel=\"noopener noreferrer\">Help documentation</a>";
+        assertThat(page.body()).contains("Sign in to Armature", help);
+        assertThat(page.body().replace(help, "")).as("the only outside address is a link, which loads nothing")
+                .doesNotContain("{{", "role=\"alert\"", "<script", "http");
         assertThat(page.headers().firstValue("Content-Security-Policy")).hasValueSatisfying(
                 policy -> assertThat(policy).contains("default-src 'none'", "frame-ancestors 'none'"));
         assertThat(page.headers().firstValue("Cache-Control")).hasValueSatisfying(

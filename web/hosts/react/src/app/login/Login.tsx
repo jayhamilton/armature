@@ -141,6 +141,9 @@ export function Login() {
           </form>
           )}
         </CardContent>
+        <a className="login-help" href={environment.helpUrl} target="_blank" rel="noopener noreferrer">
+          Help documentation
+        </a>
       </Card>
     </div>
   );
