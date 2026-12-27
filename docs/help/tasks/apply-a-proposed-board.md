@@ -12,6 +12,9 @@ When you ask the assistant for a board, or for changes to one, it answers with a
 ## Steps
 
 1. Read the changes on the card.
+
+   [![The assistant's card for a proposed new board, listing what it adds, with Apply marked](../images/proposed-board.png)](../images/proposed-board.png)
+
 2. Select **Apply** to make them, or **Reject** to drop the proposal.
 3. Changed your mind after applying? Select **Undo** on the same card.
 

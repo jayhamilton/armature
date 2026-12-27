@@ -61,6 +61,8 @@ ARMATURE_HOST_URL=http://localhost:4300 npm test
 | `support/agent-stub.ts` | Streams a fixture as the assistant's reply, and records what the host sent |
 | `fixtures/agui/*.json` | AG-UI event sequences in the shape armature-ms sends (run, text, ui parts, finish or error) |
 
+The user guide's pictures are taken from here too, apart from the suite: see [`guide/`](guide/README.md).
+
 ## Add a scenario
 
 1. Write it against one host with role and name selectors, reusing the steps in `support/host.ts`.

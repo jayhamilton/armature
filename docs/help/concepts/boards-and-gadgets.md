@@ -13,6 +13,8 @@ columns, or a masonry flow) and, if you like, a width of its own, and each colum
 What you can do with the board on screen is beside its title: add a gadget, change the layout, and publish, lock, or
 archive it. What concerns the whole app, such as the assistant, settings, and your account, is at the top of the screen.
 
+[![A board: its title and state at the top with Add gadget, Layout, and Publish, the board menu on the left, and gadgets in two rows of two columns](../images/board.png)](../images/board.png)
+
 A **gadget** is one card on the board. Its header shows its title and, when you may change the board, buttons to
 configure it, open its help, run its commands, and remove it. What the gadget draws comes from its configuration and,
 for most gadgets, from a **data source**: fixed values you type in, or a dataset Armature reads for you (see

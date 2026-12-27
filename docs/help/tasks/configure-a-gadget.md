@@ -11,6 +11,9 @@ topic: task
 1. Select **Configure** in the gadget's header. The **Configure** panel opens beside the board, and the gadget shows
    *Configuration Mode*.
 2. Change the settings on the panel's tabs, usually **Configuration** (title and display options) and **Data**.
+
+   [![The Configure panel for a bar chart, with its data source and Save marked, beside the gadget in configuration mode](../images/configure-a-gadget.png)](../images/configure-a-gadget.png)
+
 3. Select **Save**. The panel says *Saved!* and the gadget redraws.
 4. Select **Exit Configuration** in the gadget's header when you are done.
 

@@ -15,6 +15,8 @@ you. Without signing in, Armature still works, with your boards kept in this bro
 2. Select **Sign in**. You go to Armature's sign in page.
 3. Enter your email address and password, and sign in. You come back to your boards.
 
+   [![The sign in page, with Username, Password, and Sign in](../images/sign-in.png)](../images/sign-in.png)
+
 If you were already signed in, Armature goes straight to your boards. You can also select **Sign in to sync** at the
 top of the screen at any time. Boards you made before signing in are sent to the server once you sign in.
 

@@ -23,6 +23,9 @@ the Capability Admin role). Others see the list, without the form.
    service your organization trusts. Each host is approved once.
 4. Select **Test**. Armature reads the address and shows the start of the answer, how long it took, and which gadgets can
    draw it as it is. If it could not be read, you see why.
+
+   [![The Endpoints tab after a test: the start of the service's answer and the gadgets that can draw it, with Test marked](../images/define-an-endpoint.png)](../images/define-an-endpoint.png)
+
 5. Select **Add**.
 
 To change one, select **Edit**, change the fields, and select **Update**. Leave a secret blank to keep the one saved;

@@ -12,6 +12,9 @@ You need the Capability Admin role. Everyone signed in can see the list.
 
 1. Select **Settings** at the top of the screen and open the **Capabilities** tab.
 2. Find the capability under **Registered capabilities**. Its **State** shows why it failed, if it did.
+
+   [![The Capabilities tab, with the state and the actions of each registered capability](../images/capabilities.png)](../images/capabilities.png)
+
 3. Under **Actions**, select what you need. Only the actions its state allows are shown:
 
 | Action | Does |

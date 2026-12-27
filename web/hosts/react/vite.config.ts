@@ -8,7 +8,8 @@ import { defineConfig } from 'vite'
  * credentials are needed (SPEC-INC-01d, decision 7). Only these paths go to the backend; `/login`
  * itself stays the host's page, and the issuer's sign in form is served by the backend's own address.
  * Since INC-03d the assistant's chat and its board compositions go the same way, so the assistant
- * acts as the person signed in. Since INC-04e a board's event stream does too, so gadgets follow their data.
+ * acts as the person signed in, and so do the answers it gives. Since INC-04e a board's event stream does too, so
+ * gadgets follow their data.
  */
 const backend = process.env.ARMATURE_BACKEND_URL ?? 'http://localhost:8080'
 const proxy = Object.fromEntries(
@@ -16,6 +17,7 @@ const proxy = Object.fromEntries(
     '^/(board|boardComposition|gadgetInstance|gadgetType|capability|roleAssignment|user|role|eventStream)(/|\\?|$)',
     '^/api/agent/',
     '^/api/endpoints(/|\\?|$)',
+    '^/(answer|pinnedAnswer)(/|\\?|$)',
     '^/approvedHost(/|\\?|$)',
     '^/dataset(/|\\?|$)',
     '^/oauth2/authorization/',

@@ -24,6 +24,9 @@ app, and a field crews agent, so you can try Armature end to end. The demo users
    week's fiber outage?*
 3. Read the answer, then select **Apply** on the board the assistant proposes. The board shows the charges, the
    outage, 5G data by day, and the routers' failover.
+
+   [![The board the assistant made: charges by service, 5G data by day, the fiber connection, and router failover](../images/board.png)](../images/board.png)
+
 4. Optionally, an administrator moves the demo services through their story (normal, outage, restored, billed,
    credited). Boards and pinned answers that show those services update on their own.
 

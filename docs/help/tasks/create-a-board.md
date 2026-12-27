@@ -15,6 +15,8 @@ topic: task
 4. To show the board as a tab beside another board, choose that board in **Show board as tab**.
 5. Select **Add**, then **Close**.
 
+   [![The Boards tab, with a title and description entered and Add marked](../images/create-a-board.png)](../images/create-a-board.png)
+
 The new board is a draft, owned by you. Select it in the board menu to open it, then
 [add gadgets](add-a-gadget.md) or [change its layout](change-a-board-layout.md). You can also ask the assistant to
 propose a whole board for you (see [Apply a proposed board](apply-a-proposed-board.md)).

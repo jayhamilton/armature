@@ -36,6 +36,9 @@ what the service answers, so you write no code.
    | A chart of it as it comes | The answer unchanged, when a chart can already draw it | The charts that fit |
 
 6. Check the preview. It is drawn by the gadget itself, with the service's data.
+
+   [![The Datasets tab: a name and a number from each row of the billing service, previewed as a bar chart](../images/make-a-dataset.png)](../images/make-a-dataset.png)
+
 7. Enter a **Name**, and a **Description** if the name does not say enough. The assistant reads both.
 8. Change **Read again every (seconds)** if a minute is too often or too seldom.
 9. Select **Save dataset**.

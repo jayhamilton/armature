@@ -26,6 +26,8 @@ problem names, so people, other programs, and the assistant all read the same ex
 Each gadget's **Help** button opens its help page beside the board. The assistant reads the same pages, so you can
 also ask it "what does this error mean?".
 
+[![The help page for a line chart, open beside the board](../images/gadget-help.png)](../images/gadget-help.png)
+
 ## Related topics
 
 - [Resolve a sync conflict](../tasks/resolve-a-sync-conflict.md)

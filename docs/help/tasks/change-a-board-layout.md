@@ -18,6 +18,8 @@ You need to be able to change the board (Editor, Owner, or Org Admin), and the b
 3. Select a row, then choose one of the pictures under **Row N columns**: one column, two equal columns, one
    third then two thirds, two thirds then one third, three equal columns, or four equal columns.
 
+   [![The Board Layouts panel: board width, the rows, and the pictures of column layouts for row 1](../images/board-layout.png)](../images/board-layout.png)
+
 If the new layout has fewer columns, the row's gadgets are shared out among the columns it has. None is lost.
 
 ## Put a gadget across several columns

@@ -18,6 +18,8 @@ appears in every Armature screen, with no new portal and no change to Armature:
 | Help | The gadget's help panel and this guide's assistant |
 | An app | An App gadget the service draws itself, in a sandbox |
 
+[![The Capabilities tab: each registered capability with its state, what it adds, and its actions](../images/capabilities.png)](../images/capabilities.png)
+
 ## States
 
 A capability is activated when it is first needed. The Capabilities tab shows its state:
