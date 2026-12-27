@@ -34,6 +34,8 @@ type for each tool whose `_meta.ui.resourceUri` points at an MCP App. Before you
 - Put the server's host on `armature.datasource.allowed-hosts`. The server must answer `initialize` with no
   credential; Armature has no MCP sign in yet.
 - Mark read only tools with `readOnlyHint: true`. Below `trusted`, only those reach the assistant and an app's view.
+- No server yet? Copy `.claude/skills/armature-create-capability/assets/mcp-server` (one read only tool, a manifest,
+  and a test) and replace its tool. `scripts/run-local.sh`, beside this skill, starts it and says how to register it.
 - Decide `trust` (`untrusted` by default, then `limited`, then `trusted`) and, for an app that loads tiles or
   scripts from elsewhere, list them in the resource's `_meta.ui.csp` and the manifest's `app.origins`; a view reaches
   only origins both name (ADR-0030).
@@ -95,6 +97,12 @@ part B, has the details.
 8. **Settings** (optional). `contributes.configuration` with a `title` and properties in the dynamic form's
    shape; every value a command reads from `${config.x}` should be a setting with a default.
 
+## Check the manifest first
+
+`.claude/skills/armature-create-capability/scripts/check-manifest.sh <folder>` applies the rules registration does and
+lists every problem with its JSON Pointer. It needs Java 25 but no running Armature. It does not reach the service, so
+an address that does not answer still shows only when you register.
+
 ## Prove it in a local Armature
 
 1. Run the backend (`cd backend && ./mvnw spring-boot:run`) and a host, and sign in as `erin@example.com`, the
@@ -113,6 +121,7 @@ show its contributions arrive and go.
 
 ## Done when
 
+- `check-manifest.sh` reports no problems.
 - The manifest registers with no problems, activates, and its contributions show in both hosts.
 - Every gadget type has a help page, and every command has a `when` clause.
 - Disabling it removes everything it added, and enabling it brings it all back.
