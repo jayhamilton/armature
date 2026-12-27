@@ -19,6 +19,7 @@ import {
 } from '@armature/core';
 import { BoardService } from 'src/app/board/board.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
+import { GadgetDragDirective } from 'src/app/board/gadget-drag.directive';
 import { EventService } from 'src/app/eventservice/event.service';
 import { GadgetBase } from '../common/gadget-common/gadget-base/gadget.base';
 import { IGadget } from '../common/gadget-common/gadget-base/gadget.model';
@@ -67,7 +68,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
     }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatCard, CdkDrag, GadgetHeaderComponent, MatCardContent],
+  imports: [MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent],
 })
 export class McpAppGadgetComponent extends GadgetBase implements OnDestroy {
   @ViewChild('frame', { static: true }) private frame!: ElementRef<HTMLIFrameElement>;

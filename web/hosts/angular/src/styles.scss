@@ -150,3 +150,57 @@ mat-dialog-container {
 mat-card-content svg text {
     fill: var(--app-text-secondary);
 }
+
+/* Dragging a gadget (INC-12a), the same in both hosts: a ghost follows the pointer, a dashed slot shows where
+   the gadget lands, and the column it lands in has a solid border. Outlines, so nothing moves when they appear. */
+mat-card.cdk-drag-preview {
+  background: var(--app-surface);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--app-brand), 0 16px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0.92;
+}
+
+.board-row > .cdk-drop-list mat-card.cdk-drag-placeholder {
+  box-sizing: border-box;
+  border: 2px dashed var(--app-brand);
+  border-radius: 12px;
+  background: var(--app-brand-tint-strong);
+  box-shadow: none;
+}
+
+.board-row > .cdk-drop-list-dragging,
+.board-row > .cdk-drop-list-receiving {
+  min-height: 96px;
+  border-radius: 12px;
+  outline: 1px dashed var(--app-text-secondary);
+  outline-offset: 6px;
+}
+
+.board-row > .cdk-drop-list[data-drop-target] {
+  outline: 2px solid var(--app-brand);
+  background-color: var(--app-brand-tint);
+}
+
+body.dragging-gadget,
+body.dragging-gadget * {
+  cursor: grabbing !important;
+}
+
+/* The CDK moves the slot in and out of the gadgets' own elements. Without boxes of their own, those leave no gap
+   when empty, and the slot is spaced like any card. */
+body.dragging-gadget .board-row > .cdk-drop-list > * {
+  display: contents;
+}
+
+/* The CDK moves the cards around the slot, and the ghost into it, with transforms. */
+.board-row > .cdk-drop-list-dragging mat-card:not(.cdk-drag-placeholder),
+mat-card.cdk-drag-preview.cdk-drag-animating {
+  transition: transform 200ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .board-row > .cdk-drop-list-dragging mat-card:not(.cdk-drag-placeholder),
+  mat-card.cdk-drag-preview.cdk-drag-animating {
+    transition: none;
+  }
+}

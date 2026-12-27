@@ -1,36 +1,84 @@
+import { useLayoutEffect, useRef } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable';
-import { SortableGadget } from './SortableGadget';
+import { animationService } from '../animation/animation.service';
+import { DraggableGadget } from './DraggableGadget';
+import type { GadgetDrag } from './gadget-drag';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 
-/** One `cdkDropList` column, ported to @dnd-kit's droppable + sortable context. */
+/**
+ * One column of stacked gadgets, and a place to drop one. While a gadget is dragged over it, the column is marked
+ * and an empty slot shows where the gadget lands. The dragged gadget itself stays in the column it came from, out
+ * of sight, until it is dropped: moving it on every step would start it again each time.
+ */
 export function BoardColumn({
   id,
+  rowIndex,
+  columnIndex,
   gadgets,
+  drag,
   disabled,
 }: {
   id: string;
+  rowIndex: number;
+  columnIndex: number;
   gadgets: IGadget[];
+  drag: GadgetDrag | null;
   disabled: boolean;
 }) {
-  const { setNodeRef, isOver } = useDroppable({ id, disabled });
+  const { setNodeRef } = useDroppable({ id, disabled, data: { rowIndex, columnIndex } });
+  const column = useRef<HTMLDivElement | null>(null);
+  const isTarget = drag?.slot.rowIndex === rowIndex && drag.slot.columnIndex === columnIndex;
+  useGlide(column, isTarget ? drag.slot.index : -1, drag !== null);
+
+  const items = gadgets.map((gadget) => (
+    <DraggableGadget
+      key={gadget.instanceId}
+      gadget={gadget}
+      disabled={disabled}
+      draggedFrom={drag?.instanceId === gadget.instanceId ? drag.box : undefined}
+    />
+  ));
+  if (isTarget) {
+    // The slot's index does not count the dragged gadget, which is still among the items.
+    const dragged = gadgets.findIndex((gadget) => gadget.instanceId === drag.instanceId);
+    const at = dragged !== -1 && dragged < drag.slot.index ? drag.slot.index + 1 : drag.slot.index;
+    items.splice(
+      at,
+      0,
+      <div key="slot" className="gadget-drop-slot" data-testid="gadget-drop-slot" style={{ height: drag.box.height }} />
+    );
+  }
 
   return (
     <div
-      ref={setNodeRef}
-      className={[
-        'gadget-column',
-        gadgets.length === 0 ? 'empty-column-placeholder' : '',
-        isOver ? 'column-drop-over' : '',
-      ]
+      ref={(element) => {
+        column.current = element;
+        setNodeRef(element);
+      }}
+      data-drop-target={isTarget ? 'true' : undefined}
+      className={['gadget-column', drag ? 'column-accepts-drop' : '', gadgets.length === 0 ? 'empty-column-placeholder' : '']
         .filter(Boolean)
         .join(' ')}
     >
-      <SortableContext items={gadgets.map((g) => `gadget-${g.instanceId}`)} strategy={verticalListSortingStrategy}>
-        {gadgets.map((gadget) => (
-          <SortableGadget key={gadget.instanceId} gadget={gadget} disabled={disabled} />
-        ))}
-      </SortableContext>
+      {items}
     </div>
   );
+}
+
+/** Gadgets glide to their new place when the slot opens, moves, or closes, instead of jumping. */
+function useGlide(column: React.RefObject<HTMLDivElement | null>, slot: number, dragging: boolean): void {
+  const tops = useRef(new Map<string, number>());
+  useLayoutEffect(() => {
+    const before = tops.current;
+    tops.current = new Map();
+    for (const gadget of column.current?.querySelectorAll<HTMLElement>(':scope > [data-gadget]') ?? []) {
+      const key = gadget.dataset.gadget!;
+      const top = gadget.offsetTop;
+      tops.current.set(key, top);
+      const moved = (before.get(key) ?? top) - top;
+      if (dragging && moved !== 0 && !animationService.prefersReducedMotion) {
+        gadget.animate([{ transform: `translateY(${moved}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' });
+      }
+    }
+  }, [column, slot, dragging]);
 }

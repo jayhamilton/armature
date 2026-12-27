@@ -1,0 +1,31 @@
+# SPEC-INC-12: Dragging gadgets
+
+Status: **asked for by the owner on 2026-12-26.** React showed no ghost of the dragged gadget and did not mark where it
+would land. The owner also asked whether React needs a different library.
+
+## Goal and vision outcome
+
+**Deliver anywhere** and **consolidation**: arranging a board is how a person makes it their own, so it must show what
+will happen before it happens, and the same way in every host.
+
+## Scope of 12a
+
+1. **Both hosts:** a ghost with the gadget's real content; one marked column; a slot the size of the gadget where it
+   lands; what is shown is where it lands. The same colors and borders in light and dark.
+2. **React:** the slot follows the pointer across columns; a gadget dropped on the one below it changes places with it.
+3. **Angular:** the ghost no longer shows a chart's sample data; only the target column is marked.
+4. **Elements:** `stillGadget` makes a copied card a still picture, shared by the hosts.
+5. **Tests:** `web/conformance/tests/drag.spec.ts`, and one in `mcp-apps.spec.ts`.
+6. **Docs:** the help page on moving a gadget.
+
+Out of scope: dragging from the library onto the board, moving gadgets with the keyboard, and the rows in the layout
+panel, which already move under the pointer.
+
+## Decisions taken
+
+1. **React keeps dnd-kit.** What was missing is in it (`DragOverlay`, custom collision detection) and was not used.
+   Pragmatic drag and drop uses the browser's own dragging, which gives less control over the ghost; hello-pangea/dnd
+   moves the live gadget between columns, which would restart it on the way. Either is also a new dependency.
+2. **The live gadget does not move until it is dropped** (React). Moving it on every step would read its data again, and
+   restart an app, each time it crossed a column.
+3. **Outside every column, the last slot stays,** as the CDK does.

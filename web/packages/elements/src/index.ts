@@ -10,6 +10,8 @@ export type { GadgetConfig, Point, Series, Statistic } from "./values.js";
 export { points, seriesOf, statistic, table, trend, youtubeEmbed, illustrationSrc } from "./values.js";
 export { barChart, lineChart, pieChart, bubbleChart, bubbles, PALETTE } from "./chart-config.js";
 
+export { stillGadget } from "./gadget-still.js";
+
 /** A gadget element: its tag, and the module that defines it. */
 export interface GadgetElementEntry {
   readonly tag: string;

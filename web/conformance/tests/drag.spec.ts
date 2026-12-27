@@ -1,0 +1,112 @@
+import { expect, test, type Locator, type Page } from '@playwright/test';
+import { stubBackend } from '../support/backend-stub';
+import { addGadget, createBoard, login } from '../support/host';
+
+/**
+ * INC-12a: dragging a gadget shows what is dragged (a ghost under the pointer), which column takes it (the only
+ * one marked), and where in it (a slot the size of the gadget). It lands where the slot is.
+ */
+
+const ghost = (page: Page) => page.getByTestId('gadget-ghost');
+const slot = (page: Page) => page.getByTestId('gadget-drop-slot');
+const target = (page: Page) => page.locator('[data-drop-target]');
+
+/** A gadget's own title on the board; the library lists the same name, and so does the ghost. */
+const title = (page: Page, name: string) => page.locator('.board-row').getByText(name, { exact: true });
+
+async function boardWith(page: Page, ...gadgets: string[]): Promise<void> {
+  await stubBackend(page);
+  await login(page);
+  await createBoard(page, 'Dragging');
+  for (const [index, gadget] of gadgets.entries()) {
+    if (index > 0) await page.waitForTimeout(1100); // a second add within a second is ignored
+    await addGadget(page, gadget);
+    await expect(page.getByRole('button', { name: 'Configure', exact: true })).toHaveCount(index + 1);
+  }
+  // The library slides away and the gadgets fade in; positions read before that are not where they stay.
+  // Hovering first brings the board back into view, which reaching into the sliding library may have scrolled away.
+  await title(page, gadgets[0]!).hover();
+  let last = '';
+  await expect
+    .poll(async () => {
+      const before = last;
+      last = JSON.stringify(await Promise.all(gadgets.map((name) => title(page, name).boundingBox())));
+      return last === before;
+    }, { intervals: [400] })
+    .toBe(true);
+}
+
+/** Presses on the gadget's title and moves far enough to pick it up. */
+async function pickUp(page: Page, gadget: Locator): Promise<void> {
+  await gadget.hover(); // waits until the board has stopped moving
+  const box = (await gadget.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + 20, { steps: 5 });
+  await expect(ghost(page)).toBeVisible();
+}
+
+const box = async (locator: Locator) => (await locator.boundingBox())!;
+
+test('a dragged gadget has a ghost, and one column shows where it lands', async ({ page }) => {
+  await boardWith(page, 'Statistic', 'Text');
+  const statistic = await box(title(page, 'Statistic'));
+  const text = await box(title(page, 'Text'));
+  expect(text.x).toBeGreaterThan(statistic.x + 100); // side by side, one in each column
+
+  await pickUp(page, title(page, 'Statistic'));
+  await expect(ghost(page)).toContainText('Statistic');
+  await expect(target(page)).toHaveCount(1);
+  const from = await box(target(page));
+
+  // Over the other gadget, not the empty part of its column, which used to show nothing.
+  await page.mouse.move(text.x + 20, text.y + 10, { steps: 12 });
+  await expect(target(page)).toHaveCount(1);
+  await expect.poll(async () => (await box(target(page))).x).toBeGreaterThan(from.x + 100);
+  const over = await box(slot(page));
+  const column = await box(target(page));
+  expect(over.x).toBeGreaterThanOrEqual(column.x);
+  expect(over.x + over.width).toBeLessThanOrEqual(column.x + column.width + 1);
+  const picture = await box(ghost(page));
+  expect(text.x + 20).toBeGreaterThan(picture.x);
+  expect(text.x + 20).toBeLessThan(picture.x + picture.width);
+
+  await page.mouse.up();
+  await expect(ghost(page)).toHaveCount(0);
+  await expect(slot(page)).toHaveCount(0);
+  await expect(target(page)).toHaveCount(0);
+  await expect.poll(async () => (await box(title(page, 'Statistic'))).x).toBeCloseTo(text.x, 0);
+
+  // It is saved there.
+  await page.reload();
+  const loginButton = page.getByRole('button', { name: 'Login' });
+  if (await loginButton.isVisible()) await loginButton.click();
+  await expect.poll(async () => (await box(title(page, 'Statistic'))).x).toBeCloseTo(text.x, 0);
+});
+
+test('a gadget dropped past the one below it changes places with it', async ({ page }) => {
+  await boardWith(page, 'Statistic', 'Text', 'Number Card'); // the third goes under the first
+  const above = await box(title(page, 'Statistic'));
+  const below = await box(title(page, 'Number Card'));
+  expect(Math.abs(above.x - below.x)).toBeLessThan(20);
+  expect(below.y).toBeGreaterThan(above.y);
+
+  await pickUp(page, title(page, 'Statistic'));
+  const start = await box(slot(page));
+  await page.mouse.move(below.x + 20, below.y + 100, { steps: 15 });
+  await expect.poll(async () => (await box(slot(page))).y).toBeGreaterThan(start.y + 50);
+  await page.mouse.up();
+
+  await expect(ghost(page)).toHaveCount(0);
+  await expect
+    .poll(async () => (await box(title(page, 'Statistic'))).y - (await box(title(page, 'Number Card'))).y)
+    .toBeGreaterThan(50);
+});
+
+test('a gadget let go where it was stays there', async ({ page }) => {
+  await boardWith(page, 'Statistic');
+  const before = await box(title(page, 'Statistic'));
+  await pickUp(page, title(page, 'Statistic'));
+  await page.mouse.up();
+  await expect(ghost(page)).toHaveCount(0);
+  await expect.poll(async () => await box(title(page, 'Statistic'))).toEqual(before);
+});

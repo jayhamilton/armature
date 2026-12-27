@@ -154,8 +154,9 @@ body.transparent-cards .gadget-column .MuiCard-root {
   min-height: 20vh;
 }
 
-/* Each dashboard column is a dnd-kit droppable of stacked gadgets. */
+/* Each dashboard column is a dnd-kit droppable of stacked gadgets, which measure their place from it. */
 .gadget-column {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -169,10 +170,38 @@ body.transparent-cards .gadget-column .MuiCard-root {
   min-height: 50vh;
 }
 
-.gadget-column.column-drop-over {
-  border-color: var(--app-brand);
-  border-width: 2px;
-  border-style: dashed;
+/* Dragging a gadget (INC-12a), the same in both hosts: a ghost follows the pointer, a dashed slot shows where
+   the gadget lands, and the column it lands in has a solid border. Outlines, so nothing moves when they appear. */
+.gadget-ghost .MuiCard-root {
+  background: var(--app-surface);
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px var(--app-brand), 0 16px 40px rgba(0, 0, 0, 0.35);
+  opacity: 0.92;
+}
+
+.gadget-drop-slot {
+  box-sizing: border-box;
+  border: 2px dashed var(--app-brand);
+  border-radius: 12px;
+  background: var(--app-brand-tint-strong);
+  box-shadow: none;
+}
+
+.gadget-column.column-accepts-drop {
+  min-height: 96px;
+  border-radius: 12px;
+  outline: 1px dashed var(--app-text-secondary);
+  outline-offset: 6px;
+}
+
+.gadget-column[data-drop-target] {
+  outline: 2px solid var(--app-brand);
+  background-color: var(--app-brand-tint);
+}
+
+body.dragging-gadget,
+body.dragging-gadget * {
+  cursor: grabbing !important;
 }
 
 .empty-state {

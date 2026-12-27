@@ -1,5 +1,13 @@
-import { useEffect, useMemo } from 'react';
-import { DndContext, type DragEndEvent, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
+import { useEffect, useMemo, useState } from 'react';
+import {
+  DndContext,
+  DragOverlay,
+  type DragMoveEvent,
+  type DragStartEvent,
+  PointerSensor,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
 import { throttleTime } from 'rxjs/operators';
@@ -11,22 +19,23 @@ import { themeService } from '../theme/theme.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { boardEditing } from './board-editing';
 import { useObservableValue } from 'src/lib/useObservable';
+import { animationService } from '../animation/animation.service';
 import { BoardColumn } from './BoardColumn';
+import { GadgetGhost } from './GadgetGhost';
+import {
+  type DropSlot,
+  findGadgetLocation,
+  type GadgetDrag,
+  gadgetElement,
+  instanceIdOf,
+  moveToSlot,
+  sameSlot,
+  slotUnderPointer,
+} from './gadget-drag';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { BoardType, type IBoard, type IRow } from './board.model';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './Board.css';
-
-function findGadgetLocation(board: IBoard, instanceId: number) {
-  for (let rowIndex = 0; rowIndex < board.rows.length; rowIndex++) {
-    const columns = board.rows[rowIndex].columns;
-    for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
-      const gadgetIndex = columns[columnIndex].gadgets.findIndex((g) => g.instanceId === instanceId);
-      if (gadgetIndex !== -1) return { rowIndex, columnIndex, gadgetIndex };
-    }
-  }
-  return undefined;
-}
 
 function columnDropId(rowIndex: number, columnIndex: number) {
   return `col-r${rowIndex}-c${columnIndex}`;
@@ -148,54 +157,41 @@ export function Board() {
     targetColumn.gadgets.push(gadget);
   }
 
-  function handleDragEnd(dragEvent: DragEndEvent) {
-    const { active, over } = dragEvent;
-    if (!over || !boardData) return;
+  const [drag, setDrag] = useState<GadgetDrag | null>(null);
 
-    const activeId = String(active.id);
-    const overId = String(over.id);
-    if (activeId === overId) return;
+  useEffect(() => {
+    if (!drag) return;
+    document.body.classList.add('dragging-gadget');
+    return () => document.body.classList.remove('dragging-gadget');
+  }, [drag !== null]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    const instanceId = Number(activeId.replace('gadget-', ''));
-    const source = findGadgetLocation(boardData, instanceId);
-    if (!source) return;
+  function handleDragStart({ active }: DragStartEvent) {
+    const instanceId = instanceIdOf(active.id);
+    const from = boardData && findGadgetLocation(boardData, instanceId);
+    const element = gadgetElement(instanceId);
+    if (!from || !element) return;
+    setDrag({
+      instanceId,
+      box: { top: element.offsetTop, left: element.offsetLeft, width: element.offsetWidth, height: element.offsetHeight },
+      slot: { rowIndex: from.rowIndex, columnIndex: from.columnIndex, index: from.gadgetIndex },
+    });
+  }
 
-    let targetRowIndex: number;
-    let targetColumnIndex: number;
-    let targetIndex: number;
+  /** Outside every column the last slot stays: what the board shows is where the gadget lands. */
+  function handleDragMove({ collisions }: DragMoveEvent) {
+    const slot = collisions?.[0]?.data?.slot as DropSlot | undefined;
+    if (slot) setDrag((current) => (current && !sameSlot(current.slot, slot) ? { ...current, slot } : current));
+  }
 
-    const colMatch = overId.match(/^col-r(\d+)-c(\d+)$/);
-    if (colMatch) {
-      targetRowIndex = Number(colMatch[1]);
-      targetColumnIndex = Number(colMatch[2]);
-      targetIndex = boardData.rows[targetRowIndex].columns[targetColumnIndex].gadgets.length;
-    } else {
-      const overInstanceId = Number(overId.replace('gadget-', ''));
-      const overLocation = findGadgetLocation(boardData, overInstanceId);
-      if (!overLocation) return;
-      targetRowIndex = overLocation.rowIndex;
-      targetColumnIndex = overLocation.columnIndex;
-      targetIndex = overLocation.gadgetIndex;
-    }
-
-    const next = structuredClone(boardData);
-    const sourceColumn = next.rows[source.rowIndex].columns[source.columnIndex];
-    const [moved] = sourceColumn.gadgets.splice(source.gadgetIndex, 1);
-
-    let insertAt = targetIndex;
-    if (
-      source.rowIndex === targetRowIndex &&
-      source.columnIndex === targetColumnIndex &&
-      source.gadgetIndex < targetIndex
-    ) {
-      insertAt -= 1;
-    }
-
-    const destColumn = next.rows[targetRowIndex].columns[targetColumnIndex];
-    destColumn.gadgets.splice(insertAt, 0, moved);
-
-    boardOnScreen.show(next);
-    boardService.updateBoardDueToDragAndDrop(next);
+  function handleDragEnd() {
+    setDrag(null);
+    if (!drag || boardService.isLocked()) return;
+    boardOnScreen.change((next) => {
+      if (!moveToSlot(next, drag.instanceId, drag.slot)) return;
+      // The ghost already glides into place; the gadget should not fade in under it.
+      animationService.skipNextEnter(drag.instanceId);
+      boardService.updateBoardDueToDragAndDrop(next);
+    });
   }
 
   const boardExists = boardData != null && boardData.id !== BoardType.EMPTYBOARDCOLLECTION;
@@ -286,7 +282,14 @@ export function Board() {
         </Tabs>
       )}
 
-      <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={slotUnderPointer}
+        onDragStart={handleDragStart}
+        onDragMove={handleDragMove}
+        onDragEnd={handleDragEnd}
+        onDragCancel={() => setDrag(null)}
+      >
         <div className={boardWidthClass()}>
           {boardData!.rows.map((row, rowIndex) => (
             <div key={rowIndex} className={['board-row', layoutService.structureForRow(boardData!, rowIndex), rowWidthClass(row)].filter(Boolean).join(' ')}>
@@ -294,13 +297,19 @@ export function Board() {
                 <BoardColumn
                   key={columnDropId(rowIndex, columnIndex)}
                   id={columnDropId(rowIndex, columnIndex)}
+                  rowIndex={rowIndex}
+                  columnIndex={columnIndex}
                   gadgets={column.gadgets}
+                  drag={drag}
                   disabled={locked}
                 />
               ))}
             </div>
           ))}
         </div>
+        <DragOverlay dropAnimation={animationService.prefersReducedMotion ? null : undefined}>
+          {drag && <GadgetGhost instanceId={drag.instanceId} />}
+        </DragOverlay>
       </DndContext>
     </>
   );

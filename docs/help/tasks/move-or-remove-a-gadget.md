@@ -8,7 +8,10 @@ topic: task
 
 ## Move a gadget
 
-- Drag the gadget by its header to another place in the same column, another column, or another row.
+1. Drag the gadget by its header. A picture of it follows the pointer, and every column that can take it gets a thin
+   dashed outline.
+2. Move over the column you want. A solid border marks that column, and an empty slot shows where the gadget will land.
+3. Let go. The gadget lands in the slot, even if the pointer has since left the column.
 
 ## Remove a gadget
 

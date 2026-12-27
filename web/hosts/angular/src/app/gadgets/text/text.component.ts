@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { marked } from 'marked';
 import { BoardService } from 'src/app/board/board.service';
+import { GadgetDragDirective } from 'src/app/board/gadget-drag.directive';
 import { EventService } from 'src/app/eventservice/event.service';
 import { GadgetBase } from '../common/gadget-common/gadget-base/gadget.base';
 import { MatCard, MatCardContent } from '@angular/material/card';
@@ -15,7 +16,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
     templateUrl: './text.component.html',
     styleUrls: ['./text.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatCard, CdkDrag, GadgetHeaderComponent, MatCardContent]
+    imports: [MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent]
 })
 export class TextComponent extends GadgetBase implements OnInit {
   content: string = '';

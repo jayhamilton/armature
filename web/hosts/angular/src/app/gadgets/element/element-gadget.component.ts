@@ -13,6 +13,7 @@ import { commandsOf, type CommandLink } from '@armature/core';
 import { defineGadgetElement } from '@armature/elements';
 import { BoardService } from 'src/app/board/board.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
+import { GadgetDragDirective } from 'src/app/board/gadget-drag.directive';
 import { EventService } from 'src/app/eventservice/event.service';
 import { GadgetBase } from '../common/gadget-common/gadget-base/gadget.base';
 import { IGadget } from '../common/gadget-common/gadget-base/gadget.model';
@@ -64,7 +65,7 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
     }
   `,
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [MatCard, CdkDrag, GadgetHeaderComponent, MatCardContent],
+  imports: [MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class ElementGadgetComponent extends GadgetBase implements OnDestroy {

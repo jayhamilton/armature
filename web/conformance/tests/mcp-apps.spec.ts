@@ -105,3 +105,16 @@ test('@sync an app whose frame moved on the page answers again (INC-11g)', async
   await expect(view.locator('#summary')).toHaveText('2 outages are open.');
   await expect(view.locator('body')).not.toHaveAttribute('data-kept', 'yes');
 });
+
+test('@sync picking up an app gadget does not run the app a second time (INC-12a)', async ({ browser }) => {
+  const { page } = await trustedAppOnBoard(browser);
+  const heading = page.getByText('Outage map', { exact: true }).first();
+  await heading.hover();
+  const at = (await heading.boundingBox())!;
+  await page.mouse.down();
+  await page.mouse.move(at.x + 30, at.y + 40, { steps: 5 });
+  const ghost = page.getByTestId('gadget-ghost');
+  await expect(ghost).toContainText('Outage map');
+  await expect(ghost.locator('iframe')).toHaveCount(0);
+  await page.mouse.up();
+});
