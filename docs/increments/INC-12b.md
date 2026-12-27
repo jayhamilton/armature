@@ -13,6 +13,8 @@ drag only in React. Serves **deliver anywhere**: everyone can arrange a board, i
   the slot, also into other rows, and Space or Enter drops it. The focus stays with the gadget. A screen reader hears
   the instructions and every place.
 - **Escape** cancels a move with the keyboard or the pointer, in both hosts.
+- **Closed side panels** are hidden, so Tab no longer reaches into them. In Angular this was the library only. It
+  pulled the page aside.
 - **Core** holds the rules, so the hosts cannot drift apart.
 
 ## 3. Diagrams changed
@@ -27,6 +29,7 @@ In the spec: one move button instead of the whole header, and the gadget stays i
 
 `gadget-move.test.ts` in core. `drag.spec.ts` covers the keyboard, the focus, the announcements, and Escape on both
 hosts; the rest of the conformance suite passes with it.
+The shared steps that add a gadget no longer depend on how fast the library slides and draws.
 
 ## 6. Not done and why
 

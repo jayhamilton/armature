@@ -38,7 +38,9 @@ Asked for by the owner after 12a: moving gadgets with the keyboard, and Escape t
 2. **Both hosts:** the gadget's icon is a button named *Move* and the gadget's title. Space or Enter picks up and
    drops, arrow keys move the slot, Escape or leaving the button cancels, and each step is announced.
 3. **Angular:** Escape cancels a drag with the pointer.
-4. **Tests:** `gadget-move.test.ts` in core, and three in `drag.spec.ts`.
+4. **Closed panels (added while building):** Tab could reach into closed side panels and pull the page aside. They
+   are now hidden once closed, in both hosts.
+5. **Tests:** `gadget-move.test.ts` in core, and four in `drag.spec.ts`. The shared steps wait for the library.
 
 Out of scope: moving rows in the layout panel with the keyboard.
 

@@ -39,7 +39,10 @@ test('on a narrow screen the bars fit, and every button keeps its name', async (
   for (const name of ['Open assistant', 'Settings', 'Account', 'Add gadget', 'Layout', 'More board actions']) {
     const button = page.getByRole('button', { name, exact: true });
     await expect(button).toBeVisible();
-    const box = (await button.boundingBox())!;
-    expect(box.x + box.width).toBeLessThanOrEqual(600);
+    // Polled: the bars take a moment to follow the new width.
+    await expect.poll(async () => {
+      const box = (await button.boundingBox())!;
+      return box.x + box.width;
+    }).toBeLessThanOrEqual(600);
   }
 });

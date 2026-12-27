@@ -189,3 +189,18 @@ test('leaving the move button cancels a move from the keyboard', async ({ page }
   await expect(slot(page)).toHaveCount(0);
   await expect(target(page)).toHaveCount(0);
 });
+
+test('Tab does not reach into a closed panel, which would pull the board aside', async ({ page }) => {
+  await boardWith(page, 'Statistic');
+  const before = await box(title(page, 'Statistic'));
+  await page.getByRole('button', { name: 'Move Statistic' }).focus();
+  for (let i = 0; i < 12; i++) {
+    await page.keyboard.press('Tab');
+    const shown = await page.evaluate(() => {
+      const at = document.activeElement!.getBoundingClientRect();
+      return at.width > 0 && at.left >= 0 && at.right <= window.innerWidth;
+    });
+    expect(shown, `after Tab ${i + 1}`).toBe(true);
+  }
+  expect((await box(title(page, 'Statistic'))).x).toBeCloseTo(before.x, 0);
+});
