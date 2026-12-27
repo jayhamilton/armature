@@ -58,7 +58,9 @@ Prometheus, to `management.endpoints.web.exposure.include` behind its own networ
 
 ## Not yet
 
-- **No OpenAI compatible gateway provider:** the port is ready for it, but it needs `spring-ai-openai` and a gateway to
-  point at; neither exists in this project yet.
+- **No OpenAI provider,** for OpenAI's own models (the ones Codex uses) or an OpenAI compatible gateway: the port is
+  ready for it, but it needs `spring-ai-openai` and a key or a gateway to point at.
+- **No Copilot provider:** it would need the Copilot SDK, which runs a whole agent rather than a model.
+  [Use Copilot and Codex](../developer/extend/copilot-and-codex.md) compares the options.
 - **Tested with fake providers only.** No real model ran in the build (Steve's rule of Dec 21 on Ollama tests, and no
   paid provider is called); stopping a real Ollama mid session is the first live check.

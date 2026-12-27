@@ -9,11 +9,11 @@
 title Armature: containers (target)
 
 Person(customer, "Customer", "Uses Armature in a browser")
-System_Ext(aiClient, "AI client", "Any MCP client")
+System_Ext(aiClient, "AI client", "Any MCP client: Claude Desktop, GitHub Copilot, OpenAI Codex")
 System_Ext(peerAgent, "Peer agent", "A2A")
 System_Ext(teams, "Channels", "Teams, email")
 System_Ext(capService, "Capability services", "Fiber, 5G, Device Management, Billing: manifest plus MCP server or A2A agent")
-System_Ext(models, "Model providers", "Ollama, Anthropic, OpenAI compatible gateway")
+System_Ext(models, "Model providers", "Ollama, Anthropic, OpenAI or a compatible gateway")
 
 System_Boundary(armature, "Armature") {
   Container(web, "Web hosts", "React (reference), Angular, Svelte, Lit, vanilla over @armature/core and @armature/elements", "Local first UI: IndexedDB store, background sync, affordances rendered from HAL links")

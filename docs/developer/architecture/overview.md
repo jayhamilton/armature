@@ -46,7 +46,8 @@ If any check fails, the answer is an RFC 9457 problem whose `type` is a page of 
 
 The same domain serves three more surfaces, each acting as the signed in person:
 
-- **MCP** at `/mcp`: the assistant's tools and the help pages, for any MCP client.
+- **MCP** at `/sse`: the assistant's tools and the help pages, for MCP clients such as Claude Desktop and
+  [GitHub Copilot](../extend/copilot-and-codex.md).
 - **A2A** at `/a2a`, with its card at `/.well-known/agent-card.json`: goal level skills for peer agents.
 - **AG-UI** at `/api/agent/chat`: the assistant's chat, streamed to the hosts.
 

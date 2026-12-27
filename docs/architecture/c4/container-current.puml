@@ -8,7 +8,7 @@
 title Armature: containers
 
 Person(customer, "Customer", "Builds and reads boards; talks to the assistant")
-System_Ext(mcpClient, "MCP client", "MCP Apps capable host")
+System_Ext(mcpClient, "MCP client", "Such as Claude Desktop, or GitHub Copilot in VS Code")
 System_Ext(apiClient, "API client", "Scripts, peer services, the .http file; signs in with the device flow")
 System_Ext(a2aPeer, "A2A peer agent", "Acts for a person with an exchanged token")
 System_Ext(capService, "Capability services", "Fiber, 5G, Device Management, Billing, Field crews: a manifest plus REST, MCP, or A2A")

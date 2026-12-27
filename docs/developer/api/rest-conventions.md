@@ -67,6 +67,6 @@ any field `errors` with JSON Pointers, and `_links.help`. The `type` URI is that
 | --- | --- | --- |
 | Server Sent Events | `GET /eventStream?board={id}` | [Event stream](https://github.com/jayhamilton/armature/blob/main/docs/api/event-stream.md) |
 | Webhooks out | `/hub` subscriptions, CloudEvents signed the Standard Webhooks way | [Hub](https://github.com/jayhamilton/armature/blob/main/docs/api/hub.md), [AsyncAPI](https://github.com/jayhamilton/armature/blob/main/contracts/asyncapi/armature.asyncapi.yaml) |
-| MCP | `/mcp` (streamable HTTP) | [ADR-0029](https://github.com/jayhamilton/armature/blob/main/docs/adr/0029-hateoas-mcp-tools.md) |
+| MCP | `/sse`, with messages to `/mcp/message` (the SSE transport) | [ADR-0029](https://github.com/jayhamilton/armature/blob/main/docs/adr/0029-hateoas-mcp-tools.md), [connecting Copilot](../extend/copilot-and-codex.md) |
 | A2A | `/a2a`, card at `/.well-known/agent-card.json` | [ADR-0031](https://github.com/jayhamilton/armature/blob/main/docs/adr/0031-a2a-peers-act-for-a-person.md) |
 | AG-UI | `POST /api/agent/chat` | [backend README](https://github.com/jayhamilton/armature/blob/main/backend/README.md) |

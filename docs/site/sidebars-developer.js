@@ -19,7 +19,7 @@ module.exports = {
       type: 'category', label: 'Extend Armature', collapsed: false,
       items: [
         'extend/ways-to-extend', 'extend/write-a-capability', 'extend/add-a-gadget-element',
-        'extend/add-a-data-source-strategy', 'extend/add-a-rest-resource',
+        'extend/add-a-data-source-strategy', 'extend/add-a-rest-resource', 'extend/copilot-and-codex',
       ],
     },
     {

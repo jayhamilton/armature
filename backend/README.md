@@ -176,6 +176,8 @@ See [`MODEL_INTEGRATION.md`](MODEL_INTEGRATION.md) for the plan these came from,
 
 The MCP server is at `http://localhost:8080/sse`. Since INC-03c it needs a bearer token from Armature's issuer, and its tools act as that person; `http/board-resources.http` shows how to get one with the device flow.
 
+GitHub Copilot can connect this way; Codex cannot yet, because it needs streamable HTTP ([Use Copilot and Codex](../docs/developer/extend/copilot-and-codex.md)).
+
 Besides the four tools above, it has two that answer with an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview), an interactive view the client draws in a sandboxed iframe:
 
 - **`present_board_summary`** lists the gadgets on a board. It reads the board last sent with a message to the assistant, kept in memory, so it is empty until someone has used the assistant panel.

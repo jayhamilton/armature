@@ -13,6 +13,15 @@ Start here: who uses Armature, what the server does, and what it reaches. The vi
 
 Source: [`overview.puml`](overview.puml).
 
+## AI options
+
+Where Copilot, Codex, and the model providers fit: solid lines work today, dashed ones are not built. The
+[developer guide](https://jayhamilton.github.io/armature/developer/extend/copilot-and-codex) says what each needs.
+
+[![AI options: Copilot, Codex, and the models](ai-options.svg)](ai-options.svg)
+
+Source: [`ai-options.puml`](ai-options.puml).
+
 ## Context (current)
 
 Armature today, its users, and the model providers, clients, agents, services, subscribers, and channels it talks to.
