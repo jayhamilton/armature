@@ -22,7 +22,9 @@ fail if that stops being true.
 
 The repository also has a skill for each, in [`.claude/skills`](https://github.com/jayhamilton/armature/blob/main/.claude/skills), that walks an assistant (or you)
 through the same steps: `armature-create-capability`, `armature-add-gadget`, `armature-add-data-source`,
-`armature-add-rest-resource`, and more for events, lifecycles, channels, and problem types.
+`armature-add-rest-resource`, and more for events, lifecycles, channels, and problem types. `armature-create-capability`
+also carries a sample MCP server to copy and a script that checks a manifest without a running Armature. A check in CI
+(`.claude/skills/check`) fails when a skill names a file, class, or test that no longer exists.
 
 ## Related topics
 

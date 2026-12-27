@@ -241,7 +241,7 @@
                 </excludes>
             </resource>
             <!-- The gadget library the hosts show, so the assistant composes boards from the same entries
-                 (INC-03b). The React host's copy is the source; GadgetLibraryCopiesAgreeTest keeps the
+                 (INC-03b). The React host's copy is the source; GadgetLibraryTest keeps the
                  Angular host's copy the same. -->
             <resource>
                 <directory>../web/hosts/react/public/assets/api</directory>
