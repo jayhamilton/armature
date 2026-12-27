@@ -52,7 +52,8 @@ public interface DataSourceStrategy {
 
     /**
      * The source this one stands for, read for a gadget of this organization. Most stand for themselves; a source that
-     * names a saved one ({@code DatasetSource}) answers that one's spec, which is then read by its own strategy.
+     * names a saved one ({@code DatasetSource}) answers that one's spec, which is then resolved and read by its own
+     * strategy. A source that reads through something an organization owns checks here that it is this one's.
      *
      * @throws DataSourceInvalidException when what it names is not there for this organization
      */

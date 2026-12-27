@@ -102,7 +102,7 @@ class IdentitySecurityConfiguration {
             "/answer", "/pinnedAnswer", "/hub", "/notification", "/notificationPreference", "/digest", "/auditEvent",
             "/capability",
             // Open to read until SPEC-INC-14, 14a: it told anyone the addresses of an organization's systems.
-            "/api/endpoints", "/dataset");
+            "/api/endpoints", "/approvedHost", "/dataset");
 
     /** {@link #SIGNED_IN_RESOURCES} and everything under them. */
     static final String[] SIGNED_IN_PATHS = SIGNED_IN_RESOURCES.stream()

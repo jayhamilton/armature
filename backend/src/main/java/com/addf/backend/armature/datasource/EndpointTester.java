@@ -23,30 +23,18 @@ class EndpointTester {
     }
 
     /**
+     * @param organizationId whose endpoint it is or would be
      * @param id the saved endpoint being edited, whose credential is used when the request has none; or {@code null}
      * @throws DataSourceInvalidException when the address may not be read
      * @throws DataSourceUnavailableException when it does not answer with JSON
      */
-    EndpointTest test(String id, EndpointWriteRequest request) {
-        String credential = request.credentialValue();
-        if ((credential == null || credential.isBlank()) && id != null) {
-            credential = store.connection(id).map(EndpointStore.Connection::credentialValue).orElse(null);
-        }
-        EndpointStore.Connection connection = new EndpointStore.Connection(name(request), address(request),
-                request.authType(), request.authHeaderName(), request.credentialUser(), credential);
+    EndpointTest test(String organizationId, String id, EndpointWriteRequest request) {
+        EndpointStore.Connection connection = store.described(organizationId, id, request);
         long started = System.nanoTime();
         EndpointClient.Answer answer = client.send(connection, "GET", "", null);
         long milliseconds = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
         JsonNode value = answer.json(connection.name());
         Shortener.Short few = shortener.shorten(value, Shortener.MAX_ENTRIES);
         return new EndpointTest("EndpointTest", milliseconds, few.value(), few.shortened());
-    }
-
-    private static String name(EndpointWriteRequest request) {
-        return request.name() == null || request.name().isBlank() ? address(request) : request.name();
-    }
-
-    private static String address(EndpointWriteRequest request) {
-        return request.address() == null ? "" : request.address().trim();
     }
 }

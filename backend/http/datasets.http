@@ -1,6 +1,6 @@
 # Datasets (SPEC-INC-14, 14b): connect a service, ask it a question once, and save the question for gadgets to
-# show. Sign in as Erin, the demo's Capability Admin, since defining the endpoint needs that role; anyone who may make
-# boards can make the dataset. Send each request in order. HttpFileTest replays this file in every build.
+# show. Sign in as Erin, the demo's Capability Admin, since defining the endpoint needs that role or Org Admin; anyone who
+# may make boards can make the dataset. Send each request in order. HttpFileTest replays this file in every build.
 
 @baseUrl = http://localhost:8080
 @token = {{token.response.body.$.access_token}}
@@ -21,6 +21,19 @@ POST {{baseUrl}}/oauth2/token
 Content-Type: application/x-www-form-urlencoded
 
 grant_type=urn:ietf:params:oauth:grant-type:device_code&client_id=armature-cli&device_code={{device.response.body.$.device_code}}
+
+### The hosts endpoints may be on. An address of this backend's own, as below, needs none
+# @expect 200
+GET {{baseUrl}}/approvedHost
+Authorization: Bearer {{token}}
+
+### An address inside the network cannot be approved (400 invalid-request)
+# @expect 400
+POST {{baseUrl}}/approvedHost
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "host": "169.254.169.254" }
 
 ### Connect the demo's device inventory
 # @name endpoint

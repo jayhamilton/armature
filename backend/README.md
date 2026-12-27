@@ -53,8 +53,8 @@ The API will be available at:
 
 ### Board storage
 
-Boards are kept in memory by default, so the service runs with no setup and a restart starts
-empty. To keep boards in PostgreSQL (ADR-0003), start the database in `compose.yaml` and run on
+Boards, endpoints, and datasets are kept in memory by default, so the service runs with no setup and a restart starts
+empty. To keep them in PostgreSQL (ADR-0003), start the database in `compose.yaml` and run on
 the `postgres` profile:
 
 ```bash
@@ -101,9 +101,18 @@ reads it and may not change it, and Alice unshares it.
 Set `ARMATURE_ISSUER` to the URL clients use when it is not `http://localhost:8080`. For anything
 but a demo, set `armature.identity.demo-users.enabled=false` and a real `ARMATURE_BFF_SECRET`.
 
-Endpoints (**Settings, Endpoints** in a web host) may read only hosts named in `ARMATURE_DATASOURCE_ALLOWED_HOSTS`,
-separated by commas, for example `api.example.com,jsonplaceholder.typicode.com`. Addresses that start with `/`, such as the
-demo services under `/demo`, always work.
+Endpoints (**Settings, Endpoints** in a web host) may be on any host on the public internet that the organization's
+administrator approves on screen. A host inside your network has to be named in `ARMATURE_DATASOURCE_ALLOWED_HOSTS`,
+separated by commas; that list is for every organization, and is also the only one for MCP servers, A2A agents,
+capabilities' services, and hub callbacks. Addresses that start with `/`, such as the demo services under `/demo`, always
+work.
+
+With PostgreSQL, endpoints' keys and passwords are encrypted before they are saved. Give the key in
+`ARMATURE_DATASOURCE_CREDENTIAL_KEY`; without it, an endpoint that has a key or password cannot be saved:
+
+```bash
+export ARMATURE_DATASOURCE_CREDENTIAL_KEY=$(openssl rand -base64 32)   # keep it: without it, saved credentials are lost
+```
 
 ### Model provider
 

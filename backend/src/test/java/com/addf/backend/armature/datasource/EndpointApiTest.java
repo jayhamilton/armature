@@ -45,8 +45,9 @@ class EndpointApiTest extends ApiTest {
     @Test
     void theListNeedsASessionAndOffersCreateOnlyToSomeoneWhoMay() {
         expectProblem(signedIn.anonymous().get().uri("/api/endpoints").exchange(), ProblemType.AUTHENTICATION_REQUIRED);
-        assertThat(links(SignedInClients.ALICE)).isNull();
-        assertThat(links(SignedInClients.ERIN)).contains("rel=\"arm:create\"");
+        assertThat(links(SignedInClients.BOB)).isNull();
+        assertThat(links(SignedInClients.ALICE)).as("Org Admin").contains("rel=\"arm:create\"");
+        assertThat(links(SignedInClients.ERIN)).as("Capability Admin").contains("rel=\"arm:create\"");
     }
 
     @Test
@@ -87,9 +88,105 @@ class EndpointApiTest extends ApiTest {
 
     @Test
     void someoneWhoMayNotChangeEndpointsMayNotTestOne() {
-        expectProblem(client.post().uri("/api/endpoints/test").contentType(MediaType.APPLICATION_JSON)
+        expectProblem(signedIn.as(SignedInClients.BOB).post().uri("/api/endpoints/test").contentType(MediaType.APPLICATION_JSON)
                 .body(endpoint("/tickets", "none", "")).exchange(), ProblemType.NOT_PERMITTED);
         assertThat(lastApiKey.get()).isNull();
+    }
+
+    @Test
+    void anEndpointIsItsOrganizationsAlone() {
+        JsonNode created = create("/tickets", "header", "s3cret");
+        String id = created.get("id").asString();
+        assertThat(created.at("/_links/arm:configure/href").asString()).isEqualTo("/api/endpoints/" + id);
+        assertThat(created.toString()).doesNotContain("s3cret");
+        assertThat(list(SignedInClients.BOB)).contains(id).doesNotContain("arm:configure");
+
+        RestTestClient carol = signedIn.as(SignedInClients.CAROL);
+        assertThat(list(SignedInClients.CAROL)).doesNotContain(id);
+        expectProblem(carol.put().uri("/api/endpoints/" + id).contentType(MediaType.APPLICATION_JSON)
+                .body(endpoint("/tickets", "header", "")).exchange(), ProblemType.RESOURCE_NOT_FOUND);
+        expectProblem(carol.delete().uri("/api/endpoints/" + id).exchange(), ProblemType.RESOURCE_NOT_FOUND);
+        expectProblem(carol.post().uri("/dataset").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"name\":\"Theirs\",\"endpoint\":{\"id\":\"" + id + "\"},\"shape\":\"rows\"}").exchange(),
+                ProblemType.INVALID_REQUEST);
+
+        JsonNode board = GadgetDataApiTest.body(carol.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"title\": \"Theirs\", \"rows\": [{\"structure\": \"one_col\"}]}").exchange());
+        JsonNode gadget = GadgetDataApiTest.body(carol.post().uri("/gadgetInstance").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"@type\":\"TableGadget\",\"board\":{\"id\":\"" + board.get("id").asString()
+                        + "\"},\"row\":{\"id\":\"" + board.at("/rows/0/id").asString() + "\"},\"properties\":{\"dataSource\":"
+                        + "{\"@type\":\"RestSource\",\"endpoint\":{\"id\":\"" + id + "\"}}}}").exchange());
+        expectProblem(carol.get().uri(gadget.get("href").asString() + "/data").exchange(), ProblemType.DATA_SOURCE_INVALID)
+                .jsonPath("$.errors[0].detail").isEqualTo("there is no endpoint '" + id + "'.");
+        assertThat(lastApiKey.get()).isNull();
+        remove(id);
+    }
+
+    @Test
+    void aSavedCredentialStaysWithTheServiceItWasGivenFor() {
+        String id = create("/tickets", "header", "saved").get("id").asString();
+        String elsewhere = endpoint("/tickets", "header", "").replace("127.0.0.1", "localhost");
+
+        expectProblem(signedIn.as(SignedInClients.ERIN).post().uri("/api/endpoints/test?id=" + id)
+                .contentType(MediaType.APPLICATION_JSON).body(elsewhere).exchange(), ProblemType.INVALID_REQUEST);
+        expectProblem(update(id, elsewhere), ProblemType.INVALID_REQUEST)
+                .jsonPath("$.errors[0].pointer").isEqualTo("/credentialValue");
+        assertThat(lastApiKey.get()).isNull();
+
+        update(id, endpoint("/broken", "header", "")).expectStatus().isOk();
+        test("?id=" + id, "/tickets", "header", "").expectStatus().isOk();
+        assertThat(lastApiKey.get()).as("another path of the same service").isEqualTo("saved");
+
+        update(id, endpoint("/tickets", "none", "")).expectStatus().isOk();
+        update(id, endpoint("/tickets", "header", "")).expectStatus().isOk();
+        lastApiKey.set(null);
+        test("?id=" + id, "/tickets", "header", "").expectStatus().isOk();
+        assertThat(lastApiKey.get()).as("choosing none forgets it").isNull();
+        remove(id);
+    }
+
+    @Test
+    void anEndpointNeedsANameAnAddressAndAKnownAuthentication() {
+        expectProblem(signedIn.as(SignedInClients.ERIN).post().uri("/api/endpoints").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"authType\":\"carrier-pigeon\"}").exchange(), ProblemType.INVALID_REQUEST)
+                .jsonPath("$.errors.length()").isEqualTo(3);
+    }
+
+    @Test
+    void aCapabilitysEndpointIsForEveryOrganizationAndChangesOnlyWithIt() {
+        JsonNode contributed = null;
+        for (JsonNode endpoint : tree(SignedInClients.CAROL)) {
+            if (endpoint.toString().contains("\"facet\":\"capability\"")) {
+                contributed = endpoint;
+            }
+        }
+        assertThat(contributed).isNotNull();
+        assertThat(contributed.get("_links").isEmpty()).isTrue();
+        expectProblem(update(contributed.get("id").asString(), endpoint("/tickets", "none", "")), ProblemType.NOT_PERMITTED);
+        expectProblem(signedIn.as(SignedInClients.ERIN).delete().uri("/api/endpoints/" + contributed.get("id").asString())
+                .exchange(), ProblemType.NOT_PERMITTED);
+    }
+
+    private JsonNode create(String path, String authType, String secret) {
+        return GadgetDataApiTest.body(signedIn.as(SignedInClients.ERIN).post().uri("/api/endpoints")
+                .contentType(MediaType.APPLICATION_JSON).body(endpoint(path, authType, secret)).exchange());
+    }
+
+    private RestTestClient.ResponseSpec update(String id, String body) {
+        return signedIn.as(SignedInClients.ERIN).put().uri("/api/endpoints/" + id).contentType(MediaType.APPLICATION_JSON)
+                .body(body).exchange();
+    }
+
+    private void remove(String id) {
+        signedIn.as(SignedInClients.ERIN).delete().uri("/api/endpoints/" + id).exchange().expectStatus().isNoContent();
+    }
+
+    private JsonNode tree(String person) {
+        return GadgetDataApiTest.body(signedIn.as(person).get().uri("/api/endpoints").exchange());
+    }
+
+    private String list(String person) {
+        return tree(person).toString();
     }
 
     private void answer(String path, int status, String text) {

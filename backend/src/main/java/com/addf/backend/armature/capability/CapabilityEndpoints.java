@@ -8,7 +8,6 @@ import java.util.stream.Collectors;
 
 import com.addf.backend.armature.datasource.EndpointStore;
 import com.addf.backend.armature.datasource.EndpointTag;
-import com.addf.backend.armature.datasource.EndpointWriteRequest;
 import org.springframework.context.event.ContextRefreshedEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
@@ -33,7 +32,7 @@ class CapabilityEndpoints {
         this.endpoints = endpoints;
     }
 
-    /** At start, for capabilities kept in PostgreSQL: the endpoint store is in memory. */
+    /** At start, for capabilities kept in PostgreSQL: their endpoints are only remembered. */
     @EventListener(ContextRefreshedEvent.class)
     void everyCapability() {
         registry.capabilities().forEach(this::write);
@@ -48,9 +47,9 @@ class CapabilityEndpoints {
     private void write(Capability capability) {
         List<CapabilityManifest.Endpoint> declared = capability.manifest().contributes().endpoints();
         for (CapabilityManifest.Endpoint endpoint : declared) {
-            endpoints.put(endpoint.id(), new EndpointWriteRequest(
-                    endpoint.name() == null ? endpoint.id() : endpoint.name(), endpoint.address(), endpoint.description(),
-                    List.of(new EndpointTag("capability", capability.id())), "none", null, null, null));
+            endpoints.contribute(endpoint.id(), endpoint.name() == null ? endpoint.id() : endpoint.name(),
+                    endpoint.address(), endpoint.description(),
+                    List.of(new EndpointTag("capability", capability.id())));
         }
         Set<String> ids = declared.stream().map(CapabilityManifest.Endpoint::id).collect(Collectors.toSet());
         remove(capability.id(), ids);
@@ -59,7 +58,7 @@ class CapabilityEndpoints {
 
     private void remove(String capabilityId, Set<String> keep) {
         Set<String> before = written.getOrDefault(capabilityId, Set.of());
-        before.stream().filter(id -> !keep.contains(id)).forEach(endpoints::delete);
+        before.stream().filter(id -> !keep.contains(id)).forEach(endpoints::withdraw);
         if (keep.isEmpty()) {
             written.remove(capabilityId);
         }

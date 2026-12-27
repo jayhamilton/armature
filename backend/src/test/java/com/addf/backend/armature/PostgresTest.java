@@ -1,5 +1,7 @@
 package com.addf.backend.armature;
 
+import java.util.Base64;
+
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -47,5 +49,6 @@ public abstract class PostgresTest {
         properties.add("spring.datasource.password", () -> APPLICATION_ROLE);
         properties.add("spring.flyway.user", POSTGRES::getUsername);
         properties.add("spring.flyway.password", POSTGRES::getPassword);
+        properties.add("armature.datasource.credential-key", () -> Base64.getEncoder().encodeToString(new byte[32]));
     }
 }

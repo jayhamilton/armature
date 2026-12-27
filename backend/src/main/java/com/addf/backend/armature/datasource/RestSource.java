@@ -35,14 +35,26 @@ import tools.jackson.databind.JsonNode;
 public class RestSource implements DataSourceStrategy {
 
     private final EndpointClient client;
+    private final EndpointStore endpoints;
 
-    public RestSource(EndpointClient client) {
+    public RestSource(EndpointClient client, EndpointStore endpoints) {
         this.client = client;
+        this.endpoints = endpoints;
     }
 
     @Override
     public String type() {
         return "RestSource";
+    }
+
+    /** Another organization's endpoint is said not to exist, as every resource of another organization is. */
+    @Override
+    public DataSourceSpec resolve(DataSourceSpec spec, String organizationId) {
+        String id = endpoint(spec);
+        if (!endpoints.isFor(organizationId, id)) {
+            throw new DataSourceInvalidException("there is no endpoint '" + id + "'.", "/endpoint/id");
+        }
+        return spec;
     }
 
     @Override
