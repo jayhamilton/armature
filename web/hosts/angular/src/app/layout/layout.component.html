@@ -44,7 +44,6 @@
               {{ row.columnCount }} {{ row.columnCount === 1 ? 'column' : 'columns' }}
               &middot;
               {{ row.gadgetCount }} {{ row.gadgetCount === 1 ? 'gadget' : 'gadgets' }}
-              @if (row.contentWidth) { &middot; {{ widthLabel(row.contentWidth) }} }
             </span>
             @if (canRemoveRow) {
               <button
@@ -71,31 +70,19 @@
       <div class="layout-section">
         <h3 class="section-label">Row {{ selectedRowIndex + 1 }} columns</h3>
         <div class="layout-choice" role="group" [attr.aria-label]="'Row ' + (selectedRowIndex + 1) + ' columns'">
-          @for (layout of _layouts; track layout.id) {
+          @for (layout of _layouts; track layout.structure) {
             <button
               type="button"
               [attr.aria-label]="layout.label"
-              [attr.aria-pressed]="row.structure === layout.structure"
+              [attr.aria-pressed]="layoutOf(row.structure) === layout"
               [matTooltip]="layout.label"
               (click)="selectBoardLayout(layout.structure)">
-              <img src="/assets/images/layout/{{ layout.structure }}.png" alt="" />
+              <span class="layout-picture">
+                @for (span of layout.spans; track $index) {
+                  <span [style.grid-column]="'span ' + span"></span>
+                }
+              </span>
             </button>
-          }
-        </div>
-
-        <h3 class="section-label">Row {{ selectedRowIndex + 1 }} width</h3>
-        <div class="width-choice" role="group" [attr.aria-label]="'Row ' + (selectedRowIndex + 1) + ' width'">
-          <button
-            type="button"
-            [attr.aria-pressed]="!row.contentWidth"
-            [matTooltip]="'Follows the board: ' + widthLabel(selectedWidth)"
-            (click)="selectRowWidth(undefined)">Board default</button>
-          @for (width of _boardWidths; track width.value) {
-            <button
-              type="button"
-              [attr.aria-pressed]="width.value === row.contentWidth"
-              [matTooltip]="width.description"
-              (click)="selectRowWidth(width.value)">{{ width.label }}</button>
           }
         </div>
       </div>

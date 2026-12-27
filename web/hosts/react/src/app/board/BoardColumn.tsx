@@ -14,6 +14,7 @@ export function BoardColumn({
   id,
   rowIndex,
   columnIndex,
+  span,
   gadgets,
   drag,
   disabled,
@@ -21,6 +22,8 @@ export function BoardColumn({
   id: string;
   rowIndex: number;
   columnIndex: number;
+  /** How many of the board's twelve grid columns it takes. */
+  span: number;
   gadgets: IGadget[];
   drag: GadgetDrag | null;
   disabled: boolean;
@@ -58,6 +61,7 @@ export function BoardColumn({
         column.current = element;
         setNodeRef(element);
       }}
+      style={{ gridColumn: `span ${span}` }}
       data-drop-target={isTarget ? 'true' : undefined}
       className={['gadget-column', drag ? 'column-accepts-drop' : '', gadgets.length === 0 ? 'empty-column-placeholder' : '']
         .filter(Boolean)

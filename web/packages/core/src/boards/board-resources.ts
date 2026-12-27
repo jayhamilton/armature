@@ -37,7 +37,7 @@ export interface RowResource {
   readonly href: string;
   readonly "@type": "BoardRow";
   readonly structure: string;
-  /** The row's own width; absent when it follows the board's (INC-11b). */
+  /** A width set on the row alone (INC-11b). Kept as the server has it; the hosts no longer show or change it (INC-12c). */
   readonly contentWidth?: string;
   readonly columns: readonly ColumnResource[];
 }
@@ -83,17 +83,6 @@ export interface BoardDetails {
   readonly icon?: string;
   readonly contentWidth?: string;
 }
-
-/** How many columns each row layout has (the backend's `RowLayout`). */
-export const ROW_LAYOUT_COLUMNS: Readonly<Record<string, number>> = {
-  one_col: 1,
-  one_col_full: 1,
-  two_col_equal: 2,
-  two_col_narrow_wide: 2,
-  two_col_wide_narrow: 2,
-  three_col_equal: 3,
-  masonry: 4,
-};
 
 export function boardHref(id: string): string {
   return `/board/${id}`;

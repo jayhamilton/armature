@@ -30,7 +30,7 @@ export interface IRow {
    * working — those rows fall back to the board-level `structure`.
    */
   structure?: string;
-  /** The row's own width preset; left out when it follows the board's `contentWidth` (INC-11b). */
+  /** A width set on the row alone (INC-11b). Kept as it was saved, and no longer shown (INC-12c). */
   contentWidth?: string;
 }
 

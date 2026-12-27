@@ -26,7 +26,6 @@ class EventServiceImpl {
   private libraryMenuSubject = new Subject<IEvent>();
   private sideMenuLayoutSelectSubject = new Subject<IEvent>();
   private boardWidthChangeSubject = new Subject<IEvent>();
-  private rowWidthChangeSubject = new Subject<IEvent>();
   private boardAddRowSubject = new Subject<IEvent>();
   private boardRemoveRowSubject = new Subject<IEvent>();
   private boardMoveRowSubject = new Subject<IEvent>();
@@ -164,14 +163,6 @@ class EventServiceImpl {
   }
   listenForBoardWidthChangeEvent(): Observable<IEvent> {
     return this.boardWidthChangeSubject.asObservable();
-  }
-
-  /** One row's own width: `{ rowIndex, contentWidth }`, with contentWidth undefined for the board's. */
-  emitRowWidthChangeEvent(event: IEvent) {
-    this.rowWidthChangeSubject.next(event);
-  }
-  listenForRowWidthChangeEvent(): Observable<IEvent> {
-    return this.rowWidthChangeSubject.asObservable();
   }
 
   emitBoardAddRowEvent() {

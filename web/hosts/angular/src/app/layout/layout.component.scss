@@ -197,10 +197,27 @@
   cursor: pointer;
 }
 
-.layout-choice img {
-  display: block;
-  max-width: 100%;
-  margin: 0 auto;
+.layout-picture {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 2px;
+  box-sizing: border-box;
+  height: 52px;
+  padding: 4px;
+  border: 1px dashed var(--app-text-secondary);
+  border-radius: 6px;
+}
+
+.layout-picture > span {
+  margin: 0 1px;
+  border-radius: 3px;
+  background-color: var(--app-text-secondary);
+  opacity: 0.35;
+}
+
+.layout-choice button[aria-pressed='true'] .layout-picture > span {
+  background-color: var(--app-brand);
+  opacity: 0.7;
 }
 
 .width-choice button:hover,

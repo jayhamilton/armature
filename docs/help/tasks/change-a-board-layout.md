@@ -1,6 +1,6 @@
 ---
 title: Change a board's layout
-description: Add, remove, and reorder rows, choose each row's columns and width, and set the board's width.
+description: Add, remove, and reorder rows, choose each row's columns, and set the board's width.
 topic: task
 ---
 
@@ -15,19 +15,21 @@ You need to be able to change the board (Editor, Owner, or Org Admin), and the b
    - select **Add Row** to add a row at the bottom;
    - drag a row by its handle to move it;
    - select **Remove row** to remove one. Its gadgets move to Row 1. A board always keeps one row.
-3. Select a row, then choose one of the pictures under **Row N columns**: one column, two equal columns,
-   narrow then wide, wide then narrow, three equal columns, one full width column, or masonry.
+3. Select a row, then choose one of the pictures under **Row N columns**: one column, two equal columns, one
+   third then two thirds, two thirds then one third, three equal columns, or four equal columns.
 
 If the new layout has fewer columns, the row's gadgets are shared out among the columns it has. None is lost.
 
-## Width
+## Put a gadget across several columns
 
-The board has a width, and any row may have its own:
+The columns of all rows line up, so a gadget in one row can span the columns of the row below it:
 
-- Under **Board width**, choose **Full** (edge to edge), **Normal**, or **Narrow** (a more readable column). Every row
-  follows it, except rows with their own width.
-- Select a row, then choose under **Row N width**. **Board default** makes the row follow the board again. A row with
-  its own width shows it in the list of rows.
+- To span **all** of them, put the gadget in a row with **One column**, above the row it belongs to.
+- To span **two of three**, put it in a row with **Two thirds, then one third**, above a row with three equal columns.
+
+## Board width
+
+Under **Board width**, choose **Full** (edge to edge), **Normal**, or **Narrow** (easier to read). Every row follows it.
 
 ## Related topics
 

@@ -7,7 +7,8 @@ Armature's reference web host, built with React, MUI, and Vite. It is a thin app
 ![A board in the React host](documentation/dashboard-overview.jpg)
 
 What you can do on a board is beside its title (add a gadget, change the layout, publish, and a menu with the rest).
-What concerns the whole app is in the top bar. Each row has its own columns and, if you choose, its own width:
+What concerns the whole app is in the top bar. Each row has its own columns, which line up with
+those of the other rows, and the board's width applies to all of them:
 
 ![The Board Layouts panel](documentation/board-layouts-panel.jpg)
 

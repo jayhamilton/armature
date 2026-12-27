@@ -37,117 +37,33 @@ body.transparent-cards .gadget-column .MuiCard-root {
   height: 3px;
 }
 
-/* Every row structure's side padding is expressed as
-   calc(base * --board-width-scale + --board-width-extra) rather than a flat
-   px value, driven by whichever .board-width-* class wraps a board's rows
-   (Board.tsx's boardWidthClass()). */
-.one_col {
-  display: grid;
-  grid-template-columns: 75%;
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 40px;
-  padding-left: calc(100px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(100px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
+/* One grid for the whole board (INC-12c): every row has the same twelve columns and gaps, and each of its columns spans
+   some of them (core's row-layouts.ts), so rows line up whatever their layouts. minmax(0, 1fr), so a wide gadget cannot
+   push a column past its share. The gap shrinks on a narrow board, where eleven full ones would not fit. */
+.board-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+  padding: 42px var(--board-inset);
 }
 
-.one_col_full {
+.board-row {
   display: grid;
-  grid-template-columns: 100%;
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 10px 0;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: min(25px, 5%);
 }
 
-.two_col_equal {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 10px;
-  padding-top: 32px;
-  padding-bottom: 32px;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-}
-
-.two_col_wide_narrow {
-  display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 10px;
-  padding-top: 32px;
-  padding-bottom: 32px;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-}
-
-.two_col_narrow_wide {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 10px;
-  padding-top: 32px;
-  padding-bottom: 32px;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-}
-
-.three_col_equal {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  row-gap: 25px;
-  column-gap: 25px;
-  justify-content: center;
-  margin: 10px;
-  padding-top: 32px;
-  padding-bottom: 32px;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-}
-
-.masonry {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  row-gap: 25px;
-  column-gap: 20px;
-  justify-content: center;
-  margin: 10px;
-  padding-top: 32px;
-  padding-bottom: 32px;
-  padding-left: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-  padding-right: calc(32px * var(--board-width-scale, 1) + var(--board-width-extra, 0px));
-}
-
+/* The board's width: how far in from the sides the grid starts. */
 .board-width-full {
-  --board-width-scale: 0;
-  --board-width-extra: 0px;
+  --board-inset: 10px;
 }
 
 .board-width-normal {
-  --board-width-scale: 1;
-  --board-width-extra: 6%;
+  --board-inset: calc(42px + 6%);
 }
 
 .board-width-narrow {
-  --board-width-scale: 1;
-  --board-width-extra: 20%;
-}
-
-/* One column in a row that is itself set to Full fills it; under a Full board it keeps its 75% (INC-11b). */
-.one_col.board-width-full {
-  grid-template-columns: minmax(0, 1fr);
-  margin-left: 10px;
-  margin-right: 10px;
+  --board-inset: calc(42px + 20%);
 }
 
 .board-row + .board-row .empty-column-placeholder {

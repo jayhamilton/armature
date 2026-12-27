@@ -2,7 +2,8 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { BoardService } from '../board/board.service';
 import { IBoard } from '../board/board.model';
 import { EventService } from '../eventservice/event.service';
-import { layouts, LayoutType, boardWidths, BoardWidth } from './layout.model';
+import { ROW_LAYOUTS, rowLayoutOf } from '@armature/core';
+import { LayoutType, boardWidths, BoardWidth } from './layout.model';
 import { LayoutService } from './layout.service';
 import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
@@ -14,8 +15,6 @@ interface IRowSummary {
   structure: string;
   columnCount: number;
   gadgetCount: number;
-  /** The row's own width; undefined when it follows the board's. */
-  contentWidth?: string;
 }
 
 @Component({
@@ -26,7 +25,8 @@ interface IRowSummary {
     imports: [MatIconButton, MatButton, MatIcon, MatTooltip, CdkDropList, CdkDrag, CdkDragHandle]
 })
 export class SidelayoutComponent implements OnInit {
-  _layouts = layouts;
+  _layouts = ROW_LAYOUTS;
+  layoutOf = rowLayoutOf;
 
   _boardWidths = boardWidths;
   selectedWidth: BoardWidth = BoardWidth.NORMAL;
@@ -139,7 +139,7 @@ export class SidelayoutComponent implements OnInit {
     this.eventService.emitBoardRemoveRowEvent({ data: { rowIndex: index } });
   }
 
-  selectBoardLayout(structure: LayoutType) {
+  selectBoardLayout(structure: string) {
     this.eventService.emitLayoutChange({
       data: { structure, rowIndex: this.selectedRowIndex },
     });
@@ -148,15 +148,6 @@ export class SidelayoutComponent implements OnInit {
   selectBoardWidth(contentWidth: BoardWidth) {
     this.selectedWidth = contentWidth;
     this.eventService.emitBoardWidthChangeEvent({ data: { contentWidth } });
-  }
-
-  /** The selected row's own width; undefined makes it follow the board's (INC-11b). */
-  selectRowWidth(contentWidth: BoardWidth | undefined) {
-    this.eventService.emitRowWidthChangeEvent({ data: { rowIndex: this.selectedRowIndex, contentWidth } });
-  }
-
-  widthLabel(value: string): string {
-    return boardWidths.find((width) => width.value === value)?.label ?? '';
   }
 
   private applyBoard(board: IBoard, resetSelection: boolean) {
@@ -175,7 +166,6 @@ export class SidelayoutComponent implements OnInit {
           (total, column) => total + (column.gadgets?.length ?? 0),
           0
         ),
-        contentWidth: row.contentWidth,
       };
     });
 

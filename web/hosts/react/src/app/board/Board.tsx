@@ -17,6 +17,7 @@ import {
   sameSlot,
   slotOf,
   stepSlot,
+  columnSpans,
 } from '@armature/core';
 import Tab from '@mui/material/Tab';
 import Tabs from '@mui/material/Tabs';
@@ -35,7 +36,7 @@ import { GadgetGhost } from './GadgetGhost';
 import { focusMoveButton, type GadgetDrag, gadgetElement, instanceIdOf, slotUnderPointer } from './gadget-drag';
 import { GadgetMoveContext, type GadgetMove } from './GadgetMoveContext';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
-import { BoardType, type IBoard, type IRow } from './board.model';
+import { BoardType, type IBoard } from './board.model';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './Board.css';
 
@@ -86,12 +87,6 @@ export function Board() {
   useEventEffect(eventService.listenForBoardWidthChangeEvent(), (event: IEvent) => {
     boardOnScreen.change((next) => {
       layoutService.updateBoardWidth(next, event.data.contentWidth);
-    });
-  });
-
-  useEventEffect(eventService.listenForRowWidthChangeEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
-      layoutService.updateRowWidth(next, event.data.rowIndex, event.data.contentWidth);
     });
   });
 
@@ -269,11 +264,6 @@ export function Board() {
     return 'board-width-' + (boardData?.contentWidth || 'normal');
   }
 
-  /** A row's own width wins over the board's, whose class wraps every row (INC-11b). */
-  function rowWidthClass(row: IRow) {
-    return row.contentWidth ? 'board-width-' + row.contentWidth : '';
-  }
-
   if (!boardExists) {
     return (
       <div className="empty-state">
@@ -354,22 +344,26 @@ export function Board() {
           onDragEnd={handleDragEnd}
           onDragCancel={() => setDrag(null)}
         >
-          <div className={boardWidthClass()}>
-            {boardData!.rows.map((row, rowIndex) => (
-              <div key={rowIndex} className={['board-row', layoutService.structureForRow(boardData!, rowIndex), rowWidthClass(row)].filter(Boolean).join(' ')}>
-                {row.columns.map((column, columnIndex) => (
-                  <BoardColumn
-                    key={columnDropId(rowIndex, columnIndex)}
-                    id={columnDropId(rowIndex, columnIndex)}
-                    rowIndex={rowIndex}
-                    columnIndex={columnIndex}
-                    gadgets={column.gadgets}
-                    drag={drag}
-                    disabled={locked}
-                  />
-                ))}
-              </div>
-            ))}
+          <div className={`board-grid ${boardWidthClass()}`}>
+            {boardData!.rows.map((row, rowIndex) => {
+              const spans = columnSpans(layoutService.structureForRow(boardData!, rowIndex), row.columns.length);
+              return (
+                <div key={rowIndex} className="board-row">
+                  {row.columns.map((column, columnIndex) => (
+                    <BoardColumn
+                      key={columnDropId(rowIndex, columnIndex)}
+                      id={columnDropId(rowIndex, columnIndex)}
+                      rowIndex={rowIndex}
+                      columnIndex={columnIndex}
+                      span={spans[columnIndex]}
+                      gadgets={column.gadgets}
+                      drag={drag}
+                      disabled={locked}
+                    />
+                  ))}
+                </div>
+              );
+            })}
           </div>
           <DragOverlay dropAnimation={animationService.prefersReducedMotion ? null : undefined}>
             {dragging && <GadgetGhost instanceId={drag.instanceId} />}

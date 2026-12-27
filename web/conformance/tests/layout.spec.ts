@@ -85,68 +85,69 @@ test('a row dragged in the layout panel moves with its gadgets', async ({ page }
 test('the columns of a full width row fit inside the board', async ({ page }) => {
   await boardWithLayoutPanel(page);
   await page.getByRole('group', { name: 'Board width' }).getByRole('button', { name: 'Full' }).click();
-  const layouts = {
-    two_col_equal: 'Two equal columns',
-    two_col_wide_narrow: 'Two columns, wide then narrow',
-    three_col_equal: 'Three equal columns',
-  };
-  for (const [layout, label] of Object.entries(layouts)) {
+  for (const label of ['Two equal columns', 'Two thirds, then one third', 'Three equal columns', 'Four equal columns']) {
     await page.getByRole('button', { name: label }).click();
     // Wider than its container is what puts a horizontal scrollbar under the board.
     await expect
       .poll(() =>
-        page.evaluate(
-          (name) => [...document.querySelectorAll(`.${name}`)].filter((row) => row.scrollWidth > row.clientWidth + 1).length,
-          layout
-        )
+        page.evaluate(() => [...document.querySelectorAll('.board-row')].filter((row) => row.scrollWidth > row.clientWidth + 1).length)
       )
       .toBe(0);
   }
 });
 
-test('each row takes its own width, or follows the board', async ({ page }) => {
+test('every row follows the board width, and their columns line up (INC-12c)', async ({ page }) => {
   await boardWithLayoutPanel(page);
-  await page.getByRole('button', { name: 'Add Row' }).click();
-  await expect(rowsIn(page)).toHaveCount(2);
+  const columnsOf = (row: number) => page.getByRole('group', { name: `Row ${row} columns` });
+  for (const row of [2, 3]) {
+    await page.getByRole('button', { name: 'Add Row' }).click();
+    await expect(rowsIn(page)).toHaveCount(row);
+  }
+  for (const [index, label] of ['One column', 'Two thirds, then one third', 'Three equal columns'].entries()) {
+    await rowsIn(page).nth(index).click();
+    await columnsOf(index + 1).getByRole('button', { name: label }).click();
+    await expect(columnsOf(index + 1).getByRole('button', { name: label })).toHaveAttribute('aria-pressed', 'true');
+  }
 
-  const inset = (row: number) =>
-    page.locator('.board-row').nth(row).evaluate((element) => Number.parseFloat(getComputedStyle(element).paddingLeft));
-  const boardWidth = page.getByRole('group', { name: 'Board width' });
-  const rowWidth = page.getByRole('group', { name: 'Row 2 width' });
-  await expect(rowWidth.getByRole('button', { name: 'Board default' })).toHaveAttribute('aria-pressed', 'true');
-  // The inset is a share of the board's width, which changes until the panel has finished sliding in.
-  let normal = -1;
-  await expect
-    .poll(async () => {
-      const before = normal;
-      normal = await inset(0);
-      return normal === before;
-    }, { intervals: [250] })
-    .toBe(true);
+  /** The left and right edge of every column, row by row, once nothing moves. */
+  const edges = async () => {
+    let last = '';
+    await expect
+      .poll(async () => {
+        const before = last;
+        last = JSON.stringify(
+          await page.locator('.board-row').evaluateAll((rows) =>
+            rows.map((row) =>
+              [...row.children].map((column) => {
+                const { left, right } = column.getBoundingClientRect();
+                return { left, right };
+              })
+            )
+          )
+        );
+        return last === before;
+      }, { intervals: [300] })
+      .toBe(true);
+    return JSON.parse(last) as { left: number; right: number }[][];
+  };
 
-  // Only the selected row changes.
-  await rowWidth.getByRole('button', { name: 'Narrow' }).click();
-  await expect(rowsIn(page).nth(1)).toContainText('Narrow');
-  await expect.poll(() => inset(1)).toBeGreaterThan(normal);
-  expect(await inset(0)).toBe(normal);
+  const widths: number[] = [];
+  for (const width of ['Full', 'Normal', 'Narrow']) {
+    await page.getByRole('group', { name: 'Board width' }).getByRole('button', { name: width }).click();
+    const [one, twoThirds, three] = await edges();
+    // A gadget over the whole board, and one over two of the three columns below it.
+    expect(one![0]!.left).toBeCloseTo(three![0]!.left, 0);
+    expect(one![0]!.right).toBeCloseTo(three![2]!.right, 0);
+    expect(twoThirds![0]!.left).toBeCloseTo(three![0]!.left, 0);
+    expect(twoThirds![0]!.right).toBeCloseTo(three![1]!.right, 0);
+    expect(twoThirds![1]!.left).toBeCloseTo(three![2]!.left, 0);
+    widths.push(one![0]!.right - one![0]!.left);
+  }
+  expect(widths[0]).toBeGreaterThan(widths[1]!);
+  expect(widths[1]).toBeGreaterThan(widths[2]!);
 
-  // The board's width moves the rows that follow it, and not the one with its own.
-  const narrow = await inset(1);
-  await boardWidth.getByRole('button', { name: 'Full' }).click();
-  await expect.poll(() => inset(0)).toBeLessThan(normal);
-  expect(await inset(1)).toBe(narrow);
-
-  // It is saved with the board, and can be given back.
-  await page.reload();
-  const loginButton = page.getByRole('button', { name: 'Login' });
-  if (await loginButton.isVisible()) await loginButton.click();
-  await page.getByRole('button', { name: 'Layout', exact: true }).click();
-  await expect(rowsIn(page).nth(1)).toContainText('Narrow');
-  await expect(rowsIn(page).nth(0)).not.toContainText('Narrow');
-  await rowsIn(page).nth(1).click();
-  await rowWidth.getByRole('button', { name: 'Board default' }).click();
-  await expect(rowsIn(page).nth(1)).not.toContainText('Narrow');
-  await expect.poll(() => inset(1)).toBe(await inset(0));
+  // The width is the board's alone.
+  await expect(page.getByRole('group', { name: /^Row \d width$/ })).toHaveCount(0);
 });
 
 test('layouts changed one after another leave every gadget in view (INC-11g)', async ({ page }) => {

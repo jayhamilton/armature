@@ -95,13 +95,13 @@ Icons are chosen with a searchable picker drawn from the Material Icons set — 
 
 ### Rows and Layouts
 
-A board is made of rows, and **each row has its own column layout** and, if you choose, its own width (full, normal, or narrow; otherwise it follows the board's) — so a three-across KPI strip can sit above a two-column detail row. Rows can be added, removed, and dragged into a different order, and the column and width choices apply to whichever row is selected.
+A board is made of rows, and **each row has its own column layout**, so a three-across KPI strip can sit above a two-column detail row. All rows share one grid of twelve columns, so their columns line up and a gadget can span the columns of the row below it. The board's width (full, normal, or narrow) applies to every row. Rows can be added, removed, and dragged into a different order, and the column choice applies to whichever row is selected.
 
 Removing a row relocates its gadgets into the first remaining row rather than discarding them.
 
 ![Board layouts panel](documentation/board-layouts-panel.jpg)
 
-Available layouts: one column, two equal, two narrow/wide, two wide/narrow, three equal, one full width, and masonry. Gadgets can be dragged between columns and between rows.
+Available layouts: one column, two equal, one third and two thirds (either way round), three equal, and four equal. Gadgets can be dragged between columns and between rows.
 
 ### Gadget Library
 
