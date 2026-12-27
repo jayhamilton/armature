@@ -90,5 +90,5 @@ export interface IBoardRepository {
    */
   removeGadget(instanceId: number): Observable<void>;
 
-  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<void>;
+  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<IGadget | undefined>;
 }

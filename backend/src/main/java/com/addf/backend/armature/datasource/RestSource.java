@@ -49,14 +49,7 @@ public class RestSource implements DataSourceStrategy {
     public JsonNode fetch(DataSourceSpec spec) {
         String endpoint = endpoint(spec);
         EndpointClient.Answer answer = client.send(endpoint, "GET", spec.text("path").orElse(""), null);
-        if (!answer.ok()) {
-            throw new DataSourceUnavailableException("The endpoint '" + client.name(endpoint) + "' answered "
-                    + answer.status() + ".");
-        }
-        if (answer.body() == null) {
-            throw new DataSourceUnavailableException("The endpoint '" + client.name(endpoint) + "' did not answer with JSON.");
-        }
-        return answer.body();
+        return answer.json(client.name(endpoint));
     }
 
     /** A change under an address covers this source when the address it reads starts with it. */

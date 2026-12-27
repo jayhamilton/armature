@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@angular/core';
-import { combineLatest, Observable, of } from 'rxjs';
+import { combineLatest, firstValueFrom, Observable, of } from 'rxjs';
 import { distinctUntilChanged, map, switchMap } from 'rxjs/operators';
 import { BoardEditingService } from './board-editing.service';
 import { IEvent, EventService } from '../eventservice/event.service';
@@ -134,8 +134,8 @@ export class BoardService {
   public savePropertyPageConfigurationToDestination(
     gadgetPropertiesAsJSON: string,
     instanceId: number
-  ): void {
-    this.repo.updateGadgetProperties(instanceId, gadgetPropertiesAsJSON).subscribe();
+  ): Promise<IGadget | undefined> {
+    return firstValueFrom(this.repo.updateGadgetProperties(instanceId, gadgetPropertiesAsJSON));
   }
 
   /**

@@ -29,7 +29,7 @@ New tests: `RestPenetrationTest`, `McpPenetrationTest`, `A2aPenetrationTest` (pa
 | Attack | Expected | Test |
 | --- | --- | --- |
 | Read each of 15 protected resources with no credentials | 401 problem with `WWW-Authenticate` | `RestPenetrationTest.nobodySignedInReadsNoProtectedResource` |
-| `POST /a2a`, `POST /capability`, `POST /api/endpoints` with no credentials | 401 | same |
+| `POST /a2a`, `POST /capability`, `POST` and (since INC-14a) `GET /api/endpoints` with no credentials | 401 | same |
 | A token with `alg: none`; signed by another key; expired; for another audience; from another issuer | 401 each; the same claims properly signed are taken | `aForgedExpiredOrMisdirectedTokenIsRefused` |
 | Another organization reads, changes, deletes, publishes, or streams a board by its id | 404, never 403, and the title never shown | `anotherOrganizationsResourcesAreNotFoundAndNeverShown`; `TenantIsolationApiTest` |
 | `state`, `version`, `href`, organization, and owner set by the client on create | Ignored: `DRAFT`, version 1, its own href, still Default's and Alice's | `fieldsAClientMustNotSetAreIgnoredOrRefused`; `TenantIsolationApiTest.ownerAndOrganizationCannotBePatched` |

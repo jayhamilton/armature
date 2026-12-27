@@ -4,8 +4,8 @@ import Menu from '@mui/material/Menu';
 import MenuItem from '@mui/material/MenuItem';
 import Tooltip from '@mui/material/Tooltip';
 import { MatIcon } from '../mat-icon/MatIcon';
-import { endpointService } from '../../configuration/tab-endpoints/endpoint.service';
-import type { IEndpoint } from '../../configuration/tab-endpoints/endpoint.model';
+import type { EndpointResource } from '@armature/core';
+import { syncController } from '../../board/sync-controller';
 import type { ITag } from '../../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './EndpointPicker.css';
 
@@ -31,16 +31,19 @@ export function EndpointPicker({
 }) {
   const current = value || MANUAL_DATA_SOURCE;
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
-  const [allEndpoints, setAllEndpoints] = useState<IEndpoint[]>([]);
+  const [allEndpoints, setAllEndpoints] = useState<EndpointResource[]>([]);
 
   useEffect(() => {
-    const subscription = endpointService.getEndpoints().subscribe({
-      next: setAllEndpoints,
-      // No backend, or the route errors: degrade to "only Manual available"
+    let live = true;
+    syncController.endpoints().catalog().then(
+      ({ endpoints }) => live && setAllEndpoints(endpoints),
+      // No backend, or no session: degrade to "only Manual available"
       // rather than breaking the gadget's whole config form.
-      error: () => setAllEndpoints([]),
-    });
-    return () => subscription.unsubscribe();
+      () => undefined
+    );
+    return () => {
+      live = false;
+    };
   }, []);
 
   const gadgetTagNames = new Set(gadgetTags.map((t) => t.name.toLowerCase()));

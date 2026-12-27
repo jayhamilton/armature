@@ -11,6 +11,8 @@ export const SAMPLE_SERIES = [
 
 /** `armature-line-chart`: series, or flat `{ name, value }` rows as one line named after the gadget. */
 export class LineChartElement extends ChartElement {
+  protected override readonly shape = "series";
+
   protected area = false;
 
   protected override chartConfiguration() {

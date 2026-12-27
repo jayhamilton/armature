@@ -12,3 +12,7 @@ Displays a single metric with an optional icon, trend indicator, and caption —
 - **Icon** — pick an icon shown alongside the value.
 - **Theme** — the tile's color theme (brand, success, warning, info, purple, teal, or neutral gray).
 - **Show Icon** — toggle whether the icon renders at all.
+
+### Data Source
+
+Choose an endpoint to show live data instead of the values typed in. See [Connect a gadget to data](../tasks/connect-a-gadget-to-data.md).

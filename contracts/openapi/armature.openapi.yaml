@@ -285,6 +285,7 @@ paths:
       - Assistant
   /api/endpoints:
     get:
+      description: "For someone who may change them, the Link header offers arm:create."
       operationId: listEndpoint
       responses:
         "200":
@@ -299,7 +300,10 @@ paths:
           $ref: "#/components/responses/Problem"
         "5XX":
           $ref: "#/components/responses/Problem"
-      security: []
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
       summary: List all configured endpoints
       tags:
       - Endpoints
@@ -328,6 +332,42 @@ paths:
       - session: []
       - armature: []
       summary: Create a new endpoint
+      tags:
+      - Endpoints
+  /api/endpoints/test:
+    post:
+      description: "Reads the address with GET, as a gadget would, and answers a short\
+        \ version of what it said. With id, a blank credentialValue means the saved\
+        \ one. Needs capability:manage."
+      operationId: testEndpoint
+      parameters:
+      - in: query
+        name: id
+        required: false
+        schema:
+          type: string
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EndpointWriteRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EndpointTest"
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Test an endpoint without saving it
       tags:
       - Endpoints
   /api/endpoints/{id}:
@@ -3493,6 +3533,22 @@ components:
           type: string
         name:
           type: string
+    EndpointTest:
+      type: object
+      description: What an endpoint answered when it was tested.
+      properties:
+        '@type':
+          type: string
+        milliseconds:
+          type: integer
+          format: int64
+          description: "How long the endpoint took, in milliseconds."
+        shortened:
+          type: boolean
+          description: Whether anything was cut from the answer.
+        value:
+          type: string
+          description: "The answer, with long lists and texts cut short."
     EndpointWriteRequest:
       type: object
       description: Create/update payload for an endpoint definition.

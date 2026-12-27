@@ -33,14 +33,19 @@ export abstract class ChartElement extends GadgetElement {
   protected abstract chartConfiguration(): ChartConfiguration<any>;
 
   override render() {
-    return html`<div class="canvas"><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
+    return this.misfit() ?? html`<div class="canvas"><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
   }
 
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
-    const configuration = this.chartConfiguration();
     const canvas = this.renderRoot.querySelector("canvas");
-    if (!canvas) return;
+    if (!canvas) {
+      // The answer cannot be drawn, so the chart's canvas is gone.
+      this.chart?.destroy();
+      this.chart = undefined;
+      return;
+    }
+    const configuration = this.chartConfiguration();
     if (this.chart && this.chartType === configuration.type) {
       this.chart.data = configuration.data;
       this.chart.options = configuration.options ?? {};

@@ -136,6 +136,12 @@ class EventStreamTest {
             Frame changed = take(frames, 1, 15).getFirst();
             assertThat(changed.event()).isEqualTo("gadget.data.changed");
             assertThat(changed.data().get("gadgetInstance").get("id").asString()).isEqualTo(gadget);
+
+            // A source that stops answering is reported too, and so is one that answers the same value again.
+            answer.set("not JSON");
+            assertThat(take(frames, 1, 15).getFirst().event()).isEqualTo("gadget.data.changed");
+            answer.set("[2]");
+            assertThat(take(frames, 1, 15).getFirst().event()).isEqualTo("gadget.data.changed");
         } finally {
             service.stop(0);
         }

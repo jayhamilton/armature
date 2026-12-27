@@ -27,7 +27,7 @@ export function GadgetHost({ gadgetData }: { gadgetData: IGadget }) {
   useEffect(() => {
     setLiveGadget(gadgetData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [gadgetData.instanceId, gadgetData.dataLink?.href]);
+  }, [gadgetData.instanceId, gadgetData.dataLink?.href, gadgetData.dataLink?.endpointId]);
 
   useEffect(() => {
     animationService.gadgetEnter(containerRef.current);
@@ -44,7 +44,10 @@ export function GadgetHost({ gadgetData }: { gadgetData: IGadget }) {
   const handlePropertyChange = (propertiesJSON: string) => {
     const updated = mergePropertyValues(liveGadget, JSON.parse(propertiesJSON));
     setLiveGadget(updated);
-    boardService.savePropertyPageConfigurationToDestination(propertiesJSON, liveGadget.instanceId);
+    void boardService.savePropertyPageConfigurationToDestination(propertiesJSON, liveGadget.instanceId).then((saved) => {
+      // The endpoint may have been picked, changed, or taken away: the gadget follows the source it was saved with.
+      if (saved) setLiveGadget((live) => ({ ...live, dataSource: saved.dataSource, dataLink: saved.dataLink }));
+    });
   };
 
   return (

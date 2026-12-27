@@ -2,6 +2,7 @@ import { AnswerClient } from "../agent/answer.js";
 import { CapabilityClient } from "../capability/capability.js";
 import { CompositionClient } from "../agent/board-composition.js";
 import { BoardEventStream, type EventSourceLike } from "../data/board-event-stream.js";
+import { EndpointClient } from "../data/endpoints.js";
 import { GadgetDataClient } from "../data/gadget-data.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import { BoardApi } from "./board-api.js";
@@ -145,6 +146,11 @@ export class HostSync {
   gadgetData(): GadgetDataClient {
     this.dataClient ??= new GadgetDataClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
     return this.dataClient;
+  }
+
+  /** Lists, changes, and tests the endpoints gadgets can read, with this session (INC-14a). */
+  endpoints(): EndpointClient {
+    return new EndpointClient(this.session());
   }
 
   /** Follows open boards' events (INC-04c), one stream per board for the whole page. */

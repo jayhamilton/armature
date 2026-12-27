@@ -12,5 +12,6 @@
   "/logout": { "target": "http://localhost:8080" },
   "/help/problems": { "target": "http://localhost:8080" },
   "/help/capabilities": { "target": "http://localhost:8080" },
-  "/api/agent": { "target": "http://localhost:8080" }
+  "/api/agent": { "target": "http://localhost:8080" },
+  "/api/endpoints": { "target": "http://localhost:8080" }
 }

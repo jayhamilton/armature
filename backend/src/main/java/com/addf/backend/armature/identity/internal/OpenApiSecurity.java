@@ -1,7 +1,6 @@
 package com.addf.backend.armature.identity.internal;
 
 import java.util.List;
-import java.util.Set;
 
 import io.swagger.v3.oas.models.Components;
 import io.swagger.v3.oas.models.PathItem;
@@ -13,9 +12,8 @@ import org.springframework.context.annotation.Configuration;
 
 /**
  * Who may call what, in the OpenAPI description: the ways to sign in (a bearer token from Armature's own
- * issuer, or the browser's session), and which operations need one. The answer comes from the same lists the
- * security filter chain uses ({@link IdentitySecurityConfiguration#SIGNED_IN_RESOURCES} and
- * {@link IdentitySecurityConfiguration#OPEN_TO_READ_RESOURCES}), so the description cannot say a path is open
+ * issuer, or the browser's session), and which operations need one. The answer comes from the same list the
+ * security filter chain uses ({@link IdentitySecurityConfiguration#SIGNED_IN_RESOURCES}), so the description cannot say a path is open
  * when the chain closes it. What a signed in person may then do is the resource's links, not the description.
  */
 @Configuration(proxyBeanMethods = false)
@@ -24,9 +22,6 @@ class OpenApiSecurity {
     static final String BEARER = "bearer";
     static final String SESSION = "session";
     static final String ISSUER = "armature";
-
-    private static final Set<PathItem.HttpMethod> READS = Set.of(PathItem.HttpMethod.GET, PathItem.HttpMethod.HEAD,
-            PathItem.HttpMethod.OPTIONS);
 
     @Bean
     GlobalOpenApiCustomizer armatureSecurity() {
@@ -57,8 +52,7 @@ class OpenApiSecurity {
                 return;
             }
             openApi.getPaths().forEach((path, item) -> item.readOperationsMap().forEach((method, operation) -> {
-                boolean needsPerson = under(path, IdentitySecurityConfiguration.SIGNED_IN_RESOURCES)
-                        || !READS.contains(method) && under(path, IdentitySecurityConfiguration.OPEN_TO_READ_RESOURCES);
+                boolean needsPerson = under(path, IdentitySecurityConfiguration.SIGNED_IN_RESOURCES);
                 operation.setSecurity(needsPerson ? signedIn : List.of());
             }));
         };

@@ -9,8 +9,10 @@ title Armature: data sources (components)
 Person(customer, "Customer")
 
 Container_Boundary(web, "Web host (React or Angular)") {
-  Component(element, "Gadget element", "@armature/elements, Lit, Chart.js", "Draws config and data; the same element in every host")
-  Component(dataClient, "GadgetDataClient", "@armature/core", "Follows arm:data with the session, remembers ETags")
+  Component(element, "Gadget element", "@armature/elements, Lit, Chart.js", "Draws config and data, or says why the data does not fit; the same element in every host")
+  Component(endpointsTab, "Endpoints tab", "Web host", "Defines and tests endpoints, for someone whose list offers arm:create")
+  Component(endpointClient, "EndpointClient", "@armature/core", "Lists, changes, and tests endpoints with the session")
+  Component(dataClient, "GadgetDataClient", "@armature/core", "Follows arm:data with the session, remembers ETags; followGadgetData says loading, ready, or failed")
   Component(stream, "BoardEventStream", "@armature/core", "One EventSource per open board, fans events out by gadget")
 }
 
@@ -20,6 +22,7 @@ Container_Boundary(ms, "armature-ms") {
   Component(registry, "DataSourceRegistry", "Strategy with registry", "Every DataSourceStrategy, by @type")
   Component(staticSource, "StaticJsonSource", "ConcreteStrategy", "value written in the gadget")
   Component(restSource, "RestSource", "ConcreteStrategy", "GET from an endpoint; allow listed addresses; credential applied here")
+  Component(endpointController, "EndpointController", "datasource module", "/api/endpoints, and /test for one not saved yet")
   Component(endpoints, "EndpointStore", "datasource module", "Endpoint definitions and credentials (SPEC-73)")
   Component(watch, "GadgetWatch", "datasource module", "While a board is watched: push (ExternalDataChanged) and poll (every pollSeconds)")
   Component(streamController, "EventStreamController", "stream module", "GET /eventStream?board=, SSE, replay by Last-Event-ID")
@@ -30,6 +33,11 @@ Container_Boundary(ms, "armature-ms") {
 System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo; a real deployment's systems instead")
 
 Rel(customer, element, "Looks at")
+Rel(customer, endpointsTab, "Brings a service's data")
+Rel(endpointsTab, endpointClient, "Uses")
+Rel(endpointClient, endpointController, "GET, POST, PUT, DELETE, test", "HTTP")
+Rel(endpointController, endpoints, "Reads and changes")
+Rel(endpointController, services, "Tests with GET", "HTTP")
 Rel(element, dataClient, "Gets data through the host")
 Rel(dataClient, dataController, "GET arm:data", "HTTP, If-None-Match")
 Rel(stream, streamController, "Follows", "SSE")

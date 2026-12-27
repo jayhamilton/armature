@@ -12,13 +12,14 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import TextField from '@mui/material/TextField';
 import Tooltip from '@mui/material/Tooltip';
-import { ApiError } from 'src/lib/apiFetch';
+import type { EndpointResource, EndpointWrite } from '@armature/core';
+import { describeAnswer } from '@armature/elements';
+import { syncController } from '../../board/sync-controller';
 import { ConfirmDialog } from '../../shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from '../../shared/mat-icon/MatIcon';
 import { gadgetTagOptionsService, type GadgetTagOption } from '../../shared/gadget-tags/gadget-tag-options.service';
 import type { ITag } from '../../gadgets/common/gadget-common/gadget-base/gadget.model';
-import { endpointService } from './endpoint.service';
-import { ENDPOINT_AUTH_TYPES, type EndpointAuthType, type IEndpoint, type IEndpointWrite } from './endpoint.model';
+import { ENDPOINT_AUTH_TYPES, type EndpointAuthType } from './endpoint.model';
 import '../Configuration.css';
 
 interface EndpointForm {
@@ -41,9 +42,20 @@ const EMPTY_FORM: EndpointForm = {
   credentialValue: '',
 };
 
-/** Ported from armature-ui's TabEndpointsComponent: endpoint CRUD backing the endpoint-picker control. */
+/** What *Test* found out about the endpoint in the form. */
+type TestOutcome = { running: true } | { running: false; message: string; answer?: string };
+
+const reasonOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
+
+/**
+ * The endpoints gadgets can read. Someone whose list offers `arm:create` may define, change, and test them;
+ * everyone else sees which there are (INC-14a).
+ */
 export function TabEndpoints() {
-  const [endpoints, setEndpoints] = useState<IEndpoint[]>([]);
+  const [endpoints, setEndpoints] = useState<EndpointResource[]>([]);
+  const [canChange, setCanChange] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [test, setTest] = useState<TestOutcome | null>(null);
   const [form, setForm] = useState<EndpointForm>(EMPTY_FORM);
   // Tags are picked from the library's existing vocabulary only (no free
   // typing), so an endpoint's tags can never fail to match a gadget through
@@ -53,16 +65,18 @@ export function TabEndpoints() {
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const [editMode, setEditMode] = useState(false);
   const [dirty, setDirty] = useState(false);
-  const [deleteTarget, setDeleteTarget] = useState<IEndpoint | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<EndpointResource | null>(null);
   const [message, setMessage] = useState<string | null>(null);
 
   function loadData() {
-    endpointService.getEndpoints().subscribe({
-      next: setEndpoints,
-      // No backend, or the route errors: show an empty list rather than an
-      // error on every open of this tab.
-      error: () => setEndpoints([]),
-    });
+    syncController.endpoints().catalog().then(
+      (catalog) => {
+        setEndpoints(catalog.endpoints);
+        setCanChange(catalog.canChange);
+        setLoadError(null);
+      },
+      (error: unknown) => setLoadError(reasonOf(error))
+    );
   }
 
   useEffect(() => {
@@ -74,6 +88,7 @@ export function TabEndpoints() {
   function setField<K extends keyof EndpointForm>(key: K, value: EndpointForm[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     setDirty(true);
+    setTest(null);
   }
 
   const isHeaderAuth = form.authType === 'header';
@@ -85,27 +100,36 @@ export function TabEndpoints() {
     setForm(EMPTY_FORM);
     setTags([]);
     setDirty(false);
+    setTest(null);
   }
 
-  function buildWritePayload(): IEndpointWrite {
-    const payload: IEndpointWrite = {
+  function buildWritePayload(): EndpointWrite {
+    return {
       name: form.name,
       address: form.address,
       description: form.description,
       tags,
       authType: form.authType,
+      ...(isHeaderAuth ? { authHeaderName: form.authHeaderName } : {}),
+      ...(isBasicAuth ? { credentialUser: form.credentialUser } : {}),
+      ...(requiresCredential && form.credentialValue ? { credentialValue: form.credentialValue } : {}),
     };
-    if (isHeaderAuth) payload.authHeaderName = form.authHeaderName;
-    if (isBasicAuth) payload.credentialUser = form.credentialUser;
-    if (requiresCredential && form.credentialValue) payload.credentialValue = form.credentialValue;
-    return payload;
   }
 
-  function showSaveError(err: unknown) {
-    setMessage(
-      err instanceof ApiError && err.status === 404
-        ? 'Could not save endpoint (the backend route is not available yet).'
-        : 'Could not save endpoint. Please try again.'
+  /** Reads the endpoint as the form describes it, without saving it. */
+  function runTest() {
+    // A test of what the form said before it changed is not shown.
+    const running: TestOutcome = { running: true };
+    const finish = (outcome: TestOutcome) => setTest((current) => (current === running ? outcome : current));
+    setTest(running);
+    syncController.endpoints().test(buildWritePayload(), editMode ? selectedId : undefined).then(
+      ({ milliseconds, value, shortened }) =>
+        finish({
+          running: false,
+          message: `Answered in ${milliseconds} ms. ${describeAnswer(value)}${shortened ? ' Long lists and texts are cut short here.' : ''}`,
+          answer: JSON.stringify(value, null, 2),
+        }),
+      (error: unknown) => finish({ running: false, message: reasonOf(error) })
     );
   }
 
@@ -113,20 +137,21 @@ export function TabEndpoints() {
     const payload = buildWritePayload();
     const request =
       editMode && selectedId
-        ? endpointService.updateEndpoint(selectedId, payload)
-        : endpointService.createEndpoint(payload);
-    request.subscribe({
-      next: () => {
+        ? syncController.endpoints().update(selectedId, payload)
+        : syncController.endpoints().create(payload);
+    request.then(
+      () => {
         setEditMode(false);
         setSelectedId(undefined);
         resetForm();
         loadData();
       },
-      error: showSaveError,
-    });
+      (error: unknown) => setMessage(`Could not save the endpoint. ${reasonOf(error)}`)
+    );
   }
 
-  function edit(item: IEndpoint) {
+  function edit(item: EndpointResource) {
+    setTest(null);
     setForm({
       name: item.name,
       address: item.address,
@@ -154,10 +179,9 @@ export function TabEndpoints() {
     const target = deleteTarget;
     setDeleteTarget(null);
     if (!target) return;
-    endpointService.deleteEndpoint(target.id).subscribe({
-      next: loadData,
-      error: () => setMessage('Could not delete endpoint. Please try again.'),
-    });
+    syncController.endpoints().remove(target.id).then(loadData, (error: unknown) =>
+      setMessage(`Could not delete the endpoint. ${reasonOf(error)}`)
+    );
   }
 
   const selectedTagNames = new Set(tags.map((t) => t.name.toLowerCase()));
@@ -165,7 +189,7 @@ export function TabEndpoints() {
 
   return (
     <div>
-      <div className="endpoints-form-section">
+      {canChange && <div className="endpoints-form-section">
         <h3 className="section-label">Define a new endpoint</h3>
         <div className="endpoints-form">
           <TextField
@@ -297,6 +321,9 @@ export function TabEndpoints() {
               <MatIcon>{editMode ? 'check' : 'add'}</MatIcon>
               {editMode ? 'Update' : 'Add'}
             </Button>
+            <Button variant="outlined" color="primary" onClick={runTest} disabled={form.address.trim() === '' || test?.running}>
+              Test
+            </Button>
             {editMode && (
               <Button variant="outlined" color="primary" onClick={resetEditMode}>
                 Cancel
@@ -304,7 +331,17 @@ export function TabEndpoints() {
             )}
           </div>
         </div>
-      </div>
+        {test && (
+          <div className="endpoint-test">
+            <p role="status">{test.running ? 'Reading the endpoint…' : test.message}</p>
+            {!test.running && test.answer !== undefined && (
+              <pre tabIndex={0} aria-label="What the endpoint answered">
+                {test.answer}
+              </pre>
+            )}
+          </div>
+        )}
+      </div>}
 
       <div className="boards-table-section">
         <h3 className="section-label">Endpoints</h3>
@@ -314,7 +351,7 @@ export function TabEndpoints() {
               <TableCell>Name</TableCell>
               <TableCell>Address</TableCell>
               <TableCell>Tags</TableCell>
-              <TableCell>Actions</TableCell>
+              {canChange && <TableCell>Actions</TableCell>}
             </TableRow>
           </TableHead>
           <TableBody>
@@ -329,7 +366,7 @@ export function TabEndpoints() {
                     </span>
                   ))}
                 </TableCell>
-                <TableCell>
+                {canChange && <TableCell>
                   <div className="action-buttons">
                     <Tooltip title="Edit">
                       <IconButton color="primary" size="small" aria-label={`Edit ${endpoint.name}`} onClick={() => edit(endpoint)}>
@@ -347,12 +384,16 @@ export function TabEndpoints() {
                       </IconButton>
                     </Tooltip>
                   </div>
-                </TableCell>
+                </TableCell>}
               </TableRow>
             ))}
           </TableBody>
         </Table>
-        {endpoints.length === 0 && <p className="endpoints-empty">No endpoints defined yet.</p>}
+        {loadError && <p className="endpoints-empty">The endpoints could not be read. {loadError}</p>}
+        {!loadError && endpoints.length === 0 && <p className="endpoints-empty">No endpoints defined yet.</p>}
+        {!loadError && !canChange && (
+          <p className="endpoints-empty">Choose one in a gadget's configuration. Defining endpoints needs the Capability Admin role.</p>
+        )}
       </div>
 
       <ConfirmDialog

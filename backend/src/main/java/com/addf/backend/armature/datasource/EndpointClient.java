@@ -56,6 +56,22 @@ public class EndpointClient {
         public boolean ok() {
             return status >= 200 && status <= 299;
         }
+
+        /**
+         * The JSON it answered.
+         *
+         * @param endpoint the endpoint's name, for the message
+         * @throws DataSourceUnavailableException when it answered an error, or something that is not JSON
+         */
+        JsonNode json(String endpoint) {
+            if (!ok()) {
+                throw new DataSourceUnavailableException("The endpoint '" + endpoint + "' answered " + status + ".");
+            }
+            if (body == null) {
+                throw new DataSourceUnavailableException("The endpoint '" + endpoint + "' did not answer with JSON.");
+            }
+            return body;
+        }
     }
 
     /**
@@ -66,8 +82,12 @@ public class EndpointClient {
      * @throws DataSourceUnavailableException when the endpoint cannot be reached
      */
     public Answer send(String endpointId, String method, String path, JsonNode body) {
-        EndpointStore.Connection connection = connection(endpointId);
-        HttpRequest.Builder request = HttpRequest.newBuilder(address(endpointId, path)).timeout(READ_TIMEOUT)
+        return send(connection(endpointId), method, path, body);
+    }
+
+    /** The same for an endpoint that need not be saved, so it can be tested first (SPEC-INC-14, 14a). */
+    Answer send(EndpointStore.Connection connection, String method, String path, JsonNode body) {
+        HttpRequest.Builder request = HttpRequest.newBuilder(allowed(written(connection, path))).timeout(READ_TIMEOUT)
                 .header("Accept", "application/json");
         if (body == null) {
             request.method(method, HttpRequest.BodyPublishers.noBody());
@@ -102,12 +122,11 @@ public class EndpointClient {
 
     /** The address as written, before it is resolved: the endpoint's address plus the path. */
     public String written(String endpointId, String path) {
-        return connection(endpointId).address() + (path == null ? "" : path);
+        return written(connection(endpointId), path);
     }
 
-    /** The address to call: the endpoint's address plus {@code path}, checked against the allow list. */
-    URI address(String endpointId, String path) {
-        return allowed(written(endpointId, path));
+    private static String written(EndpointStore.Connection connection, String path) {
+        return connection.address() + (path == null ? "" : path);
     }
 
     /**

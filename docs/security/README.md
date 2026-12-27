@@ -98,7 +98,7 @@ carry `Referrer-Policy: no-referrer`, and JSON answers a content security policy
 | `/auditEvent` | A session or bearer token, and `audit:read` | Who did what in an organization ([audit.md](audit.md), INC-10a) |
 | `/api/agent/chat` | Nothing, but it acts as whoever is signed in | Open so a host's panel keeps answering; with a session or token, the assistant's tools act as that person (INC-03b); a session needs the CSRF token |
 | `/answer/**`, `/pinnedAnswer/**`, `/hub/**`, `/notification/**`, `/notificationPreference/**`, `/digest/**`, `/capability/**` | A session or bearer token; `/hub` subscriptions also need `hub:subscribe`, and changing capabilities `capability:manage` | They always needed a person; since the penetration test (INC-10c) the request rules say so too, so a refusal carries `WWW-Authenticate` and a change with the session cookie needs the CSRF token |
-| `/api/endpoints` | Nothing to read; a session or token and `capability:manage` to change | The hosts read endpoints before sign in; they are the platform's, shared by every organization, so changing one is a capability administrator's (INC-10c) |
+| `/api/endpoints` | A session or token to read; `capability:manage` to change or test | The list names the services an installation uses (INC-14a). They are the platform's, shared by every organization, so changing one is a capability administrator's (INC-10c) |
 | `/help/**`, `/openapi`, `/swagger-ui.html`, `/actuator/health`, `/actuator/info`, `/hello` | Nothing | Public, or what the hosts read before sign in (SPEC-INC-01c, decision 4) |
 
 - Cookie sessions get CSRF protection on changes (token in the `XSRF-TOKEN` cookie, sent back in

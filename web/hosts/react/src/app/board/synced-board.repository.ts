@@ -56,7 +56,7 @@ class SyncedBoardRepository implements IBoardRepository {
     return from(this.boards.removeGadget(instanceId));
   }
 
-  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<void> {
+  updateGadgetProperties(instanceId: number, propertiesJSON: string): Observable<IGadget | undefined> {
     return from(this.boards.updateGadgetProperties(instanceId, propertiesJSON));
   }
 }

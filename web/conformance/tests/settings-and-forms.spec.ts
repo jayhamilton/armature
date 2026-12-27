@@ -64,12 +64,26 @@ test('an illustration picked for the Illustration gadget is shown on the board',
 });
 
 test('endpoints can be created, edited, and deleted in Settings', async ({ page }) => {
-  const endpoints = await stubBackend(page);
+  const endpoints = await stubBackend(page, [], {
+    test: (endpoint) =>
+      endpoint.address === 'https://sensors.example.com'
+        ? { status: 200, body: { '@type': 'EndpointTest', milliseconds: 12, value: [{ line: 'A', output: 1240 }], shortened: false } }
+        : { status: 502, body: { type: 'about:blank', title: 'No answer', status: 502, detail: "The endpoint 'Line sensors' answered 404." } },
+  });
   await login(page);
 
   const dialog = await openSettings(page, 'Endpoints');
   await dialog.getByRole('textbox', { name: 'Name' }).fill('Line sensors');
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('https://sensors.example.com/wrong');
+  await dialog.getByRole('button', { name: 'Test', exact: true }).click();
+  await expect(dialog.getByText("The endpoint 'Line sensors' answered 404.")).toBeVisible();
+
   await dialog.getByRole('textbox', { name: 'Address' }).fill('https://sensors.example.com');
+  await expect(dialog.getByText("The endpoint 'Line sensors' answered 404.")).toHaveCount(0);
+  await dialog.getByRole('button', { name: 'Test', exact: true }).click();
+  await expect(dialog.getByText('Answered in 12 ms. Can be drawn as it is by: Table.')).toBeVisible();
+  await expect(dialog.getByLabel('What the endpoint answered')).toContainText('"output": 1240');
+  expect(endpoints).toHaveLength(0);
   await dialog.getByRole('combobox', { name: 'Tags' }).click();
   await page.getByRole('option', { name: /^table/ }).click();
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();
@@ -88,6 +102,17 @@ test('endpoints can be created, edited, and deleted in Settings', async ({ page 
   await page.getByRole('dialog', { name: 'Delete Endpoint' }).getByRole('button', { name: 'Delete' }).click();
   await expect(dialog.getByText('No endpoints defined yet.')).toBeVisible();
   expect(endpoints).toHaveLength(0);
+});
+
+test('someone who may not change endpoints sees them without a form', async ({ page }) => {
+  await stubBackend(page, [PLANT_API], { canChange: false });
+  await login(page);
+
+  const dialog = await openSettings(page, 'Endpoints');
+  await expect(dialog.getByRole('row', { name: /Plant API/ })).toBeVisible();
+  await expect(dialog.getByText(/Defining endpoints needs the Capability Admin role/)).toBeVisible();
+  await expect(dialog.getByRole('textbox', { name: 'Address' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: /^(Edit|Delete) Plant API$/ })).toHaveCount(0);
 });
 
 test("the Bar Chart gadget's data source is picked from endpoints that share its tags", async ({ page }) => {

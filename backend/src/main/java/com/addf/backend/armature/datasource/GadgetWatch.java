@@ -36,7 +36,7 @@ import tools.jackson.databind.JsonNode;
  * <li>{@code push}: an {@link ExternalDataChanged} that the gadget's source {@link DataSourceStrategy#covers
  * covers}.</li>
  * <li>{@code poll}: every {@code pollSeconds}, the server reads the source and compares the value with the
- * last one it read, so browsers never poll.</li>
+ * last one it read, so browsers never poll. A source that stops or starts answering counts as a change.</li>
  * <li>{@code none}: nothing.</li>
  * </ul>
  *
@@ -61,6 +61,8 @@ public class GadgetWatch implements DisposableBean {
     private final Map<String, Instant> lastPolled = new ConcurrentHashMap<>();
     private final Map<String, JsonNode> lastValue = new ConcurrentHashMap<>();
     private final Set<String> polling = ConcurrentHashMap.newKeySet();
+    /** Gadgets whose last poll failed, so a failure and a recovery are each said once. */
+    private final Set<String> failing = ConcurrentHashMap.newKeySet();
     private final ScheduledExecutorService ticker = Executors.newSingleThreadScheduledExecutor(Thread.ofPlatform()
             .name("gadget-watch").daemon().factory());
     private final ExecutorService fetches = Executors.newVirtualThreadPerTaskExecutor();
@@ -125,11 +127,16 @@ public class GadgetWatch implements DisposableBean {
         try {
             JsonNode value = data.value(spec);
             JsonNode previous = lastValue.put(gadgetId, value);
-            if (previous != null && !previous.equals(value)) {
+            boolean recovered = failing.remove(gadgetId);
+            if (recovered || previous != null && !previous.equals(value)) {
                 events.publishEvent(new GadgetDataChanged(boardId, gadgetId));
             }
         } catch (ProblemException e) {
             log.debug("Polling gadget {} failed: {}", gadgetId, e.getMessage());
+            // The browser reads the gadget again and learns why, instead of showing old values as current ones.
+            if (failing.add(gadgetId)) {
+                events.publishEvent(new GadgetDataChanged(boardId, gadgetId));
+            }
         } finally {
             polling.remove(gadgetId);
         }
