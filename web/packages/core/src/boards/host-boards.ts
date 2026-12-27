@@ -32,8 +32,6 @@ export interface HostColumn<G extends HostGadget = HostGadget> {
 export interface HostRow<G extends HostGadget = HostGadget> {
   columns: HostColumn<G>[];
   structure?: string;
-  /** A width set on the row alone. Kept, so saving a board does not lose it, and no longer shown (INC-12c). */
-  contentWidth?: string;
 }
 
 export interface HostTab {
@@ -96,7 +94,6 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
   const byId = new Map(copy.gadgets.map((gadget) => [gadget.id, gadget]));
   const rows = copy.board.rows.map((row) => ({
     structure: row.structure,
-    ...(row.contentWidth === undefined ? {} : { contentWidth: row.contentWidth }),
     columns: row.columns.map((column) => ({
       gadgets: column.gadgetInstance.flatMap((ref) => {
         const instance = byId.get(ref.id);
@@ -198,11 +195,6 @@ export async function replaceRows(sync: BoardSync, copy: BoardCopy, rows: readon
       } else {
         shrinking.push({ rowId: current.id, structure: structures[index]! });
       }
-    }
-  }
-  for (const [index, row] of rows.entries()) {
-    if (copy.board.rows[index]?.contentWidth !== row.contentWidth) {
-      await sync.changeRowWidth(boardId, rowIds[index]!, row.contentWidth);
     }
   }
   const byNumber = new Map(copy.gadgets.map((gadget) => [numberOf(gadget.id), gadget]));

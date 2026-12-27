@@ -126,8 +126,7 @@ public class BoardService {
         List<BoardRow> named = new ArrayList<>();
         for (int index = 0; index < rows.size(); index++) {
             BoardRow row = rows.get(index);
-            named.add(new BoardRow(ClientIds.chosenOrNew(row.id(), "/rows/" + index + "/id"), row.layout(),
-                    row.contentWidth()));
+            named.add(new BoardRow(ClientIds.chosenOrNew(row.id(), "/rows/" + index + "/id"), row.layout()));
         }
         Ownership ownership = new Ownership(actor.organizationId(), actor.userId());
         return new Created<>(repository.save(Board.create(boardId, ownership, details.validated(),
@@ -169,14 +168,14 @@ public class BoardService {
             return new Created<>(current, false);
         }
         return new Created<>(change(actor, boardId, expected,
-                board -> board.withRowAdded(new BoardRow(id, row.layout(), row.contentWidth()), clock.instant())), true);
+                board -> board.withRowAdded(new BoardRow(id, row.layout()), clock.instant())), true);
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")
-    public Board changeRow(Actor actor, String boardId, String rowId, RowLayout layout, String contentWidth,
+    public Board changeRow(Actor actor, String boardId, String rowId, RowLayout layout,
             ExpectedVersion expected) {
         return change(actor, boardId, expected,
-                board -> board.withRow(rowId, layout, contentWidth, clock.instant()));
+                board -> board.withRow(rowId, layout, clock.instant()));
     }
 
     @PreAuthorize("hasPermission(#boardId, 'Board', 'board:edit')")

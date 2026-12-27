@@ -170,6 +170,6 @@ public abstract class BoardRepositoryContract {
 
     private static Board board(String id, Ownership ownership) {
         return Board.create(id, ownership, new BoardDetails("Board " + id, null, null, null), new Draft(),
-                List.of(new BoardRow("r", RowLayout.TWO_COL_EQUAL, "narrow")), NOW);
+                List.of(new BoardRow("r", RowLayout.TWO_COL_EQUAL)), NOW);
     }
 }

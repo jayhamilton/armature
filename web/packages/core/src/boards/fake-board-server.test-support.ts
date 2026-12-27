@@ -160,10 +160,7 @@ export class FakeBoardServer {
       return json(201, {}, this.save(CHANGE_KINDS.addRow.apply(copy, { rowId: body.id as string, structure: body.structure as string }, boardId)).board.version);
     }
     if (collection === "board" && part === "row" && method === "PATCH") {
-      const { path, value } = (body as unknown as { path: string; value: string }[])[0]!;
-      if (path === "/contentWidth") {
-        return json(200, {}, this.save(CHANGE_KINDS.changeRowWidth.apply(copy, { rowId: partId!, contentWidth: value }, boardId)).board.version);
-      }
+      const { value } = (body as unknown as { value: string }[])[0]!;
       return json(200, {}, this.save(CHANGE_KINDS.changeRowLayout.apply(copy, { rowId: partId!, structure: value }, boardId)).board.version);
     }
     if (collection === "board" && part === "row" && method === "DELETE") {

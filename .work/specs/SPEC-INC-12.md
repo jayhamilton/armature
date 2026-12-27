@@ -66,3 +66,15 @@ Out of scope: gadgets that span several rows, and placing gadgets freely.
    and `masonry` is called four equal columns, which is what it was.
 8. **Decision: the API keeps a row's `contentWidth`.** Removing it would delete stored data, which is the owner's call.
 9. **Decision: rows are 25px apart, like columns.** They were up to 74px apart, too far to read as one grid.
+
+## Scope of 12d
+
+The owner decided on 2026-12-27 to delete the row widths that 12c left in the database and the API.
+
+1. **Database:** `V17__drop_board_row_width.sql` drops `board_row.content_width`. This cannot be undone.
+2. **API:** a row no longer has `contentWidth`: it is not returned, ignored when a row or board is created, and refused
+   with `invalid-patch` in a `PATCH`. The board's own `contentWidth` stays. Compositions no longer carry one.
+3. **Core:** the change that set it is gone. One still waiting in a browser is dropped, so it cannot block syncing.
+4. **Tests and docs:** the API test, the sync test, the OpenAPI description, and the conformance page.
+
+10. **Decision: saved proposals are left as they are.** An old one may still name a row's width; reading skips it.

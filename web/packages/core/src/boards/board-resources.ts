@@ -37,8 +37,6 @@ export interface RowResource {
   readonly href: string;
   readonly "@type": "BoardRow";
   readonly structure: string;
-  /** A width set on the row alone (INC-11b). Kept as the server has it; the hosts no longer show or change it (INC-12c). */
-  readonly contentWidth?: string;
   readonly columns: readonly ColumnResource[];
 }
 

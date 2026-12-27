@@ -19,6 +19,18 @@ describe("BoardSync", () => {
     phone = new BoardSync(new MemoryBoardStore(), api);
   });
 
+  it("drops a change an earlier version queued for something that no longer exists, and sends the rest (INC-12d)", async () => {
+    const store = new MemoryBoardStore();
+    const desk = new BoardSync(store, new BoardApi({ baseUrl: "", fetch: server.fetch }));
+    const boardId = await desk.createBoard({ title: "Old" }, ["one_col"]);
+    await store.enqueue({ boardId, kind: "changeRowWidth", args: { rowId: "r", contentWidth: "narrow" } });
+    await desk.describeBoard(boardId, { title: "New" });
+
+    assert.deepEqual(await desk.flush(), { status: "synced" });
+    assert.deepEqual(await store.pending(), []);
+    assert.equal(server.boards.get(boardId)!.board.title, "New");
+  });
+
   it("applies an edit at once, even offline, and a board made offline reaches another browser", async () => {
     server.offline = true;
     const boardId = await laptop.createBoard({ title: "Trip" }, ["two_col_equal"]);

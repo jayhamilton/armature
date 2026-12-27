@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
 /**
  * One line of a composition's diff (SPEC-INC-03, scope 3): what applying it would change on the board.
  *
- * @param op {@code retitleBoard}, {@code describeBoard}, {@code addRow}, {@code changeRowLayout}, {@code changeRowWidth},
+ * @param op {@code retitleBoard}, {@code describeBoard}, {@code addRow}, {@code changeRowLayout},
  *        {@code removeRow}, {@code addGadget}, {@code moveGadget}, {@code changeGadget}, or
  *        {@code removeGadget}
  * @param row the row it is about, or the row a gadget is in after the change (before, for a removal)

@@ -30,8 +30,6 @@ export interface IRow {
    * working — those rows fall back to the board-level `structure`.
    */
   structure?: string;
-  /** A width set on the row alone (INC-11b). Kept as it was saved, and no longer shown (INC-12c). */
-  contentWidth?: string;
 }
 
 export interface IColumn {

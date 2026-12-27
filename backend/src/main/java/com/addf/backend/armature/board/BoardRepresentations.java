@@ -27,8 +27,8 @@ public class BoardRepresentations {
             "contentWidth", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows", "_links");
     public static final Set<String> BOARD_EDITABLE = Set.of("title", "description", "icon", "contentWidth");
 
-    public static final Set<String> ROW_ATTRIBUTES = Set.of("id", "href", "@type", "structure", "contentWidth", "columns");
-    public static final Set<String> ROW_EDITABLE = Set.of("structure", "contentWidth");
+    public static final Set<String> ROW_ATTRIBUTES = Set.of("id", "href", "@type", "structure", "columns");
+    public static final Set<String> ROW_EDITABLE = Set.of("structure");
 
     public static final Set<String> GADGET_ATTRIBUTES = Set.of("id", "href", "@type", "@baseType", "title", "board",
             "row", "column", "order", "properties", "_links");
@@ -55,7 +55,7 @@ public class BoardRepresentations {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record RowResource(String id, String href, @JsonProperty("@type") String type, String structure,
-            String contentWidth, List<ColumnResource> columns) {
+            List<ColumnResource> columns) {
     }
 
     public record ColumnResource(List<Ref> gadgetInstance) {
@@ -83,7 +83,7 @@ public class BoardRepresentations {
 
     /** {@code POST /board/{id}/row}, and the editable part of a row; {@code id} is optional, as on a board. */
     @JsonIgnoreProperties(ignoreUnknown = true)
-    public record RowCreate(String id, String structure, String contentWidth) {
+    public record RowCreate(String id, String structure) {
     }
 
     /** {@code POST /gadgetInstance} (with an optional client chosen {@code id}), and the editable part of a gadget instance. */
@@ -114,7 +114,7 @@ public class BoardRepresentations {
                         .toList()))
                 .toList();
         return new RowResource(row.id(), rowHref(board.id(), row.id()), "BoardRow", row.layout().value(),
-                row.contentWidth(), columns);
+                columns);
     }
 
     public GadgetInstanceResource gadget(BoardService.PlacedGadget placed) {

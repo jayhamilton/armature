@@ -46,29 +46,15 @@ class RowAndGadgetInstanceApiTest extends ApiTest {
     }
 
     @Test
-    void aRowTakesItsOwnWidthAndGivesItBack() {
+    void aRowHasNoWidthOfItsOwn() {
         String row = "/board/" + boardId + "/row/" + rowId;
         assertThat(body(client.get().uri(row).exchange()).has("contentWidth")).isFalse();
 
-        assertThat(patchRow(row, "[{\"op\": \"add\", \"path\": \"/contentWidth\", \"value\": \"narrow\"}]")
-                .get("contentWidth").asString()).isEqualTo("narrow");
-        // A layout change leaves the width alone.
-        JsonNode laidOut = patchRow(row, "[{\"op\": \"add\", \"path\": \"/structure\", \"value\": \"one_col\"}]");
-        assertThat(laidOut.get("contentWidth").asString()).isEqualTo("narrow");
-        assertThat(patchRow(row, "[{\"op\": \"add\", \"path\": \"/contentWidth\", \"value\": null}]")
-                .has("contentWidth")).isFalse();
-
-        assertThat(body(client.post().uri("/board/{id}/row", boardId).contentType(MediaType.APPLICATION_JSON)
-                .body("{\"structure\": \"one_col\", \"contentWidth\": \"full\"}").exchange())
-                .get("contentWidth").asString()).isEqualTo("full");
-        expectProblem(client.post().uri("/board/{id}/row", boardId).contentType(MediaType.APPLICATION_JSON)
-                .body("{\"structure\": \"one_col\", \"contentWidth\": \"huge\"}").exchange(),
-                ProblemType.INVALID_REQUEST).jsonPath("$.errors[0].pointer").isEqualTo("/contentWidth");
-    }
-
-    private JsonNode patchRow(String href, String operations) {
-        return body(client.patch().uri(href).contentType(MediaType.parseMediaType(PatchStrategy.JSON_PATCH_JSON))
-                .header("If-Match", eTag("/board/" + boardId)).body(operations).exchange());
+        // Every row is as wide as its board (INC-12d).
+        expectProblem(client.patch().uri(row).contentType(MediaType.parseMediaType(PatchStrategy.JSON_PATCH_JSON))
+                .header("If-Match", "*")
+                .body("[{\"op\": \"add\", \"path\": \"/contentWidth\", \"value\": \"narrow\"}]").exchange(),
+                ProblemType.INVALID_PATCH);
     }
 
     @Test
