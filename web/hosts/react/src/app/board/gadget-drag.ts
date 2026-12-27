@@ -1,18 +1,13 @@
 import type { CollisionDetection } from '@dnd-kit/core';
-import type { IBoard } from './board.model';
+import type { GadgetSlot } from '@armature/core';
 
-/** A place on the board: before the gadget at `index`, counted without the gadget being dragged. */
-export interface DropSlot {
-  rowIndex: number;
-  columnIndex: number;
-  index: number;
-}
-
-/** The gadget being dragged, the room it takes up, and where it would land now. */
+/** The gadget being moved, the room it takes up, and where it would land now. */
 export interface GadgetDrag {
   instanceId: number;
   box: { top: number; left: number; width: number; height: number };
-  slot: DropSlot;
+  slot: GadgetSlot;
+  /** Moved with the keyboard, the gadget stays in sight, so its move button keeps the focus. */
+  by: 'pointer' | 'keyboard';
 }
 
 export const gadgetDragId = (instanceId: number) => `gadget-${instanceId}`;
@@ -22,8 +17,14 @@ export const instanceIdOf = (dragId: string | number) => Number(String(dragId).r
 /** A gadget's slot on the board, found by the id its element carries. */
 export const gadgetElement = (instanceId: number) => document.querySelector<HTMLElement>(`[data-gadget="${gadgetDragId(instanceId)}"]`);
 
-export const sameSlot = (a: DropSlot, b: DropSlot) =>
-  a.rowIndex === b.rowIndex && a.columnIndex === b.columnIndex && a.index === b.index;
+/** Gives a moved gadget's move button the focus again: in another column the gadget is a new one, loaded a moment later. */
+export function focusMoveButton(instanceId: number, until = Date.now() + 2000): void {
+  requestAnimationFrame(() => {
+    const button = gadgetElement(instanceId)?.querySelector<HTMLElement>('.gadget-handle');
+    if (button) button.focus();
+    else if (Date.now() < until) focusMoveButton(instanceId, until);
+  });
+}
 
 /** How far into a gadget the pointer goes before the slot changes sides, at most; half of a small gadget. */
 const REACH = 60;
@@ -59,25 +60,3 @@ export const slotUnderPointer: CollisionDetection = ({ active, droppableContaine
   }
   return [];
 };
-
-export function findGadgetLocation(board: IBoard, instanceId: number) {
-  for (let rowIndex = 0; rowIndex < board.rows.length; rowIndex++) {
-    const columns = board.rows[rowIndex].columns;
-    for (let columnIndex = 0; columnIndex < columns.length; columnIndex++) {
-      const gadgetIndex = columns[columnIndex].gadgets.findIndex((g) => g.instanceId === instanceId);
-      if (gadgetIndex !== -1) return { rowIndex, columnIndex, gadgetIndex };
-    }
-  }
-  return undefined;
-}
-
-/** Moves the gadget into the slot; false when it is there already, or the board no longer has one of the two. */
-export function moveToSlot(board: IBoard, instanceId: number, slot: DropSlot): boolean {
-  const from = findGadgetLocation(board, instanceId);
-  const target = board.rows[slot.rowIndex]?.columns[slot.columnIndex];
-  if (!from || !target) return false;
-  if (sameSlot(slot, { rowIndex: from.rowIndex, columnIndex: from.columnIndex, index: from.gadgetIndex })) return false;
-  const [gadget] = board.rows[from.rowIndex].columns[from.columnIndex].gadgets.splice(from.gadgetIndex, 1);
-  target.gadgets.splice(slot.index, 0, gadget);
-  return true;
-}

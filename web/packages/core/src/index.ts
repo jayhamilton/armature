@@ -188,3 +188,4 @@ export {
   type HostTab,
   type LegacyBoardCollection,
 } from "./boards/host-boards.js";
+export * from "./boards/gadget-move.js";

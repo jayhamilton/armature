@@ -4,7 +4,9 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkD
 import { IEvent, EventService } from '../eventservice/event.service';
 import { BoardType, IBoard } from './board.model';
 import { BoardService } from './board.service';
+import { MOVE_INSTRUCTIONS, moveToSlot, type GadgetSlot } from '@armature/core';
 import { BoardEditingService } from './board-editing.service';
+import { GadgetMoveService } from './gadget-move.service';
 import { animate, style, transition, trigger } from '@angular/animations';
 import { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { UntypedFormControl } from '@angular/forms';
@@ -49,8 +51,13 @@ export class BoardComponent implements OnInit {
     private animationService: AnimationService,
     private changeDetectorRef: ChangeDetectorRef,
     public themeService: ThemeService,
-    private boardEditing: BoardEditingService
+    private boardEditing: BoardEditingService,
+    readonly gadgetMove: GadgetMoveService
   ) {
+    this.gadgetMove.connect({
+      rows: () => this.boardData.rows,
+      move: (instanceId, slot) => this.moveGadgetToSlot(instanceId, slot),
+    });
     this.boardExists = false;
     this.boardHasGadgets = false;
     this.setupBoardEventListeners();
@@ -60,6 +67,8 @@ export class BoardComponent implements OnInit {
     // board without touching each gadget component individually.
     this.boardService.locked$.subscribe((locked) => {
       this.locked = locked;
+      // Nothing is left to move once the board may not change.
+      if (locked) this.gadgetMove.cancel();
       this.scheduleDetectChanges();
     });
   }
@@ -306,7 +315,38 @@ export class BoardComponent implements OnInit {
     return width ? 'board-width-' + width : '';
   }
 
+  readonly moveInstructions = MOVE_INSTRUCTIONS;
+
+  /** The keyboard would drop the gadget in this column (INC-12b). */
+  isMoveTarget(rowIndex: number, columnIndex: number): boolean {
+    const slot = this.gadgetMove.moving()?.slot;
+    return slot?.rowIndex === rowIndex && slot.columnIndex === columnIndex;
+  }
+
+  /**
+   * Before which gadget of this column the keyboard's slot is drawn, or -1. The slot is counted without the moved
+   * gadget, which is still drawn; where that gadget is already, no slot is needed.
+   */
+  moveSlotAt(rowIndex: number, columnIndex: number): number {
+    const moving = this.gadgetMove.moving();
+    if (!moving || !this.isMoveTarget(rowIndex, columnIndex)) return -1;
+    const { index } = moving.slot;
+    const own = this.boardData.rows[rowIndex].columns[columnIndex].gadgets.findIndex((g) => g.instanceId === moving.instanceId);
+    if (own === index) return -1;
+    return own !== -1 && own < index ? index + 1 : index;
+  }
+
+  private moveGadgetToSlot(instanceId: number, slot: GadgetSlot): boolean {
+    if (this.locked || !moveToSlot(this.boardData.rows, instanceId, slot)) return false;
+    this.animationService.skipNextEnter(instanceId);
+    this.boardService.updateBoardDueToDragAndDrop(this.boardData);
+    this.announceRowsChanged();
+    this.scheduleDetectChanges();
+    return true;
+  }
+
   drop(event: CdkDragDrop<IGadget[]>) {
+    if (this.gadgetMove.takeDragCancelled()) return;
     this.animationService.skipNextEnter(event.previousContainer.data[event.previousIndex].instanceId);
     if (event.previousContainer === event.container) {
       moveItemInArray(

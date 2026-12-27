@@ -14,21 +14,25 @@ export function DraggableGadget({
   gadget,
   disabled,
   draggedFrom,
+  moving,
 }: {
   gadget: IGadget;
   disabled: boolean;
   draggedFrom?: GadgetDrag['box'];
+  /** Picked up with the keyboard. */
+  moving: boolean;
 }) {
   const id = gadgetDragId(gadget.instanceId);
-  const { attributes, listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id, disabled });
+  const { listeners, setNodeRef, setActivatorNodeRef } = useDraggable({ id, disabled });
 
   return (
     <div
       ref={setNodeRef}
       data-gadget={id}
+      data-moving={moving || undefined}
       style={draggedFrom && { ...draggedFrom, position: 'absolute', visibility: 'hidden', pointerEvents: 'none' }}
     >
-      <DragHandleContext.Provider value={disabled ? null : { attributes, listeners, setActivatorNodeRef }}>
+      <DragHandleContext.Provider value={disabled ? null : { listeners, setActivatorNodeRef }}>
         <GadgetHost gadgetData={gadget} />
       </DragHandleContext.Provider>
     </div>

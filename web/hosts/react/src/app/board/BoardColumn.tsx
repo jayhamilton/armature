@@ -28,6 +28,9 @@ export function BoardColumn({
   const { setNodeRef } = useDroppable({ id, disabled, data: { rowIndex, columnIndex } });
   const column = useRef<HTMLDivElement | null>(null);
   const isTarget = drag?.slot.rowIndex === rowIndex && drag.slot.columnIndex === columnIndex;
+  const dragged = drag ? gadgets.findIndex((gadget) => gadget.instanceId === drag.instanceId) : -1;
+  // Moved with the keyboard, the gadget is still in sight where it was, so there it needs no slot.
+  const showSlot = isTarget && !(drag.by === 'keyboard' && dragged === drag.slot.index);
   useGlide(column, isTarget ? drag.slot.index : -1, drag !== null);
 
   const items = gadgets.map((gadget) => (
@@ -35,12 +38,12 @@ export function BoardColumn({
       key={gadget.instanceId}
       gadget={gadget}
       disabled={disabled}
-      draggedFrom={drag?.instanceId === gadget.instanceId ? drag.box : undefined}
+      draggedFrom={drag?.by === 'pointer' && drag.instanceId === gadget.instanceId ? drag.box : undefined}
+      moving={drag?.by === 'keyboard' && drag.instanceId === gadget.instanceId}
     />
   ));
-  if (isTarget) {
+  if (showSlot) {
     // The slot's index does not count the dragged gadget, which is still among the items.
-    const dragged = gadgets.findIndex((gadget) => gadget.instanceId === drag.instanceId);
     const at = dragged !== -1 && dragged < drag.slot.index ? drag.slot.index + 1 : drag.slot.index;
     items.splice(
       at,

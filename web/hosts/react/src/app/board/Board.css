@@ -199,6 +199,21 @@ body.transparent-cards .gadget-column .MuiCard-root {
   background-color: var(--app-brand-tint);
 }
 
+/* Moved with the keyboard (INC-12b), the gadget stays where it is, faded, while the slot shows where it goes. */
+[data-moving] {
+  opacity: 0.55;
+}
+
+.gadget-move-message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 body.dragging-gadget,
 body.dragging-gadget * {
   cursor: grabbing !important;

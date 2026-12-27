@@ -46,16 +46,29 @@ export async function createBoard(page: Page, title: string, icon?: string): Pro
 export async function addGadget(page: Page, name: string): Promise<void> {
   await page.getByRole('button', { name: 'Add gadget', exact: true }).click();
   const entry = page.getByRole('button', { name: `Add ${name}`, exact: true });
-  // Any rendered library entry, to put the pointer over the list ("Add Row" and
-  // "Add gadget" are not in the library).
-  await page.getByRole('button', { name: /^Add (?!Row$|gadget$)/ }).first().hover();
+  // Over the list, once the panel has slid in, and beside the entries' buttons: a button's tooltip can open under
+  // the pointer and take the wheel.
+  const close = page.getByRole('button', { name: 'Close gadget library panel' });
+  await expect(close).toBeInViewport({ ratio: 1 });
+  let corner = (await close.boundingBox())!;
+  await expect
+    .poll(async () => {
+      const before = corner.x;
+      corner = (await close.boundingBox())!;
+      return corner.x === before;
+    }, { intervals: [100] })
+    .toBe(true);
+  await page.mouse.move(corner.x - 150, corner.y + 300);
   for (const deltaY of [200, -200]) {
     for (let i = 0; i < 20 && (await entry.count()) === 0; i++) {
       await page.mouse.wheel(0, deltaY);
+      // The list draws what it scrolled to a moment later; scrolling on at once can pass the entry unseen.
+      await page.waitForTimeout(100);
     }
   }
   await entry.click();
-  await page.getByRole('button', { name: 'Close gadget library panel' }).click();
+  await close.click();
+  await expect(close).toBeHidden(); // slid away: the board is as wide as it stays
 }
 
 /** Opens the configuration panel of the only gadget on the board. Returns the panel's tab panel. */

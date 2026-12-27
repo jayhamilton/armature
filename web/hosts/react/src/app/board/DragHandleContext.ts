@@ -1,17 +1,16 @@
 import { createContext, useContext } from 'react';
-import type { DraggableAttributes, useDraggable } from '@dnd-kit/core';
+import type { useDraggable } from '@dnd-kit/core';
 
 /**
  * armature-ui's gadget cards were `cdkDrag`-able as a whole, but only the
  * header (`.move-cursor { cursor: move }` in gadget-header.component.scss)
  * was visually the drag handle. Threading @dnd-kit's
- * listeners/attributes down to GadgetHeader through every gadget
+ * listeners down to GadgetHeader through every gadget
  * component's props would mean touching all eleven of them just to plumb a
  * drag handle, so DraggableGadget (board/DraggableGadget.tsx) provides them
  * via context instead, and GadgetHeader picks them up itself.
  */
 export interface DragHandle {
-  attributes: DraggableAttributes;
   listeners: ReturnType<typeof useDraggable>['listeners'];
   setActivatorNodeRef: (element: HTMLElement | null) => void;
 }

@@ -11,6 +11,7 @@ import { ConfirmDialog } from 'src/app/shared/confirm-dialog/ConfirmDialog';
 import { MatIcon } from 'src/app/shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from 'src/app/shared/icons/TuneTwoRailIcon';
 import { useDragHandle } from 'src/app/board/DragHandleContext';
+import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
 import type { CommandLink } from '@armature/core';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage, ITag } from '../gadget-base/gadget.model';
@@ -59,6 +60,8 @@ export function GadgetHeader({
   const [confirmOpen, setConfirmOpen] = useState(false);
   const headerRef = useRef<HTMLDivElement>(null);
   const dragHandle = useDragHandle();
+  const gadgetMove = useGadgetMove();
+  const isMoving = gadgetMove?.movingId === gadgetInstanceId;
   const setHeaderRef = (element: HTMLDivElement | null) => {
     headerRef.current = element;
     dragHandle?.setActivatorNodeRef(element);
@@ -143,10 +146,25 @@ export function GadgetHeader({
     <>
       <CardHeader
         ref={setHeaderRef}
-        {...dragHandle?.attributes}
         {...dragHandle?.listeners}
         className={['gadget-header move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
-        avatar={!locked ? <MatIcon className="gadget-icon">{displayIcon}</MatIcon> : undefined}
+        avatar={
+          !locked && gadgetMove ? (
+            // Drags like the rest of the header; from the keyboard, or a screen reader, it picks the gadget up.
+            <button
+              type="button"
+              className="gadget-handle"
+              aria-label={`Move ${title}`}
+              aria-pressed={isMoving}
+              aria-describedby={gadgetMove.instructionsId}
+              onClick={(event) => event.detail === 0 && gadgetMove.toggle(gadgetInstanceId, title)}
+              onKeyDown={gadgetMove.onKeyDown}
+              onBlur={() => isMoving && gadgetMove.cancel()}
+            >
+              <MatIcon className="gadget-icon">{displayIcon}</MatIcon>
+            </button>
+          ) : undefined
+        }
         title={title}
         subheader={subtitle}
         action={

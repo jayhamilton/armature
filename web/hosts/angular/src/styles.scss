@@ -168,6 +168,7 @@ mat-card.cdk-drag-preview {
   box-shadow: none;
 }
 
+.board-row > .column-accepts-drop,
 .board-row > .cdk-drop-list-dragging,
 .board-row > .cdk-drop-list-receiving {
   min-height: 96px;
@@ -203,4 +204,27 @@ mat-card.cdk-drag-preview.cdk-drag-animating {
   mat-card.cdk-drag-preview.cdk-drag-animating {
     transition: none;
   }
+}
+
+/* Moved with the keyboard (INC-12b), the gadget stays where it is, faded, while the slot shows where it goes. */
+[data-moving] {
+  opacity: 0.55;
+}
+
+.gadget-move-message {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The keyboard's slot; the pointer's is the CDK's placeholder. */
+.board-row > .cdk-drop-list > .gadget-drop-slot {
+  box-sizing: border-box;
+  border: 2px dashed var(--app-brand);
+  border-radius: 12px;
+  background: var(--app-brand-tint-strong);
 }
