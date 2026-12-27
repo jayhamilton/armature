@@ -20,6 +20,7 @@ use. Both hosts get the same improvements, proven by the same conformance suite 
 | 11d | Archive and discard ask first, added at the owner's request after 11c | Cancelling leaves the board as it was; confirming archives it |
 | 11e | The user and developer guides, the add a lifecycle skill, and the Angular README name what 11a to 11d changed | No page points at a control or a file that is gone |
 | 11f | The READMEs describe the product as it is: new Angular screenshots, a React README in place of the template, corrected root, backend, and packages READMEs | Every link resolves; the commands work from a clean copy |
+| 11g | Two intermittent Angular problems: an app gadget's request sent twice, and changes drawn late on a slow machine. Asked for by the owner after 11f | A board refresh leaves a running app alone; Add Row shows the new row's choices at 12 times slower |
 
 Each part is one branch and pull request.
 
@@ -40,3 +41,16 @@ Out of scope: any change to what a row stores (11b), and to where the panel is o
 2. **Two bars,** so that what changes the board sits beside the board.
 3. **The panel derives, it does not copy** (11a): React's panel kept its own rows and waited for an event the board
    never sent. Sending the event would have fixed the symptom; reading the same board removes the cause.
+
+## Scope of 11g
+
+1. **Angular, redraw:** `RedrawService` marks the root view and Angular's scheduler draws it. It replaces three copies
+   of a coalesced `ApplicationRef.tick()`, which draws nothing in a zoneless app unless a view is already marked.
+2. **Angular, gadgets:** the board tracks tabs and gadgets by id and rows and columns by place, as React does; the
+   gadget host builds a gadget again only when its data changed and the gadget cannot take the change while running.
+3. **Angular, layout animation:** kept gadgets need the motion of the change before stopped and cleaned up.
+4. **Core:** `mountMcpAppGadget` listens before the view loads, and connects again when its frame moved in the page.
+5. **Tests:** `mcp-apps.spec.ts` and `layout.spec.ts` in the conformance suite; `redraw.service.spec.ts` in the host.
+
+Out of scope: keeping an app running while its gadget moves to another column or row, which loads its frame again in
+every browser.

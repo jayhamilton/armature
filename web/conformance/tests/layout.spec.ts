@@ -148,3 +148,33 @@ test('each row takes its own width, or follows the board', async ({ page }) => {
   await expect(rowsIn(page).nth(1)).not.toContainText('Narrow');
   await expect.poll(() => inset(1)).toBe(await inset(0));
 });
+
+test('layouts changed one after another leave every gadget in view (INC-11g)', async ({ page }) => {
+  await stubBackend(page);
+  await login(page);
+  await createBoard(page, 'Quick changes');
+  await addGadget(page, 'Text');
+  await page.waitForTimeout(1100); // a second add within a second is ignored
+  await addGadget(page, 'Text');
+  const gadgets = page.getByRole('button', { name: 'Configure', exact: true });
+  await expect(gadgets).toHaveCount(2);
+
+  await page.getByRole('button', { name: 'Layout', exact: true }).click();
+  const layouts = page.getByRole('group', { name: 'Row 1 columns' }).getByRole('button');
+  // Each click lands while the gadgets still move from the one before.
+  for (const layout of await layouts.all()) await layout.click();
+
+  /** How visible each gadget is, counting every element around it, once nothing moves. */
+  const opacities = () =>
+    gadgets.evaluateAll((buttons) =>
+      buttons.map((button) => {
+        let opacity = 1;
+        for (let at: Element | null = button; at; at = at.parentElement) opacity *= Number(getComputedStyle(at).opacity);
+        return opacity;
+      })
+    );
+  await page.waitForTimeout(1500);
+  expect(await opacities()).toEqual([1, 1]);
+  const [first, second] = await Promise.all([gadgets.nth(0).boundingBox(), gadgets.nth(1).boundingBox()]);
+  expect(Math.abs(first!.x - second!.x) + Math.abs(first!.y - second!.y)).toBeGreaterThan(40);
+});

@@ -37,6 +37,9 @@ export class AnimationService {
   private lastEnterAt = 0;
 
   private layoutState: Flip.FlipState | null = null;
+  private flip: gsap.core.Timeline | null = null;
+  /** Counts layout changes, so one still waiting for its gadgets gives way to the next. */
+  private flipRun = 0;
   private suppressEnter = false;
   private suppressTimer: any = null;
 
@@ -48,9 +51,9 @@ export class AnimationService {
 
   /** Fades and lifts a gadget into place. No-op under reduced motion. */
   gadgetEnter(element: HTMLElement): void {
-    // During a layout flip the gadgets are destroyed and rebuilt, so every
-    // one of them would fire its enter animation and fight the flip that is
-    // already moving them from their old positions.
+    // During a layout flip a gadget that changes column is rebuilt, so it
+    // would fire its enter animation and fight the flip that is already
+    // moving it from its old position.
     if (this.suppressEnter) return;
     if (this.prefersReducedMotion || !element) return;
 
@@ -76,8 +79,8 @@ export class AnimationService {
    * move them — a row's column count changing, a row being added, removed,
    * or reordered.
    *
-   * Angular rebuilds the gadget components on these changes rather than
-   * moving the existing DOM, so Flip matches the new elements back to the
+   * A gadget that stays in its column keeps its element; one that lands in
+   * another column is built again there, so Flip matches elements to the
    * recorded positions via the FLIP_ID_ATTR the gadget factory stamps on
    * each one. Without that they would be treated as unrelated elements.
    *
@@ -88,6 +91,10 @@ export class AnimationService {
    * the first one short. This opts out of that snap and instead captures
    * wherever the elements currently, visually are — mid-flight or at rest —
    * so the next flip continues smoothly instead of restarting from a jump.
+   *
+   * Once recorded, the running motion is stopped and its inline styles are
+   * removed: a kept element would otherwise stay absolute, or invisible, with
+   * nothing left to finish it (INC-11g).
    */
   beginLayoutFlip(): void {
     if (this.prefersReducedMotion) return;
@@ -99,6 +106,13 @@ export class AnimationService {
       `[${AnimationService.FLIP_ID_ATTR}]`,
       { kill: false } as Flip.FlipStateVars
     );
+    this.flipRun++;
+    this.flip?.kill();
+    this.flip = null;
+    if (this.layoutState.targets.length > 0) {
+      gsap.killTweensOf(this.layoutState.targets);
+      gsap.set(this.layoutState.targets, { clearProps: 'all' });
+    }
     this.setSuppressEnter(true);
   }
 
@@ -112,8 +126,8 @@ export class AnimationService {
    * 1. `Flip.from(state, vars)` only re-matches elements by FLIP_ID_ATTR
    *    against a fresh `vars.targets` selector. Leave `targets` unset and it
    *    falls back to `state.targets` — the *original* elements captured in
-   *    beginLayoutFlip — which Angular has by now destroyed and replaced, so
-   *    the tween runs against detached, unrendered nodes and produces no
+   *    beginLayoutFlip — some of which Angular has by now replaced, so the
+   *    tween would run against detached, unrendered nodes and produce no
    *    visible motion.
    * 2. Gadgets are loaded via a dynamic `import()` (see
    *    GadgetGridCellHostComponent), which is asynchronous even for an
@@ -132,8 +146,10 @@ export class AnimationService {
       return;
     }
 
+    const run = this.flipRun;
     this.waitForGadgetElements(state.targets.length).then(() => {
-      Flip.from(state, {
+      if (run !== this.flipRun) return;
+      this.flip = Flip.from(state, {
         // Forces GSAP to re-query the live DOM and match by FLIP_ID_ATTR
         // instead of reusing the stale (by now destroyed) captured elements.
         targets: `[${AnimationService.FLIP_ID_ATTR}]`,

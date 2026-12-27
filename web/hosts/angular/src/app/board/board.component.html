@@ -4,16 +4,18 @@
     (selectedIndexChange)="selected.setValue($event); setSelected(selected.value)"
     [class.single-tab]="boardData.tabs?.length === 1"
     >
-    @for (tab of boardData.tabs; track tab; let index = $index) {
+    <!-- Every read of the board returns new objects, so rows, columns, and gadgets are
+         tracked by place or id: tracked as objects, each refresh rebuilt them all. -->
+    @for (tab of boardData.tabs; track tab.id) {
       <mat-tab [label]="tab.title">
         <!-- One drop list group spanning every row, so gadgets can be dragged
              between rows and not just between columns of the same row. The
              board-width-* class scales each row structure's side padding
              (see board.component.scss) via the whole-board Width setting. -->
         <div cdkDropListGroup [ngClass]="boardWidthClass()">
-          @for (row of boardData.rows; track row; let r = $index) {
+          @for (row of boardData.rows; track $index; let r = $index) {
             <div class="board-row" [ngClass]="[structureForRow(r), rowWidthClass(r)]">
-              @for (col of row.columns; track col; let c = $index) {
+              @for (col of row.columns; track $index; let c = $index) {
                 <div
                   cdkDropList
                   [id]="getColumnDropListId(r, c)"
@@ -22,7 +24,7 @@
                   (cdkDropListDropped)="drop($event)"
                   [ngClass]="col.gadgets.length == 0 ? 'empty-column-placeholder' : ''"
                   >
-                  @for (gadget of col.gadgets; track gadget) {
+                  @for (gadget of col.gadgets; track gadget.instanceId) {
                     <gadget-grid-cell-host
                       [gadgetData]="gadget"
                     ></gadget-grid-cell-host>

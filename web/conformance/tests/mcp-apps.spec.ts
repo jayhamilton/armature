@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { AppStub } from '../support/app-stub';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
 import { DataStub } from '../support/data-stub';
@@ -58,3 +58,50 @@ for (const trust of ['untrusted', 'trusted'] as const) {
     await expect(view.locator('#summary')).toHaveText('No outages are open.');
   });
 }
+
+/** The view has reported once and the app was asked for one tool call. */
+async function trustedAppOnBoard(browser: Browser) {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  const data = new DataStub();
+  data.value = { summary: '2 outages are open.', outages: [] };
+  await data.serve(page);
+  const app = new AppStub();
+  app.trust = 'trusted';
+  await app.serve(page);
+  await placeOutageMap(page, server, data);
+  const view = page.frameLocator('[data-testid="mcp-app-frame"]');
+  await expect(view.locator('#report')).toHaveText('Reported TT-9');
+  return { server, page, app, view };
+}
+
+test('@sync a board refresh leaves a running app alone (INC-11g)', async ({ browser }) => {
+  const { server, page, app, view } = await trustedAppOnBoard(browser);
+  const callsBefore = app.toolCalls.length;
+  // Only this loaded copy of the view carries the mark; a view loaded again would not.
+  await view.locator('body').evaluate((body) => body.setAttribute('data-kept', 'yes'));
+
+  // The board changes in another browser, then its gadget does; each redraws the board here.
+  const [boardId, copy] = [...server.boards.entries()][0]!;
+  server.changeElsewhere(boardId, 'Outages today');
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.getByRole('navigation')).toContainText('Outages today');
+  const gadget = copy.gadgets[0]!;
+  server.changeGadgetElsewhere(gadget.id, { ...(gadget.properties as Record<string, never>), region: 'North' as never });
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await page.waitForTimeout(1000);
+
+  await expect(view.locator('body')).toHaveAttribute('data-kept', 'yes');
+  expect(app.toolCalls).toHaveLength(callsBefore);
+});
+
+test('@sync an app whose frame moved on the page answers again (INC-11g)', async ({ browser }) => {
+  const { page, view } = await trustedAppOnBoard(browser);
+  await view.locator('body').evaluate((body) => body.setAttribute('data-kept', 'yes'));
+
+  // A browser loads an iframe again when it moves in the page, as when a gadget is dragged within its column.
+  await page.getByTestId('mcp-app-frame').evaluate((frame) => frame.parentElement!.append(frame));
+
+  await expect(view.locator('#summary')).toHaveText('2 outages are open.');
+  await expect(view.locator('body')).not.toHaveAttribute('data-kept', 'yes');
+});

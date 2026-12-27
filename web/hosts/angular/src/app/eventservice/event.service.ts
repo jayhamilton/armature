@@ -1,5 +1,6 @@
-import { ApplicationRef, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
+import { RedrawService } from '../redraw/redraw.service';
 
 export interface IEvent {
   data: any;
@@ -47,37 +48,18 @@ export class EventService {
   private subscribers: Array<Subject<string>> = [];
 
   // Zoneless Angular only auto-schedules a re-render for a specific set of
-  // triggers (template events, signals, async pipe, explicit tick()) — a
+  // triggers (template events, signals, async pipe, markForCheck()) — a
   // subscribe() callback reacting to one of these Subjects doesn't
-  // qualify. Scheduling a tick after every emit restores the "any event
+  // qualify. Asking for a redraw after every emit restores the "any event
   // may need a redraw" behavior zone.js used to provide automatically,
   // without requiring every listener across the app to call
   // markForCheck() itself.
-  constructor(private appRef: ApplicationRef) {}
-
-  private tickScheduled = false;
-
-  // Emits routinely cascade synchronously — one emit's subscriber emits
-  // another event, whose subscriber emits another, etc. (e.g. creating a
-  // board: emitBoardCreateRequestEvent → BoardService creates it →
-  // emitBoardCreatedCompleteEvent → BoardComponent/MenuComponent update
-  // their own state). Calling appRef.tick() inline on every individual
-  // emit ticks the whole tree multiple times per user action, each catching
-  // it at a different partial-settle point — which trips Angular's
-  // dev-mode "ExpressionChangedAfterItHasBeenCheckedError" check, since a
-  // later nested emit changes a binding a tick already rendered earlier in
-  // the same synchronous cascade. Coalescing into one microtask-scheduled
-  // tick — the same pattern Angular's own zoneless scheduler uses — means
-  // the whole cascade finishes and settles first, and the tree is only
-  // ever checked once it's stable.
-  private scheduleTick(): void {
-    if (this.tickScheduled) return;
-    this.tickScheduled = true;
-    queueMicrotask(() => {
-      this.tickScheduled = false;
-      this.appRef.tick();
-    });
-  }
+  //
+  // Emits routinely cascade synchronously (creating a board emits the
+  // request, then its completion, and each updates other screens). A redraw
+  // is only marked here and drawn later by Angular's scheduler, so the whole
+  // cascade settles first and the tree is checked once, when it is stable.
+  constructor(private redraw: RedrawService) {}
 
   emptyEvent: IEvent = {
     data: {},
@@ -88,7 +70,7 @@ export class EventService {
   /** Boards changed somewhere else (another browser, a conflict resolved): redraw from the repository. */
   emitBoardsChangedElsewhereEvent() {
     this.boardsChangedElsewhereSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForBoardsChangedElsewhereEvent(): Observable<IEvent> {
     return this.boardsChangedElsewhereSubject.asObservable();
@@ -96,7 +78,7 @@ export class EventService {
 
   emitLibraryMenuOpenEvent() {
     this.libraryMenuSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForLibraryOpenMenuEvent(): Observable<IEvent> {
     return this.libraryMenuSubject.asObservable();
@@ -104,7 +86,7 @@ export class EventService {
 
   emitCloseLibraryPanelEvent() {
     this.closeLibraryPanelSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForCloseLibraryPanelEvent(): Observable<IEvent> {
     return this.closeLibraryPanelSubject.asObservable();
@@ -112,7 +94,7 @@ export class EventService {
 
   emitBoardMenuSideNavClickEvent() {
     this.sideNavClickEvent.next({ data: {} });
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForBoardMenuSideNavClickEvent(): Observable<IEvent> {
     return this.sideNavClickEvent.asObservable();
@@ -120,19 +102,19 @@ export class EventService {
 
   emitBoardSelectedEvent(event: IEvent) {
     this.boardSelectedSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForBoardSelectedEvent(): Observable<IEvent> {
     return this.boardSelectedSubject.asObservable();
   }
   emitBoardCreateRequestEvent(event: IEvent) {
     this.boardCreateRequestSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   emitBoardCreatedCompleteEvent(event: IEvent) {
     this.boardCreatedCompleteRequestSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardCreateRequestEvent(): Observable<IEvent> {
@@ -144,7 +126,7 @@ export class EventService {
 
   emitBoardUpdateNameDescription(event: IEvent){
     this.boardUpdateNameDescriptionSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForBoardUpdateNameDescriptionRequestEvent(): Observable<IEvent> {
     return this.boardUpdateNameDescriptionSubject.asObservable();
@@ -152,12 +134,12 @@ export class EventService {
 
   emitBoardDeleteRequestEvent(event: IEvent) {
     this.boardDeleteRequestSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   emitBoardDeletedCompleteEvent(event: IEvent) {
     this.boardDeletedCompleteRequestSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardDeleteRequestEvent(): Observable<IEvent> {
@@ -169,7 +151,7 @@ export class EventService {
 
   emitLibraryAddGadgetEvent(event: IEvent) {
     this.addGadgetSubect.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForLibraryAddGadgetEvents(): Observable<IEvent> {
@@ -178,7 +160,7 @@ export class EventService {
 
   emitGadgetDeleteEvent(event: IEvent) {
     this.gadgetDeleteSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForGadgetDeleteEvent(): Observable<IEvent> {
@@ -187,7 +169,7 @@ export class EventService {
 
   emitGadgetMoveRequestEvent(event: IEvent) {
     this.gadgetMoveRequestSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForGadgetMoveRequestEvent(): Observable<IEvent> {
@@ -196,7 +178,7 @@ export class EventService {
 
   emitBoardSideLayoutClickEvent() {
     this.sideLayoutSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardSideLayoutEvent(): Observable<IEvent> {
@@ -205,7 +187,7 @@ export class EventService {
 
   emitBoardGadgetPropertyChangeEvent(){
     this.gadgetPropertyChangeSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForGadgetPropertyChangeEvents(): Observable<IEvent>{
     return this.gadgetPropertyChangeSubject.asObservable();
@@ -225,7 +207,7 @@ export class EventService {
 
   emitLayoutChange(event: IEvent) {
     this.sideMenuLayoutSelectSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForLayoutChangeEvent(): Observable<IEvent> {
@@ -234,7 +216,7 @@ export class EventService {
 
   emitBoardWidthChangeEvent(event: IEvent) {
     this.boardWidthChangeSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardWidthChangeEvent(): Observable<IEvent> {
@@ -244,7 +226,7 @@ export class EventService {
   /** One row's own width: `{ rowIndex, contentWidth }`, with contentWidth undefined for the board's. */
   emitRowWidthChangeEvent(event: IEvent) {
     this.rowWidthChangeSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
   listenForRowWidthChangeEvent(): Observable<IEvent> {
     return this.rowWidthChangeSubject.asObservable();
@@ -252,7 +234,7 @@ export class EventService {
 
   emitBoardAddRowEvent() {
     this.boardAddRowSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardAddRowEvent(): Observable<IEvent> {
@@ -261,7 +243,7 @@ export class EventService {
 
   emitBoardRemoveRowEvent(event: IEvent) {
     this.boardRemoveRowSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardRemoveRowEvent(): Observable<IEvent> {
@@ -270,7 +252,7 @@ export class EventService {
 
   emitBoardMoveRowEvent(event: IEvent) {
     this.boardMoveRowSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardMoveRowEvent(): Observable<IEvent> {
@@ -282,7 +264,7 @@ export class EventService {
   // this to re-read the board and refresh its row list.
   emitBoardRowsChangedEvent(event: IEvent) {
     this.boardRowsChangedSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForBoardRowsChangedEvent(): Observable<IEvent> {
@@ -294,7 +276,7 @@ export class EventService {
   emitChartDataChanged(event: IEvent) {
     console.log('EventService: Emitting chart data change:', event);
     this.chartDataChangedSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForChartDataChangedEvent(): Observable<IEvent> {
@@ -303,7 +285,7 @@ export class EventService {
 
   emitOpenConfigPanelEvent(event: IEvent) {
     this.openConfigPanelSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForOpenConfigPanelEvent(): Observable<IEvent> {
@@ -312,7 +294,7 @@ export class EventService {
 
   emitCloseConfigPanelEvent() {
     this.closeConfigPanelSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForCloseConfigPanelEvent(): Observable<IEvent> {
@@ -326,7 +308,7 @@ export class EventService {
   // configured", unlike emitCloseConfigPanelEvent which is only a request.
   emitConfigPanelClosedEvent(event: IEvent) {
     this.configPanelClosedSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForConfigPanelClosedEvent(): Observable<IEvent> {
@@ -335,7 +317,7 @@ export class EventService {
 
   emitOpenHelpPanelEvent(event: IEvent) {
     this.openHelpPanelSubject.next(event);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForOpenHelpPanelEvent(): Observable<IEvent> {
@@ -344,7 +326,7 @@ export class EventService {
 
   emitCloseHelpPanelEvent() {
     this.closeHelpPanelSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForCloseHelpPanelEvent(): Observable<IEvent> {
@@ -353,7 +335,7 @@ export class EventService {
 
   emitOpenAgentPanelEvent() {
     this.openAgentPanelSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForOpenAgentPanelEvent(): Observable<IEvent> {
@@ -362,7 +344,7 @@ export class EventService {
 
   emitCloseAgentPanelEvent() {
     this.closeAgentPanelSubject.next(this.emptyEvent);
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForCloseAgentPanelEvent(): Observable<IEvent> {
@@ -373,7 +355,7 @@ export class EventService {
   emitAskAssistantEvent(text: string) {
     this.openAgentPanelSubject.next(this.emptyEvent);
     this.askAssistantSubject.next({ data: text });
-    this.scheduleTick();
+    this.redraw.redraw();
   }
 
   listenForAskAssistantEvent(): Observable<IEvent> {
