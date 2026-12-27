@@ -21,13 +21,21 @@
                   [id]="getColumnDropListId(r, c)"
                   [cdkDropListData]="col.gadgets"
                   [cdkDropListDisabled]="locked"
+                  [class.column-accepts-drop]="!!gadgetMove.moving()"
+                  [attr.data-drop-target]="isMoveTarget(r, c) ? 'true' : null"
                   (cdkDropListDropped)="drop($event)"
                   [ngClass]="col.gadgets.length == 0 ? 'empty-column-placeholder' : ''"
                   >
-                  @for (gadget of col.gadgets; track gadget.instanceId) {
+                  @for (gadget of col.gadgets; track gadget.instanceId; let g = $index) {
+                    @if (moveSlotAt(r, c) === g) {
+                      <div class="gadget-drop-slot" data-testid="gadget-drop-slot" [style.height.px]="gadgetMove.moving()?.height"></div>
+                    }
                     <gadget-grid-cell-host
                       [gadgetData]="gadget"
                     ></gadget-grid-cell-host>
+                  }
+                  @if (moveSlotAt(r, c) === col.gadgets.length) {
+                    <div class="gadget-drop-slot" data-testid="gadget-drop-slot" [style.height.px]="gadgetMove.moving()?.height"></div>
                   }
                 </div>
               }
@@ -37,6 +45,8 @@
       </mat-tab>
     }
   </mat-tab-group>
+  <p id="gadget-move-instructions" hidden>{{ moveInstructions }}</p>
+  <p class="gadget-move-message" role="status" data-testid="gadget-move-message">{{ gadgetMove.message() }}</p>
 }
 
 @if (!boardExists) {

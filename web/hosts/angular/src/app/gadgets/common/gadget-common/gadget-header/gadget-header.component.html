@@ -1,6 +1,19 @@
 <mat-card-header class="move-cursor" [class.has-commands]="commands.length > 0 && !locked">
   @if (!locked) {
-    <mat-icon mat-card-avatar class="gadget-icon">{{ displayIcon }}</mat-icon>
+    <!-- Drags like the rest of the card; from the keyboard, or a screen reader, it picks the gadget up. -->
+    <button
+      type="button"
+      mat-card-avatar
+      class="gadget-handle"
+      [attr.aria-label]="'Move ' + title"
+      [attr.aria-pressed]="isMoving"
+      aria-describedby="gadget-move-instructions"
+      (click)="$event.detail === 0 && gadgetMove.toggle(gadgetInstanceId, title)"
+      (keydown)="gadgetMove.onKeyDown($event)"
+      (blur)="isMoving && gadgetMove.cancel()"
+      >
+      <mat-icon class="gadget-icon">{{ displayIcon }}</mat-icon>
+    </button>
   }
   <mat-card-title>{{ title }}</mat-card-title>
   <mat-card-subtitle>{{ subtitle }}</mat-card-subtitle>

@@ -121,3 +121,22 @@ mat-card-subtitle {
     min-width: 0;
     overflow: hidden;
 }
+/* The gadget's icon, and the button that moves it with the keyboard (INC-12b). */
+.gadget-handle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: move;
+}
+
+.gadget-handle:focus-visible,
+.gadget-handle[aria-pressed='true'] {
+  outline: 2px solid var(--app-brand);
+}

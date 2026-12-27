@@ -29,3 +29,19 @@ panel, which already move under the pointer.
 2. **The live gadget does not move until it is dropped** (React). Moving it on every step would read its data again, and
    restart an app, each time it crossed a column.
 3. **Outside every column, the last slot stays,** as the CDK does.
+
+## Scope of 12b
+
+Asked for by the owner after 12a: moving gadgets with the keyboard, and Escape to cancel a drag in Angular too.
+
+1. **Core:** `gadget-move.ts` holds the rules both hosts share: slots, steps, the move, and the words read out.
+2. **Both hosts:** the gadget's icon is a button named *Move* and the gadget's title. Space or Enter picks up and
+   drops, arrow keys move the slot, Escape or leaving the button cancels, and each step is announced.
+3. **Angular:** Escape cancels a drag with the pointer.
+4. **Tests:** `gadget-move.test.ts` in core, and three in `drag.spec.ts`.
+
+Out of scope: moving rows in the layout panel with the keyboard.
+
+4. **Decision: one move button, not the whole header.** React's header claimed to be a button while holding four real
+   ones, which screen readers handle badly.
+5. **Decision: the gadget stays where it is until dropped,** faded, so the focus and a running app are kept.

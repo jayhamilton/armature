@@ -13,6 +13,16 @@ topic: task
 2. Move over the column you want. A solid border marks that column, and an empty slot shows where the gadget will land.
 3. Let go. The gadget lands in the slot, even if the pointer has since left the column.
 
+To cancel, press Escape before you let go.
+
+## Move a gadget with the keyboard
+
+1. Press Tab until the gadget's icon, its **Move** button, is outlined.
+2. Press Space or Enter to pick the gadget up.
+3. Use the arrow keys to choose a place. Up and down also go to the rows above and below. An empty slot shows where the
+   gadget will land, and a screen reader says the place.
+4. Press Space or Enter to drop it there, or Escape to cancel.
+
 ## Remove a gadget
 
 1. Select **Remove** in the gadget's header.

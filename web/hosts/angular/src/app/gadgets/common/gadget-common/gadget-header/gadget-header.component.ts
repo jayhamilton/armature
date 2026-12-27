@@ -11,6 +11,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { commandOutcome, type CommandLink } from '@armature/core';
+import { GadgetMoveService } from 'src/app/board/gadget-move.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
 import { IPropertyPage, ITag } from '../gadget-base/gadget.model';
 import { AnimationService } from 'src/app/animation/animation.service';
@@ -53,7 +54,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     private elementRef: ElementRef<HTMLElement>,
     private animationService: AnimationService,
     private syncController: SyncController,
-    private changeDetectorRef: ChangeDetectorRef
+    private changeDetectorRef: ChangeDetectorRef,
+    readonly gadgetMove: GadgetMoveService
   ) {
     this.title = '';
     this.subtitle = '';
@@ -96,6 +98,11 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  /** Picked up with the keyboard (INC-12b). */
+  get isMoving(): boolean {
+    return this.gadgetMove.moving()?.instanceId === this.gadgetInstanceId;
   }
 
   // Gadgets already placed on a board before the icon field switched from an
