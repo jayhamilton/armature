@@ -31,14 +31,24 @@ class AnimationServiceImpl {
 
   private staggerIndex = 0;
   private lastEnterAt = 0;
+  private landed = { id: '', until: 0 };
 
   get prefersReducedMotion(): boolean {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
+  /**
+   * The gadget with this id was just dropped: the ghost has already brought it into view, so its next enter,
+   * in the column it lands in, is not animated.
+   */
+  skipNextEnter(instanceId: number): void {
+    this.landed = { id: String(instanceId), until: Date.now() + 1000 };
+  }
+
   /** Fades and lifts a gadget into place. No-op under reduced motion. */
   gadgetEnter(element: HTMLElement | null): void {
     if (this.prefersReducedMotion || !element) return;
+    if (element.dataset.flipId === this.landed.id && Date.now() < this.landed.until) return;
 
     const now = Date.now();
     this.staggerIndex = now - this.lastEnterAt < this.STAGGER_WINDOW_MS ? this.staggerIndex + 1 : 0;

@@ -15,6 +15,8 @@ import { GADGET_REGISTRY } from '../gadget-registry';
 @Component({
     selector: 'gadget-grid-cell-host',
     template: '',
+    // The gadget is this element's sibling; shown, the empty element adds a gap above each one.
+    styles: ':host { display: none; }',
     changeDetection: ChangeDetectionStrategy.Eager
 })
 export class GadgetGridCellHostComponent {

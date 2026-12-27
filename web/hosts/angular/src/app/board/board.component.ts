@@ -307,6 +307,7 @@ export class BoardComponent implements OnInit {
   }
 
   drop(event: CdkDragDrop<IGadget[]>) {
+    this.animationService.skipNextEnter(event.previousContainer.data[event.previousIndex].instanceId);
     if (event.previousContainer === event.container) {
       moveItemInArray(
         event.container.data,

@@ -35,6 +35,7 @@ export class AnimationService {
 
   private staggerIndex = 0;
   private lastEnterAt = 0;
+  private landed = { id: '', until: 0 };
 
   private layoutState: Flip.FlipState | null = null;
   private flip: gsap.core.Timeline | null = null;
@@ -49,6 +50,14 @@ export class AnimationService {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
   }
 
+  /**
+   * The gadget with this id was just dropped: the ghost has already brought it into view, so its next enter,
+   * in the column it lands in, is not animated.
+   */
+  skipNextEnter(instanceId: number): void {
+    this.landed = { id: String(instanceId), until: Date.now() + 1000 };
+  }
+
   /** Fades and lifts a gadget into place. No-op under reduced motion. */
   gadgetEnter(element: HTMLElement): void {
     // During a layout flip a gadget that changes column is rebuilt, so it
@@ -56,6 +65,7 @@ export class AnimationService {
     // moving it from its old position.
     if (this.suppressEnter) return;
     if (this.prefersReducedMotion || !element) return;
+    if (element.getAttribute(AnimationService.FLIP_ID_ATTR) === this.landed.id && Date.now() < this.landed.until) return;
 
     const now = Date.now();
     this.staggerIndex =
