@@ -1,0 +1,35 @@
+@startuml ai-options
+' The two places another company's AI can sit: outside, using Armature's tools, or inside, answering for the
+' assistant. Solid boxes and arrows work today; dashed ones are options nobody has built yet.
+' Outside: the MCP server (McpIdentityConfiguration, SSE only). Inside: ModelProvidersConfiguration, armature.model.chain.
+!pragma layout smetana
+top to bottom direction
+skinparam defaultTextAlignment center
+skinparam nodesep 40
+skinparam ranksep 45
+
+title AI options: Copilot, Codex, and the models
+
+rectangle "**GitHub Copilot**\nVS Code or Copilot CLI" as copilot #303F9F;text:white
+rectangle "**Claude Desktop**\nand other MCP clients" as claude #303F9F;text:white
+rectangle "**OpenAI Codex**\nneeds streamable HTTP" as codex #FFFFFF;line:78909C;line.dashed;text:455A64
+
+rectangle "**Armature's tools**\nMCP over SSE, as the signed in person" as mcp #E8EAF6;line:3F51B5
+rectangle "**Assistant**\nin the web app" as assistant #E8EAF6;line:3F51B5
+rectangle "**Model chain**\ntries each provider in order" as chain #C5CAE9;line:3F51B5
+
+rectangle "**Ollama**\nlocal, the default" as ollama #E0F2F1;line:00796B
+rectangle "**Anthropic**\nneeds a key" as anthropic #E0F2F1;line:00796B
+rectangle "**OpenAI models**\nthe models Codex uses" as openai #FFFFFF;line:78909C;line.dashed;text:455A64
+rectangle "**Copilot SDK**\nneeds a subscription or key" as sdk #FFFFFF;line:78909C;line.dashed;text:455A64
+
+copilot --> mcp
+claude --> mcp
+codex ..> mcp : not built
+mcp -[hidden]-> chain
+assistant --> chain
+chain --> ollama
+chain --> anthropic
+chain ..> openai : not built
+chain ..> sdk : not built
+@enduml

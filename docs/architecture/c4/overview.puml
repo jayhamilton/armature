@@ -11,7 +11,7 @@ skinparam ranksep 45
 title Armature at a glance
 
 rectangle "**People**\nin a browser" as people #303F9F;text:white
-rectangle "**AI apps and agents**\nClaude Desktop, peer agents" as agents #303F9F;text:white
+rectangle "**AI apps and agents**\nClaude Desktop, GitHub Copilot, peer agents" as agents #303F9F;text:white
 rectangle "**Other systems**\nscripts and services" as systems #303F9F;text:white
 
 rectangle "**Web app**\nReact or Angular\nworks offline, then syncs" as web #E8EAF6;line:3F51B5

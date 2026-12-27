@@ -14,6 +14,7 @@ Start at the top of this table and go down only when the row above cannot do it.
 | Bring a service that already speaks MCP or A2A | A manifest that names the MCP server or the agent card | No | [Write a capability](write-a-capability.md) |
 | Draw data in a way no gadget can (a gauge, a map) | A **gadget element** in `@armature/elements` | TypeScript | [Add a gadget element](add-a-gadget-element.md) |
 | Reach data in a new way (a queue, a database) | A **data source strategy** | Java, one class | [Add a data source strategy](add-a-data-source-strategy.md) |
+| Use Armature from Copilot, or answer with another model | Nothing for Copilot; a **model provider** for a model | None, or Java | [Use Copilot and Codex](copilot-and-codex.md) |
 | Expose a new kind of resource | A **REST resource** | Java | [Add a REST resource](add-a-rest-resource.mdx) |
 
 Each of these is found by its type in a registry, so adding one changes no existing code: no host knows a capability

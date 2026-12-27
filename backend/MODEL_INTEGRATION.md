@@ -25,6 +25,8 @@ That third row is the important one. An enterprise abstraction layer in front of
 
 Note on GitHub Copilot specifically: GitHub Models was retired on 30 July 2026, taking the inference API and BYOK with it. Copilot is not callable as a general chat API from a backend. Where Copilot fits in this architecture is as an **MCP client** driving Armature from outside, which is phase 4 below.
 
+> **Update, Dec 2026:** a Copilot SDK now exists, with a Java version, so a backend can run Copilot. It is an agent runtime, not a chat API, and nothing here uses it. See `docs/developer/extend/copilot-and-codex.md`.
+
 ## Phase 1: Make the assistant real
 
 The highest-leverage change in the whole plan, because one refactor unblocks three separate things.
