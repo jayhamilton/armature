@@ -32,8 +32,8 @@ Armature's MCP server is at `/sse`. It needs a token from Armature's own sign in
    curl -d client_id=armature-cli -d scope=profile http://localhost:8080/oauth2/device_authorization
    ```
 
-2. Open the answer's `verification_uri_complete` in a browser, sign in, and approve. The browser then shows a
-   "not found" page: the approval has still worked.
+2. Open the answer's `verification_uri_complete` in a browser, sign in, check that the code on the page is the
+   answer's `user_code`, and select **Allow**. The browser then says that you are signed in.
 3. Exchange the answer's `device_code` for a token, and copy the `access_token`:
 
    ```bash

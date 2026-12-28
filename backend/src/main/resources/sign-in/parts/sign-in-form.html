@@ -1,0 +1,8 @@
+<form method="post" action="{{action}}">
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" required>
+        <input type="hidden" name="{{csrfName}}" value="{{csrfToken}}">
+        <button type="submit">Sign in</button>
+      </form>
