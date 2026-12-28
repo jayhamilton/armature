@@ -1,6 +1,7 @@
 @startuml container-current
 ' C4 level 2: the deployable pieces as built at the end of the plan (INC-10f).
-' Each container maps to a directory: backend/, web/hosts/react/, web/hosts/angular/, web/hosts/portals/.
+' Each container maps to a directory: backend/, web/hosts/react/, web/hosts/angular/.
+' The four portals in web/hosts/portals are a prop for the side by side demo, not part of Armature, so they are not drawn.
 ' The demo's capability services (capabilities/) run inside armature-ms under /demo.
 !pragma layout smetana
 !include <C4/C4_Container>
@@ -27,19 +28,16 @@ System_Boundary(armature, "Armature") {
   Container(react, "React host", "React 19, Vite, web/hosts/react", "Reference UI over @armature/core and @armature/elements: boards, gadgets, assistant panel, capabilities, help")
   Container(angular, "Angular host", "Angular 22, web/hosts/angular", "The same UI over the same core; both pass one conformance suite")
   ContainerDb(idb, "Browser IndexedDB", "Web Storage", "Local first board store; syncs with armature-ms once signed in")
-  Container(portals, "Demo portals", "TypeScript, Vite, web/hosts/portals", "Four traditional portals, one per service, for the side by side demo only")
   Container(backend, "armature-ms", "Spring Boot 4.1, Spring Modulith, Spring AI, Java 25, backend/", "Facades: TMF 630 REST with HAL links and problem+json, MCP server and MCP Apps, A2A agent, event hub, channels. Domain: boards and lifecycle, capability registry, answers, identity and its OIDC issuer, audit trail, model fallback chain")
   ContainerDb(postgres, "PostgreSQL", "PostgreSQL 17, Flyway, backend/compose.yaml", "Boards as aggregates, answers, subscriptions, users, roles, the audit trail; row level security per organization, run as the non owner role armature_app. Without the postgres profile all of it stays in memory")
 }
 
 Rel(customer, react, "Uses", "HTTPS")
 Rel(customer, angular, "Uses", "HTTPS")
-Rel(customer, portals, "Uses, in the demo", "HTTPS")
 Rel(react, idb, "Reads and writes boards")
 Rel(angular, idb, "Reads and writes boards")
 Rel(react, backend, "REST with If-Match; agent chat; one event stream", "HAL+JSON, AG-UI over SSE")
 Rel(angular, backend, "REST with If-Match; agent chat; one event stream", "HAL+JSON, AG-UI over SSE")
-Rel(portals, backend, "Reads the demo services", "HTTP, JSON")
 Rel(apiClient, backend, "TMF 630 resources with a bearer token; device authorization", "HTTP, OAuth 2.1")
 Rel(mcpClient, backend, "Board and capability tools, MCP Apps", "MCP")
 Rel(codex, backend, "Not built yet: the same tools", "MCP over HTTP", $tags="option")
