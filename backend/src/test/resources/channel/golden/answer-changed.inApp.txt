@@ -1,7 +1,7 @@
 Your pinned answer changed
 
-“Is my fiber up?” now reads Down.
+“How is my site doing?” now reads Slow.
 
-- Main office fiber: Down
+- Online store: Slow
 
 Open Pinned answers: https://armature.example.com/board/4b8f0a52

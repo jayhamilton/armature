@@ -1,0 +1,11 @@
+[
+    {
+        "id": "site-001",
+        "href": "/demo/traffic/site/site-001",
+        "@type": "TrafficSite",
+        "name": "Online store",
+        "state": "active",
+        "saleRunning": false,
+        "usualVisitorsPerDay": 2200
+    }
+]

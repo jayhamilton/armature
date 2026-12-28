@@ -26,7 +26,7 @@ You need the Capability Admin role. Everyone signed in can see the list.
 | **Settings** | Opens its settings, such as a default ticket severity; **Save** sends what you changed |
 | **Remove** | Removes it and everything it adds, after you confirm. Disable an active capability first |
 
-A line under the table confirms each change, for example *Fiber is ACTIVE.*
+A line under the table confirms each change, for example *Hosting is ACTIVE.*
 
 ## Related topics
 

@@ -21,7 +21,7 @@ function libraryEntry(componentType: string, title: string): Record<string, unkn
 
 /**
  * Serves the answer the `answer-with-gadget` fixture points at, `/answer/a-1`, and pinning it, on any origin,
- * as the backend does (SPEC-INC-05, 05a and 05b): a table of devices read from Device Management, `arm:pin`
+ * as the backend does (SPEC-INC-05, 05a and 05b): a table of servers read from Servers, `arm:pin`
  * until it is pinned and `arm:pinnedAnswer` after. Pinning adds the answer's gadget to `server`'s board in
  * a new row, so the host finds it there when it syncs.
  */
@@ -30,8 +30,8 @@ export async function stubAnswer(page: Page, server: FakeBoardServer, value: unk
   const answerHref = '/answer/a-1';
   const pinnedHref = '/pinnedAnswer/p-1';
   const properties = {
-    gadget: libraryEntry('TableComponent', 'Devices'),
-    dataSource: { '@type': 'RestSource', endpoint: { id: 'demo-devices' }, path: '/resource', updateMode: 'push' },
+    gadget: libraryEntry('TableComponent', 'Servers'),
+    dataSource: { '@type': 'RestSource', endpoint: { id: 'demo-servers' }, path: '/server', updateMode: 'push' },
   };
   let boardId: string | undefined;
 
@@ -39,8 +39,8 @@ export async function stubAnswer(page: Page, server: FakeBoardServer, value: unk
     id: 'a-1',
     href: answerHref,
     '@type': 'Answer',
-    question: 'How are my devices?',
-    gadget: { type: 'TableComponent', title: 'Devices', properties },
+    question: 'How are my servers?',
+    gadget: { type: 'TableComponent', title: 'Servers', properties },
     value,
     answeredAt: '2026-12-22T01:00:00Z',
     _links: stubbed.gadgetId
@@ -51,7 +51,7 @@ export async function stubAnswer(page: Page, server: FakeBoardServer, value: unk
     id: 'p-1',
     href: pinnedHref,
     '@type': 'PinnedAnswer',
-    question: 'How are my devices?',
+    question: 'How are my servers?',
     state: 'FRESH',
     value,
     refreshedAt: '2026-12-22T01:00:00Z',
@@ -69,7 +69,7 @@ export async function stubAnswer(page: Page, server: FakeBoardServer, value: unk
       const asked = (request.postDataJSON() as { board?: { id?: string } } | null)?.board?.id ?? null;
       stubbed.pins.push(asked);
       boardId = asked ?? [...server.boards.keys()][0];
-      stubbed.gadgetId = server.addGadgetElsewhere(boardId!, 'TableComponent', 'Devices', properties as never);
+      stubbed.gadgetId = server.addGadgetElsewhere(boardId!, 'TableComponent', 'Servers', properties as never);
       return json(route, 201, pinned());
     }
     return json(route, 200, answer());

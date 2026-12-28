@@ -8,7 +8,7 @@ test("the host of an address is its name, however the address is written", () =>
 });
 
 test("Armature's own addresses, other schemes, and unfinished ones have none", () => {
-  for (const address of ["", "/demo/devices", "https://", "https://api", "api.example.com", "ftp://api.example.com"]) {
+  for (const address of ["", "/demo/servers", "https://", "https://api", "api.example.com", "ftp://api.example.com"]) {
     assert.equal(hostOf(address), undefined, address);
   }
 });

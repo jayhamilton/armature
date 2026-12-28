@@ -5,7 +5,7 @@
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 
-title MCP App gadget: the outage map drawn, and a tool call held to its trust level
+title MCP App gadget: the status map drawn, and a tool call held to its trust level
 
 actor Alice
 participant "Host\n(React or Angular)" as Host
@@ -15,17 +15,17 @@ participant "GadgetDataController\n/gadgetInstance/{id}/data" as Data
 participant "McpAppController\n/gadgetInstance/{id}/app" as Apps
 participant "CapabilityApps" as Policy
 participant "McpConnections" as Mcp
-participant "Outage map MCP server\n/demo/mcp/outage-map" as Server
+participant "Status map MCP server\n/demo/mcp/status-map" as Server
 
-Alice -> Host : adds Outage map from the library
+Alice -> Host : adds Status map from the library
 Host -> Data : GET data
-Data -> Mcp : tools/call show_outage_map
+Data -> Mcp : tools/call show_status_map
 Mcp -> Server : tools/call
 Server --> Mcp : CallToolResult
 Data --> Host : value, _links: arm:app
 Host -> Apps : GET arm:app
 Apps -> Policy : app(Alice, gadget)
-Policy -> Mcp : resources/read ui://outage-map/map.html
+Policy -> Mcp : resources/read ui://status-map/map.html
 Mcp -> Server : resources/read
 Server --> Mcp : text/html;profile=mcp-app
 Policy -> Policy : CSP from _meta.ui.csp and the manifest's origins;\nallowed methods from the trust level
@@ -37,7 +37,7 @@ View -> Bridge : ui/notifications/initialized
 Bridge -> View : tool input, then the gadget data as the tool result
 View -> View : draws the map
 == The view asks for a tool ==
-View -> Bridge : tools/call report_outage
+View -> Bridge : tools/call report_incident
 alt untrusted or limited
   Bridge -> Bridge : method not in allowedMethods
   Bridge --> View : JSON-RPC error, refused before it leaves the browser
@@ -46,7 +46,7 @@ else trusted
   Bridge -> Apps : POST arm:app-tool {name, arguments}
   Apps -> Policy : callTool(Alice, gadget, name)
   Policy -> Policy : trust trusted, tool on the server (else 403 app-tool-not-allowed)
-  Policy -> Mcp : tools/call report_outage
+  Policy -> Mcp : tools/call report_incident
   Mcp -> Server : tools/call
   Server --> Mcp : CallToolResult
   Apps --> Bridge : CallToolResult

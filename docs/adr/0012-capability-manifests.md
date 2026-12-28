@@ -6,7 +6,7 @@ Accepted (recorded in INC-00b; decided in the plan, principle 5 and "Extension m
 
 ## Context and Problem Statement
 
-Consolidation without a new monolith means each service (Fiber, 5G, Device Management, Billing)
+Consolidation without a new monolith means each service (Hosting, Traffic, Servers, Billing)
 contributes gadgets, data sources, tools, commands, and help without an Armature release.
 Something has to describe those contributions.
 

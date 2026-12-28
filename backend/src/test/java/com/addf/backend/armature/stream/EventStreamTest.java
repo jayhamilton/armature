@@ -83,19 +83,19 @@ class EventStreamTest {
     }
 
     @Test
-    void anOutageReachesTheBoardAsOneNoticePerChangedGadgetAndAReconnectReplaysIt() throws Exception {
+    void aSlowdownReachesTheBoardAsOneNoticePerChangedGadgetAndAReconnectReplaysIt() throws Exception {
         String board = body(alice.get().uri("/board?title=Customer services").exchange()).get(0).get("id").asString();
         Map<String, String> titles = new HashMap<>();
         body(alice.get().uri("/gadgetInstance?board.id={id}", board).exchange())
                 .forEach(gadget -> titles.put(gadget.get("id").asString(), gadget.get("title").asString()));
 
         BlockingQueue<Frame> frames = open(board, null);
-        alice.post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        alice.post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
 
         List<Frame> changes = take(frames, 3);
         assertThat(changes).extracting(Frame::event).containsOnly("gadget.data.changed");
         assertThat(changes.stream().map(frame -> titles.get(frame.data().get("gadgetInstance").get("id").asString())))
-                .containsExactlyInAnyOrder("Fiber connection", "5G data usage (GB)", "Devices");
+                .containsExactlyInAnyOrder("Site speed", "Visitors by day (thousands)", "Servers");
         Frame first = changes.getFirst();
         assertThat(first.data().get("_links").get("data").get("href").asString())
                 .isEqualTo(first.data().get("gadgetInstance").get("href").asString() + "/data");

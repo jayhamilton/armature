@@ -40,8 +40,8 @@ class AssistantSkillNoticeTest extends ApiTest {
 
     @Test
     void aReplyASkillWasGivenForSaysWhoGaveIt() throws Exception {
-        assertThat(notices("Our internet is down.")).containsExactly(
-                "The assistant was given steps by Fiber for this answer (investigate-outage).");
+        assertThat(notices("Our site is slow.")).containsExactly(
+                "The assistant was given steps by Hosting for this answer (investigate-slowdown).");
         assertThat(notices("Hello!")).isEmpty();
     }
 

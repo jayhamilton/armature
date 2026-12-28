@@ -25,7 +25,7 @@ for most gadgets, from a **data source**: fixed values you type in, or a dataset
 Area Chart, Bar Chart, Bubble Chart, Illustration, Line Chart, Number Card, Pie Chart, Statistic, Table, Text, and
 Video. Each has a reference page under Gadgets in this guide, for example [Bar Chart](../gadgets/bar-chart.md).
 
-Capabilities add more types, built on these, such as *Connection health* from the Fiber service. A capability can
+Capabilities add more types, built on these, such as *Site health* from the Hosting service. A capability can
 also supply an **App** gadget that it draws itself ([MCP App](../gadgets/mcp-app.md)). Contributed types appear in
 the gadget library while you are signed in.
 

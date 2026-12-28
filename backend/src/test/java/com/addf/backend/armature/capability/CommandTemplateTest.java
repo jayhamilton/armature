@@ -16,20 +16,20 @@ class CommandTemplateTest {
     @Test
     void placeholdersAreFilledInTextAndAWholePlaceholderKeepsItsType() {
         JsonNode body = JSON.readTree("""
-                {"description":"${data.label} is ${data.value}","severity":"${config.fiber.ticketSeverity}",
+                {"description":"${data.label} is ${data.value}","severity":"${config.hosting.ticketSeverity}",
                  "count":"${data.count}","urgent":"${config.urgent}","missing":"${data.nothing}",
                  "tags":["${gadget.type}","fixed"],"priority":3}""");
-        JsonNode filled = CommandTemplate.fill(body, Map.of("data.label", "Main office", "data.value", "Down",
-                "config.fiber.ticketSeverity", "major", "data.count", 3, "config.urgent", true,
-                "gadget.type", "ConnectionHealthGadget"));
+        JsonNode filled = CommandTemplate.fill(body, Map.of("data.label", "Main office", "data.value", "Slow",
+                "config.hosting.ticketSeverity", "major", "data.count", 3, "config.urgent", true,
+                "gadget.type", "SiteHealthGadget"));
 
-        assertThat(filled.get("description").asString()).isEqualTo("Main office is Down");
+        assertThat(filled.get("description").asString()).isEqualTo("Main office is Slow");
         assertThat(filled.get("severity").asString()).isEqualTo("major");
         assertThat(filled.get("count").isNumber()).isTrue();
         assertThat(filled.get("count").asInt()).isEqualTo(3);
         assertThat(filled.get("urgent").asBoolean()).isTrue();
         assertThat(filled.get("missing").asString()).isEmpty();
-        assertThat(filled.at("/tags/0").asString()).isEqualTo("ConnectionHealthGadget");
+        assertThat(filled.at("/tags/0").asString()).isEqualTo("SiteHealthGadget");
         assertThat(filled.get("priority").asInt()).isEqualTo(3);
         assertThat(CommandTemplate.fill(null, Map.of()).isObject()).isTrue();
     }

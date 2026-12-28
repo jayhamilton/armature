@@ -2,8 +2,8 @@
 
 *Draft, built from the increment reports in `docs/increments` (INC-00 to INC-10). Not published.*
 
-Every company that sells more than one service ends up with more than one portal. Fiber has its customer center,
-5G has its business hub, devices have their own care site, and billing has its own. Each one was a sensible decision
+Every company that sells more than one service ends up with more than one portal. Hosting has its status page,
+traffic has its reports, servers have their own manager, and billing has its own. Each one was a sensible decision
 by a team that owned its service. Together they hand the customer a job nobody designed: sign in four times, learn
 four layouts, and put the answer together yourself.
 
@@ -44,10 +44,10 @@ server and the lock control disappears in every host, with no UI change.
 
 The plan always ended with a test of the argument: one person, one question, both worlds, counted.
 
-The person is Alice, operations manager at a small company with four services from one provider. Her question:
-*"Why was my bill higher this month, and is it related to last week's fiber outage?"* Answering it needs all four
-services. The bill shows a USD 84.50 data overage, 5G shows the data spike, fiber shows the outage, and the routers
-show the failover.
+The person is Alice, operations manager at a small company whose online store runs on four services. Her question:
+*"Why was my bill higher this month, and is it related to last week's slowdown?"* Answering it needs all four
+services. The bill shows USD 84.50 for extra servers, traffic shows the sale's visitors, hosting shows when the site was
+slow, and the server list shows what scaling added.
 
 I built four deliberately small portals, each with its own sign in and its own look, and had Playwright walk Alice
 through them and through Armature on the same recorded data. A person's time is estimated with the keystroke level
@@ -59,18 +59,18 @@ model, since a CI runner's clock says nothing about a person.
 | Screens | 13 | 4 |
 | Clicks | 9 | 5 |
 | Fields typed | 8 | 3 |
-| A person's time, estimated | about 82 s | about 54 s, plus the model's answer |
+| A person's time, estimated | about 82 s | about 52 s, plus the model's answer |
 
 Two honest caveats. Armature's answer was scripted, because no model runs in CI. A real model adds its own time,
-and the break even is about 28 seconds: answer faster and Armature wins on time too; answer slower and the portals win
+and the break even is about 29 seconds: answer faster and Armature wins on time too; answer slower and the portals win
 on time alone. And the portals' 82 seconds leave out the part that is hardest for Alice: putting four facts from four
 sites together herself. In Armature the answer arrives put together, with a board she can keep.
 
 ## The result that surprised me
 
 I expected the code comparison to be the easy win. It was not, in lines. Each minimal portal is 56 to 79 lines of
-TypeScript, HTML, and CSS. Each manifest is 68 to 75 lines of JSON, and the fiber manifest, which declares events, a
-command, and settings, is 263.
+TypeScript, HTML, and CSS. Each manifest is 68 to 75 lines of JSON, and the hosting manifest, which declares events, a
+command, and settings, is 277.
 
 So *adding a service is a manifest, not a portal* is not a claim about line counts. It is a claim about what the
 lines buy. The portal lines buy one more UI that only its visitors see, with code to build, test, and keep. The

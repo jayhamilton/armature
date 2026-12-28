@@ -18,18 +18,18 @@ test('@sync an answer is pinned to the board on screen and its gadget follows a 
   const server = new FakeBoardServer();
   const page = await browserOn(browser, server, baseURL());
   const data = new DataStub();
-  data.value = [{ name: 'Main office router', failover: 'Standby' }];
+  data.value = [{ name: 'Web server 1', scaling: 'Always on' }];
   await data.serve(page);
   await stubAgentChat(page, 'answer-with-gadget');
-  const answer = await stubAnswer(page, server, [{ name: 'Main office router', failover: 'Standby' }]);
+  const answer = await stubAnswer(page, server, [{ name: 'Web server 1', scaling: 'Always on' }]);
 
   await createBoard(page, 'Services');
   await expect.poll(() => server.boards.size).toBe(1);
-  await askAssistant(page, 'How are my devices?');
+  await askAssistant(page, 'How are my servers?');
 
   const card = page.getByTestId('answer');
-  await expect(card).toContainText('Devices');
-  await expect(card.getByRole('cell', { name: 'Standby' })).toBeVisible();
+  await expect(card).toContainText('Servers');
+  await expect(card.getByRole('cell', { name: 'Always on' })).toBeVisible();
 
   await card.getByRole('button', { name: 'Pin to board' }).click();
   await expect(card).toContainText('Pinned to Services');
@@ -38,9 +38,9 @@ test('@sync an answer is pinned to the board on screen and its gadget follows a 
   expect(answer.pins).toEqual([[...server.boards.keys()][0]]);
 
   // The pinned gadget on the board reads its own data, and follows a change to it.
-  await expect(page.getByRole('cell', { name: 'Standby' })).toHaveCount(2);
-  data.value = [{ name: 'Main office router', failover: 'Active' }];
+  await expect(page.getByRole('cell', { name: 'Always on' })).toHaveCount(2);
+  data.value = [{ name: 'Web server 1', scaling: 'Added Dec 8' }];
   data.changed(answer.gadgetId!);
-  await expect(page.getByRole('cell', { name: 'Active' })).toBeVisible();
-  await expect(card.getByRole('cell', { name: 'Standby' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Added Dec 8' })).toBeVisible();
+  await expect(card.getByRole('cell', { name: 'Always on' })).toBeVisible();
 });

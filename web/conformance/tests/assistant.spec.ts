@@ -32,11 +32,11 @@ test('a reply made with a service\'s steps says whose they were', async ({ page 
   await login(page);
 
   await page.getByRole('button', { name: 'Open assistant' }).click();
-  await askAssistant(page, 'Our internet is down.');
+  await askAssistant(page, 'Our site is slow.');
 
-  await expect(page.getByText('The line is down.', { exact: true })).toBeVisible();
+  await expect(page.getByText('The site is slow.', { exact: true })).toBeVisible();
   await expect(
-    page.getByText('The assistant was given steps by Fiber for this answer (investigate-outage).', { exact: true }),
+    page.getByText('The assistant was given steps by Hosting for this answer (investigate-slowdown).', { exact: true }),
   ).toBeVisible();
 });
 

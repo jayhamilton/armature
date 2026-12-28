@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
  * the JSON it came from, so every required member is here.
  *
  * @param engines the contract versions it works with: {@code engines.armature} is a semver range
- * @param activationEvents when to activate it ahead of use, such as {@code onBoardOpen} or {@code onAsk:fiber}
+ * @param activationEvents when to activate it ahead of use, such as {@code onBoardOpen} or {@code onAsk:hosting}
  * @param capabilityDependencies capabilities that must be active before it is
  */
 @ValueObject

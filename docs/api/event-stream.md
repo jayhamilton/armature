@@ -43,4 +43,4 @@ servers each keeps its own; a client that lands on another server gets `reset`, 
 already handles.
 
 Try it: `curl -N -H "Authorization: Bearer $TOKEN" "http://localhost:8080/eventStream?board=$BOARD"`, then
-`curl -X POST http://localhost:8080/demo/scenario/outage` in another terminal.
+`curl -X POST http://localhost:8080/demo/scenario/slowdown` in another terminal.

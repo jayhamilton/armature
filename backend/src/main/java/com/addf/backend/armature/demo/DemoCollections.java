@@ -5,7 +5,7 @@ import java.util.Map;
 
 import com.addf.backend.armature.problem.ResourceNotFoundException;
 
-/** Reading one item of a demo collection by id, as every TMF API allows. */
+/** Reading one item of a demo collection by id, as the real services would allow. */
 final class DemoCollections {
 
     private DemoCollections() {

@@ -39,11 +39,11 @@ public abstract class PinnedAnswerRepositoryContract {
         assertThat(repository.findByAnswer("answer-1")).contains(failed);
         PinnedAnswer again = repository.save(failed.transitioned(new PinnedAnswerState.Refreshing(), NOW.plusSeconds(3)));
         PinnedAnswer fresh = repository.save(again.refreshed(new PinnedAnswerState.Fresh(),
-                JSON.readTree("{\"value\":\"Down\"}"), NOW.plusSeconds(4)));
+                JSON.readTree("{\"value\":\"Slow\"}"), NOW.plusSeconds(4)));
         PinnedAnswer loaded = repository.findById("one").orElseThrow();
         assertThat(loaded).isEqualTo(fresh);
         assertThat(loaded.failure()).isNull();
-        assertThat(loaded.value().get("value").asString()).isEqualTo("Down");
+        assertThat(loaded.value().get("value").asString()).isEqualTo("Slow");
         assertThat(loaded.version()).isEqualTo(5);
     }
 
@@ -71,7 +71,7 @@ public abstract class PinnedAnswerRepositoryContract {
     }
 
     private static PinnedAnswer pinned(String id, String answerId, String owner, Instant at) {
-        return new PinnedAnswer(id, "org", owner, answerId, "Is my fiber up?", "board-1", "gadget-1",
+        return new PinnedAnswer(id, "org", owner, answerId, "How is my site doing?", "board-1", "gadget-1",
                 new PinnedAnswerState.Fresh(), JSON.readTree("{\"value\":\"Good\"}"), at, null, 1, at, at);
     }
 }

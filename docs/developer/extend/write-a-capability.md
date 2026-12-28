@@ -12,7 +12,7 @@ the commands it carries out from a gadget's menu, its settings, and its help. No
 ## Steps
 
 1. **Start from an example.** Copy [`contracts/capabilities/examples/weather.json`](https://github.com/jayhamilton/armature/blob/main/contracts/capabilities/examples/weather.json),
-   or a folder under [`capabilities/`](https://github.com/jayhamilton/armature/blob/main/capabilities) (`fiber` uses every contribution point), and give it your
+   or a folder under [`capabilities/`](https://github.com/jayhamilton/armature/blob/main/capabilities) (`hosting` uses every contribution point), and give it your
    own `id`.
 2. **Point it at your service:** an endpoint with its address and, if it has one, a `health` path. The address must
    be on `armature.datasource.allowed-hosts` if it is outside Armature.
@@ -27,9 +27,9 @@ the commands it carries out from a gadget's menu, its settings, and its help. No
 
 ### If your service already speaks MCP or A2A
 
-An MCP server needs only `{ "id": "outage-map", "mcpServer": "https://.../mcp" }`; Armature reads its tools and MCP
+An MCP server needs only `{ "id": "status-map", "mcpServer": "https://.../mcp" }`; Armature reads its tools and MCP
 App views when it registers. An A2A agent is named under `contributes.agents` and read by an `A2aSkillSource`.
-See `capabilities/outage-map` and `capabilities/field-crews`.
+See `capabilities/status-map` and `capabilities/support-engineers`.
 
 ## Result
 

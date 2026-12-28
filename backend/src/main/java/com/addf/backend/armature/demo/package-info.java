@@ -1,5 +1,5 @@
 /**
- * Demo services (INC-04b): four mock systems with TMF shaped APIs (Fiber, 5G, Device Management,
+ * Demo services (INC-04b): four mock systems an online store runs on (Hosting, Traffic, Servers,
  * Billing) under {@code /demo}, one scenario that moves them together, their endpoints, and a
  * <em>Customer services</em> board for the demo users. They stand in for a customer's portfolio, so they
  * are open without sign in and reached over HTTP through {@code RestSource}, like any outside system.

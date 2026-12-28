@@ -28,7 +28,7 @@ Container_Boundary(ms, "armature-ms") {
 
 System_Ext(mcpHost, "Outside MCP host", "Calls present_chart with a bearer token, answers its elicitation")
 
-System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo")
+System_Ext(services, "Demo services (Hosting, Traffic, Servers, Billing)", "Mock REST under /demo")
 
 Rel(customer, chat, "Asks", "POST /api/agent/chat")
 Rel(chat, tools, "Model calls")

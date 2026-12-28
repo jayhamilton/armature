@@ -21,8 +21,8 @@ System_Ext(ollama, "Ollama", "Local model runtime (qwen3.5:4b); heads the model 
 System_Ext(anthropic, "Anthropic API", "Joins the fallback chain when named in armature.model.chain and its key is set")
 System_Ext(moreModels, "OpenAI (Codex) and Copilot models", "Would join the fallback chain, through the OpenAI API or the Copilot SDK; not built yet", $tags="option")
 System_Ext(a2aPeer, "A2A peer agent", "Another agent acting for a person, with a client registered at Armature's issuer")
-System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Field crews")
-System_Ext(capabilityService, "Capability service", "A service a capability's manifest describes, such as the demo's Fiber service, with a TMF event hub")
+System_Ext(peerService, "Peer service agent", "Another team's A2A agent a capability names by its card, such as the demo's Support engineers")
+System_Ext(capabilityService, "Capability service", "A service a capability's manifest describes, such as the demo's Hosting service, with a TMF event hub")
 System_Ext(subscriber, "Hub subscriber", "Another system subscribed at Armature's /hub")
 System_Ext(channels, "Messaging channels", "Email, SMS, Microsoft Teams, Slack (not connected yet: deliveries go to the outbox)")
 

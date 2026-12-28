@@ -1,0 +1,75 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "servers",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Servers",
+  "description": "The online store's servers, and which of them automatic scaling added (demo).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:servers",
+    "onAsk:scaling"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-servers",
+        "name": "Servers (demo)",
+        "address": "/demo/servers",
+        "description": "The store's servers and their scaling"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "servers",
+        "title": "Servers",
+        "description": "each server with its role, whether automatic scaling added it and when, and its state (Servers service)",
+        "gadgetType": "TableComponent",
+        "values": {
+          "tableColumns": "name,role,scaling,state"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-servers"
+          },
+          "path": "/server",
+          "map": {
+            "name": "/name",
+            "role": "/role",
+            "scaling": "/scaling",
+            "state": "/state"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "ServerStatusGadget",
+        "@baseType": "TableComponent",
+        "title": "Server status",
+        "subtitle": "Always on, and added by scaling",
+        "description": "Lists each server with its role, whether automatic scaling added it, and its state.",
+        "semanticTypes": [
+          "detail"
+        ],
+        "dataSource": "servers",
+        "values": {
+          "tableColumns": "name,role,scaling,state"
+        },
+        "help": "server-status",
+        "icon": "dns"
+      }
+    ],
+    "help": [
+      {
+        "slug": "server-status",
+        "title": "Server status",
+        "path": "help/server-status.md"
+      }
+    ]
+  }
+}

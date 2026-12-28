@@ -40,10 +40,10 @@ class DemoSetup {
     /** The demo customer, who gets the board. */
     static final String CUSTOMER = "alice@example.com";
 
-    /** The data views the board shows, from the Fiber, 5G, Device Management, and Billing capabilities. */
-    static final String FIBER = "fiber-connection";
-    static final String FIVE_G = "5g-usage";
-    static final String DEVICES = "devices";
+    /** The data views the board shows, from the Hosting, Traffic, Servers, and Billing capabilities. */
+    static final String HOSTING = "site-speed";
+    static final String TRAFFIC = "visitors-by-day";
+    static final String SERVERS = "servers";
     static final String CHARGES = "billing-charges";
 
     private final BoardService boards;
@@ -73,16 +73,16 @@ class DemoSetup {
         String id = UUID.nameUUIDFromBytes(("demo-customer-services:" + customer.userId())
                 .getBytes(StandardCharsets.UTF_8)).toString();
         Created<Board> created = boards.create(customer, id, new BoardDetails("Customer services",
-                "Fiber, 5G, devices, and billing on one board, from the demo services.", null, null),
+                "Hosting, traffic, servers, and billing on one board, from the demo services.", null, null),
                 List.of(new BoardRow(null, RowLayout.TWO_COL_EQUAL), new BoardRow(null, RowLayout.TWO_COL_EQUAL)));
         if (!created.isNew()) {
             return;
         }
         String top = created.value().rows().get(0).id();
         String bottom = created.value().rows().get(1).id();
-        place(customer, id, top, 0, FIBER);
-        place(customer, id, top, 1, FIVE_G);
-        place(customer, id, bottom, 0, DEVICES);
+        place(customer, id, top, 0, HOSTING);
+        place(customer, id, top, 1, TRAFFIC);
+        place(customer, id, bottom, 0, SERVERS);
         place(customer, id, bottom, 1, CHARGES);
     }
 

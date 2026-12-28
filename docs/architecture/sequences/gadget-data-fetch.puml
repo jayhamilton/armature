@@ -5,7 +5,7 @@
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 
-title Gadget data fetch: the demo board follows a fiber outage
+title Gadget data fetch: the demo board follows a slowdown
 
 actor Alice
 participant "Host\n(React or Angular)" as Host
@@ -15,7 +15,7 @@ participant "GadgetDataController\n/gadgetInstance/{id}/data" as Data
 participant "GadgetDataService" as Service
 participant "DataSourceRegistry" as Registry
 participant "RestSource" as Rest
-participant "Fiber demo service\n/demo/fiber/service" as Fiber
+participant "Hosting demo service\n/demo/hosting/site" as Hosting
 participant "EventStreamController\n/eventStream" as Stream
 participant "GadgetWatch" as Watch
 
@@ -29,21 +29,21 @@ Data -> Service : read(as Alice, g-1)
 Service -> Registry : strategyFor("RestSource")
 Registry --> Service : RestSource
 Service -> Rest : fetch(dataSource)
-Rest -> Fiber : GET /demo/fiber/service (credential added here, if any)
-Fiber --> Rest : [ { "@type": "Service", serviceCharacteristic: [ connectionHealth: Good ] } ]
+Rest -> Hosting : GET /demo/hosting/site (credential added here, if any)
+Hosting --> Rest : [ { "@type": "Site", health: "Good" } ]
 Rest --> Service : the answer
 Service -> Service : select /0, map value and label
 Data --> Core : GadgetData { value: { value: "Good", label } }, ETag
 Core --> Host : value
 Host -> Element : data = { value: "Good", ... }
-== The fiber fails ==
-Fiber -> Watch : ExternalDataChanged("/demo/fiber")
-Watch -> Watch : g-1's source reads under /demo/fiber (covers)
+== The site slows down ==
+Hosting -> Watch : ExternalDataChanged("/demo/hosting")
+Watch -> Watch : g-1's source reads under /demo/hosting (covers)
 Watch -> Stream : GadgetDataChanged(b-1, g-1), at most one a second
 Stream --> Core : event: gadget.data.changed, id: 42, _links.data
 Core -> Data : GET /gadgetInstance/g-1/data, If-None-Match
-Data --> Core : value: "Down", new ETag
-Host -> Element : data = { value: "Down" }
+Data --> Core : value: "Slow", new ETag
+Host -> Element : data = { value: "Slow" }
 note over Core, Stream
   After a reconnect the browser sends Last-Event-ID: 42 and gets what it missed,
   or reset, which means read every gadget again.

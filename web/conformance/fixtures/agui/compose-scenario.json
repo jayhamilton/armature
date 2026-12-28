@@ -4,7 +4,7 @@
   {
     "type": "TEXT_MESSAGE_CONTENT",
     "messageId": "message-scenario",
-    "delta": "Your December bill is USD 254.50, USD 84.50 more than usual: a 5G data overage. It is related to the outage: the fiber was down from Dec 8, 09:12 to Dec 9, 16:40, your routers failed over to 5G, and 5G data jumped to 18.4 GB and 21.7 GB on those two days. Here is a board with all four, for you to look over."
+    "delta": "Your December bill is USD 254.50, USD 84.50 more than usual, for extra servers. It is related to the slowdown: your sale brought 18.4 and 21.7 thousand visitors on Dec 8 and 9, the site was slow from Dec 8, 09:12 to Dec 9, 16:40, and scaling added two servers to keep up. Here is a board with all four, for you to look over."
   },
   { "type": "TEXT_MESSAGE_END", "messageId": "message-scenario" },
   {

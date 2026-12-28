@@ -8,7 +8,7 @@ numbers are made and holds them.
 
 [`prompts.json`](../../backend/src/test/resources/agent/tool-selection/prompts.json) holds 44 requests a person might
 type in the assistant panel, against one fixed board ("Sales": Revenue, Monthly trend, Top accounts, Notes), while the
-demo's fiber is cut:
+demo's online store is slow:
 
 | Group | Requests | What they ask |
 | --- | --- | --- |
@@ -18,9 +18,9 @@ demo's fiber is cut:
 | help | 3 | Errors, and how Armature works |
 | none | 4 | Greetings, thanks, a joke: no tool at all |
 | service data | 8 | One fact from one service (since INC-13b) |
-| outage | 6 | What is wrong with the connection and when it can be repaired, which takes two readings (since INC-13b) |
+| slowdown | 6 | Why the site is slow and when someone can help, which takes two readings (since INC-13b) |
 
-The service data and outage requests were written before the assistant had any skill, so that a skill could be measured
+The service data and slowdown requests were written before the assistant had any skill, so that a skill could be measured
 against them.
 
 ## How a run is scored
@@ -31,8 +31,8 @@ the model asks to call, with the data view it names. `ToolSelectionScore` then s
 - **Right tools.** For the first five groups, the set of tools called is one of the sets the request lists (`[]` means no
   tool; SPEC-INC-03, decision 10). For the last two, every step was taken: the right data view or an accepted
   alternative was read. In both, a call nobody asked for is a miss, even when the answer is right.
-- **Right tools and complete reply.** The reply also has the facts the request lists, such as the free crew's time. Only
-  the service data and outage requests list any. A complete reply can still say something else that is wrong.
+- **Right tools and complete reply.** The reply also has the facts the request lists, such as the free engineer's time. Only
+  the service data and slowdown requests list any. A complete reply can still say something else that is wrong.
 - **Repeated calls:** the same call made again in one turn.
 
 `ToolSelectionScoreTest` runs in every build and checks the scoring, that every request names tools and data views that
@@ -48,7 +48,7 @@ cd backend && ./mvnw test -Dgroups=tool-eval -DexcludedGroups= -Dtest=ToolSelect
 ```
 
 `-DtoolEval.label=<name>` names the result files, `-DtoolEval.runs=5` changes the runs per request, and
-`-DtoolEval.groups=outage,help` asks only those groups, for a quick look. To use a hosted model instead, set
+`-DtoolEval.groups=slowdown,help` asks only those groups, for a quick look. To use a hosted model instead, set
 `AGENT_CHAT_MODEL=anthropic` and `ANTHROPIC_API_KEY` first (this is billed by the provider). The results are written to
 `backend/target/tool-selection/` as `<label>.json` (every call and reply) and `<label>.md` (the summary and the misses).
 
@@ -56,9 +56,13 @@ cd backend && ./mvnw test -Dgroups=tool-eval -DexcludedGroups= -Dtest=ToolSelect
 
 Both columns count runs, three per request, with `qwen3.5:4b` on Ollama.
 
+The results of INC-13b and INC-13c were measured before the demo was retold as an online store. The 14 requests about the
+demo's services asked the same kinds of thing about its earlier story, in which a line failed and someone had to repair it.
+They are described here in today's words, and their numbers are left as measured.
+
 ### Before skills (INC-13b, 2026-12-27)
 
-Four built in tools and the outage map's two.
+Four built in tools and the status map's two.
 
 | Requests | Right tools | Right tools and complete reply |
 | --- | --- | --- |
@@ -68,16 +72,16 @@ Four built in tools and the outage map's two.
 | help | 9/9 (100%) | 9/9 (100%) |
 | none | 12/12 (100%) | 12/12 (100%) |
 | service data | 23/24 (96%) | 23/24 (96%) |
-| outage | 10/18 (56%) | 10/18 (56%) |
+| slowdown | 10/18 (56%) | 10/18 (56%) |
 | **all** | **111/132 (84%)** | **111/132 (84%)** |
 
-There were 46 repeated calls. In most outage misses the assistant read the outage and never looked for a repair crew, and
-some of those replies said a repair was under way or scheduled, which nothing had told it. Most other misses are extra
+There were 46 repeated calls. In most slowdown misses the assistant read what was wrong and never looked for a support engineer, and
+some of those replies said a fix was under way or scheduled, which nothing had told it. Most other misses are extra
 calls around `compose_board`.
 
 ### With one skill (INC-13c, 2026-12-27)
 
-The same requests, model, and computer, with the Fiber capability's `investigate-outage` skill
+The same requests, model, and computer, with the Hosting capability's `investigate-slowdown` skill
 ([ADR-0035](../adr/0035-skills-only-from-trusted-capabilities.md)). In both tables the two columns are equal, so one is
 shown.
 
@@ -89,36 +93,36 @@ shown.
 | help | 9/9 (100%) | 9/9 (100%) |
 | none | 12/12 (100%) | 12/12 (100%) |
 | service data | 23/24 (96%) | 24/24 (100%) |
-| **outage** | **10/18 (56%)** | **16/18 (89%)** |
+| **slowdown** | **10/18 (56%)** | **16/18 (89%)** |
 | **all** | 111/132 (84%) | 116/132 (88%) |
 
-- **The skill was given in 15 runs,** the three of each of the five outage requests that have one of its words. Those went
-  from 8 to 14 right. The sixth, "Our office lost its connection this morning", has none of the words, got no skill, and
+- **The skill was given in 15 runs,** the three of each of the five slowdown requests that have one of its words. Those went
+  from 8 to 14 right. The sixth described the problem with none of the words, got no skill, and
   stayed at 2 of 3.
 - **No other request got it,** so the differences in the other groups (101 of 114 before, 100 after) are the model varying
   from run to run. That is also a measure of how much it varies: single requests moved by up to 3 of 3.
-- **Outage answers took longer:** 10.5 seconds on average instead of 7.3.
+- **Slowdown answers took longer:** 10.5 seconds on average instead of 7.3.
 - **It is a small sample.** A difference this large in 18 runs would come up by chance about 6 times in 100 (Fisher's
   exact test, two sided), and three runs of one request are not independent, which makes the evidence weaker than that.
-- **The replies still say things the data does not.** The skill asks for the crew that can come first, so most replies
-  offer the South crew, which works in another area; one said it covers the office's area. Others call a crew's next free
+- **The replies still say things the data does not.** The skill asked for the engineer who could come first, so most replies
+  offer the South engineer, who works in another area; one said they cover the affected area. Others call an engineer's next free
   slot a scheduled visit.
 
 ### With the skill reworded (INC-13c, 2026-12-27)
 
-The replies above were the reason to reword the skill: pick the crew for the outage's area, offer a sooner crew only as
-another option, and never call a free slot a booked visit. Only the outage requests were asked again, because no other
+The replies above were the reason to reword the skill: pick the engineer for the slowdown's area, offer a sooner engineer only as
+another option, and never call a free slot a booked visit. Only the slowdown requests were asked again, because no other
 request gets the skill. The rewording was made after reading these requests' replies, so this is not an independent test.
 
-| Outage requests | Before | First wording | Reworded |
+| Slowdown requests | Before | First wording | Reworded |
 | --- | --- | --- | --- |
 | Right tools and complete reply, of 18 | 10 (56%) | 16 (89%) | 16 (89%) |
-| Of the 15 runs with one of the skill's words: names the crew that covers the office | 8 | 3 | 14 |
+| Of the 15 runs with one of the skill's words: names the engineer who covers the area | 8 | 3 | 14 |
 | Seconds on average, of 18 | 7.3 | 10.5 | 11.7 |
 
-Four of the 15 reworded replies still make it sound as if a crew is assigned or a visit is booked. The request that gets
-no skill still produced both of the plain untruths: that crews are already assigned, and that the South crew is in the
-office's area.
+Four of the 15 reworded replies still make it sound as if an engineer is assigned or a visit is booked. The request that gets
+no skill still produced both of the plain untruths: that engineers are already assigned, and that the South engineer covers the
+affected area.
 
 ### Not measured
 

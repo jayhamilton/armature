@@ -28,16 +28,16 @@ test('@sync a gadget bound to a data source shows its value and follows a change
   const gadget = [...server.boards.values()].flatMap((copy) => copy.gadgets)[0]!;
   server.changeGadgetElsewhere(gadget.id, {
     ...(gadget.properties as Record<string, never>),
-    dataSource: { '@type': 'RestSource', endpoint: { id: 'demo-fiber' }, updateMode: 'push' },
+    dataSource: { '@type': 'RestSource', endpoint: { id: 'demo-hosting' }, updateMode: 'push' },
   });
   await page.evaluate(() => window.dispatchEvent(new Event('focus')));
 
   await expect(page.getByRole('cell', { name: 'Good' })).toBeVisible();
   await expect(page.getByRole('cell', { name: 'Line A' })).toHaveCount(0);
 
-  data.value = [{ service: 'Fiber', health: 'Down' }];
+  data.value = [{ service: 'Hosting', health: 'Slow' }];
   data.changed(gadget.id);
-  await expect(page.getByRole('cell', { name: 'Down' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'Slow' })).toBeVisible();
   expect(data.reads.length).toBeGreaterThanOrEqual(2);
 });
 

@@ -10,7 +10,7 @@ adds its endpoint, data views, gadget types, commands, settings, and help to eve
 them away. The manifest is the whole change: no Java, no host code, no Armature release.
 
 Read first: `docs/extension/README.md`, `docs/extension/manifest-reference.md` (every member), and one of the
-demo folders under `capabilities/` (`fiber` has every contribution point).
+demo folders under `capabilities/` (`hosting` has every contribution point).
 
 ## First, check you need one
 
@@ -24,8 +24,8 @@ demo folders under `capabilities/` (`fiber` has every contribution point).
 A service that already speaks MCP (streamable HTTP) needs only two lines (SPEC-INC-07):
 
 ```json
-{ "id": "outage-map",
-  "mcpServer": "https://outages.example.org/mcp" }
+{ "id": "status-map",
+  "mcpServer": "https://status.example.org/mcp" }
 ```
 
 Armature reads the rest from the server when it registers: name, version, description, every tool, and a gadget
@@ -43,7 +43,7 @@ type for each tool whose `_meta.ui.resourceUri` points at an MCP App. Before you
 
 A `mcp-server-unavailable` answer means the server could not be read: nothing is stored, so fix the address or the
 allow list and register again. Then prove it as below, with the app gadget in the library and the tools in
-`GET /capability/{id}/tool`. `capabilities/outage-map` is the worked example.
+`GET /capability/{id}/tool`. `capabilities/status-map` is the worked example.
 
 ## If the service is an A2A agent
 
@@ -57,7 +57,7 @@ add a data source whose source is `{ "@type": "A2aSkillSource", "agent": "<id>",
 - The skill must finish within 15 seconds and return a data artifact (or JSON text).
 
 Activation reads the card; a card that does not answer leaves the capability `FAILED` with `data-source-unavailable`
-naming the agent, and `arm:retry` tries again. `capabilities/field-crews` is the worked example.
+naming the agent, and `arm:retry` tries again. `capabilities/support-engineers` is the worked example.
 
 ## If the service sends events
 
@@ -93,7 +93,7 @@ part B, has the details.
 7. **Commands and menus** (optional). A command is `<id>.<name>` with a `POST`, `PUT`, or `PATCH` to one of the
    manifest's endpoints and a body with `${data.x}`, `${gadget.x}`, and `${config.x}`. Place it on
    `gadget/header` with a `when` clause that names your capability and the condition
-   (`gadget.capability == <id> && data.value == Down`), so it shows only where it makes sense.
+   (`gadget.capability == <id> && data.value == Slow`), so it shows only where it makes sense.
 8. **Skills** (optional, `trusted` capabilities only). If answering well takes several steps in a certain order, write them
    as `skills/<name>/SKILL.md` and list the `words` that call for it under `contributes.skills`. Name data views and tools
    by id, say what to do when one is missing, and keep it short. Pick words people use only for this. Set

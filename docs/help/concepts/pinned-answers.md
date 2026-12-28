@@ -10,7 +10,7 @@ When the assistant answers with data, you can pin the answer to a board. It beco
 keeps it current: it reads the data again when the service says the data changed, and when the answer is more than an
 hour old. You do not have to ask the question again.
 
-[![An answer about devices pinned to the board: the card in the assistant says Up to date and Pinned to Main office, and the board shows the same table](../images/pinned-answer.png)](../images/pinned-answer.png)
+[![An answer about servers pinned to the board: the card in the assistant says Up to date and Pinned to Online store, and the board shows the same table](../images/pinned-answer.png)](../images/pinned-answer.png)
 
 The answer card shows where the answer is pinned and how current it is:
 

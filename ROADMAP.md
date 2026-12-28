@@ -13,7 +13,7 @@ Nothing here starts until the previous increment's report (`docs/increments/INC-
 | 01 (01a, 01b, 01c, 01c2, 01d) | Board resources (TMF 630): API and problems; PostgreSQL and ETags; sign in and tenants; roles and sharing; local first UI | Boards follow you from laptop to phone | Deliver anywhere |
 | 02 | Board lifecycle and HATEOAS | Lock, publish, share appear only when the server offers the link | No assumptions |
 | 03 | Agent on real state | "Build me a board for my services" with preview and undo | No assumptions |
-| 04 | Data source strategies | Gadgets show live data from Fiber, 5G, Device Management, and Billing | Consolidation |
+| 04 | Data source strategies | Gadgets show live data from Hosting, Traffic, Servers, and Billing | Consolidation |
 | 05 | Ask, answer, pin, return | A pinned answer refreshes itself next week | Return to information |
 | 06 | Capability manifests | Register a service, its menus and gadgets appear; remove it, they vanish | Consolidation |
 | 07 | MCP capabilities and MCP Apps as gadgets | A third party MCP server becomes a capability with zero Armature code | Consolidation |
@@ -27,16 +27,16 @@ Nothing here starts until the previous increment's report (`docs/increments/INC-
 Four mock services stand in for a customer's portfolio, each built as a separate capability so the
 demo proves consolidation rather than asserting it.
 
-| Service | Contributes | Semantic type | TMF shaped API | Events |
+| Service | Contributes | Semantic type | Mock REST API | Events |
 | --- | --- | --- | --- | --- |
-| Fiber | Connection health, outage timeline, repair ticket command | `Service`, `Observation` | TMF638 Service Inventory, TMF642 Alarm, TMF621 Trouble Ticket | `connection.degraded`, `outage.resolved` |
-| 5G | Data usage, signal and coverage, failover lines | `Service`, `Observation` | TMF638 Service Inventory, TMF635 Usage | `usage.threshold.exceeded` |
-| Device Management | Device inventory, firmware status, failover state, reboot command | `IndividualProduct` | TMF639 Resource Inventory | `device.failover`, `device.offline` |
-| Billing | Statement, charges by service, anomaly explanation | `Invoice`, `Order` | TMF678 Customer Bill | `bill.issued`, `charge.anomaly` |
+| Hosting | Site health, incidents, support ticket command | `Service`, `Observation` | Sites, incidents, tickets | `site.slowed`, `site.recovered` |
+| Traffic | Visitors by day | `Observation` | Sites, days | `traffic.spike` |
+| Servers | Server list, automatic scaling | `IndividualProduct` | Servers | `server.added`, `server.removed` |
+| Billing | Statement, charges by service, anomaly explanation | `Invoice`, `Order` | Bills, charges | `bill.issued`, `charge.anomaly` |
 
-**The scenario:** a business customer asks *"Why was my bill higher this month, and is it related
-to last week's fiber outage?"* The answer needs all four: Fiber shows the outage window, Device
-Management shows the routers failing over, 5G shows the data usage spike during failover, and
-Billing shows the resulting overage charge. In the traditional model that is four portals; in
+**The scenario:** a business that runs an online store asks *"Why was my bill higher this month, and is it related
+to last week's slowdown?"* The answer needs all four: Hosting shows when the site was slow,
+Traffic shows the sale's visitors, Servers shows the two servers scaling added, and Billing shows
+what they cost. In the traditional model that is four portals; in
 Armature it is one question, one composed board, one pinned answer, and a Teams message when the
 credit posts.

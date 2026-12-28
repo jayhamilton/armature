@@ -16,7 +16,7 @@ import com.addf.backend.armature.patterns.SolidPrinciple;
  * {@code when} clauses and links meet"). The language is the part of VS Code's that a gadget menu needs
  * (SPEC-INC-06, decision 4): {@code ==}, {@code !=}, {@code &&}, {@code ||}, {@code !}, parentheses, context
  * keys such as {@code gadget.type} or {@code data.value}, and literals. On the right of a comparison a bare
- * word is a string, as in VS Code: {@code gadget.type == ConnectionHealthGadget}. A key on its own is true
+ * word is a string, as in VS Code: {@code gadget.type == SiteHealthGadget}. A key on its own is true
  * when it has a value that is not {@code false}, {@code 0}, or empty.
  *
  * <h2>Pattern</h2>

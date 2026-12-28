@@ -29,7 +29,7 @@ import org.springframework.web.context.WebApplicationContext;
 import tools.jackson.databind.JsonNode;
 
 /**
- * Events in (SPEC-INC-09, 09a): Armature subscribes at the Fiber service's hub when it starts, and its listener takes
+ * Events in (SPEC-INC-09, 09a): Armature subscribes at the Hosting service's hub when it starts, and its listener takes
  * only calls signed with the secret it gave that hub, of a type the manifest declares, fitting the declared schema.
  * A real port, because the hub is reached over HTTP like any service's.
  */
@@ -38,7 +38,7 @@ import tools.jackson.databind.JsonNode;
 @Import(CapabilityWebhooksTest.Received.class)
 class CapabilityWebhooksTest {
 
-    private static final String LISTENER = "/listener/capability/fiber";
+    private static final String LISTENER = "/listener/capability/hosting";
 
     @Autowired
     private WebApplicationContext context;
@@ -60,19 +60,19 @@ class CapabilityWebhooksTest {
     }
 
     @Test
-    void armatureSubscribesAtTheFiberHubWithItsCallback() {
-        JsonNode subscriptions = anyone.get().uri("/demo/fiber/hub").exchange().expectStatus().isOk()
+    void armatureSubscribesAtTheHostingHubWithItsCallback() {
+        JsonNode subscriptions = anyone.get().uri("/demo/hosting/hub").exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
         assertThat(subscriptions).hasSize(1);
         assertThat(subscriptions.at("/0/callback").asString()).endsWith(LISTENER);
         assertThat(subscriptions.at("/0/query").asString())
-                .isEqualTo("eventType=connection.changed,connection.degraded,connection.restored");
+                .isEqualTo("eventType=site.changed,site.recovered,site.slowed");
         assertThat(subscriptions.at("/0/secret").isMissingNode()).isTrue();
     }
 
     @Test
     void aSignedDeclaredEventIsTakenOnceAndMarksTheEndpointChanged() {
-        String body = event(UUID.randomUUID().toString(), "connection.degraded", "Down");
+        String body = event(UUID.randomUUID().toString(), "site.slowed", "Slow");
 
         send(body, sign(body)).expectStatus().isNoContent();
         send(body, sign(body)).expectStatus().isNoContent();
@@ -80,54 +80,54 @@ class CapabilityWebhooksTest {
         List<CapabilityEventReceived> taken = received.events.stream()
                 .filter(CapabilityEventReceived.class::isInstance).map(CapabilityEventReceived.class::cast).toList();
         assertThat(taken).singleElement().satisfies(event -> {
-            assertThat(event.subject()).isEqualTo("fiber");
-            assertThat(event.eventType()).isEqualTo("connection.degraded");
-            assertThat(event.affects()).containsExactly("/demo/fiber");
+            assertThat(event.subject()).isEqualTo("hosting");
+            assertThat(event.eventType()).isEqualTo("site.slowed");
+            assertThat(event.affects()).containsExactly("/demo/hosting");
         });
-        assertThat(received.events).contains(new ExternalDataChanged("/demo/fiber"));
+        assertThat(received.events).contains(new ExternalDataChanged("/demo/hosting"));
     }
 
     @Test
     void anEventActivatesACapabilityThatListensForIt() {
         RestTestClient erin = signedIn.as(SignedInClients.ERIN);
         erin.post().uri("/capability").contentType(MediaType.APPLICATION_JSON).body("""
-                {"@type":"CapabilityManifest","id":"outage-desk","publisher":"test","version":"1.0.0",
-                 "displayName":"Outage desk","engines":{"armature":"^1.3.0"},
-                 "activationEvents":["onEvent:connection.degraded"]}""").exchange().expectStatus().isCreated();
-        String body = event(UUID.randomUUID().toString(), "connection.degraded", "Down");
+                {"@type":"CapabilityManifest","id":"slowdown-desk","publisher":"test","version":"1.0.0",
+                 "displayName":"Slowdown desk","engines":{"armature":"^1.3.0"},
+                 "activationEvents":["onEvent:site.slowed"]}""").exchange().expectStatus().isCreated();
+        String body = event(UUID.randomUUID().toString(), "site.slowed", "Slow");
 
         send(body, sign(body)).expectStatus().isNoContent();
 
-        JsonNode desk = erin.get().uri("/capability/outage-desk").exchange().expectStatus().isOk()
+        JsonNode desk = erin.get().uri("/capability/slowdown-desk").exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
         assertThat(desk.get("state").asString()).isEqualTo("ACTIVE");
-        erin.post().uri("/capability/outage-desk/disable").exchange().expectStatus().isOk();
-        erin.delete().uri("/capability/outage-desk").exchange().expectStatus().isNoContent();
+        erin.post().uri("/capability/slowdown-desk/disable").exchange().expectStatus().isOk();
+        erin.delete().uri("/capability/slowdown-desk").exchange().expectStatus().isNoContent();
     }
 
     @Test
     @ProducesProblem("webhook-signature-invalid")
     void anUnsignedOrForgedCallIsRefused() {
-        String body = event(UUID.randomUUID().toString(), "connection.degraded", "Down");
+        String body = event(UUID.randomUUID().toString(), "site.slowed", "Slow");
 
         expectProblem(send(body, Map.of()), ProblemType.WEBHOOK_SIGNATURE_INVALID);
         expectProblem(send(body, WebhookSignature.headers(WebhookSignature.newSecret(), "m-1",
                 Instant.now(), body)), ProblemType.WEBHOOK_SIGNATURE_INVALID);
-        String old = event(UUID.randomUUID().toString(), "connection.degraded", "Down");
+        String old = event(UUID.randomUUID().toString(), "site.slowed", "Slow");
         expectProblem(send(old, WebhookSignature.headers(secret(), "m-2",
                 Instant.now().minus(Duration.ofMinutes(10)), old)), ProblemType.WEBHOOK_SIGNATURE_INVALID);
-        expectProblem(send(body, sign(body), LISTENER.replace("fiber", "billing")),
+        expectProblem(send(body, sign(body), LISTENER.replace("hosting", "billing")),
                 ProblemType.WEBHOOK_SIGNATURE_INVALID);
         assertThat(received.events).isEmpty();
     }
 
     @Test
     void anUndeclaredTypeOrAnEventThatMissesItsSchemaIsRefused() {
-        String undeclared = event(UUID.randomUUID().toString(), "connection.lost", "Down");
+        String undeclared = event(UUID.randomUUID().toString(), "site.lost", "Slow");
         expectProblem(send(undeclared, sign(undeclared)), ProblemType.INVALID_REQUEST)
                 .jsonPath("$.errors[0].pointer").isEqualTo("/eventType");
 
-        String misfit = event(UUID.randomUUID().toString(), "connection.degraded", "Unplugged");
+        String misfit = event(UUID.randomUUID().toString(), "site.slowed", "Unplugged");
         expectProblem(send(misfit, sign(misfit)), ProblemType.INVALID_REQUEST)
                 .jsonPath("$.errors[0].pointer").isEqualTo("/event");
         assertThat(received.events).isEmpty();
@@ -136,15 +136,15 @@ class CapabilityWebhooksTest {
     @Test
     void disablingTheCapabilityUnsubscribesAndEnablingSubscribesAgain() throws InterruptedException {
         RestTestClient erin = signedIn.as(SignedInClients.ERIN);
-        erin.post().uri("/capability/fiber/disable").exchange().expectStatus().isOk();
-        eventually(() -> !webhooks.subscribed("fiber") && hubSubscriptions() == 0);
+        erin.post().uri("/capability/hosting/disable").exchange().expectStatus().isOk();
+        eventually(() -> !webhooks.subscribed("hosting") && hubSubscriptions() == 0);
 
-        erin.post().uri("/capability/fiber/enable").exchange().expectStatus().isOk();
-        eventually(() -> webhooks.subscribed("fiber") && hubSubscriptions() == 1);
+        erin.post().uri("/capability/hosting/enable").exchange().expectStatus().isOk();
+        eventually(() -> webhooks.subscribed("hosting") && hubSubscriptions() == 1);
     }
 
     private int hubSubscriptions() {
-        return anyone.get().uri("/demo/fiber/hub").exchange().expectStatus().isOk().expectBody(JsonNode.class)
+        return anyone.get().uri("/demo/hosting/hub").exchange().expectStatus().isOk().expectBody(JsonNode.class)
                 .returnResult().getResponseBody().size();
     }
 
@@ -162,13 +162,13 @@ class CapabilityWebhooksTest {
     }
 
     private String secret() {
-        return webhooks.secret("fiber").orElseThrow();
+        return webhooks.secret("hosting").orElseThrow();
     }
 
     private static String event(String eventId, String type, String health) {
         return """
                 {"eventId":"%s","eventTime":"2026-12-26T14:00:00Z","eventType":"%s",
-                 "event":{"service":{"id":"fbr-001","href":"/demo/fiber/service/fbr-001","connectionHealth":"%s"}}}"""
+                 "event":{"site":{"id":"site-001","href":"/demo/hosting/site/site-001","health":"%s"}}}"""
                 .formatted(eventId, type, health);
     }
 

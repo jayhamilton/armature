@@ -11,7 +11,7 @@ the host only supplies the card and its header. So most new gadgets are not new 
 ## First, choose which kind
 
 - **A contributed type** is an existing element with its own name, title, defaults, data source, and help, such
-  as *Connection health* on the statistic element. Use it when a built in element can already draw the data.
+  as *Site health* on the statistic element. Use it when a built in element can already draw the data.
   It is a few lines in a capability manifest: follow `armature-create-capability`, step 5.
 - **A new element** is for a way of drawing nothing in `GADGET_ELEMENTS` offers (a map, a gauge, a timeline).
   The rest of this skill is about that.

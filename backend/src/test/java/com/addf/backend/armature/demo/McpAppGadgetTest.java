@@ -22,7 +22,7 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * MCP App gadgets on the server (SPEC-INC-07, 07c): Outage map's app is a gadget type drawn by {@code McpAppGadget};
+ * MCP App gadgets on the server (SPEC-INC-07, 07c): Status map's app is a gadget type drawn by {@code McpAppGadget};
  * a placed one reads the tool's result as its data and offers its app, whose HTML starts with a closed content
  * security policy; and the view's tool calls are held to the capability's trust level.
  */
@@ -56,11 +56,11 @@ class McpAppGadgetTest {
 
     @Test
     void theAppIsAGadgetTypeDrawnByItsApp() {
-        JsonNode type = body(alice.get().uri("/gadgetType/ShowOutageMapApp").exchange());
+        JsonNode type = body(alice.get().uri("/gadgetType/ShowStatusMapApp").exchange());
         assertThat(type.get("componentType").asString()).isEqualTo("McpAppGadget");
-        assertThat(type.get("capability").asString()).isEqualTo("outage-map");
+        assertThat(type.get("capability").asString()).isEqualTo("status-map");
         assertThat(type.at("/dataSource/@type").asString()).isEqualTo("McpToolSource");
-        assertThat(type.at("/dataSource/tool").asString()).isEqualTo("show_outage_map");
+        assertThat(type.at("/dataSource/tool").asString()).isEqualTo("show_status_map");
         assertThat(type.at("/dataSource/app").asBoolean()).isTrue();
         alice.get().uri("/gadgetType/McpAppGadget").exchange().expectStatus().isNotFound();
     }
@@ -68,15 +68,15 @@ class McpAppGadgetTest {
     @Test
     @ProducesProblem("app-tool-not-allowed")
     void aPlacedAppGadgetReadsItsToolAndOffersItsSandboxedApp() {
-        String gadget = place("ShowOutageMapApp");
+        String gadget = place("ShowStatusMapApp");
         JsonNode data = body(alice.get().uri("/gadgetInstance/" + gadget + "/data").exchange());
-        assertThat(data.at("/value/outages").isArray()).isTrue();
+        assertThat(data.at("/value/incidents").isArray()).isTrue();
         String app = data.at("/_links/arm:app/href").asString();
         assertThat(app).isEqualTo("/gadgetInstance/" + gadget + "/app");
 
         JsonNode read = body(alice.get().uri(app).exchange());
         assertThat(read.get("trust").asString()).isEqualTo("untrusted");
-        assertThat(read.get("resourceUri").asString()).isEqualTo(OutageMapServer.MAP_RESOURCE);
+        assertThat(read.get("resourceUri").asString()).isEqualTo(StatusMapServer.MAP_RESOURCE);
         assertThat(read.get("html").asString())
                 .startsWith("<!DOCTYPE html>\n<meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none';")
                 .contains("connect-src 'none'", "ui/initialize");
@@ -85,33 +85,33 @@ class McpAppGadgetTest {
         assertThat(read.at("/_links/arm:app-tool").isMissingNode()).isTrue();
 
         expectProblem(alice.post().uri(app + "/tool").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"name\":\"list_outages\",\"arguments\":{}}").exchange(), ProblemType.APP_TOOL_NOT_ALLOWED);
+                .body("{\"name\":\"list_incidents\",\"arguments\":{}}").exchange(), ProblemType.APP_TOOL_NOT_ALLOWED);
     }
 
     @Test
     void aLimitedAppCallsOnlyIncludedToolsThatRead() {
-        register("outage-view", "OutageViewApp", "limited", "[\"list_outages\",\"report_outage\"]");
-        String gadget = place("OutageViewApp");
+        register("incident-view", "IncidentViewApp", "limited", "[\"list_incidents\",\"report_incident\"]");
+        String gadget = place("IncidentViewApp");
         String app = "/gadgetInstance/" + gadget + "/app";
         JsonNode read = body(alice.get().uri(app).exchange());
         assertThat(read.at("/_links/arm:app-tool/href").asString()).isEqualTo(app + "/tool");
         assertThat(read.get("allowedMethods").toString()).contains("tools/call").doesNotContain("ui/open-link");
 
-        JsonNode listed = body(callTool(app, "list_outages"));
-        assertThat(listed.at("/structuredContent/outages").isArray()).isTrue();
+        JsonNode listed = body(callTool(app, "list_incidents"));
+        assertThat(listed.at("/structuredContent/incidents").isArray()).isTrue();
         assertThat(listed.get("isError").asBoolean()).isFalse();
-        expectProblem(callTool(app, "report_outage"), ProblemType.APP_TOOL_NOT_ALLOWED);
-        expectProblem(callTool(app, "show_outage_map"), ProblemType.APP_TOOL_NOT_ALLOWED);
+        expectProblem(callTool(app, "report_incident"), ProblemType.APP_TOOL_NOT_ALLOWED);
+        expectProblem(callTool(app, "show_status_map"), ProblemType.APP_TOOL_NOT_ALLOWED);
     }
 
     @Test
     void aTrustedAppMayChangeThingsForSomeoneWhoMayEditTheBoard() {
-        register("outage-ops", "OutageOpsApp", "trusted", "[\"report_outage\"]");
-        String app = "/gadgetInstance/" + place("OutageOpsApp") + "/app";
+        register("incident-ops", "IncidentOpsApp", "trusted", "[\"report_incident\"]");
+        String app = "/gadgetInstance/" + place("IncidentOpsApp") + "/app";
         assertThat(body(alice.get().uri(app).exchange()).get("allowedMethods").toString()).contains("ui/open-link");
         JsonNode reported = body(alice.post().uri(app + "/tool").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"name\":\"report_outage\",\"arguments\":{\"area\":\"Depot\"}}").exchange());
-        assertThat(reported.at("/structuredContent/outage/area").asString()).isEqualTo("Depot");
+                .body("{\"name\":\"report_incident\",\"arguments\":{\"area\":\"Depot\"}}").exchange());
+        assertThat(reported.at("/structuredContent/incident/area").asString()).isEqualTo("Depot");
     }
 
     private RestTestClient.ResponseSpec callTool(String app, String tool) {
@@ -123,21 +123,21 @@ class McpAppGadgetTest {
         erin.post().uri("/capability").contentType(MediaType.APPLICATION_JSON).body("""
                 {"@type":"CapabilityManifest","id":"%s","publisher":"tests","version":"1.0.0","displayName":"%s",
                  "engines":{"armature":"^1.1.0"},"trust":"%s",
-                 "contributes":{"mcpServers":[{"id":"outages","url":"%s"}],
-                   "tools":[{"server":"outages","include":%s}],
-                   "gadgets":[{"@type":"%s","title":"Outages","description":"The outage map.",
-                     "app":{"server":"outages","tool":"show_outage_map","origins":["https://tiles.example.org"]}}]}}"""
-                .formatted(id, id, trust, OutageMapServer.PATH, include, type)).exchange().expectStatus().isCreated();
+                 "contributes":{"mcpServers":[{"id":"incidents","url":"%s"}],
+                   "tools":[{"server":"incidents","include":%s}],
+                   "gadgets":[{"@type":"%s","title":"Incidents","description":"The status map.",
+                     "app":{"server":"incidents","tool":"show_status_map","origins":["https://tiles.example.org"]}}]}}"""
+                .formatted(id, id, trust, StatusMapServer.PATH, include, type)).exchange().expectStatus().isCreated();
         registered.add(id);
     }
 
     private String place(String type) {
         JsonNode source = body(alice.get().uri("/gadgetType/" + type).exchange()).get("dataSource");
         JsonNode board = body(alice.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"title\":\"Outages\",\"rows\":[{\"structure\":\"one_col\"}]}").exchange());
+                .body("{\"title\":\"Incidents\",\"rows\":[{\"structure\":\"one_col\"}]}").exchange());
         ObjectNode gadget = JSON.createObjectNode();
         gadget.put("@type", "McpAppGadget");
-        gadget.put("title", "Outage map");
+        gadget.put("title", "Status map");
         gadget.set("board", JSON.createObjectNode().put("id", board.get("id").asString()));
         gadget.set("row", JSON.createObjectNode().put("id", board.at("/rows/0/id").asString()));
         gadget.put("column", 0);

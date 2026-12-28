@@ -1,0 +1,62 @@
+[
+    {
+        "id": "chg-hosting",
+        "href": "/demo/billing/charge/chg-hosting",
+        "@type": "Charge",
+        "name": "Website hosting",
+        "type": "recurring",
+        "bill": {
+            "id": "bill-2026-12",
+            "href": "/demo/billing/bill/bill-2026-12"
+        },
+        "amount": {
+            "unit": "USD",
+            "value": 120.0
+        }
+    },
+    {
+        "id": "chg-delivery",
+        "href": "/demo/billing/charge/chg-delivery",
+        "@type": "Charge",
+        "name": "Content delivery",
+        "type": "recurring",
+        "bill": {
+            "id": "bill-2026-12",
+            "href": "/demo/billing/bill/bill-2026-12"
+        },
+        "amount": {
+            "unit": "USD",
+            "value": 35.0
+        }
+    },
+    {
+        "id": "chg-backups",
+        "href": "/demo/billing/charge/chg-backups",
+        "@type": "Charge",
+        "name": "Backups",
+        "type": "recurring",
+        "bill": {
+            "id": "bill-2026-12",
+            "href": "/demo/billing/bill/bill-2026-12"
+        },
+        "amount": {
+            "unit": "USD",
+            "value": 15.0
+        }
+    },
+    {
+        "id": "chg-extra-servers",
+        "href": "/demo/billing/charge/chg-extra-servers",
+        "@type": "Charge",
+        "name": "Extra servers",
+        "type": "usage",
+        "bill": {
+            "id": "bill-2026-12",
+            "href": "/demo/billing/bill/bill-2026-12"
+        },
+        "amount": {
+            "unit": "USD",
+            "value": 84.5
+        }
+    }
+]

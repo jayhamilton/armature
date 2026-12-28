@@ -12,8 +12,8 @@ appears in every Armature screen, with no new portal and no change to Armature:
 | A capability can add | Where you see it |
 | --- | --- |
 | Data views | Gadgets and the assistant's answers read them |
-| Gadget types | The gadget library, for example *Connection health* |
-| Commands | A gadget's **Commands** button, for example *Open a repair ticket* when a connection is down |
+| Gadget types | The gadget library, for example *Site health* |
+| Commands | A gadget's **Commands** button, for example *Open a support ticket* when a site is slow |
 | Settings | The capability's **Settings** on the Capabilities tab, for example a ticket's default severity |
 | Help | The gadget's help panel and this guide's assistant |
 | An app | An App gadget the service draws itself, in a sandbox |

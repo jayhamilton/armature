@@ -12,7 +12,7 @@ import tools.jackson.databind.json.JsonMapper;
  * The assistant answers from views by name, so it never has to write a query into a payload it has not
  * seen.
  *
- * @param id a stable name, such as {@code fiber-connection}
+ * @param id a stable name, such as {@code site-speed}
  * @param title a short title for the gadget that shows it
  * @param description what the view tells a person, for the assistant to choose by
  * @param gadgetType the gadget type that shows it, such as {@code LineChartComponent}

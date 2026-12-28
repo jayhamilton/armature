@@ -132,11 +132,11 @@ class AgentToolsTest extends ApiTest {
 
     @Test
     void answeringWithDataNamesAViewAndRefusesWhatItCannotDo() {
-        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, null, context(null)))
+        assertThat(tools.answerWithGadget("How is my site doing?", "site-speed", null, null, context(null)))
                 .contains("not signed in");
-        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-health", null, null, context(alice)))
-                .startsWith("There is no data view 'fiber-health'").contains("fiber-connection: ");
-        assertThat(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, "PieChart", context(alice)))
+        assertThat(tools.answerWithGadget("How is my site doing?", "site-health", null, null, context(alice)))
+                .startsWith("There is no data view 'site-health'").contains("site-speed: ");
+        assertThat(tools.answerWithGadget("How is my site doing?", "site-speed", null, "PieChart", context(alice)))
                 .startsWith("There is no gadget type 'PieChart'");
         assertThat(recorder.parts()).isEmpty();
     }

@@ -6,7 +6,7 @@ package com.addf.backend.armature.datasource;
  * from a webhook, an MCP {@code resources/updated}, or, for the demo services, from inside the process.
  *
  * @param address an address as endpoints write them: starting with {@code /} for this backend's own
- *        (for example {@code /demo/fiber}), or absolute
+ *        (for example {@code /demo/hosting}), or absolute
  */
 public record ExternalDataChanged(String address) {
 }

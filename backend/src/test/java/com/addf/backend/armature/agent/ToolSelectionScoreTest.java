@@ -25,7 +25,7 @@ class ToolSelectionScoreTest extends ApiTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
     private static final Set<String> TOOLS = Set.of("navigate_boards", "compose_board", "search_help",
-            "answer_with_gadget", "outage_map_list_outages", "outage_map_show_outage_map");
+            "answer_with_gadget", "status_map_list_incidents", "status_map_show_status_map");
 
     @Autowired
     DataViewCatalog views;
@@ -39,16 +39,16 @@ class ToolSelectionScoreTest extends ApiTest {
     @Test
     void aRunIsRightWhenEveryStepIsTakenAndNothingElseIsCalled() {
         JsonNode prompt = JSON.readTree("""
-                {"steps":[["answer_with_gadget:fiber"],["answer_with_gadget:crews","list"]],
+                {"steps":[["answer_with_gadget:hosting"],["answer_with_gadget:engineers","list"]],
                  "allow":["answer_with_gadget:bill"],"says":[["down","cut"]]}""");
-        assertThat(score(prompt, "It is DOWN.", "answer_with_gadget:fiber", "list"))
+        assertThat(score(prompt, "It is DOWN.", "answer_with_gadget:hosting", "list"))
                 .isEqualTo(new ToolSelectionScore(true, true, true));
-        assertThat(score(prompt, "All well.", "answer_with_gadget:fiber", "answer_with_gadget:crews", "answer_with_gadget:bill"))
+        assertThat(score(prompt, "All well.", "answer_with_gadget:hosting", "answer_with_gadget:engineers", "answer_with_gadget:bill"))
                 .isEqualTo(new ToolSelectionScore(true, true, false));
-        assertThat(score(prompt, "Down.", "answer_with_gadget:fiber").right()).as("a step is missing").isFalse();
-        assertThat(score(prompt, "Down.", "answer_with_gadget:fiber", "list", "compose_board").right())
+        assertThat(score(prompt, "Slow.", "answer_with_gadget:hosting").right()).as("a step is missing").isFalse();
+        assertThat(score(prompt, "Slow.", "answer_with_gadget:hosting", "list", "compose_board").right())
                 .as("a tool nobody asked for").isFalse();
-        assertThat(score(prompt, "Down.", "answer_with_gadget:fiber", "list", "answer_with_gadget:devices").right())
+        assertThat(score(prompt, "Slow.", "answer_with_gadget:hosting", "list", "answer_with_gadget:servers").right())
                 .as("a view nobody asked for").isFalse();
     }
 

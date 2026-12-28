@@ -19,14 +19,14 @@
       }, {
         "type" : "FactSet",
         "facts" : [ {
-          "title" : "Fiber connection",
-          "value" : "Down"
+          "title" : "Site speed",
+          "value" : "Slow"
         }, {
-          "title" : "5G data usage (GB)",
+          "title" : "Visitors by day (thousands)",
           "value" : "latest 21.7 (Dec 8), 9 points"
         }, {
-          "title" : "Devices",
-          "value" : "3 rows"
+          "title" : "Servers",
+          "value" : "5 rows"
         }, {
           "title" : "Charges by service (USD)",
           "value" : "4 rows"

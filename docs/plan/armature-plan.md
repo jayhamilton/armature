@@ -150,8 +150,8 @@ A capability is a service described by a manifest; Armature reads the manifest a
 | --- | --- | --- |
 | `name`, `publisher`, `version` | `id`, `publisher`, `version` | Identity and semver |
 | `engines.vscode` | `engines.armature` | Contract version compatibility; incompatible manifests are rejected, not half loaded |
-| `activationEvents` | `activationEvents` | `onCustomerService:fiber`, `onBoardOpen`, `onAsk:billing`, `onStartup` |
-| `contributes.commands` | `contributes.commands` | Actions such as `fiber.openTicket` |
+| `activationEvents` | `activationEvents` | `onCustomerService:hosting`, `onBoardOpen`, `onAsk:billing`, `onStartup` |
+| `contributes.commands` | `contributes.commands` | Actions such as `hosting.openTicket` |
 | `contributes.menus` with `when` | `contributes.menus` with `when` | Place commands in the toolbar, gadget header, or assistant suggestions only when relevant |
 | `contributes.views` | `contributes.gadgets` | New gadget types as `library.json` entries, or MCP App `ui://` resources |
 | `contributes.configuration` | `contributes.configuration` | Settings rendered by the existing dynamic form |
@@ -166,18 +166,18 @@ A capability is a service described by a manifest; Armature reads the manifest a
 ```json
 {
   "@type": "CapabilityManifest",
-  "id": "fiber-insights",
-  "publisher": "fiber-services",
+  "id": "hosting-insights",
+  "publisher": "hosting-services",
   "version": "1.2.0",
   "engines": { "armature": "^1.0.0" },
-  "activationEvents": ["onCustomerService:fiber", "onAsk:network"],
+  "activationEvents": ["onCustomerService:hosting", "onAsk:site"],
   "contributes": {
-    "gadgets": [{ "@type": "ConnectionHealthGadget", "@baseType": "TableGadget", "semanticType": "schema:Observation", "@schemaLocation": "https://.../connection-health.schema.json" }],
-    "dataSources": [{ "id": "fiber.connections", "@type": "McpToolSource", "server": "fiber-mcp", "tool": "list_connections" }],
-    "commands": [{ "command": "fiber.openTicket", "title": "Open a repair ticket for this connection" }],
-    "menus": { "gadget/header": [{ "command": "fiber.openTicket", "when": "gadget.type == ConnectionHealthGadget && connection.status == DEGRADED" }] },
-    "tools": [{ "server": "fiber-mcp", "include": ["list_connections", "connection_status"] }],
-    "help": "help/connection-health.md"
+    "gadgets": [{ "@type": "SiteHealthGadget", "@baseType": "TableGadget", "semanticType": "schema:Observation", "@schemaLocation": "https://.../site-health.schema.json" }],
+    "dataSources": [{ "id": "hosting.sites", "@type": "McpToolSource", "server": "hosting-mcp", "tool": "list_sites" }],
+    "commands": [{ "command": "hosting.openTicket", "title": "Open a support ticket for this site" }],
+    "menus": { "gadget/header": [{ "command": "hosting.openTicket", "when": "gadget.type == SiteHealthGadget && site.status == SLOW" }] },
+    "tools": [{ "server": "hosting-mcp", "include": ["list_sites", "site_status"] }],
+    "help": "help/site-health.md"
   }
 }
 ```
@@ -206,7 +206,7 @@ armature/
   web/              pnpm workspace
     packages/       core, elements
     hosts/          react, angular, svelte, lit, vanilla
-  capabilities/     fiber, 5g, device-management, billing (mock services; may depend only on contracts/)
+  capabilities/     hosting, traffic, servers, billing (mock services; may depend only on contracts/)
   docs/
     principles.md
     architecture/   c4/ (C4-PlantUML + SVG), modules/ (Modulith Documenter), sequences/, state/
@@ -706,7 +706,7 @@ Eleven increments, each small enough to finish, demo, and document on its own; n
 | 01 | Board resources (TMF 630) | Boards follow you from laptop to phone | Deliver anywhere |
 | 02 | Board lifecycle and HATEOAS | Lock, publish, share appear only when the server offers the link | No assumptions |
 | 03 | Agent on real state | "Build me a board for my services" with preview and undo | No assumptions |
-| 04 | Data source strategies | Gadgets show live data from Fiber, 5G, Device Management, and Billing | Consolidation |
+| 04 | Data source strategies | Gadgets show live data from Hosting, Traffic, Servers, and Billing | Consolidation |
 | 05 | Ask, answer, pin, return | A pinned answer refreshes itself next week | Return to information |
 | 06 | Capability manifests | Register a service, its menus and gadgets appear; remove it, they vanish | Consolidation |
 | 07 | MCP capabilities and MCP Apps as gadgets | A third party MCP server becomes a capability with zero Armature code | Consolidation |
@@ -718,14 +718,14 @@ Eleven increments, each small enough to finish, demo, and document on its own; n
 
 Four mock services stand in for a customer's portfolio, each built as a separate capability so the demo proves consolidation rather than asserting it.
 
-| Service | Contributes | Semantic type | TMF shaped API | Events |
+| Service | Contributes | Semantic type | Mock REST API | Events |
 | --- | --- | --- | --- | --- |
-| Fiber | Connection health, outage timeline, repair ticket command | `Service`, `Observation` | TMF638 Service Inventory, TMF642 Alarm, TMF621 Trouble Ticket | `connection.degraded`, `outage.resolved` |
-| 5G | Data usage, signal and coverage, failover lines | `Service`, `Observation` | TMF638 Service Inventory, TMF635 Usage | `usage.threshold.exceeded` |
-| Device Management | Device inventory, firmware status, failover state, reboot command | `IndividualProduct` | TMF639 Resource Inventory | `device.failover`, `device.offline` |
-| Billing | Statement, charges by service, anomaly explanation | `Invoice`, `Order` | TMF678 Customer Bill | `bill.issued`, `charge.anomaly` |
+| Hosting | Site health, incidents, support ticket command | `Service`, `Observation` | Sites, incidents, tickets | `site.slowed`, `site.recovered` |
+| Traffic | Visitors by day | `Observation` | Sites, days | `traffic.spike` |
+| Servers | Server list, automatic scaling | `IndividualProduct` | Servers | `server.added`, `server.removed` |
+| Billing | Statement, charges by service, anomaly explanation | `Invoice`, `Order` | Bills, charges | `bill.issued`, `charge.anomaly` |
 
-**The scenario:** a business customer asks *"Why was my bill higher this month, and is it related to last week's fiber outage?"* The answer needs all four: Fiber shows the outage window, Device Management shows the routers failing over, 5G shows the data usage spike during failover, and Billing shows the resulting overage charge. In the traditional model that is four portals; in Armature it is one question, one composed board, one pinned answer, and a Teams message when the credit posts.
+**The scenario:** a business that runs an online store asks *"Why was my bill higher this month, and is it related to last week's slowdown?"* The answer needs all four: Hosting shows when the site was slow, Traffic shows the sale's visitors, Servers shows the two servers scaling added, and Billing shows what they cost. In the traditional model that is four portals; in Armature it is one question, one composed board, one pinned answer, and a Teams message when the credit posts.
 
 ### INC-00a Scaffold the new repository
 
@@ -768,7 +768,7 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 
 ### INC-04 Data source strategies
 
-- **Scope:** Finish SPEC-73 as `DataSourceStrategy` (`StaticJsonSource`, `RestSource`); the four demo services (Fiber, 5G, Device Management, Billing) as mock services with TMF shaped APIs; data source updateMode (push, poll, none) and the per client SSE event stream with Last-Event-ID replay and per gadget coalescing; built in gadgets rebuilt as custom elements in @armature/elements (charts on Chart.js), rendered unchanged by the React and Angular hosts.
+- **Scope:** Finish SPEC-73 as `DataSourceStrategy` (`StaticJsonSource`, `RestSource`); the four demo services (Hosting, Traffic, Servers, Billing) as mock REST services; data source updateMode (push, poll, none) and the per client SSE event stream with Last-Event-ID replay and per gadget coalescing; built in gadgets rebuilt as custom elements in @armature/elements (charts on Chart.js), rendered unchanged by the React and Angular hosts.
 - **Expected outcome:** Gadgets bind to live mock data; adding `RestSource` required no edit to `StaticJsonSource` or the gadget host.
 - **Documentation:** Component C4 for data sources; sequence *gadget data fetch*.
 - **Skill introduced:** `armature-add-data-source`.
@@ -782,7 +782,7 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 ### INC-06 Capability manifests
 
 - **Scope:** Manifest JSON Schema, `CapabilityRegistry`, capability lifecycle, activation events, `contributes` for gadgets, commands, menus with `when`, configuration, help; UI contribution renderer; the four demo services repackaged as capabilities.
-- **Expected outcome:** Registering the Fiber capability adds its connection health gadget, its repair ticket menu item on degraded connections, and its help, with no Armature release; disabling it removes them cleanly.
+- **Expected outcome:** Registering the Hosting capability adds its site health gadget, its support ticket menu item while the site is slow, and its help, with no Armature release; disabling it removes them cleanly.
 - **Documentation:** `extension/manifest-reference.md`, contribution point catalog, sequence *capability activation*, capability lifecycle SVG.
 - **Skills introduced:** `armature-create-capability`, `armature-add-gadget`.
 
@@ -797,12 +797,12 @@ Four mock services stand in for a customer's portfolio, each built as a separate
 - **Scope:** Activate the A2A autoconfiguration; agent card with goal level skills (`compose-board`, `answer-with-gadget`, `summarize-board`); executor over `AgentRuntime`; results as artifacts (text, gadget or board JSON as a data part, link to the board); agent card security schemes, client credentials, and the acting user carried as a delegated claim so the peer and the user it acts for both pass through the AccessPolicy; optional A2A client source for peer service agents.
 - **Expected outcome:** A test peer agent requests a billing board for a customer and receives a usable artifact; unauthorized callers are refused.
 - **Documentation:** Context C4 updated with peer agents; sequence *A2A board request*; A2A task state SVG.
-- **As built (SPEC-INC-08, PRs 52 to 56):** the A2A Java SDK configured directly instead of the autoconfiguration (decision 2); peers act for a person by OAuth token exchange (ADR-0031); requests in words go through the assistant; the optional client source is `A2aSkillSource` with the demo agent *Field crews*. Report: `docs/increments/INC-08e.md`.
+- **As built (SPEC-INC-08, PRs 52 to 56):** the A2A Java SDK configured directly instead of the autoconfiguration (decision 2); peers act for a person by OAuth token exchange (ADR-0031); requests in words go through the assistant; the optional client source is `A2aSkillSource` with the demo agent *Support engineers*. Report: `docs/increments/INC-08e.md`.
 
 ### INC-09 Events and channels
 
 - **Scope:** capability `contributes.events` and `onEvent:` activation over in process events; `/hub` webhooks as a listener; AsyncAPI document for messages and schemas; the Channels abstraction with Email, SMS, Teams, and Slack adapters, renderers, and the `ChannelRouter`; scheduled digests. Kafka stays deferred.
-- **Expected outcome:** A `connection.degraded` event from the Fiber mock (delivered by webhook) marks a pinned answer stale, refreshes it, and notifies the customer on their preferred channel; the same digest renders correctly on all four channels with a link back to the live board; the Kafka readiness checklist is reviewed and still holds.
+- **Expected outcome:** A `site.slowed` event from the Hosting mock (delivered by webhook) marks a pinned answer stale, refreshes it, and notifies the customer on their preferred channel; the same digest renders correctly on all four channels with a link back to the live board; the Kafka readiness checklist is reviewed and still holds.
 - **Documentation:** AsyncAPI document; event catalog pages; sequence *event to notification*; channel capability matrix.
 - **Skills introduced:** `armature-add-channel`, `armature-add-event`.
 - **As built (SPEC-INC-09, PRs 57 to 61):** services' events arrive by webhook from their TMF hubs, signed the Standard Webhooks way (ADR-0032); Armature's own `/hub` delivers CloudEvents; the four channels are complete up to the send and deliver to an outbox until a real account is connected (ADR-0033); digests are weekly or daily per board. Report: `docs/increments/INC-09e.md`.

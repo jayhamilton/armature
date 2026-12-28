@@ -12,7 +12,7 @@ A gadget that shows data names a **data source**. There are three kinds you meet
 | --- | --- | --- |
 | Manual | Values typed into the gadget's configuration as JSON | Anyone who may change the board |
 | Dataset | Something a service answers, saved under a name | Anyone who may make boards, on the Datasets tab |
-| Capability data view | Data a capability offers, such as a fiber service's connection health | The capability; you pick its gadget type from the library |
+| Capability data view | Data a capability offers, such as a hosting service's view of a site's health | The capability; you pick its gadget type from the library |
 
 The server reads a dataset or a data view for you, with any key it needs, so your browser never holds a service's
 credentials. Data that a service pushes arrives at once; other data is read again on a timer.

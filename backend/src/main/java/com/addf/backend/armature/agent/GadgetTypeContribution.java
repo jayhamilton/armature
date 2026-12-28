@@ -7,7 +7,7 @@ import java.util.Map;
  * A gadget type something other than {@code library.json} adds (SPEC-INC-06, 06b): a built in type
  * ({@code baseType}) with its own name, words, and defaults, drawn by the base type's element in every host.
  *
- * @param type the contributed name, such as {@code ConnectionHealthGadget}
+ * @param type the contributed name, such as {@code SiteHealthGadget}
  * @param baseType the built in {@code componentType} that draws it, such as {@code StatisticComponent}
  * @param values property values a new gadget of this type starts with
  * @param dataSource the data source a new gadget of this type reads, as a gadget stores it; may be {@code null}

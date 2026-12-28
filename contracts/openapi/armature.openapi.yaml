@@ -2632,7 +2632,7 @@ paths:
       description: "Built in types first, then contributed ones. A contributed type\
         \ has its own type name and capability, componentType names the element that\
         \ draws it, and dataSource is what a new gadget of the type reads. Supports\
-        \ fields, filtering (for example capability=fiber), sort, offset, and limit."
+        \ fields, filtering (for example capability=hosting), sort, offset, and limit."
       operationId: listGadgetType
       parameters:
       - $ref: "#/components/parameters/fields"
@@ -4191,8 +4191,8 @@ components:
           description: "Display title, e.g. Pie Chart."
         type:
           type: string
-          description: "A contributed type's own name, e.g. ConnectionHealthGadget\
-            \ (INC-06b); empty for built in types."
+          description: "A contributed type's own name, e.g. SiteHealthGadget (INC-06b);\
+            \ empty for built in types."
     GadgetProperty:
       type: object
       description: "A single configurable property of a gadget, from library.json's\

@@ -28,7 +28,7 @@ channels:
     description: Where a capability's service delivers the events its manifest declares (contributes.events).
     parameters:
       capabilityId:
-        description: The capability's id, such as fiber.
+        description: The capability's id, such as hosting.
     servers:
       - $ref: '#/servers/armature'
     messages:

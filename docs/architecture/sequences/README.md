@@ -121,7 +121,7 @@ Since INC-04. Source: [`gadget-data-fetch.puml`](gadget-data-fetch.puml).
 
 ## Capability activation
 
-Erin registers the Fiber manifest; Alice adds its gadget type from the library, the first read activates Fiber, its data links to *Open a repair ticket*, and running it opens a ticket; disabling Fiber takes its contributions away.
+Erin registers the Hosting manifest; Alice adds its gadget type from the library, the first read activates Hosting, its data links to *Open a support ticket*, and running it opens a ticket; disabling Hosting takes its contributions away.
 
 [![Capability activation](capability-activation.svg)](capability-activation.svg)
 
@@ -145,7 +145,7 @@ Since INC-08b. Source: [`a2a-board-request.puml`](a2a-board-request.puml).
 
 ## Event to notification
 
-The Fiber service's hub sends a signed `connection.degraded`; Armature checks it, refreshes Alice's pinned answer as Alice, and tells her on Teams with a link to the board; hub subscribers hear of the refresh as a CloudEvent.
+The Hosting service's hub sends a signed `site.slowed`; Armature checks it, refreshes Alice's pinned answer as Alice, and tells her on Teams with a link to the board; hub subscribers hear of the refresh as a CloudEvent.
 
 [![Event to notification](event-to-notification.svg)](event-to-notification.svg)
 

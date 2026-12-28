@@ -10,7 +10,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 @JsonIgnoreProperties(ignoreUnknown = true)
 public record GadgetLibraryEntry(
         @Schema(description = "The componentType key, e.g. PieChartComponent: the element that draws it.") String componentType,
-        @Schema(description = "A contributed type's own name, e.g. ConnectionHealthGadget (INC-06b); empty for "
+        @Schema(description = "A contributed type's own name, e.g. SiteHealthGadget (INC-06b); empty for "
                 + "built in types.") String type,
         @Schema(description = "Who contributes it, e.g. a capability's id; empty for built in types.") String capability,
         @Schema(description = "Display title, e.g. Pie Chart.") String title,

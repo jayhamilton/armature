@@ -12,11 +12,11 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** The Billing demo service: this month's bill and its charges by service (TMF678). */
+/** The Billing demo service: this month's bill and its charges by service. */
 @PrimaryAdapter
 @RestController
 @ConditionalOnBooleanProperty(name = "armature.demo.enabled", matchIfMissing = true)
-@Tag(name = "Demo: Billing", description = "Mock billing (TMF678 shaped)")
+@Tag(name = "Demo: Billing", description = "Mock billing")
 @RequestMapping(DemoData.BILLING)
 class BillingService {
 
@@ -27,25 +27,25 @@ class BillingService {
     }
 
     @Operation(summary = "List bills")
-    @GetMapping("/customerBill")
+    @GetMapping("/bill")
     List<Map<String, Object>> bills() {
         return DemoData.bills(scenario.step());
     }
 
     @Operation(summary = "Read a bill")
-    @GetMapping("/customerBill/{id}")
+    @GetMapping("/bill/{id}")
     Map<String, Object> bill(@PathVariable String id) {
         return DemoCollections.byId(bills(), id, "bill");
     }
 
     @Operation(summary = "List the bill's charges by service")
-    @GetMapping("/appliedCustomerBillingRate")
+    @GetMapping("/charge")
     List<Map<String, Object>> charges() {
         return DemoData.charges(scenario.step());
     }
 
     @Operation(summary = "Read a charge")
-    @GetMapping("/appliedCustomerBillingRate/{id}")
+    @GetMapping("/charge/{id}")
     Map<String, Object> charge(@PathVariable String id) {
         return DemoCollections.byId(charges(), id, "charge");
     }

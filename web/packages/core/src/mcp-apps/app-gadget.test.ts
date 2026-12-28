@@ -37,11 +37,11 @@ function app(overrides: Partial<McpAppResource> = {}): McpAppResource {
   return {
     "@type": "McpApp",
     href: "/gadgetInstance/g1/app",
-    capability: "outage-map",
+    capability: "status-map",
     trust: "untrusted",
-    server: "outage-map",
-    tool: "show_outage_map",
-    resourceUri: "ui://outage-map/map.html",
+    server: "status-map",
+    tool: "show_status_map",
+    resourceUri: "ui://status-map/map.html",
     html: "<p>map</p>",
     csp: "default-src 'none'",
     origins: [],
@@ -79,7 +79,7 @@ describe("ValidatingTransport", () => {
     transport.onmessage = (message) => received.push(message);
 
     inner.fromView({ jsonrpc: "2.0", id: 1, method: "ui/initialize", params: {} });
-    inner.fromView({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "report_outage" } });
+    inner.fromView({ jsonrpc: "2.0", id: 2, method: "tools/call", params: { name: "report_incident" } });
     inner.fromView({ jsonrpc: "2.0", method: "ui/message", params: {} });
     await new Promise((resolve) => setImmediate(resolve));
 
@@ -96,9 +96,9 @@ describe("app gadgets", () => {
   it("finds arm:app and turns data into a tool result", () => {
     assert.equal(appLinkOf({ _links: { "arm:app": { href: "/gadgetInstance/g1/app" } } }), "/gadgetInstance/g1/app");
     assert.equal(appLinkOf({ _links: {} }), undefined);
-    const result = toolResultFrom({ outages: [] });
-    assert.deepEqual(result.structuredContent, { outages: [] });
-    assert.deepEqual(result.content, [{ type: "text", text: '{"outages":[]}' }]);
+    const result = toolResultFrom({ incidents: [] });
+    assert.deepEqual(result.structuredContent, { incidents: [] });
+    assert.deepEqual(result.content, [{ type: "text", text: '{"incidents":[]}' }]);
     assert.equal(toolResultFrom("plain").structuredContent, undefined);
   });
 
@@ -115,18 +115,18 @@ describe("app gadgets", () => {
       baseUrl: "",
       fetch: (async (url: string, init?: RequestInit) => {
         requests.push({ url, method: init?.method, body: init?.body as string });
-        return new Response(JSON.stringify({ content: [], structuredContent: { outages: [] }, isError: false }), { status: 200 });
+        return new Response(JSON.stringify({ content: [], structuredContent: { incidents: [] }, isError: false }), { status: 200 });
       }) as typeof fetch,
     });
-    const refused = await client.callTool(app(), "list_outages", {});
+    const refused = await client.callTool(app(), "list_incidents", {});
     assert.equal(refused.isError, true);
     assert.equal(requests.length, 0);
 
     const limited = app({ trust: "limited", _links: { "arm:app-tool": { href: "/gadgetInstance/g1/app/tool" } } });
-    const result = await client.callTool(limited, "list_outages", undefined);
-    assert.deepEqual(result.structuredContent, { outages: [] });
+    const result = await client.callTool(limited, "list_incidents", undefined);
+    assert.deepEqual(result.structuredContent, { incidents: [] });
     assert.equal(requests[0]?.url, "/gadgetInstance/g1/app/tool");
     assert.equal(requests[0]?.method, "POST");
-    assert.deepEqual(JSON.parse(requests[0]?.body ?? "{}"), { name: "list_outages", arguments: {} });
+    assert.deepEqual(JSON.parse(requests[0]?.body ?? "{}"), { name: "list_incidents", arguments: {} });
   });
 });

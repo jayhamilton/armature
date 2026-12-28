@@ -9,8 +9,8 @@ title Armature: capabilities (components)
 
 Person(admin, "Capability Admin")
 Person(customer, "Customer")
-System_Ext(mcpServer, "An MCP server", "A third party service over streamable HTTP, such as the demo's Outage map")
-System_Ext(peerAgent, "An A2A agent", "Another team's agent over JSON-RPC, such as the demo's Field crews")
+System_Ext(mcpServer, "An MCP server", "A third party service over streamable HTTP, such as the demo's Status map")
+System_Ext(peerAgent, "An A2A agent", "Another team's agent over JSON-RPC, such as the demo's Support engineers")
 
 Container_Boundary(ms, "armature-ms") {
   Component(controller, "CapabilityController", "capability module", "/capability: register, upgrade, activate, retry, disable, enable, unregister")

@@ -16,8 +16,8 @@ fix. Members not listed here are refused, so a misspelt member is an error, not 
 A service that is an MCP server can be registered with two lines (SPEC-INC-07):
 
 ```json
-{ "id": "outage-map",
-  "mcpServer": "/demo/mcp/outage-map" }
+{ "id": "status-map",
+  "mcpServer": "/demo/mcp/status-map" }
 ```
 
 `mcpServer` is the server's streamable HTTP address: absolute (its host on `armature.datasource.allowed-hosts`),
@@ -25,7 +25,7 @@ or a path on Armature itself. Registering it reads the server and stores the who
 server's `serverInfo.name` as `publisher`, its version (or `0.0.0` when it is not a semantic version), its title
 as `displayName`, its `instructions` as `description`, the server under `contributes.mcpServers`, all its tools
 under `contributes.tools`, and a gadget type for each tool that ships an MCP App (`@type` from the tool's name,
-such as `ShowOutageMapApp`). A short manifest may also say `trust`, `displayName`, `description`, and
+such as `ShowStatusMapApp`). A short manifest may also say `trust`, `displayName`, `description`, and
 `activationEvents`, which win over the server's; nothing else. A server that does not answer refuses the
 registration (`mcp-server-unavailable`) and nothing is stored. Registering the two lines again as an upgrade reads
 the server again.
@@ -35,7 +35,7 @@ the server again.
 | Member | Required | What it is |
 | --- | --- | --- |
 | `@type` | yes | Always `CapabilityManifest`. |
-| `id` | yes | The capability's name, lower case words joined by single hyphens (`fiber`, `device-management`). It prefixes its commands and its help pages, and cannot change: a new id is a new capability. |
+| `id` | yes | The capability's name, lower case words joined by single hyphens (`hosting`, `server-tools`). It prefixes its commands and its help pages, and cannot change: a new id is a new capability. |
 | `publisher` | yes | Who publishes it, such as a team or company. |
 | `version` | yes | A semantic version (`1.2.0`). Registering a higher version of a registered id upgrades it (`PUT /capability/{id}/manifest`); the demo capabilities upgrade themselves at startup. |
 | `displayName` | yes | What people read in the Capabilities page and in messages. |
@@ -53,10 +53,10 @@ the server again.
 | `onStartup` | When Armature starts. |
 | `onBoardOpen` | When anyone opens a board's event stream. |
 | `onAsk` | When anyone asks the assistant anything. |
-| `onAsk:<word>` | When a question contains the word (case ignored), such as `onAsk:fiber`. |
+| `onAsk:<word>` | When a question contains the word (case ignored), such as `onAsk:hosting`. |
 | `onDataSource:<id>` | When a gadget reads the named data source of this capability. |
 | `onCommand:<command>` | When the named command of this capability runs. |
-| `onEvent:<type>` | When an event of that type is published in Armature: one a capability's service sent (its declared type, such as `onEvent:connection.degraded`), or one of Armature's own [domain events](../api/events/README.md) (`onEvent:dev.armature.board.published`). Since engine 1.3.0. |
+| `onEvent:<type>` | When an event of that type is published in Armature: one a capability's service sent (its declared type, such as `onEvent:site.slowed`), or one of Armature's own [domain events](../api/events/README.md) (`onEvent:dev.armature.board.published`). Since engine 1.3.0. |
 
 `onCustomerService` is refused for now: nothing yet tells Armature which services a customer has.
 
@@ -109,7 +109,7 @@ secret Armature sent when it subscribed. Needs `engines.armature` `^1.3.0`.
 
 | Member | Required | What it is |
 | --- | --- | --- |
-| `type` | yes | Dotted lower case words, such as `connection.degraded`; not declared by another capability. The TMF event's `eventType`. |
+| `type` | yes | Dotted lower case words, such as `site.slowed`; not declared by another capability. The TMF event's `eventType`. |
 | `title` | yes | What people read. |
 | `description` | no | When the service sends it. |
 | `schema` | no | A JSON Schema (draft 2020-12) for the TMF event's `event` member. An event that does not fit is refused (`invalid-request`). A schema that is not a valid JSON Schema refuses the manifest. |
@@ -121,8 +121,8 @@ An event with no `hub` can still be listed (for `onEvent:` and the documentation
 event names. What Armature sends to the hub:
 
 ```json
-{ "callback": "https://armature.example.com/listener/capability/fiber",
-  "query": "eventType=connection.changed,connection.degraded,connection.restored",
+{ "callback": "https://armature.example.com/listener/capability/hosting",
+  "query": "eventType=site.changed,site.recovered,site.slowed",
   "secret": "whsec_..." }
 ```
 
@@ -133,8 +133,8 @@ Armature itself (an endpoint address starting with `/`) is given this backend's 
 secret. What the service delivers is a TMF event:
 
 ```json
-{ "eventId": "b3c4d5e6-...", "eventTime": "2026-12-26T14:00:00Z", "eventType": "connection.degraded",
-  "event": { "service": { "id": "fbr-001", "href": "/demo/fiber/service/fbr-001", "connectionHealth": "Down" } } }
+{ "eventId": "b3c4d5e6-...", "eventTime": "2026-12-26T14:00:00Z", "eventType": "site.slowed",
+  "event": { "site": { "id": "site-001", "href": "/demo/hosting/site/site-001", "health": "Slow" } } }
 ```
 
 Armature answers 204 (also for an `eventId` it has seen before), `401 webhook-signature-invalid` when the signature
@@ -160,7 +160,7 @@ Data views the assistant can choose and gadgets can read.
 | --- | --- | --- |
 | `id` | yes | Not used by another capability. |
 | `title` | yes | A short name. |
-| `description` | yes | What it tells a person, in their words; the assistant chooses views by it, so name the service and the fact (`whether the main office fiber connection is up or down now`). |
+| `description` | yes | What it tells a person, in their words; the assistant chooses views by it, so name the service and the fact (`whether the online store is fast or slow now`). |
 | `gadgetType` | yes | The gadget type that shows it best, such as `StatisticComponent` or `TableComponent`. |
 | `values` | no | Property values for that gadget type, by key (`statLabel`). |
 | `source` | yes | The data source exactly as a gadget stores it in `properties.dataSource`: `@type` (`RestSource`, `StaticJsonSource`, `McpToolSource`, or `A2aSkillSource`), `endpoint.id` (an endpoint of this manifest) and `path` for REST, `server` (an MCP server of this manifest), `tool`, and `arguments` for MCP (the tool's structured result, or its text read as JSON), `agent` (an agent of this manifest), `skill`, and `input` for A2A (the first data artifact of the agent's completed task, or its text read as JSON), then `select`, `map`, `updateMode` (`push` works only for REST). Armature adds `capability` and `view` to it, so a gadget that reads it is known to be the capability's. |
@@ -173,7 +173,7 @@ data, and help; drawing something new needs a new element in `@armature/elements
 
 | Member | Required | What it is |
 | --- | --- | --- |
-| `@type` | yes | The type's name, UpperCamelCase (`ConnectionHealthGadget`), not a built in type's name and not another capability's. |
+| `@type` | yes | The type's name, UpperCamelCase (`SiteHealthGadget`), not a built in type's name and not another capability's. |
 | `@baseType` | one of the two | The built in componentType that draws it (`StatisticComponent`). |
 | `app` | one of the two | The MCP App that draws it instead (SPEC-INC-07): `server` (an MCP server id of this manifest), `tool` (whose `ui://` resource is the view and whose result is its data), `arguments` for the tool, and `origins` the view may reach (`https://tiles.example.org`) when the trust level and the resource allow it. |
 | `title` | yes | The library card's title. |
@@ -183,7 +183,7 @@ data, and help; drawing something new needs a new element in `@armature/elements
 | `dataSource` | no | A data source id of this manifest; a new gadget of the type reads it. |
 | `values` | no | Default property values, by key. |
 | `help` | no | The slug of one of this manifest's help pages; the gadget's Help button opens it. |
-| `icon` | no | A Material icon ligature name (`router`). |
+| `icon` | no | A Material icon ligature name (`speed`). |
 
 ## `contributes.commands[]`
 
@@ -191,7 +191,7 @@ Actions a gadget can offer. A command does nothing until a menu places it.
 
 | Member | Required | What it is |
 | --- | --- | --- |
-| `command` | yes | `<capability id>.<name>`, such as `fiber.openTicket`. |
+| `command` | yes | `<capability id>.<name>`, such as `hosting.openTicket`. |
 | `title` | yes | The menu item's words. |
 | `request.method` | yes | `POST`, `PUT`, or `PATCH`: a command changes something. |
 | `request.endpoint` | yes | An endpoint id of this manifest. |
@@ -217,7 +217,7 @@ The person also needs `board:edit` on the gadget's board: a viewer is offered no
 ### `when` clauses
 
 The part of VS Code's clause language that a gadget menu needs: `==`, `!=`, `&&`, `||`, `!`, parentheses, keys,
-and literals. On the right of a comparison a bare word is text (`gadget.type == ConnectionHealthGadget`); quote
+and literals. On the right of a comparison a bare word is text (`gadget.type == SiteHealthGadget`); quote
 text that has spaces. A key on its own holds when it has a value that is not `false`, `0`, or empty. A clause that
 cannot be read is refused at registration, with the place it went wrong.
 
@@ -239,7 +239,7 @@ Commands read them as `${config.<key>}`.
 | Member | Required | What it is |
 | --- | --- | --- |
 | `title` | yes | The settings form's title. |
-| `properties[].key` | yes | Dotted lower camel case, unique in the manifest (`fiber.ticketSeverity`). |
+| `properties[].key` | yes | Dotted lower camel case, unique in the manifest (`hosting.ticketSeverity`). |
 | `properties[].label` | yes | The field's label. |
 | `properties[].controlType` | yes | `textbox`, `textarea`, `number`, `checkbox`, `dropdown`, or `section` (a heading, no value). |
 | `properties[].value` | no | The default. |
@@ -257,7 +257,7 @@ Help pages, served at `/help/capabilities/<capability id>-<slug>` while the capa
 | `slug` | yes | Unique in the manifest; a gadget type's `help` names it. |
 | `title` | yes | The page's title. |
 | `markdown` | one of | The page itself. A manifest registered over HTTP must inline its pages. |
-| `path` | one of | A file inside the capability's folder (`help/connection-health.md`), for capabilities installed from a folder, as the demo ones are. Not both. |
+| `path` | one of | A file inside the capability's folder (`help/site-health.md`), for capabilities installed from a folder, as the demo ones are. Not both. |
 
 ## `contributes.skills[]`
 
@@ -269,9 +269,9 @@ Needs `trust: trusted` and `engines.armature` `^1.4.0`.
 | Member | Required | What it is |
 | --- | --- | --- |
 | `name` | yes | Unique in the manifest, and the `name` in the skill's front matter. |
-| `words` | yes | Single words, matched whole and in any case, such as `outage`. Leave out words people use for other things. |
+| `words` | yes | Single words, matched whole and in any case, such as `slowdown`. Leave out words people use for other things. |
 | `markdown` | one of | The `SKILL.md`: front matter with `name` and `description`, then at most 3,000 characters of steps. |
-| `path` | one of | The file inside the capability's folder (`skills/investigate-outage/SKILL.md`), as for help pages. Not both. |
+| `path` | one of | The file inside the capability's folder (`skills/investigate-slowdown/SKILL.md`), as for help pages. Not both. |
 
 Name the data views and tools to use by their ids. Scripts and other files beside a `SKILL.md` are not read.
 

@@ -18,7 +18,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@code { "@type": "McpToolSource", "server": "outage-map", "tool": "list_outages", "arguments": {} }}: reads a
+ * {@code { "@type": "McpToolSource", "server": "status-map", "tool": "list_incidents", "arguments": {} }}: reads a
  * gadget's data by calling a tool of one of its capability's MCP servers (SPEC-INC-07, 07b). The answer is the
  * tool's {@code structuredContent}, or else its first text content read as JSON; shaping ({@code select},
  * {@code map}) and {@code updateMode} {@code poll} or {@code none} work as for any source.

@@ -19,7 +19,7 @@ import org.springframework.stereotype.Component;
 @ConditionalOnBooleanProperty(name = "armature.demo.enabled", matchIfMissing = true)
 class DemoChannels {
 
-    static final String TEAMS = "https://teams.example.invalid/webhook/main-office";
+    static final String TEAMS = "https://teams.example.invalid/webhook/online-store";
 
     private final ActorResolver actors;
     private final NotificationPreferences preferences;

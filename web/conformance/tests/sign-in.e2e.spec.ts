@@ -44,11 +44,11 @@ test('a person signs in through the backend, and their board reaches another bro
 });
 
 test("an administrator defines an endpoint, someone else makes a dataset of it, and their gadgets show it (INC-14)", async ({ browser }) => {
-  const name = `Devices ${Date.now()}`;
+  const name = `Servers ${Date.now()}`;
   const erin = await signedIn(browser, 'erin@example.com');
   const dialog = await openSettings(erin, 'Endpoints');
   await dialog.getByRole('textbox', { name: 'Name' }).fill(name);
-  await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/devices/resource');
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/servers/server');
   await dialog.getByRole('button', { name: 'Test', exact: true }).click();
   await expect(dialog.getByText(/Can be drawn as it is by: .*Table/)).toBeVisible();
   await dialog.getByRole('button', { name: 'Add', exact: true }).click();

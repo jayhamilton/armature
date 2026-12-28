@@ -16,7 +16,7 @@ preference and the notice's urgency.
 | In Armature | `inApp` | no | yes | no | no | no limit | The plain text, in `/notification` | none |
 
 `GET /notificationPreference/me` lists the same capabilities under `availableChannels`. Golden files for every
-channel are in `backend/src/test/resources/channel/golden`: the notice a Fiber outage sends, and a board digest.
+channel are in `backend/src/test/resources/channel/golden`: the notice a site slowdown sends, and a board digest.
 
 **Every message links home.** Each rendering carries the link to the live board, so a channel is a doorway, never a
 copy that goes stale. For now the link is the board resource on Armature's own address

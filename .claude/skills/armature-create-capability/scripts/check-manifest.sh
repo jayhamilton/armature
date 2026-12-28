@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Checks a capability folder with the rules Armature applies when it is registered. Needs Java 25, not a running Armature.
-#   .claude/skills/armature-create-capability/scripts/check-manifest.sh capabilities/fiber
+#   .claude/skills/armature-create-capability/scripts/check-manifest.sh capabilities/hosting
 set -euo pipefail
 if [ $# -ne 1 ] || [ ! -f "$1/manifest.json" ]; then
   echo "usage: $0 <folder with a manifest.json>" >&2

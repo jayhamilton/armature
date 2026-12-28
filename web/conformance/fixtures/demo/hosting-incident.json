@@ -1,0 +1,17 @@
+[
+    {
+        "id": "inc-7781",
+        "href": "/demo/hosting/incident/inc-7781",
+        "@type": "Incident",
+        "problem": "Pages slow during the sale",
+        "cause": "More visitors than two web servers can serve",
+        "severity": "major",
+        "state": "resolved",
+        "startedAt": "2026-12-08T09:12:00Z",
+        "site": {
+            "id": "site-001",
+            "href": "/demo/hosting/site/site-001"
+        },
+        "resolvedAt": "2026-12-09T16:40:00Z"
+    }
+]

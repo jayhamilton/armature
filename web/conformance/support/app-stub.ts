@@ -2,7 +2,7 @@ import type { Page, Route } from '@playwright/test';
 
 /**
  * A view written the way a third party might (SEP-1865): it initializes with the host, draws the tool result it
- * is sent, then asks the host to call `report_outage` and writes down how that went. The host may refuse the call
+ * is sent, then asks the host to call `report_incident` and writes down how that went. The host may refuse the call
  * for the app's trust level (ADR-0030); either way the view says what it got back.
  */
 const VIEW = `<!DOCTYPE html><html><body>
@@ -19,18 +19,18 @@ const VIEW = `<!DOCTYPE html><html><body>
     if (m.method === "ui/notifications/tool-result") {
       document.getElementById("summary").textContent = (m.params.structuredContent || {}).summary || "No summary";
       if (asked) return; asked = true;
-      request("tools/call", { name: "report_outage", arguments: { area: "North" } }).then((answer) => {
+      request("tools/call", { name: "report_incident", arguments: { area: "North" } }).then((answer) => {
         document.getElementById("report").textContent = answer.error ? "Refused"
           : "Reported " + ((answer.result.structuredContent || {}).ticket || "nothing");
       });
     } else if (m.method === "ping" && m.id !== undefined) send({ jsonrpc: "2.0", id: m.id, result: {} });
   });
-  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "outage-map", version: "1.0.0" }, appCapabilities: {} })
+  request("ui/initialize", { protocolVersion: "2026-01-26", appInfo: { name: "status-map", version: "1.0.0" }, appCapabilities: {} })
     .then(() => send({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }));
 </script></body></html>`;
 
 /**
- * The stand in for a capability whose MCP App draws a gadget (INC-07d): `/gadgetType` lists the Outage map type,
+ * The stand in for a capability whose MCP App draws a gadget (INC-07d): `/gadgetType` lists the Status map type,
  * `/gadgetInstance/{id}/app` answers the view with the methods its trust level allows, and its `arm:app-tool`
  * link, offered from `limited` up as CapabilityApps offers it, records the tool calls the view makes. The backend's side is
  * tested in CapabilityAppsTest and McpAppGadgetTest.
@@ -46,7 +46,7 @@ export class AppStub {
 
   async serve(page: Page): Promise<void> {
     await page.context().route(/\/gadgetType(\?.*)?$/, (route: Route) =>
-      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([OUTAGE_MAP]) })
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([STATUS_MAP]) })
     );
     await page.context().route(/\/gadgetInstance\/[^/]+\/app(\/tool)?$/, (route: Route) => {
       const path = new URL(route.request().url()).pathname;
@@ -68,11 +68,11 @@ export class AppStub {
         body: JSON.stringify({
           '@type': 'McpApp',
           href: path,
-          capability: 'outage-map',
+          capability: 'status-map',
           trust: this.trust,
-          server: 'outage-map',
-          tool: 'show_outage_map',
-          resourceUri: 'ui://outage-map/map.html',
+          server: 'status-map',
+          tool: 'show_status_map',
+          resourceUri: 'ui://status-map/map.html',
           html: VIEW,
           csp: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'",
           origins: [],
@@ -84,19 +84,19 @@ export class AppStub {
   }
 }
 
-const OUTAGE_MAP = {
-  id: 'ShowOutageMapApp',
-  href: '/gadgetType/ShowOutageMapApp',
+const STATUS_MAP = {
+  id: 'ShowStatusMapApp',
+  href: '/gadgetType/ShowStatusMapApp',
   '@type': 'GadgetType',
   componentType: 'McpAppGadget',
-  type: 'ShowOutageMapApp',
-  capability: 'outage-map',
-  title: 'Outage map',
-  subtitle: 'Drawn by the outage map service',
-  description: 'Shows open outages on a map, drawn by the outage map service itself.',
+  type: 'ShowStatusMapApp',
+  capability: 'status-map',
+  title: 'Status map',
+  subtitle: 'Drawn by the status map service',
+  description: 'Shows open incidents on a map, drawn by the status map service itself.',
   icon: 'map',
   tags: [],
   actions: [{ name: 'add' }],
   propertyPages: [],
-  dataSource: { '@type': 'McpToolSource', capability: 'outage-map', server: 'outage-map', tool: 'show_outage_map', app: true, updateMode: 'poll' },
+  dataSource: { '@type': 'McpToolSource', capability: 'status-map', server: 'status-map', tool: 'show_status_map', app: true, updateMode: 'poll' },
 };

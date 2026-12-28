@@ -5,7 +5,7 @@ import s from './landing.module.css';
 
 /**
  * An example any business knows: an online store whose site slowed down in a sale, and whose bill went up. It is the
- * story of the article linked below, not the demo's data. Visitors are in thousands, Dec 1 to 10.
+ * demo's own story and data, and the one the article below tells. Visitors are in thousands, Dec 1 to 10.
  */
 const VISITORS = [2.1, 1.9, 2.4, 2.2, 2.6, 2.0, 2.3, 18.4, 21.7, 2.5];
 const CHARGES = [['Website hosting', '120.00'], ['Content delivery', '35.00'], ['Backups', '15.00'], ['Extra servers', '84.50']];

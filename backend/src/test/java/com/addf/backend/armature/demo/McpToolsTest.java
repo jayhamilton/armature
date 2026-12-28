@@ -26,8 +26,8 @@ import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * MCP tools at work (SPEC-INC-07, 07b): a data view over the Outage map server's {@code list_outages} reads the demo's
- * outages through {@code McpToolSource}; the assistant is offered a capability's read only tools by their prefixed
+ * MCP tools at work (SPEC-INC-07, 07b): a data view over the Status map server's {@code list_incidents} reads the demo's
+ * incidents through {@code McpToolSource}; the assistant is offered a capability's read only tools by their prefixed
  * names, never a tool its filter leaves out, and tools that change things only when the capability is trusted; and
  * {@code GET /capability/{id}/tool} says which tools are offered and why the others are not.
  */
@@ -74,66 +74,66 @@ class McpToolsTest {
     @Test
     void aDataViewReadsAnMcpTool() {
         register("""
-                {"@type":"CapabilityManifest","id":"outage-report","publisher":"tests","version":"1.0.0",
-                 "displayName":"Outage report","engines":{"armature":"^1.1.0"},
-                 "contributes":{"mcpServers":[{"id":"outages","url":"%s"}],
-                   "dataSources":[{"id":"open-outages","title":"Open outages","description":"the open network outages",
-                     "gadgetType":"TableComponent","source":{"@type":"McpToolSource","server":"outages",
-                     "tool":"list_outages","select":"/outages","updateMode":"none"}}]}}""".formatted(OutageMapServer.PATH));
-        DataView view = views.view("open-outages").orElseThrow();
+                {"@type":"CapabilityManifest","id":"incident-report","publisher":"tests","version":"1.0.0",
+                 "displayName":"Incident report","engines":{"armature":"^1.1.0"},
+                 "contributes":{"mcpServers":[{"id":"incidents","url":"%s"}],
+                   "dataSources":[{"id":"open-incidents","title":"Open incidents","description":"the open incidents",
+                     "gadgetType":"TableComponent","source":{"@type":"McpToolSource","server":"incidents",
+                     "tool":"list_incidents","select":"/incidents","updateMode":"none"}}]}}""".formatted(StatusMapServer.PATH));
+        DataView view = views.view("open-incidents").orElseThrow();
         String gadget = placeGadget(JSON.valueToTree(view.dataSource()));
 
-        // Outages reported by another test may be there too; the fiber cut follows the scenario.
-        assertThat(areas(data(gadget))).doesNotContain("Main office");
-        scenario.move(DemoStep.OUTAGE);
-        JsonNode outages = data(gadget).get("value");
-        assertThat(areas(data(gadget))).contains("Main office");
-        assertThat(outages.findValuesAsString("cause")).contains("Fiber cut near the main office");
+        // Incidents reported by another test may be there too; the slowdown follows the scenario.
+        assertThat(areas(data(gadget))).doesNotContain("East");
+        scenario.move(DemoStep.SLOWDOWN);
+        JsonNode incidents = data(gadget).get("value");
+        assertThat(areas(data(gadget))).contains("East");
+        assertThat(incidents.findValuesAsString("cause")).contains("More visitors than the servers can serve");
     }
 
     @Test
     void theAssistantIsOfferedReadOnlyIncludedToolsByTheirPrefixedNames() {
-        // Outage map (two lines, untrusted): every tool through its filter, but not the one that changes things.
-        assertThat(names(tools.tools(ALICE))).contains("outage_map_list_outages", "outage_map_show_outage_map")
-                .doesNotContain("outage_map_report_outage");
+        // Status map (two lines, untrusted): every tool through its filter, but not the one that changes things.
+        assertThat(names(tools.tools(ALICE))).contains("status_map_list_incidents", "status_map_show_status_map")
+                .doesNotContain("status_map_report_incident");
         assertThat(tools.tools(null)).isEmpty();
 
         register("""
-                {"@type":"CapabilityManifest","id":"outage-desk","publisher":"tests","version":"1.0.0",
-                 "displayName":"Outage desk","engines":{"armature":"^1.1.0"},"trust":"trusted",
-                 "contributes":{"mcpServers":[{"id":"outages","url":"%s"}],
-                   "tools":[{"server":"outages","prefix":"desk","exclude":["show_outage_map"]}]}}"""
-                .formatted(OutageMapServer.PATH));
+                {"@type":"CapabilityManifest","id":"incident-desk","publisher":"tests","version":"1.0.0",
+                 "displayName":"Incident desk","engines":{"armature":"^1.1.0"},"trust":"trusted",
+                 "contributes":{"mcpServers":[{"id":"incidents","url":"%s"}],
+                   "tools":[{"server":"incidents","prefix":"desk","exclude":["show_status_map"]}]}}"""
+                .formatted(StatusMapServer.PATH));
         List<ToolCallback> offered = tools.tools(ALICE);
-        assertThat(names(offered)).contains("desk_list_outages", "desk_report_outage").doesNotContain("desk_show_outage_map");
+        assertThat(names(offered)).contains("desk_list_incidents", "desk_report_incident").doesNotContain("desk_show_status_map");
 
-        ToolCallback report = offered.stream().filter(tool -> tool.getToolDefinition().name().equals("desk_report_outage"))
+        ToolCallback report = offered.stream().filter(tool -> tool.getToolDefinition().name().equals("desk_report_incident"))
                 .findFirst().orElseThrow();
         assertThat(report.getToolDefinition().inputSchema()).contains("\"area\"");
         assertThat(report.call("{\"area\":\"Harbor\",\"cause\":\"A test\"}")).contains("Harbor");
-        ToolCallback list = offered.stream().filter(tool -> tool.getToolDefinition().name().equals("desk_list_outages"))
+        ToolCallback list = offered.stream().filter(tool -> tool.getToolDefinition().name().equals("desk_list_incidents"))
                 .findFirst().orElseThrow();
         assertThat(list.call("{}")).contains("Harbor");
     }
 
     @Test
     void theToolListSaysWhatIsOfferedAndWhyNot() {
-        JsonNode listed = erin.get().uri("/capability/outage-map/tool").exchange().expectStatus().isOk()
+        JsonNode listed = erin.get().uri("/capability/status-map/tool").exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
         Map<String, JsonNode> byName = new java.util.HashMap<>();
         listed.forEach(tool -> byName.put(tool.get("name").asString(), tool));
-        assertThat(byName).containsOnlyKeys("list_outages", "show_outage_map", "report_outage");
-        assertThat(byName.get("list_outages").get("id").asString()).isEqualTo("outage_map_list_outages");
-        assertThat(byName.get("list_outages").get("offered").asBoolean()).isTrue();
-        assertThat(byName.get("show_outage_map").get("app").asString()).isEqualTo(OutageMapServer.MAP_RESOURCE);
-        JsonNode report = byName.get("report_outage");
+        assertThat(byName).containsOnlyKeys("list_incidents", "show_status_map", "report_incident");
+        assertThat(byName.get("list_incidents").get("id").asString()).isEqualTo("status_map_list_incidents");
+        assertThat(byName.get("list_incidents").get("offered").asBoolean()).isTrue();
+        assertThat(byName.get("show_status_map").get("app").asString()).isEqualTo(StatusMapServer.MAP_RESOURCE);
+        JsonNode report = byName.get("report_incident");
         assertThat(report.get("readOnly").asBoolean()).isFalse();
         assertThat(report.get("offered").asBoolean()).isFalse();
         assertThat(report.get("why").asString()).contains("trusted");
 
-        erin.get().uri("/capability/outage-map/tool/outage_map_list_outages").exchange().expectStatus().isOk()
-                .expectBody().jsonPath("$.href").isEqualTo("/capability/outage-map/tool/outage_map_list_outages");
-        erin.get().uri("/capability/fiber/tool").exchange().expectStatus().isOk().expectBody().json("[]");
+        erin.get().uri("/capability/status-map/tool/status_map_list_incidents").exchange().expectStatus().isOk()
+                .expectBody().jsonPath("$.href").isEqualTo("/capability/status-map/tool/status_map_list_incidents");
+        erin.get().uri("/capability/hosting/tool").exchange().expectStatus().isOk().expectBody().json("[]");
     }
 
     private void register(String manifest) {
@@ -145,10 +145,10 @@ class McpToolsTest {
 
     private String placeGadget(JsonNode dataSource) {
         JsonNode board = body(alice.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"title\":\"Outages\",\"rows\":[{\"structure\":\"one_col\"}]}").exchange());
+                .body("{\"title\":\"Incidents\",\"rows\":[{\"structure\":\"one_col\"}]}").exchange());
         ObjectNode gadget = JSON.createObjectNode();
         gadget.put("@type", "TableComponent");
-        gadget.put("title", "Open outages");
+        gadget.put("title", "Open incidents");
         gadget.set("board", JSON.createObjectNode().put("id", board.get("id").asString()));
         gadget.set("row", JSON.createObjectNode().put("id", board.at("/rows/0/id").asString()));
         gadget.put("column", 0);

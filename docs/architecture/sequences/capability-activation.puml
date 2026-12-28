@@ -5,7 +5,7 @@
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 
-title Capability activation: Fiber, from registration to a repair ticket
+title Capability activation: Hosting, from registration to a support ticket
 
 actor Erin
 actor Alice
@@ -19,7 +19,7 @@ participant "GadgetTypeController\n/gadgetType" as Types
 participant "GadgetDataController\n/gadgetInstance/{id}/data" as Data
 participant "CapabilityGuard" as Guard
 participant "CapabilityCommands" as Commands
-participant "Fiber service\n/demo/fiber" as Fiber
+participant "Hosting service\n/demo/hosting" as Hosting
 
 Erin -> Host : Capabilities page, Register (manifest)
 Host -> Core : register(manifest)
@@ -28,7 +28,7 @@ Api -> Registry : register(Erin, manifest)
 Registry -> Validator : problems(manifest)
 Validator --> Registry : none (else 422 with every problem)
 Registry -> Registry : engines ^1.0.0 includes 1.x; no conflicts
-Registry --> Api : fiber, INACTIVE
+Registry --> Api : hosting, INACTIVE
 Api --> Host : 201, _links: arm:activate, arm:configuration, arm:unregister
 note over Registry, Contributions
   INACTIVE already contributes: its type, data view, help,
@@ -39,35 +39,35 @@ Alice -> Host : opens the library
 Host -> Core : contributedTypes()
 Core -> Types : GET /gadgetType
 Types -> Contributions : gadgetTypes() (live capabilities only)
-Types --> Core : ConnectionHealthGadget (StatisticComponent, fiber, dataSource, helpTopic)
-Alice -> Host : Add Connection health
-Host -> Host : gadget with properties.dataSource { capability: fiber }
+Types --> Core : SiteHealthGadget (StatisticComponent, hosting, dataSource, helpTopic)
+Alice -> Host : Add Site health
+Host -> Host : gadget with properties.dataSource { capability: hosting }
 Host -> Core : read(arm:data)
 Core -> Data : GET /gadgetInstance/g-7/data
 Data -> Guard : check(source)
-Guard -> Registry : activate(fiber) (onDataSource)
-Registry -> Fiber : health, if declared
+Guard -> Registry : activate(hosting) (onDataSource)
+Registry -> Hosting : health, if declared
 Registry --> Guard : ACTIVE (else FAILED, and 503 capability-unavailable)
-Data -> Fiber : GET /service (through EndpointClient)
+Data -> Hosting : GET /site (through EndpointClient)
 Data -> Commands : links(Alice, g-7, value)
-Commands -> Commands : when: gadget.capability == fiber && data.value == Down
-Commands --> Data : arm:command fiber.openTicket (Alice holds board:edit)
-Data --> Core : value "Down", _links arm:command
-Core --> Host : Commands menu: Open a repair ticket
+Commands -> Commands : when: gadget.capability == hosting && data.value == Slow
+Commands --> Data : arm:command hosting.openTicket (Alice holds board:edit)
+Data --> Core : value "Slow", _links arm:command
+Core --> Host : Commands menu: Open a support ticket
 == Alice runs the command ==
-Alice -> Host : Commands, Open a repair ticket
+Alice -> Host : Commands, Open a support ticket
 Host -> Core : run(arm:command)
-Core -> Commands : POST /gadgetInstance/g-7/command/fiber.openTicket
-Commands -> Commands : offered now? fill ${data.label}, ${config.fiber.ticketSeverity}
-Commands -> Fiber : POST /troubleTicket
-Fiber --> Commands : 201 { id: TT-1 }
+Core -> Commands : POST /gadgetInstance/g-7/command/hosting.openTicket
+Commands -> Commands : offered now? fill ${data.label}, ${config.hosting.ticketSeverity}
+Commands -> Hosting : POST /ticket
+Hosting --> Commands : 201 { id: TT-1 }
 Commands --> Host : CommandResult 201, TT-1
-Host -> Host : "Open a repair ticket: done (TT-1)"
+Host -> Host : "Open a support ticket: done (TT-1)"
 == Erin disables it ==
-Erin -> Api : POST /capability/fiber/disable (arm:disable)
+Erin -> Api : POST /capability/hosting/disable (arm:disable)
 Api --> Erin : DISABLED
 note over Host, Data
   The type leaves the library the next time it opens; the gadget on the board
-  says capability-unavailable until Erin enables Fiber again.
+  says capability-unavailable until Erin enables Hosting again.
 end note
 @enduml

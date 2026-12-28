@@ -18,7 +18,7 @@ and help to Armature.
 
 **Channel.** A way Armature reaches you outside the app: email, SMS, Teams, Slack, or in the app itself.
 
-**Command.** An action a capability offers on a gadget, such as opening a repair ticket.
+**Command.** An action a capability offers on a gadget, such as opening a support ticket.
 
 **Dataset.** Something a service answers, chosen and named by a person, such as *Open tickets by status*. Gadgets show it,
 and the assistant answers from it.

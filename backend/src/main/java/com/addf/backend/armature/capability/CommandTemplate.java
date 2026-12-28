@@ -12,7 +12,7 @@ import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Fills a command's request body (SPEC-INC-06, 06c): in every text, {@code ${key}} becomes the context's value
- * for {@code key}, such as {@code ${data.value}}, {@code ${gadget.title}}, or {@code ${config.fiber.ticketSeverity}}.
+ * for {@code key}, such as {@code ${data.value}}, {@code ${gadget.title}}, or {@code ${config.hosting.ticketSeverity}}.
  * A text that is a placeholder and nothing else takes the value as it is, number or boolean included; a key the
  * context does not have becomes empty text. Nothing else in the body changes.
  */

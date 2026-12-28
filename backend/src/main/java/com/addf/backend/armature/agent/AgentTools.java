@@ -187,7 +187,7 @@ public class AgentTools {
             + "when the person asks what, how much, how many, or whether, about something a data view covers.")
     public String answerWithGadget(
             @ToolParam(description = "The person's question, in their words.") String question,
-            @ToolParam(description = "The data view to read: one of the view ids, such as fiber-connection.")
+            @ToolParam(description = "The data view to read: one of the view ids, such as site-speed.")
             String view,
             @ToolParam(required = false, description = "A title for the gadget; leave out to use the view's own.")
             String title,
