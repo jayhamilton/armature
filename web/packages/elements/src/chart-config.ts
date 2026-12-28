@@ -13,6 +13,8 @@ export interface ChartLook {
   readonly text: string;
   readonly quiet: string;
   readonly line: string;
+  /** The line through what is being read. */
+  readonly edge: string;
   readonly surface: string;
   readonly font: string;
 }
@@ -23,6 +25,7 @@ export const LIGHT: ChartLook = {
   text: "#17191a",
   quiet: "#62686b",
   line: "#e3e4e3",
+  edge: "#c3c8ca",
   surface: "#ffffff",
   font: "system-ui, sans-serif",
 };
@@ -66,7 +69,7 @@ function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbe
     maintainAspectRatio: false,
     color: look.quiet,
     font,
-    animation: bool(config, "chartAnimations", true) ? { duration: 500 } : false,
+    animation: bool(config, "chartAnimations", true) ? { duration: 700, easing: "easeOutQuart" } : false,
     plugins: {
       // One thing needs no legend: the gadget's title says what it is.
       legend: {
@@ -76,6 +79,7 @@ function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbe
         title: { display: legendTitle !== "", text: legendTitle, color: look.quiet, font },
         labels: { color: look.text, font, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 9, boxHeight: 9, padding: 14 },
       },
+      armatureReading: { color: look.edge },
       tooltip: {
         backgroundColor: look.surface,
         titleColor: look.quiet,

@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -78,32 +78,39 @@ export function Board() {
   useEventEffect(eventService.listenForGadgetPropertyChangeEvents(), () => displayLastSelectedBoard());
   useEventEffect(eventService.listenForGadgetDeleteEvent(), () => displayLastSelectedBoard());
 
+  /** Rows, columns, and widths change with the gadgets moving from where they were to where they go. */
+  function changeLayout(mutate: (board: IBoard) => void) {
+    animationService.beginLayoutFlip();
+    boardOnScreen.change(mutate);
+  }
+  useLayoutEffect(() => animationService.completeLayoutFlip(), [boardData]);
+
   useEventEffect(eventService.listenForLayoutChangeEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       layoutService.changeLayout(event, next);
     });
   });
 
   useEventEffect(eventService.listenForBoardWidthChangeEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       layoutService.updateBoardWidth(next, event.data.contentWidth);
     });
   });
 
   useEventEffect(eventService.listenForBoardAddRowEvent(), () => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       layoutService.addRow(next);
     });
   });
 
   useEventEffect(eventService.listenForBoardRemoveRowEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       layoutService.removeRow(next, event.data.rowIndex);
     });
   });
 
   useEventEffect(eventService.listenForBoardMoveRowEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       layoutService.moveRow(next, event.data.previousIndex, event.data.currentIndex);
     });
   });
@@ -122,7 +129,7 @@ export function Board() {
   });
 
   useEventEffect(eventService.listenForGadgetMoveRequestEvent(), (event: IEvent) => {
-    boardOnScreen.change((next) => {
+    changeLayout((next) => {
       moveGadget(next, event.data.instanceId, event.data.direction);
       boardService.updateBoardDueToDragAndDrop(next);
     });

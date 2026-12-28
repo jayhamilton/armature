@@ -8,7 +8,7 @@ topic: concept
 
 A **board** is a page you build for one purpose, such as a customer's services or a team's week. It has a title,
 an optional description and icon, a width, and one or more **rows**. Each row has a layout (one, two, or three
-columns, or a masonry flow) and, if you like, a width of its own, and each column holds gadgets from top to bottom.
+columns, or a masonry flow), and each column holds gadgets from top to bottom.
 
 Your boards are tabs at the top of the screen, with a line under the open one. When they do not all fit, **All boards**
 (the arrow after them) lists every one.
@@ -18,10 +18,14 @@ archive it. What concerns the whole app, such as the assistant, settings, and yo
 
 [![A board: its title and state at the top with Add gadget, Layout, and Publish, the boards as tabs along the top, and gadgets in two rows of two columns](../images/board.png)](../images/board.png)
 
-A **gadget** is one card on the board. Its header shows its title and, when you may change the board, buttons to
-configure it, open its help, run its commands, and remove it. What the gadget draws comes from its configuration and,
+A **gadget** is one card on the board. Point at it, or move to it with the Tab key, and its header shows buttons:
+**Full size** opens it over the whole screen, and Escape puts it back. When you may change the board there are also
+buttons to configure it, open its help, run its commands, and remove it. What the gadget draws comes from its configuration and,
 for most gadgets, from a **data source**: fixed values you type in, or a dataset Armature reads for you (see
 [Data sources and endpoints](data-sources-and-endpoints.md)).
+
+Each gadget has a color, which comes from its title, so it is the same on every board. Point at a day or a name on one
+chart, and every other chart that has it marks it too and shows its value beside its title.
 
 ## Built in gadget types
 

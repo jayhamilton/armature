@@ -12,6 +12,7 @@ import { TuneTwoRailIcon } from 'src/app/shared/icons/TuneTwoRailIcon';
 import { useDragHandle } from 'src/app/board/DragHandleContext';
 import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
 import type { CommandLink } from '@armature/core';
+import { showReadings, toggleFull } from '@armature/elements';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage } from '../gadget-base/gadget.model';
 
@@ -59,6 +60,8 @@ export function GadgetHeader({
   const headerRef = useRef<HTMLDivElement>(null);
   const dragHandle = useDragHandle();
   const gadgetMove = useGadgetMove();
+  const [full, setFull] = useState(false);
+  useEffect(() => (headerRef.current ? showReadings(headerRef.current) : undefined), []);
   const isMoving = gadgetMove?.movingId === gadgetInstanceId;
   const setHeaderRef = (element: HTMLDivElement | null) => {
     headerRef.current = element;
@@ -118,6 +121,11 @@ export function GadgetHeader({
     }
   }
 
+  function toggleFullSize() {
+    const card = headerRef.current?.closest<HTMLElement>('.gadget-card');
+    if (card) toggleFull(card, (moved, change) => animationService.moveCard(moved, change), setFull);
+  }
+
   function openHelp() {
     eventService.emitOpenHelpPanelEvent({ data: { title, helpTopic } });
   }
@@ -166,26 +174,39 @@ export function GadgetHeader({
           <h2 className="gadget-title">{title}</h2>
           {subtitle && <p className="gadget-subtitle">{subtitle}</p>}
         </div>
-        {!locked && (
-          <div className={inConfig ? 'gadget-actions in-use' : 'gadget-actions'}>
-            <CommandMenu commands={commands} onOutcome={setCommandOutcome} />
-            <Tooltip title="Help">
-              <IconButton aria-label="Help" onClick={openHelp}>
-                <MatIcon>help_outline</MatIcon>
-              </IconButton>
-            </Tooltip>
-            <Tooltip title={menuLabel}>
-              <IconButton aria-label={menuLabel} onClick={toggleConfigMode}>
-                <TuneTwoRailIcon />
-              </IconButton>
-            </Tooltip>
-            <Tooltip title="Remove">
-              <IconButton className="remove-button" aria-label="Remove" onClick={requestRemove}>
-                <MatIcon>close</MatIcon>
-              </IconButton>
-            </Tooltip>
-          </div>
-        )}
+        <span className="gadget-reading" aria-hidden="true" />
+        <div className={inConfig || full ? 'gadget-actions in-use' : 'gadget-actions'}>
+          <Tooltip title={full ? '' : 'Full size'}>
+            <IconButton
+              className="full-button"
+              aria-label={full ? `Close ${title}` : `Open ${title} full size`}
+              aria-expanded={full}
+              onClick={toggleFullSize}
+            >
+              <MatIcon>{full ? 'close_fullscreen' : 'open_in_full'}</MatIcon>
+            </IconButton>
+          </Tooltip>
+          {!locked && (
+            <>
+              <CommandMenu commands={commands} onOutcome={setCommandOutcome} />
+              <Tooltip title="Help">
+                <IconButton aria-label="Help" onClick={openHelp}>
+                  <MatIcon>help_outline</MatIcon>
+                </IconButton>
+              </Tooltip>
+              <Tooltip title={menuLabel}>
+                <IconButton aria-label={menuLabel} onClick={toggleConfigMode}>
+                  <TuneTwoRailIcon />
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Remove">
+                <IconButton className="remove-button" aria-label="Remove" onClick={requestRemove}>
+                  <MatIcon>close</MatIcon>
+                </IconButton>
+              </Tooltip>
+            </>
+          )}
+        </div>
       </div>
       {inConfig && <div className="config-mode-indicator">Configuration Mode</div>}
       {commandOutcome && (

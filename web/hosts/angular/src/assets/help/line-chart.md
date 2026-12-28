@@ -11,7 +11,7 @@ Visualizes trends across multiple series as smooth connected lines — good for 
 - **Show Timeline** — adds a mini range-selector strip below the chart for zooming into a time range.
 - **Animations** — enables draw-in/transition animations.
 
-> **Note:** unlike Area/Bar charts, this chart has no Gradient Fill option — a line has no filled shape for a gradient to paint, so the chart offers it only for areas.
+> **Note:** a single line is filled faintly under it. Several lines are not, because the fills would lie over each other: use an Area Chart for that.
 
 ### Chart Data
 

@@ -52,6 +52,15 @@ export class GadgetElement extends LitElement {
   /** What the gadget draws from a data source; `undefined` for one that takes none, such as a video. */
   protected readonly shape: DataShape | undefined = undefined;
 
+  /** A value that is new since it was last drawn lights up for a moment in the gadget's color (INC-16c). */
+  protected lightUp(value: Element | null | undefined): void {
+    if (!value || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    value.animate([{ color: "var(--app-subject, #1a73e8)", opacity: 0.2 }, { color: "var(--app-subject, #1a73e8)", opacity: 1, offset: 0.35 }, {}], {
+      duration: 1400,
+      easing: "ease-out",
+    });
+  }
+
   /** Shown instead of the gadget when its data source's answer cannot be drawn. */
   protected misfit() {
     const reason = this.shape && misfit(this.shape, this.data);
