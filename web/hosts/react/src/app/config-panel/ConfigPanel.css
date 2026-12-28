@@ -33,6 +33,28 @@
 
 .config-panel-body {
   flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  padding: 8px;
+  scrollbar-gutter: stable;
+  padding: 8px 8px 0;
+}
+
+/* The form fills the panel and Save stays at its bottom, whichever tab is open: Save sat under the open tab's
+   fields, so it moved up and down by 150 px or so with each tab. A tab longer than the panel scrolls above it. */
+
+.config-panel-body > form {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.config-panel-body .dynamic-form-actions {
+  margin-top: auto;
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--app-surface);
+  border-top: 1px solid var(--app-border);
 }

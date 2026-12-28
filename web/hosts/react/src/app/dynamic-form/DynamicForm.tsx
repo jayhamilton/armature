@@ -140,18 +140,18 @@ export function DynamicForm({
           </div>
         )}
 
-        <div className="form-actions">
+        <div className="form-actions dynamic-form-actions">
           <Button variant="contained" color="primary" onClick={saveForm} disabled={!valid || !dirty}>
             Save
           </Button>
+          {/* Beside Save, not under the form, so nothing moves when it shows and goes. */}
+          {showMessage && (
+            <span className="form-saved" role="status">
+              Saved!
+            </span>
+          )}
         </div>
       </form>
-
-      {showMessage && (
-        <div className="form-row-message">
-          <div>Saved!</div>
-        </div>
-      )}
     </>
   );
 }

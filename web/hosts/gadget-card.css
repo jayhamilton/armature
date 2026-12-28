@@ -251,8 +251,14 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   color: var(--app-text-secondary);
 }
 
+/* Over the top of the body rather than under the header, so the card keeps its height while it is configured: as a
+   line of its own it made the card 36 px taller the moment Configure was pressed, and shorter again on closing. */
 .config-mode-indicator {
-  margin: 8px 18px 0;
+  position: absolute;
+  top: 52px;
+  left: 18px;
+  z-index: 2;
+  pointer-events: none;
   padding: 4px 10px;
   border-radius: 6px;
   background: var(--app-brand-tint-strong);

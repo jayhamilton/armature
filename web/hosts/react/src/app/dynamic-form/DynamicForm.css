@@ -20,16 +20,15 @@
   padding: 8px 8px 16px;
 }
 
-.form-row-message {
-  display: grid;
-  width: 100%;
-  background-color: rgb(203, 240, 227);
-  align-content: center;
-  justify-content: center;
-  border-radius: 5%;
-  line-height: 40px;
-  font-size: 20px;
-  color: rgb(68, 66, 66);
+.dynamic-form-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.form-saved {
+  color: var(--app-success);
+  font-weight: 500;
 }
 
 .gridContainer {

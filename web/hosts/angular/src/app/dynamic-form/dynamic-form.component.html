@@ -17,11 +17,9 @@
     <button mat-raised-button color="primary" (click)="saveForm()" [disabled]="!form.valid || !form.dirty">
       Save
     </button>
+    <!-- Beside Save, not under the form, so nothing moves when it shows and goes. -->
+    @if (showMessage) {
+      <span [@showHideAnimation] class="form-saved" role="status">Saved!</span>
+    }
   </div>
 </form>
-
-@if (showMessage) {
-  <div [@showHideAnimation] class="form-row-message">
-    <div>Saved!</div>
-  </div>
-}
