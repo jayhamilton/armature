@@ -31,7 +31,9 @@ same diff, undo, permission checks, and refusals as any other. Changes to a boar
   is there for the rest.
 - Bad: undo is refused once the board has changed again, as for every composition.
 - Neutral: outside the chat (MCP, A2A) the same tool only proposes, because no person is watching.
-- Neutral: this is the fifth tool. ADR-0029's argument was against one tool per action, and this one covers every gadget.
+- Neutral: this is the fifth tool. ADR-0029's argument was against one tool per action, and this one covers every gadget. In the
+  chat it is offered only when the message is about writing in a gadget, because the default model asked for other board changes
+  less reliably while it was there. A message worded in a way that is not recognized gets the four other tools.
 
 ## More Information
 

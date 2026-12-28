@@ -5,6 +5,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import com.addf.backend.armature.agent.AgentTools.ComposedGadget;
@@ -43,6 +44,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class AgentActions {
 
+    private static final Pattern MADE_UP_ID = Pattern.compile("|(?i:new)([-_ ].*)?");
     private final BoardService boards;
     private final BoardCompositionService compositions;
     private final GadgetLibrary library;
@@ -229,20 +231,32 @@ public class AgentActions {
                 if (existing != null) {
                     properties = gadget.values() == null || gadget.values().isEmpty() ? null
                             : library.changed(existing.properties(), gadget.values());
-                } else if (gadget.type() == null || library.entry(gadget.type()).isEmpty()) {
+                } else if (gadget.type() == null || gadget.type().isBlank()) {
+                    throw new UnknownChoice("The gadget '" + gadget.title() + "' has neither the id of a gadget on the board nor a type.",
+                            "Call compose_board again: to keep a gadget give its id from navigate_boards, and to add one leave "
+                                    + "out the id and give its type.");
+                } else if (library.entry(gadget.type()).isEmpty()) {
                     unknown.add("'" + gadget.type() + "'");
                     continue;
                 } else {
                     properties = library.newGadget(gadget.type(), gadget.title(), gadget.values());
                 }
-                gadgets.add(new BoardProposal.ProposedGadget(gadget.id(), existing == null ? library.componentType(gadget.type()) : null,
+                gadgets.add(new BoardProposal.ProposedGadget(idOnBoard(gadget.id()), existing == null ? library.componentType(gadget.type()) : null,
                         gadget.title(), gadget.column(), properties));
             }
-            proposedRows.add(new BoardProposal.ProposedRow(row.id(), row.layout() == null ? "one_col" : row.layout(),
+            proposedRows.add(new BoardProposal.ProposedRow(idOnBoard(row.id()), row.layout() == null ? "one_col" : row.layout(),
                     gadgets));
         }
         return new BoardProposal(title, description == null && base != null ? base.details().description()
                 : description, proposedRows);
+    }
+
+    /**
+     * An id as the proposal takes it: null, so new, for one like "new-row-1", which a small model makes up for what it
+     * adds. Any id that could be a real one stays, so that one the board does not have is still refused.
+     */
+    private static String idOnBoard(String given) {
+        return given != null && MADE_UP_ID.matcher(given.strip()).matches() ? null : given;
     }
 
     /**

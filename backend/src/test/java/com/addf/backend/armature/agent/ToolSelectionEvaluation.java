@@ -79,7 +79,7 @@ import tools.jackson.databind.node.ObjectNode;
 class ToolSelectionEvaluation {
 
     private static final int RUNS = Integer.getInteger("toolEval.runs", 3);
-    /** Only these groups of prompts, comma separated, for a quick look; a recorded result has them all. */
+    /** Only these groups or ids of prompts, comma separated, for a quick look; a recorded result has them all. */
     private static final List<String> ONLY = List.of(System.getProperty("toolEval.groups", "").split(","));
     /** Names the result files, so a measurement before a change and one after it can sit side by side. */
     private static final String LABEL = System.getProperty("toolEval.label", "current");
@@ -131,7 +131,8 @@ class ToolSelectionEvaluation {
         int[] all = new int[4];
         int extraCalls = 0;
         for (JsonNode prompt : prompts.get("prompts")) {
-            if (!ONLY.contains("") && !ONLY.contains(prompt.get("group").asString())) {
+            if (!ONLY.contains("") && !ONLY.contains(prompt.get("group").asString())
+                    && !ONLY.contains(prompt.get("id").asString())) {
                 continue;
             }
             for (int run = 0; run < RUNS; run++) {

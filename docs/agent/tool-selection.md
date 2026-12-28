@@ -154,7 +154,22 @@ The six requests that ask for words in the board's Text gadget, with `update_gad
 - There were 3 repeated calls. Each run writes on the same board, so later runs read what earlier ones wrote.
 - **These requests were written together with the tool,** and one instruction was reworded after trying three of them, so this
   is not an independent test.
-- The other groups were not asked again with the fifth tool there.
+
+The other board changes, asked again of the code from before `update_gadget` and of the version that was merged, on the same
+day with the same model:
+
+| Requests | Before | Merged |
+| --- | --- | --- |
+| one change | 26/33 (79%) | 31/33 (94%) |
+| several changes | 13/18 (72%) | 14/18 (78%) |
+| **both** | 39/51 (76%) | 45/51 (88%) |
+
+- **The comparison was made to see that nothing got worse,** and it did not. With three runs a request, a difference of a few
+  runs can be chance, so it does not show that these requests got better.
+- **Versions in between did worse on some requests.** With the tool offered in every turn, or with every gadget's words and
+  data in the board that is read, the model wrote in a gadget or answered a question where it should have added one. The rules
+  that came of it (`WritingRequest`) were tried on these same requests, so this too is not an independent test.
+- The groups that change no board were not asked again.
 
 ### Not measured
 
