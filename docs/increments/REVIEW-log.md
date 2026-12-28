@@ -93,3 +93,33 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
   INC-06a noted the first of them; the test that writes them now runs locally.
 - **Changed:** the eight canvases are committed, as the test writes them, and `check-svg.sh` (the Docs workflow) fails
   when a module diagram has no canvas beside it, so a new module cannot leave its canvas out again.
+
+## Open after the first pass (2026-12-28)
+
+Found during the review and left alone, each for the reason given. A later pass starts here.
+
+**Waiting on other work**
+
+- **The issuer's pages after a device sign in.** A person who signs in for the CLI or an MCP client (the device flow
+  in `backend/http`) ends on `/?success`, which the backend answers with a raw `resource-not-found` problem. The consent
+  page before it is Spring's own, styled from a stylesheet on another site, unlike the sign in page, which loads
+  nothing from elsewhere. Both belong in the look of `sign-in/sign-in.html`, which PR 105 is changing; this waits for
+  that merge.
+
+**Product decisions for the owner**
+
+- **Chart settings that do nothing:** Gradient Fill, Show Data Labels, and Show Timeline have had no effect since
+  INC-04d (INC-16b). Remove them, or make them work.
+- **Filter operators:** a dotted path into a plain value (`title.foo=x`) matches nothing instead of being refused
+  (entry 2). Refusing it means choosing which operators to offer.
+- **No sharing screen:** a board offers `arm:share`, and the guide says sharing is done through the API. Showing it in
+  the hosts is a new screen.
+- **Build budgets:** the Angular build is over its size budgets (entry 5).
+
+**Not covered by a test, and not testable here**
+
+- **The guard on a confirmation** (INC-11d): confirming Archive or Discard after another board has taken the place of
+  the one asked about does nothing. A conformance test needs the fake board server to remove a board elsewhere, and
+  this environment has no browser to run the suite, so it was not written blind.
+- **Two React lint warnings** (`oxlint`, not run in CI) were read and are not bugs: `Date.now` in a click handler, and a
+  ref kept current during render.
