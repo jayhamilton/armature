@@ -1,4 +1,4 @@
-import { css, html, type CSSResultGroup, type PropertyValues } from "lit";
+import { css, html, nothing, type CSSResultGroup, type PropertyValues } from "lit";
 import { Chart, registerables, type ChartConfiguration } from "chart.js";
 import { LIGHT, type ChartLook } from "./chart-config.js";
 import { SUBJECTS } from "./gadget-look.js";
@@ -17,10 +17,16 @@ export abstract class ChartElement extends GadgetElement {
   static override styles: CSSResultGroup = [
     GadgetElement.styles,
     css`
-      .canvas {
-        position: relative;
+      .chart {
+        display: flex;
+        flex-direction: column;
         width: 100%;
         height: 100%;
+      }
+      .canvas {
+        position: relative;
+        flex: 1;
+        width: 100%;
         min-height: 120px;
       }
     `,
@@ -83,8 +89,19 @@ export abstract class ChartElement extends GadgetElement {
     readAll(name, this);
   }
 
+  /** What a chart shows under its canvas, such as a line chart's timeline; nothing by default. */
+  protected below(): unknown {
+    return nothing;
+  }
+
   override render() {
-    return this.misfit() ?? html`<div class="canvas" @pointermove=${this.onPointer} @pointerleave=${() => this.point(undefined)}><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
+    return (
+      this.misfit() ??
+      html`<div class="chart">
+        <div class="canvas" @pointermove=${this.onPointer} @pointerleave=${() => this.point(undefined)}><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>
+        ${this.below()}
+      </div>`
+    );
   }
 
   protected override updated(changed: PropertyValues): void {

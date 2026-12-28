@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barChart, bubbleChart, bubbles, lineChart, pieChart, PALETTE } from "./chart-config.js";
+import { barChart, bubbleChart, bubbles, categoriesOf, lineChart, pieChart, PALETTE, showsTimeline, timelineWindow, TIMELINE_MIN_CATEGORIES } from "./chart-config.js";
 
 test("a bar chart sorts tallest first, in one color without a legend, and reads axis properties", () => {
   const chart = barChart(
@@ -55,6 +55,23 @@ test("bubble radii are scaled between the minimum and maximum radius", () => {
   const radii = (chart.data.datasets[0]?.data as { r: number }[]).map((point) => point.r);
   assert.deepEqual(radii, [2, 12]);
   assert.equal(chart.data.datasets[0]?.backgroundColor, `${PALETTE[0]}99`);
+});
+
+test("Show Timeline needs enough categories, and cuts every series to the chosen ones", () => {
+  const days = Array.from({ length: 10 }, (_, index) => `Dec ${index + 1}`);
+  const series = [
+    { name: "Visits", series: days.map((name, value) => ({ name, value })) },
+    { name: "Orders", series: days.slice(4).map((name, value) => ({ name, value })) },
+  ];
+  assert.deepEqual(categoriesOf(series), days);
+  assert.equal(showsTimeline({}, series), true);
+  assert.equal(showsTimeline({ chartTimeline: false }, series), false);
+  assert.equal(showsTimeline({}, [{ name: "Few", series: days.slice(0, TIMELINE_MIN_CATEGORIES - 1).map((name) => ({ name, value: 1 })) }]), false);
+
+  const cut = timelineWindow(series, 3, 5);
+  assert.deepEqual(cut[0]?.series.map((point) => point.name), ["Dec 4", "Dec 5", "Dec 6"]);
+  assert.deepEqual(cut[1]?.series.map((point) => point.name), ["Dec 5", "Dec 6"]);
+  assert.deepEqual(lineChart({}, cut).data.labels, ["Dec 4", "Dec 5", "Dec 6"]);
 });
 
 test("Gradient Fill fades bars and pie slices, and an area's fill is a flat tint without it", () => {
