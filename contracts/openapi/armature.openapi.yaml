@@ -20,6 +20,8 @@ tags:
   name: A2A agent
 - description: "What the assistant answered with data, ready to pin"
   name: Answers
+- description: "Your theme, on every device you sign in on"
+  name: Appearance
 - description: The hosts an organization's endpoints may be on
   name: Approved hosts
 - description: Conversational dashboard assistant (AG-UI event-stream chat contract)
@@ -433,6 +435,59 @@ paths:
       summary: Update an existing endpoint
       tags:
       - Endpoints
+  /appearance/me:
+    get:
+      description: "theme: the theme you chose, absent until you choose one. themes:\
+        \ every theme there is, the default first."
+      operationId: readAppearance
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Read your appearance
+      tags:
+      - Appearance
+    put:
+      description: "theme: one of the themes the appearance lists, such as armature-dark\
+        \ or cosmic."
+      operationId: setAppearance
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppearanceRequest"
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: {}
+          description: OK
+        "4XX":
+          $ref: "#/components/responses/Problem"
+        "5XX":
+          $ref: "#/components/responses/Problem"
+      security:
+      - bearer: []
+      - session: []
+      - armature: []
+      summary: Set your appearance
+      tags:
+      - Appearance
   /approvedHost:
     get:
       description: "Those allowed for every organization come first. Supports fields,\
@@ -3672,6 +3727,11 @@ components:
         value:
           type: object
           description: Any JSON object.
+    AppearanceRequest:
+      type: object
+      properties:
+        theme:
+          type: string
     ApprovedBy:
       type: object
       properties:

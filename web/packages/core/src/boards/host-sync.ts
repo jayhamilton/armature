@@ -1,3 +1,4 @@
+import { AppearanceClient } from "../theme/appearance-client.js";
 import { AnswerClient } from "../agent/answer.js";
 import { CapabilityClient } from "../capability/capability.js";
 import { CompositionClient } from "../agent/board-composition.js";
@@ -153,6 +154,11 @@ export class HostSync {
   /** Lists a board's shares, shares it, and takes shares back, with this session (SPEC-SHARE-01). */
   sharing(): SharingClient {
     return new SharingClient(this.session());
+  }
+
+  /** Reads and sets the person's theme, with this session (SPEC-INC-17). */
+  appearance(): AppearanceClient {
+    return new AppearanceClient(this.session());
   }
 
   /** Lists, makes, changes, and previews the organization's datasets, with this session (INC-14b). */

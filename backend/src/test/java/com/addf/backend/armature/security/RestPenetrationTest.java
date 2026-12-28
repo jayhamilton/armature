@@ -54,7 +54,7 @@ class RestPenetrationTest {
     /** Every resource that holds an organization's or a person's data, read with nobody signed in. */
     private static final List<String> PROTECTED = List.of("/board", "/boardComposition", "/gadgetInstance/x",
             "/roleAssignment", "/user", "/role", "/hub", "/notification", "/notificationPreference/me", "/digest",
-            "/pinnedAnswer", "/auditEvent", "/capability", "/eventStream?board=x", "/answer/x");
+            "/pinnedAnswer", "/auditEvent", "/capability", "/eventStream?board=x", "/answer/x", "/appearance/me");
 
     @LocalServerPort
     private int port;

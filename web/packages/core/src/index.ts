@@ -216,3 +216,4 @@ export { DEFAULT_THEME_ID, THEME_TOKENS, type ThemeDefinition, type ThemeMode, t
 export { BUILT_IN_THEMES } from "./theme/theme-catalog.js";
 export { ThemeRegistry, themes, themeStyle } from "./theme/theme-registry.js";
 export { colorDifference, contrastRatio, NEIGHBOR_DIFFERENCE, readabilityProblems, TEXT_CONTRAST } from "./theme/readability.js";
+export { AppearanceClient, reconcileAppearance, type AppearanceClientOptions, type AppearanceResource } from "./theme/appearance-client.js";
