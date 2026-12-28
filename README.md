@@ -76,25 +76,49 @@ armature/
 
 ### Backend (`backend/`)
 
+From the `armature` folder:
+
 ```bash
 cd backend
 ./mvnw spring-boot:run
 ```
 
+On Windows, run `mvnw.cmd spring-boot:run` in Command Prompt or `.\mvnw.cmd spring-boot:run` in PowerShell instead of
+the second line.
+
 Runs on `http://localhost:8080`. Defaults to a local Ollama model with no API key required; see
 [`backend/README.md`](backend/README.md) for model provider options, API docs (Swagger UI at
 `/swagger-ui.html`), and the MCP/AG-UI/A2A protocol surface.
 
-Tests: `cd backend && ./mvnw -q test`
+No model on your machine? At startup the backend tries to download the Ollama model, and it stops if it can't reach
+Ollama. Set `SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY` to `never` in the same terminal before you start it.
+Everything works except the assistant, which gives an error only when you ask it something.
+
+| Shell | Set it with |
+| --- | --- |
+| Command Prompt | `set SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY=never` |
+| PowerShell | `$env:SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY="never"` |
+| bash | `export SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY=never` |
+
+Tests, from the `backend` folder: `./mvnw -q test`, or `mvnw.cmd -q test` on Windows.
 
 ### Shared web packages (`web/packages/`)
 
-Both hosts install these, so build them first:
+Both hosts install these, so build them first. Start in the `armature` folder. These commands work as typed in
+Command Prompt, PowerShell, and bash.
 
 ```bash
-(cd web/packages/core && npm ci && npm run build)
-(cd web/packages/elements && npm ci && npm run build)
+cd web/packages/core
+npm ci
+npm run build
+cd ../../..
+cd web/packages/elements
+npm ci
+npm run build
+cd ../../..
 ```
+
+The two `cd ../../..` lines take you back to the `armature` folder.
 
 ### React host (`web/hosts/react/`)
 

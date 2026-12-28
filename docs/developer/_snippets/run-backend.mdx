@@ -1,7 +1,39 @@
-```bash
+```shell
 cd backend
-./mvnw spring-boot:run      # http://localhost:8080, Java 25
+./mvnw spring-boot:run
 ```
+
+On Windows, run `mvnw.cmd spring-boot:run` in Command Prompt or `.\mvnw.cmd spring-boot:run` in PowerShell instead of
+the second line. The backend needs Java 25 and runs at http://localhost:8080.
 
 The backend starts with the demo users and the demo services on, an in memory store, and a local Ollama model for
 the assistant. Boards, sharing, capabilities, and the API all work without the model.
+
+**No model on your machine?** At startup the backend tries to download the Ollama model, and it stops if it can't
+reach Ollama. To start without a model, tell it not to download one: set `SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY`
+to `never` in the same terminal, then start the backend. Everything works except the assistant, which gives an error
+only when you ask it something. Run the commands for your shell from the `armature` folder.
+
+Command Prompt:
+
+```bat
+cd backend
+set SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY=never
+mvnw.cmd spring-boot:run
+```
+
+PowerShell:
+
+```powershell
+cd backend
+$env:SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY="never"
+.\mvnw.cmd spring-boot:run
+```
+
+bash:
+
+```bash
+cd backend
+export SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY=never
+./mvnw spring-boot:run
+```
