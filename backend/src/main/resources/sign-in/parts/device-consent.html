@@ -1,0 +1,18 @@
+<p class="login-text">{{client}} asks to use Armature as you. Check that this code matches the one it shows: <code>{{userCode}}</code></p>
+      <p class="login-text">It will be able to:</p>
+      <ul class="login-list">{{scopes}}</ul>
+      <form method="post" action="{{action}}">
+        <input type="hidden" name="client_id" value="{{clientId}}">
+        <input type="hidden" name="state" value="{{state}}">
+        <input type="hidden" name="user_code" value="{{userCode}}">
+        {{scopeInputs}}
+        <input type="hidden" name="{{csrfName}}" value="{{csrfToken}}">
+        <button type="submit">Allow</button>
+      </form>
+      <form method="post" action="{{action}}">
+        <input type="hidden" name="client_id" value="{{clientId}}">
+        <input type="hidden" name="state" value="{{state}}">
+        <input type="hidden" name="user_code" value="{{userCode}}">
+        <input type="hidden" name="{{csrfName}}" value="{{csrfToken}}">
+        <button type="submit" class="secondary">Cancel</button>
+      </form>

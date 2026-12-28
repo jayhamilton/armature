@@ -106,10 +106,13 @@ public final class SignedInClients {
         MvcResult verification = mvc.perform(get("/oauth2/device_verification?user_code={code}", userCode)
                 .with(user(userId(email)))).andReturn();
         String redirect = verification.getResponse().getRedirectedUrl();
-        if (redirect != null && redirect.contains("success")) {
+        assertThat(redirect).as("the issuer sends the browser on").isNotNull();
+        if (redirect.contains("/oauth2/device-signed-in")) {
             return; // Confirmed before in this application context, so the issuer asks for no consent again.
         }
-        String consentPage = verification.getResponse().getContentAsString();
+        assertThat(redirect).contains("/oauth2/consent");
+        String consentPage = mvc.perform(get(java.net.URI.create(redirect)).with(user(userId(email)))).andReturn()
+                .getResponse().getContentAsString();
         Matcher state = Pattern.compile("name=\"state\" value=\"([^\"]+)\"").matcher(consentPage);
         assertThat(state.find()).as(consentPage).isTrue();
 
@@ -119,6 +122,6 @@ public final class SignedInClients {
                 .param("scope", "profile")
                 .with(user(userId(email))).with(csrf())).andReturn();
         assertThat(approved.getResponse().getStatus()).isEqualTo(302);
-        assertThat(approved.getResponse().getRedirectedUrl()).contains("success");
+        assertThat(approved.getResponse().getRedirectedUrl()).endsWith("/oauth2/device-signed-in");
     }
 }

@@ -104,6 +104,96 @@ class BrowserSignInTest {
     }
 
     /**
+     * The device flow in a browser (the command line, an MCP client): the person signs in, sees Armature's own consent
+     * page with the code to compare, and ends on a page that says what to do next, not on a problem about a missing
+     * page. Cancelling ends on a page that says so, and the device gets no token.
+     */
+    @Test
+    void theDeviceFlowAsksOnArmaturesOwnPageAndEndsOnOne() throws Exception {
+        signInAs(SignedInClients.ALICE);
+
+        String[] device = deviceCode();
+        HttpResponse<String> consent = follow(get("/oauth2/device_verification?user_code=" + encode(device[1])));
+        assertThat(consent.uri().getPath()).isEqualTo("/oauth2/consent");
+        assertThat(consent.statusCode()).isEqualTo(200);
+        String help = "<a class=\"login-help\" href=\"https://jayhamilton.github.io/armature/\" target=\"_blank\" "
+                + "rel=\"noopener noreferrer\">Help documentation</a>";
+        assertThat(consent.body()).contains("Allow access to Armature", "The Armature command line, or an MCP client",
+                "<code>" + device[1] + "</code>", "Read your name and email address");
+        assertThat(consent.body().replace(help, "")).as("the page loads nothing from anywhere")
+                .doesNotContain("{{", "<script", "http");
+        assertThat(consent.headers().firstValue("Content-Security-Policy")).hasValueSatisfying(
+                policy -> assertThat(policy).contains("default-src 'none'"));
+
+        HttpResponse<String> done = follow(post("/oauth2/device_verification", consentForm(consent.body(), true)));
+        assertThat(done.uri().getPath()).isEqualTo("/oauth2/device-signed-in");
+        assertThat(done.statusCode()).isEqualTo(200);
+        assertThat(done.body()).contains("You are signed in", "go back to your device");
+        assertThat(token(device[0]).statusCode()).isEqualTo(200);
+    }
+
+    @Test
+    void cancellingTheDeviceFlowSaysSoAndGivesNoToken() throws Exception {
+        signInAs(SignedInClients.BOB);
+        String[] device = deviceCode();
+        HttpResponse<String> consent = follow(get("/oauth2/device_verification?user_code=" + encode(device[1])));
+        assertThat(consent.uri().getPath()).isEqualTo("/oauth2/consent");
+
+        HttpResponse<String> done = follow(post("/oauth2/device_verification", consentForm(consent.body(), false)));
+        assertThat(done.uri().toString()).endsWith("/oauth2/device-signed-in?error");
+        assertThat(done.body()).contains("Not signed in", "Start again on your device.");
+        assertThat(token(device[0]).statusCode()).isEqualTo(400);
+    }
+
+    /** Signs in at the issuer's own page, as a person would before opening the device's address. */
+    private void signInAs(String email) throws Exception {
+        HttpResponse<String> page = browser.send(get("/login"), HttpResponse.BodyHandlers.ofString());
+        Matcher csrf = Pattern.compile("name=\"_csrf\"[^>]*value=\"([^\"]+)\"").matcher(page.body());
+        assertThat(csrf.find()).isTrue();
+        browser.send(post("/login", "username=" + encode(email) + "&password=armature-demo&_csrf=" + encode(csrf.group(1))),
+                HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** Starts the device flow as the command line does: its device code and the code the person types. */
+    private String[] deviceCode() throws Exception {
+        HttpResponse<String> answer = HttpClient.newHttpClient().send(post("/oauth2/device_authorization",
+                "client_id=armature-cli&scope=profile"), HttpResponse.BodyHandlers.ofString());
+        Matcher deviceCode = Pattern.compile("\"device_code\"\\s*:\\s*\"([^\"]+)\"").matcher(answer.body());
+        Matcher userCode = Pattern.compile("\"user_code\"\\s*:\\s*\"([^\"]+)\"").matcher(answer.body());
+        assertThat(deviceCode.find() && userCode.find()).as(answer.body()).isTrue();
+        return new String[] { deviceCode.group(1), userCode.group(1) };
+    }
+
+    /** What the consent page's Allow (with its scopes) or Cancel (without) posts. */
+    private static String consentForm(String page, boolean allow) {
+        StringBuilder form = new StringBuilder();
+        for (String name : List.of("client_id", "state", "user_code", "_csrf")) {
+            Matcher field = Pattern.compile("name=\"" + name + "\" value=\"([^\"]+)\"").matcher(page);
+            assertThat(field.find()).as(name).isTrue();
+            form.append(form.isEmpty() ? "" : "&").append(name).append('=').append(encode(field.group(1)));
+        }
+        if (allow) {
+            Matcher scope = Pattern.compile("name=\"scope\" value=\"([^\"]+)\"").matcher(page);
+            while (scope.find()) {
+                form.append("&scope=").append(encode(scope.group(1)));
+            }
+        }
+        return form.toString();
+    }
+
+    private HttpResponse<String> token(String deviceCode) throws Exception {
+        return HttpClient.newHttpClient().send(post("/oauth2/token",
+                "grant_type=" + encode("urn:ietf:params:oauth:grant-type:device_code") + "&client_id=armature-cli&device_code="
+                        + encode(deviceCode)), HttpResponse.BodyHandlers.ofString());
+    }
+
+    private static HttpRequest post(String path, String form) {
+        return HttpRequest.newBuilder(URI.create(BASE + path)).header("Accept", "text/html")
+                .header("Content-Type", "application/x-www-form-urlencoded")
+                .POST(HttpRequest.BodyPublishers.ofString(form)).build();
+    }
+
+    /**
      * The web hosts sign in through their dev server's proxy, so the browser comes back to the host's
      * own address (INC-01d3). The issuer accepts the configured ones, and only those.
      */
