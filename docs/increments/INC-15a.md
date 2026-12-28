@@ -11,6 +11,8 @@ Spec: [`.work/specs/SPEC-INC-15.md`](../../.work/specs/SPEC-INC-15.md). Branch: 
 
 - **`update_gadget`,** a fifth tool: one gadget, named by id, title, or type in words, and new values by field. An unknown
   field is refused with the fields there are.
+- **Offered only when the message is about writing.** A message that only adds, moves, or removes gadgets reads the board as
+  short as before. With the tool and the longer reading always there, the default model did other changes less reliably.
 - **At once, with Undo, in the chat.** An outside agent's change is still a proposal.
 - **`navigate_boards` reads what gadgets say and show,** live data included, for up to six seconds a board.
 - **Both hosts send the open board's address** (the backend always read it; neither sent it) and the last six messages.
@@ -34,6 +36,7 @@ a service's data and a picture's address is called when it is shown.
 
 - **With the default local model:** 18 of 18 runs of six such requests wrote to the gadget
   ([tool selection](../agent/tool-selection.md)). Three such requests, tried once each before, all left the text as it was.
+- **Other board changes did not get worse:** 45 of 51 runs, and 39 of 51 with the code from before.
 - `AgentToolsTest` with the real services: writing, undo, refusals, a locked out person, an outside agent, pictures.
 - `assistant-writes.spec.ts` in both hosts: the board on screen changes by itself, and Undo puts the text back.
 - `assistant-panel-scroll.spec.ts` in both hosts: it failed in React before the fix.
