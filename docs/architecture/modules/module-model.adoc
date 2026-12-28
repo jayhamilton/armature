@@ -1,0 +1,8 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.model`
+|Spring components
+|* `c.a.b.a.m.ModelChainHealthIndicator`
+* `c.a.b.a.m.ModelMetrics`
+|===

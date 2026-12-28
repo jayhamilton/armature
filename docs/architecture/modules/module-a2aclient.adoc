@@ -1,0 +1,9 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.a2aclient`
+|Spring components
+|* `c.a.b.a.a.A2aPeers`
+|Bean references
+|* `c.a.b.a.d.EndpointClient` (in Data source)
+|===

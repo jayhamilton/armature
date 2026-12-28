@@ -1,0 +1,42 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.channel`
+|Spring components
+|_Secondary adapters_
+
+* `c.a.b.a.c.DigestRepository` (via `c.a.b.a.c.internal.InMemoryDigestRepository`)
+* `c.a.b.a.c.NotificationPreferenceRepository` (via `c.a.b.a.c.internal.InMemoryNotificationPreferenceRepository`)
+* `c.a.b.a.c.DigestRepository` (via `c.a.b.a.c.internal.JdbcDigestRepository`)
+* `c.a.b.a.c.NotificationPreferenceRepository` (via `c.a.b.a.c.internal.JdbcNotificationPreferenceRepository`)
+
+_Services_
+
+* `c.a.b.a.c.DigestService`
+* `c.a.b.a.c.NotificationPreferences`
+* `c.a.b.a.c.Notifier`
+
+_Others_
+
+* `c.a.b.a.c.ChannelRouter`
+* `c.a.b.a.c.OutboundChannel` (via `c.a.b.a.c.Channels.InApp`)
+* `c.a.b.a.c.DigestBuilder`
+* `c.a.b.a.c.NotificationLog`
+* `c.a.b.a.c.ChannelRenderer` (via `c.a.b.a.c.Renderers.Email`)
+* `c.a.b.a.c.ChannelRenderer` (via `c.a.b.a.c.Renderers.InApp`)
+* `c.a.b.a.c.ChannelRenderer` (via `c.a.b.a.c.Renderers.Slack`)
+* `c.a.b.a.c.ChannelRenderer` (via `c.a.b.a.c.Renderers.Sms`)
+* `c.a.b.a.c.ChannelRenderer` (via `c.a.b.a.c.Renderers.Teams`)
+|Bean references
+|* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.d.GadgetDataService` (in Data source)
+* `c.a.b.a.i.ActorResolver` (in Identity)
+* `c.a.b.a.a.PinnedAnswerRepository` (in Answer)
+|Aggregate roots
+|* `c.a.b.a.c.Digest`
+* `c.a.b.a.c.NotificationPreference`
+|Value types
+|* `c.a.b.a.c.Notice`
+|Events listened to
+|* `c.a.b.a.a.PinnedAnswerRefreshed` 
+|===

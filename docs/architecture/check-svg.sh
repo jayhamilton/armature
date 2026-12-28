@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Fails when a source is not valid PlantUML, or a committed SVG is stale, missing, orphaned, or shown on no page
-# (ADR-0013). The drawings do not depend on the machine's fonts, so they are compared byte for byte.
+# Fails when a source is not valid PlantUML, a committed SVG is stale, missing, orphaned, or shown on no page, or a module
+# diagram has no canvas beside it (ADR-0013). The drawings do not depend on the machine's fonts, so they are compared byte for byte.
 # Usage: docs/architecture/check-svg.sh
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/plantuml.sh"
@@ -28,6 +28,14 @@ while IFS= read -r svg; do
     failures=$((failures + 1))
   fi
 done < <(cd "$REPO_ROOT" && find docs/architecture docs/patterns -name '*.svg' | sort)
+
+# ModuleDocumentationTest writes each module's diagram and its canvas together, so commit both.
+while IFS= read -r puml; do
+  if [[ ! -f "$REPO_ROOT/${puml%.puml}.adoc" ]]; then
+    echo "NOCANVAS $puml (commit the module-<name>.adoc that ModuleDocumentationTest writes beside it)"
+    failures=$((failures + 1))
+  fi
+done < <(cd "$REPO_ROOT" && find docs/architecture/modules -name 'module-*.puml' | sort)
 
 if (( failures > 0 )); then
   echo "$failures diagram problem(s)"
