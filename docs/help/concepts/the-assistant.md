@@ -27,10 +27,10 @@ A gadget it added or changed lights up around its edge for a moment, so you can 
 
 ## What services teach it
 
-A service that plugs into Armature as a capability can bring a **skill**: the steps its own team would take for a kind
-of request, such as finding out why the site is slow. When your request calls for one, the assistant is given those
+A service that plugs into Armature as a capability can also bring an optional **assistant skill**: the steps its own team
+would take for a kind of request, such as finding out why the site is slow. When your request calls for one, the assistant is given those
 steps, and a line under the reply says whose they were. A skill never adds to what the assistant may do. See
-[Skills for the assistant](assistant-skills.md).
+[Assistant skills](assistant-skills.md).
 
 ## What it needs
 
@@ -41,5 +41,5 @@ as fallbacks. When no model is reachable, the assistant says so and the rest of 
 
 - [Ask the assistant](../tasks/ask-the-assistant.md)
 - [Pin an answer to a board](../tasks/pin-an-answer.md)
-- [Skills for the assistant](assistant-skills.md)
+- [Assistant skills](assistant-skills.md)
 - [Capabilities](capabilities.md)

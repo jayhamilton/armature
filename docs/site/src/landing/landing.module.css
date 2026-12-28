@@ -175,7 +175,7 @@
 :global([data-theme='dark']) .units[data-kind='portals'] i, :global([data-theme='dark']) .legend [data-kind='portals']::before { background: #565d7e; }
 .fine { font-size: 0.9375rem; }
 
-.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0 1.5rem; }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin: 2rem 0 1.5rem; }
 .way { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem 1.75rem; box-shadow: 0 10px 30px rgb(20 28 90 / 0.08); }
 .page .kicker { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
 .page .way h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; margin-bottom: 0.6rem; }
@@ -191,6 +191,8 @@
 .guides a:hover strong { text-decoration: underline; }
 .guides strong { display: block; font-size: 1.125rem; color: var(--brand); }
 .guides span { color: var(--soft); }
+
+@media (max-width: 1099px) { .ways { grid-template-columns: minmax(0, 1fr); } }
 
 @media (max-width: 899px) {
   .lead, .scene, .split, .manifest, .start, .clients, .ways { grid-template-columns: minmax(0, 1fr); }

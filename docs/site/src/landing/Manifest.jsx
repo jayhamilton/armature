@@ -37,7 +37,7 @@ const PARTS = [
   ['gadget', 'A gadget in everyone’s library', 'Site health appears next to the built in charts and tables, in the React app and the Angular app alike.'],
   ['command', 'An action that shows up when it helps', 'Open a support ticket appears on the gadget while the site is slow, and is gone once it recovers.'],
   ['help', 'Help in the same place', 'The service’s own page opens in the help panel, and the assistant can quote it.'],
-  ['skill', 'Know how for the assistant', 'Say the site is slow and the assistant is given the hosting team’s steps: what to read, in what order, and who can help. The chat says whose steps they were.'],
+  ['skill', 'Optional: know how for the assistant', 'Say the site is slow and the assistant is given the hosting team’s steps: what to read, in what order, and who can help. The chat says whose steps they were.'],
 ];
 
 export function Manifest() {
@@ -76,7 +76,7 @@ export function Manifest() {
             {PARTS.map(([part, title, text]) => (
               <div key={part} className={s.step} data-step={part}><h3>{title}</h3><p>{text}</p></div>
             ))}
-            <p className={s.after}><Link to="/developer/extend/write-a-capability">Write a capability</Link> · <Link to="/developer/extend/teach-the-assistant-a-skill">Teach the assistant a skill</Link></p>
+            <p className={s.after}><Link to="/developer/extend/write-a-capability">Write a capability</Link> · <Link to="/developer/extend/teach-the-assistant-a-skill">Add an assistant skill (optional)</Link></p>
           </div>
         </div>
       </div>

@@ -34,4 +34,4 @@ whoever runs your installation.
 ## Related topics
 
 - [The assistant](../concepts/the-assistant.md)
-- [Skills for the assistant](../concepts/assistant-skills.md)
+- [Assistant skills](../concepts/assistant-skills.md)

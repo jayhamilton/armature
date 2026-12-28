@@ -14,7 +14,7 @@ topic: concept
 or undo.
 
 **Capability.** Armature's plugin: a service described by one manifest; registering it adds its data, gadget types,
-commands, settings, help, apps, and skills to Armature.
+commands, settings, help, apps, and, optionally, assistant skills to Armature. It works fully without a skill.
 
 **Channel.** A way Armature reaches you outside the app: email, SMS, Teams, Slack, or in the app itself.
 
@@ -46,7 +46,9 @@ platform. See [Roles and permissions](roles-and-permissions.md).
 **Row.** A band across a board, with its own columns and, if you like, its own width. See
 [Change a board's layout](../tasks/change-a-board-layout.md).
 
-**Skill.** Steps a trusted capability gives the assistant for a kind of request, in the open Agent Skills format
-(`SKILL.md`). It adds no tool and no permission. See [Skills for the assistant](assistant-skills.md).
+**Skill.** In this guide, an assistant skill: optional steps a trusted capability gives the assistant for a kind of
+request, in the open Agent Skills format (`SKILL.md`). It is always part of a capability and adds no tool and no
+permission. See [Assistant skills](assistant-skills.md). The Claude Code skills in Armature's source code are something
+else: they help a coding assistant build a capability and never run in Armature.
 
 **Sync.** Sending the changes kept in your browser to the server, and reading the server's newer versions.

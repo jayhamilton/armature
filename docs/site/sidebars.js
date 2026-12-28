@@ -14,8 +14,9 @@ module.exports = {
       items: ['concepts/armature-at-a-glance', 'tasks/explore-the-demo', 'tasks/sign-in-and-out'],
     },
     {
-      // Armature's two ways to grow without a release, kept near the top so they are seen early.
-      type: 'category', label: 'Extend with capabilities and skills', collapsed: false,
+      // How services extend Armature without a release: capabilities, and the optional assistant skills inside them. Kept
+      // near the top so they are seen early.
+      type: 'category', label: 'Capabilities and assistant skills', collapsed: false,
       items: [
         'concepts/capabilities', 'concepts/assistant-skills', 'tasks/register-a-capability',
         'tasks/manage-a-capability', 'tasks/run-a-command',

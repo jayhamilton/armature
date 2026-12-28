@@ -13,36 +13,48 @@ agent, follows the same rules.
 
 ## Ways to extend Armature
 
-Two ways to extend Armature change none of its code, and both are registered while it runs:
+A service extends Armature with one **capability**, registered while Armature runs and changing none of its code. The
+word *skill* appears in two other places: an optional part inside a capability, and a helper you build with.
 
 <div className="extend-cards">
 <div className="extend-card">
-<p className="extend-card__kicker">Capabilities</p>
+<p className="extend-card__kicker">Capability · the extension</p>
 
-### Plugins for your services
+### A plugin for your service
 
 One JSON manifest adds a service's data views, gadget types, commands, settings, help, and MCP Apps to every host. An
-MCP server needs only its address, and an A2A agent its card.
+MCP server needs only its address, and an A2A agent its card. It works fully on its own.
 
 [Write a capability](extend/write-a-capability.md)
 
 </div>
 <div className="extend-card">
-<p className="extend-card__kicker">Skills</p>
+<p className="extend-card__kicker">Assistant skill · optional, inside a capability</p>
 
-### Know how for the assistant
+### Steps for the assistant
 
-A trusted capability can bring a `SKILL.md` in the open Agent Skills format: the steps for a kind of request. It is given
-only when a request calls for it, and adds no tool and no permission.
+A trusted capability can also carry a `SKILL.md` in the open Agent Skills format: the steps for a kind of request. Add
+one only when the assistant has the right data and tools but uses them in the wrong order. It adds no tool and no
+permission.
 
-[Teach the assistant a skill](extend/teach-the-assistant-a-skill.md)
+[Add an assistant skill](extend/teach-the-assistant-a-skill.md)
+
+</div>
+<div className="extend-card">
+<p className="extend-card__kicker">Claude Code skills · for building</p>
+
+### Help while you write one
+
+The repository's `.claude/skills`, such as `armature-create-capability`, walk a coding assistant like Claude Code (or
+you) through writing a capability, a gadget element, or a data source. Armature never reads them.
+
+[Claude Code skills](extend/ways-to-extend.md#claude-code-skills-help-while-you-build)
 
 </div>
 </div>
 
-[Ways to extend Armature](extend/ways-to-extend.md) compares them with the ways that need code (a gadget element, a
-data source strategy, a REST resource). The repository's Claude Code skills, such as `armature-create-capability`, walk a
-coding assistant (or you) through each one.
+[Ways to extend Armature](extend/ways-to-extend.md) puts the three side by side and compares them with the ways that
+need code (a gadget element, a data source strategy, a REST resource).
 
 ## Changing Armature itself
 

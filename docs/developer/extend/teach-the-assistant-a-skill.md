@@ -1,19 +1,25 @@
 ---
-title: Teach the assistant a skill
-description: Give the assistant your service's know how, the steps for a kind of request, as a SKILL.md in a trusted capability.
+title: Add an assistant skill
+description: Optionally give the assistant your service's know how, the steps for a kind of request, as a SKILL.md inside a trusted capability.
 topic: task
 ---
 
-# Teach the assistant a skill
+# Add an assistant skill
 
-A capability gives the assistant data views, tools, and help. A **skill** adds the order to use them in: the steps
-someone who knows your service would take for one kind of request. It is a `SKILL.md` in the open Agent Skills format,
-listed under `contributes.skills` with the words that call for it
+An **assistant skill** is an optional part of a capability, not a separate way to extend Armature. A capability already
+gives the assistant data views, tools, and help, and works fully without a skill. A skill adds only the order to use
+them in: the steps someone who knows your service would take for one kind of request. It is a `SKILL.md` in the open
+Agent Skills format, listed under the capability's `contributes.skills` with the words that call for it
 ([ADR-0035](https://github.com/jayhamilton/armature/blob/main/docs/adr/0035-skills-only-from-trusted-capabilities.md)).
 
-It is worth it when the assistant has what it needs but uses it badly. The demo's Hosting capability measured this:
-with its skill `investigate-slowdown`, slowdown requests went from 10 to 16 right answers of 18, and nothing else
-changed ([tool selection](https://github.com/jayhamilton/armature/blob/main/docs/agent/tool-selection.md)).
+Add one only when the assistant has what it needs but uses it in the wrong order. The demo's Hosting capability measured
+this: with its skill `investigate-slowdown`, slowdown requests went from 10 to 16 right answers of 18, and nothing else
+changed ([tool selection](https://github.com/jayhamilton/armature/blob/main/docs/agent/tool-selection.md)). If the
+assistant is missing data or a tool, a skill will not help: add a data view or tool to the capability instead.
+
+An assistant skill runs inside Armature. It is not one of the repository's Claude Code skills in `.claude/skills`, which
+help a coding assistant write an extension and are never loaded by Armature
+([Ways to extend Armature](ways-to-extend.md#claude-code-skills-help-while-you-build)).
 
 ## Before you start
 
@@ -88,4 +94,4 @@ a missing description, or steps longer than 3,000 characters.
 - [Ways to extend Armature](ways-to-extend.md)
 - [Write a capability](write-a-capability.md)
 - [Manifest reference: `contributes.skills`](https://github.com/jayhamilton/armature/blob/main/docs/extension/manifest-reference.md#contributesskills)
-- [Skills for the assistant](/concepts/assistant-skills), in the user guide
+- [Assistant skills](/concepts/assistant-skills), in the user guide
