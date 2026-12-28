@@ -153,3 +153,13 @@ export async function reloadOnceStored(page: Page, rows: string[]): Promise<void
   await expect.poll(stored).toEqual(rows);
   await page.reload();
 }
+
+/** Picks a theme in the account menu's Appearance dialog (SPEC-INC-17) and closes it. */
+export async function chooseTheme(page: Page, name: string): Promise<void> {
+  await page.getByRole('button', { name: 'Account' }).click();
+  await page.getByRole('menuitem', { name: 'Appearance' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Appearance' });
+  await dialog.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).click();
+  await dialog.getByRole('button', { name: 'Close' }).click();
+  await expect(dialog).toBeHidden();
+}

@@ -7,6 +7,7 @@ import { environment } from 'src/environments/environment';
 import { ConfigurationComponent } from '../configuration/configuration.component';
 import { EventService } from '../eventservice/event.service';
 import { ThemeService } from '../theme/theme.service';
+import { AppearanceDialogComponent } from '../theme/appearance-dialog.component';
 import { AppConfigService } from '../app-config/app-config.service';
 import { BoardSwitcherComponent } from '../board-switcher/board-switcher.component';
 import { MatToolbar } from '@angular/material/toolbar';
@@ -73,8 +74,8 @@ export class MenuComponent {
     this.eventService.emitOpenAgentPanelEvent();
   }
 
-  toggleTheme() {
-    this.themeService.toggleTheme();
+  openAppearance() {
+    this.dialog.open(AppearanceDialogComponent, { width: '440px', maxWidth: '95vw', ariaLabelledBy: 'appearance-title' });
   }
 
   async logout() {

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { stubBackend } from '../support/backend-stub';
-import { createBoard, login } from '../support/host';
+import { chooseTheme, createBoard, login } from '../support/host';
 
 /** INC-11c: the app bar holds what concerns the app; the bar beside the board's title, what concerns the board. */
 
@@ -18,15 +18,15 @@ test('the board bar appears with the first board, and each function is found by 
   }
 });
 
-test('the account menu holds dark mode and logging out', async ({ page }) => {
+test('the account menu holds Appearance and logging out', async ({ page }) => {
   await stubBackend(page);
   await login(page);
-  await page.getByRole('button', { name: 'Account' }).click();
-  await page.getByRole('menuitem', { name: 'Switch to dark mode' }).click();
+  await chooseTheme(page, 'Armature light');
+  await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
+  await chooseTheme(page, 'Armature dark');
   await expect(page.locator('body')).toHaveClass(/dark-theme/);
 
   await page.getByRole('button', { name: 'Account' }).click();
-  await expect(page.getByRole('menuitem', { name: 'Switch to light mode' })).toBeVisible();
   await page.getByRole('menuitem', { name: 'Log out' }).click();
   await expect(page.getByRole('button', { name: 'Login' })).toBeVisible();
 });

@@ -1,6 +1,6 @@
 <mat-toolbar color="primary">
   <span class="app-title">
-    <img class="app-logo" src="assets/images/logo-light.svg" alt="" width="24" height="24"><span class="app-name">{{ appConfigService.appTitle$ | async }}</span>
+    <svg class="app-logo" viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30"/></svg><span class="app-name">{{ appConfigService.appTitle$ | async }}</span>
   </span>
   <app-board-switcher />
   <span class="example-spacer"></span>
@@ -31,9 +31,9 @@
     <mat-icon>account_circle</mat-icon>
   </button>
   <mat-menu #account="matMenu">
-    <button mat-menu-item (click)="toggleTheme()">
-      <mat-icon>{{ (themeService.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
-      <span>{{ (themeService.isDark$ | async) ? 'Switch to light mode' : 'Switch to dark mode' }}</span>
+    <button mat-menu-item (click)="openAppearance()">
+      <mat-icon>palette</mat-icon>
+      <span>Appearance</span>
     </button>
     <button mat-menu-item (click)="logout()">
       <mat-icon>logout</mat-icon>

@@ -9,11 +9,11 @@ export const REPO = `${dirname(fileURLToPath(import.meta.url))}/../../..`;
 
 /**
  * A page with the app in dark mode, as the pictures show it: the hosts keep the choice in this browser (ThemeService's
- * isDarkTheme), and the backend's sign in form follows the device's setting.
+ * armatureTheme, SPEC-INC-17), and the backend's sign in form follows the device's setting.
  */
 export async function darkPage(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
   const context = await browser.newContext({ ...test.info().project.use, ...options, colorScheme: 'dark' });
-  await context.addInitScript(() => localStorage.setItem('isDarkTheme', 'true'));
+  await context.addInitScript(() => localStorage.setItem('armatureTheme', 'armature-dark'));
   return context.newPage();
 }
 

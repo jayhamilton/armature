@@ -3,7 +3,7 @@
 .gadget-column .MuiCard-root {
   background: var(--app-surface);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--app-card-radius);
   box-shadow: var(--app-card-shadow);
 }
 
@@ -110,7 +110,7 @@ body.transparent-cards .gadget-column .MuiCard-root {
    the gadget lands, and the column it lands in has a solid border. Outlines, so nothing moves when they appear. */
 .gadget-ghost .MuiCard-root {
   background: var(--app-surface);
-  border-radius: 10px;
+  border-radius: var(--app-card-radius);
   box-shadow: 0 0 0 2px var(--app-brand), 0 16px 40px rgba(0, 0, 0, 0.35);
   opacity: 0.92;
 }
@@ -118,7 +118,7 @@ body.transparent-cards .gadget-column .MuiCard-root {
 .gadget-drop-slot {
   box-sizing: border-box;
   border: 2px dashed var(--app-brand);
-  border-radius: 10px;
+  border-radius: var(--app-card-radius);
   background: var(--app-brand-tint-strong);
   box-shadow: none;
 }

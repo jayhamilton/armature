@@ -11,7 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { environment } from 'src/environments/environment';
 import { appConfigService } from '../app-config/app-config.service';
 import { eventService } from '../eventservice/event.service';
-import { themeService } from '../theme/theme.service';
+import { AppearanceDialog } from '../theme/AppearanceDialog';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { useObservableValue } from 'src/lib/useObservable';
 import { Configuration } from '../configuration/Configuration';
@@ -33,7 +33,7 @@ export function Menu() {
   const [configOpen, setConfigOpen] = useState(false);
   const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
   const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
-  const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
 
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
@@ -59,7 +59,7 @@ export function Menu() {
       <AppBar position="static" className="app-toolbar">
         <Toolbar>
           <span className="app-title">
-            <img className="app-logo" src="/assets/images/logo-light.svg" alt="" width={24} height={24} />
+            <svg className="app-logo" viewBox="0 0 48 48" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30" /></svg>
             <span className="app-name">{appTitle}</span>
           </span>
           <BoardSwitcher />
@@ -116,13 +116,13 @@ export function Menu() {
             <MenuItem
               onClick={() => {
                 setAccountAnchor(null);
-                themeService.toggleTheme();
+                setAppearanceOpen(true);
               }}
             >
               <ListItemIcon>
-                <MatIcon>{isDark ? 'light_mode' : 'dark_mode'}</MatIcon>
+                <MatIcon>palette</MatIcon>
               </ListItemIcon>
-              {isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              Appearance
             </MenuItem>
             <MenuItem onClick={logout}>
               <ListItemIcon>
@@ -135,6 +135,7 @@ export function Menu() {
       </AppBar>
 
       <Configuration open={configOpen} onClose={() => setConfigOpen(false)} />
+      <AppearanceDialog open={appearanceOpen} onClose={() => setAppearanceOpen(false)} />
     </>
   );
 }

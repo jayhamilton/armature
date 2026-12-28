@@ -10,7 +10,7 @@
 ::ng-deep .cdk-drop-list mat-card {
   background: var(--app-surface);
   border: none;
-  border-radius: 10px;
+  border-radius: var(--app-card-radius);
   box-shadow: var(--app-card-shadow);
 }
 
