@@ -1,170 +1,163 @@
-# SPEC-INC-17: Color palettes for a board
+# SPEC-INC-17: Themes for the whole app
 
-Status: **a plan, asked for by the owner on 2026-12-28** ("Layout a plan to support multiple color palettes and offer
-that as a board config option"). Nothing is built until the owner answers the open questions at the end.
+Status: **a plan, asked for by the owner on 2026-12-28.** The first request was color palettes as a board option. After
+reviewing the ngx-admin themes and mockups of both, the owner chose whole themes ("Mock up whole themes", then "Rewrite
+as themes"). Nothing is built until the owner answers the open questions at the end.
+
+Mockups: the *Armature themes* canvas on claude.ai, linked from PR 125.
 
 ## Goal and vision outcome
 
-**Deliver anywhere.** The person who owns a board chooses the colors its gadgets are drawn in, from a short list of
-palettes that are all readable in light and dark mode and by people who see colors differently. A board that nobody
-changes looks exactly as it does today.
+**Deliver anywhere.** A person chooses how Armature looks: the top bar, logo, cards, panels, and chart colors change
+together, so every board reads as one system. Green, orange, and red keep their meaning in every theme. Someone who
+chooses nothing sees exactly what they see today.
 
 ## How color works today
 
-- `web/hosts/look.css` (INC-16a) declares five subject colors, `--app-subject-1` to `--app-subject-5`, once for the
-  light theme on `:root` and once for `.dark-theme` on `<body>`.
-- `gadgetLook` in `@armature/elements` (INC-16b) gives each gadget one of the five from a hash of its title, as
-  `--app-subject` on its card. A Statistic's *Theme* overrides it: `success` is `--app-subject-4`, `warning` is
-  `--app-subject-2`, `info` is `--app-subject-1`, `danger` is `--app-error`.
-- `ChartElement.look()` reads the five, plus text, line, and surface colors, with `getComputedStyle`, because a canvas
-  cannot read CSS. It draws again when `<body>`'s class changes (dark mode). A chart of several things uses the five in
-  order, then the same five fainter (`chart-config.ts`). `PALETTE` in `chart-config.ts` repeats the light five for pages
-  with no Armature look.
-- The five were checked when they were chosen: neighbors in the order differ by at least 9.9 (OKLab, times 100) for
-  people who see colors differently. Gold has less than 3 to 1 contrast on white, so names stand beside every mark.
-- Board options a person sets live on the board as `BoardDetails` (`title`, `description`, `icon`, `contentWidth`),
-  are listed in `BOARD_EDITABLE`, sync through the local copy with `PATCH` and `If-Match`, and are chosen in the
-  **Board Layouts** panel (*Board width*). `compose_board` keeps the icon and width it does not set.
-- The app's chrome (the deep blue top bar, the brand blue of buttons, the indigo logo) is separate from the subject
-  colors.
+- `web/hosts/look.css` (INC-16a) declares every color the hosts draw with as `--app-*` variables: brand, the top bar,
+  page and card surfaces, text, lines, error and success, and five subject colors `--app-subject-1` to `-5`. It has
+  two sets, light on `:root` and dark on `.dark-theme`, which the hosts toggle on `<body>`.
+- Dark mode is a per browser setting: both hosts' `ThemeService` keep `isDarkTheme` in `localStorage`.
+- Each component library repeats the values: MUI's `getTheme(isDark)` in `web/hosts/react/src/theme.ts`, and Angular
+  Material's generated palettes in `theme-colors.scss` with `mat.define-theme` for light and dark in `styles.scss`.
+  Some Material component tokens already point at `--app-*` variables.
+- `gadgetLook` (INC-16b) gives each gadget a subject color from a hash of its title. A Statistic's *Theme* overrides
+  it: `success` is `--app-subject-4`, `warning` is `--app-subject-2`, `info` is `--app-subject-1`, `danger` is
+  `--app-error`.
+- `ChartElement.look()` reads the subject, text, line, and surface colors with `getComputedStyle` (a canvas cannot read
+  CSS) and draws again when `<body>`'s class changes.
+- The backend's sign in pages repeat the light and dark values; the help site and the backend's MCP App pages have
+  their own look.
 
-## What a palette is
+## What a theme is
 
 ```json
 {
-  "id": "colorblind",
-  "displayName": "Color-blind safe",
-  "light": ["#0072b2", "#e69f00", "#009e73", "#d55e00", "#cc79a7"],
-  "dark":  ["#56b4e9", "#e69f00", "#2bbf8f", "#f07c3a", "#e3a0c6"]
+  "id": "cosmic",
+  "displayName": "Cosmic",
+  "mode": "dark",
+  "tokens": {
+    "brand": "#a16eff", "brand-ink": "#c4a3ff", "brand-tint": "rgba(161,110,255,0.14)",
+    "bar": "#252547", "bar-text": "#ffffff", "bar-text-quiet": "#b4b4db", "bar-mark": "#a16eff", "logo": "#a16eff",
+    "background": "#1b1b38", "surface": "#252547", "surface-quiet": "#1f1f40",
+    "text": "#ffffff", "text-secondary": "#b4b4db", "border": "#323259", "border-strong": "#4a4a7a",
+    "subject": ["#a16eff", "#ffd36b", "#42aaff", "#ff9a52", "#00d68f"],
+    "radius": "14px", "card-shadow": "0 0 0 1px #323259"
+  }
 }
 ```
 
-- **Five series colors, in order, for light and for dark.** Five keeps `gadgetLook`'s hash and `SUBJECTS`, so a gadget
-  keeps its place in the order when the palette changes.
-- **Only the gadgets' colors.** The top bar, buttons, text, lines, and error and success colors stay the app's own.
-- **Status colors are not part of a palette.** Today a green Statistic means `--app-subject-4`, which would turn
-  orange red in another palette. Part a gives the Statistic's themes their own names (`--app-status-good`,
-  `--app-status-warning`, `--app-status-bad`, `--app-status-info`), set once in `look.css`, so *success* stays green
-  whatever the palette.
+- **One theme, one mode.** A theme is light or dark. Armature itself comes as two themes, *Armature dark* and *Armature
+  light*, which are today's two looks. Dark mode as a switch goes away; picking a theme picks its mode.
+- **Every `--app-*` variable a host draws with,** so a theme can restyle the whole frame, not only the gadgets.
+- **Status colors are not part of a theme.** Today a green Statistic means `--app-subject-4`. Part a gives the
+  Statistic's themes their own variables (`--app-status-good`, `-warning`, `-bad`, `-info`) and `look.css` sets them
+  once for light and once for dark, so *Success* is the same green in every light theme and every dark one.
 
-## Built in palettes
+## Built in themes
 
-Candidate values, checked with the script in part a. "Contrast" is against the card's surface (white, and `#191c1d`
-in dark mode). "Neighbors" is the smallest OKLab difference, times 100, between colors next to each other in the
-order, for protan, deutan, and tritan vision; the target is 8 or more.
+| Id | Name | Mode | Character | Chart colors (in order) |
+| --- | --- | --- | --- | --- |
+| `armature-dark` | Armature dark (default) | dark | Today's dark look | `#6db1ff #ff9f61 #d29bf7 #4fd6a4 #fcc94f` |
+| `armature-light` | Armature light | light | Today's light look | `#1a73e8 #e2631a #9345c4 #0f9a6c #efa80f` |
+| `light` | Light | light | White top bar, soft shadows, bright blue | `#3366ff #e0a100 #00a37a #8f5cf5 #ff8a3d` |
+| `corporate` | Corporate | light | Flat, quiet, thin lines, square corners | `#1f4e79 #b7791f #6b46c1 #2f855a #c05621` |
+| `cosmic` | Cosmic | dark | Deep indigo with violet | `#a16eff #ffd36b #42aaff #ff9a52 #00d68f` |
 
-| Id | Name | Light | Dark | Contrast light, dark | Neighbors |
-| --- | --- | --- | --- | --- | --- |
-| `armature` | Armature (default, today's) | `#1a73e8 #e2631a #9345c4 #0f9a6c #efa80f` | `#6db1ff #ff9f61 #d29bf7 #4fd6a4 #fcc94f` | 2.0 to 5.4, 7.7 to 11.1 | 9.4 |
-| `colorblind` | Color-blind safe (Okabe and Ito) | `#0072b2 #e69f00 #009e73 #d55e00 #cc79a7` | `#56b4e9 #e69f00 #2bbf8f #f07c3a #e3a0c6` | 2.3 to 5.2, 6.2 to 8.3 | 10.7 |
-| `indigo` | Indigo (the logo's) | `#3949ab #ef6c00 #00897b #9e9d24 #d81b60` | `#9fa8ff #ffa25c #4dd0c1 #d4e157 #ff80ab` | 2.9 to 7.7, 7.3 to 12.0 | 11.7 |
-| `contrast` | High contrast | `#0b3d91 #c24100 #7b1fa2 #007a5a #7a5c00` | `#a8cdff #ffab73 #e7b6ff #5ee6b8 #ffd966` | 5.2 to 10.0, 9.2 to 12.5 | 9.1 |
-
-The dark colors of *Color-blind safe* are Okabe and Ito's set made lighter for a dark card. *High contrast* is the only
-one where every mark reaches 3 to 1 on its own; in the others, names beside the marks carry the meaning, as today.
+The chart colors were ordered so neighbors stay apart for people who see colors differently: the smallest OKLab
+difference between neighbors, times 100, under simulated protan, deutan, and tritan vision, is 9.4, 9.4, 11.4, 8.8,
+and 8.8 (the target is 8). The styling is Armature's own; ngx-admin was a reference for the idea, not a source.
 
 ## Where the choice lives
 
-- **A board detail, `palette`,** next to `contentWidth`: the palette's id, or absent for `armature`. One choice per
-  board, so every chart on it reads as one system.
-- **No choice per gadget.** The Statistic's *Theme* stays the one color a person picks for a single gadget.
-- **Not for the organization, yet.** An organization default can come later without changing boards.
+- **Each person chooses one theme for the whole app,** in an **Appearance** panel opened from the top bar's menu, in
+  place of today's dark mode switch. Every board matches, and moving between board tabs never changes the frame.
+- **Saved with the person, not the browser,** so the theme follows them from laptop to phone like their boards do. The
+  browser keeps a copy so the first paint is already in the right theme.
+- **No theme per board.** The mockups showed it as an option; it makes the top bar change color as you move between
+  tabs, and one board looks different from the ones beside it.
+- **Not for the organization, yet.** An organization default for people who have chosen nothing can come later.
 
 ## How it flows
 
-1. **One catalog file,** `contracts/palettes/palettes.json`, holds the built in palettes. Core imports it; the backend
+1. **One catalog file,** `contracts/themes/themes.json`, holds the built in themes. Core imports it; the backend
    reads a copy from its classpath, and a test fails when the two differ.
-2. **Core** gets a `PaletteRegistry` keyed by id (a registry, not a `switch`, per the Open/Closed rule), with the built
-   ins and any a capability contributes, `paletteOf(board)` (falls back to `armature` for an absent or unknown id), and
-   `paletteStyle(palette)`, which gives the CSS variables `--palette-light-1` to `-5` and `--palette-dark-1` to `-5`.
-3. **The hosts** put those variables, and `data-palette="<id>"`, on the board's grid element. `look.css` maps them,
-   once for both hosts:
-   `[data-palette] { --app-subject-1: var(--palette-light-1); ... }` and
-   `.dark-theme [data-palette] { --app-subject-1: var(--palette-dark-1); ... }`.
-   Only the board changes; the top bar and side panels keep the app's colors.
-4. **The elements** need no new input: cards already use `--app-subject`, and `ChartElement` already reads the five.
-   It also watches its board's `data-palette` and `style`, so a new choice draws the charts again, as dark mode does.
-   The ghost a host shows while a gadget is moved (`gadget-still.ts`) must match too; the conformance scenario checks it.
-5. **The backend** adds `palette` to `BoardDetails`, `BOARD_EDITABLE`, the representations, and a nullable column
-   (`V19__board_palette.sql`). A write with an id the catalog does not know is refused as `invalid-request` with a
-   field problem at `/palette`, which is an existing problem type, so no new help page is needed. A change is an
-   ordinary board edit: it needs `If-Match`, raises the version and the ETag, and is in the audit trail.
-6. **The OpenAPI description** gains the field on `Board`, `BoardCreate`, and the PATCH bodies, regenerated and
-   committed as ADR-0034 says, with an enum note pointing at the catalog rather than a fixed enum (capabilities add ids).
-7. **The assistant:** `compose_board` keeps the board's palette when it reshapes a board, as it keeps the icon and
-   width, and gets an optional `palette` parameter whose description lists the ids, so "make this board color-blind
-   friendly" becomes a proposal the person can apply and undo. `navigate_boards` shows the field with no change.
-8. **A2A and digests:** a board artifact carries the field. Channel digests and the backend's MCP App pages keep
-   their own look, as INC-16b decided.
-
-## Capabilities that bring palettes
-
-A manifest may contribute `contributes.palettes`, each with an id under the capability's own (`billing.statement`),
-a display name, and five light and five dark colors written as `#rrggbb`. The schema refuses any other shape. The
-picker lists them under the built ins with the capability's name. When the capability is disabled or removed, a board
-that used one is drawn with `armature` and the panel says its palette is no longer available; the id stays on the
-board, so the colors come back if the capability does.
+2. **Core** gets a `ThemeRegistry` keyed by id (a registry, not a `switch`), `themeOf(id)` (falls back to
+   `armature-dark` for an absent or unknown id), and `themeStyle(theme)`, which gives the theme's tokens as `--app-*`
+   variables.
+3. **The hosts** set those variables on `<html>`, set `data-theme="<id>"` on it, and keep `dark-theme` on `<body>` in
+   step with the theme's mode, so every `.dark-theme` rule and the status colors keep working. `look.css` stays as the
+   fallback for the first paint and for pages with no theme, and a test checks it against the two Armature themes.
+4. **The component libraries:** React builds MUI's theme from the chosen theme's tokens at runtime (`getTheme(theme)`
+   in place of `getTheme(isDark)`). Angular keeps the compiled light and dark Material themes for structure, and the
+   Material component color tokens that do not yet point at `--app-*` variables are pointed at them, so the theme's
+   variables restyle Material too.
+5. **The elements** need no new input: cards use `--app-subject` and `--app-status-*`, and `ChartElement` reads the
+   variables. It also watches `<html>`'s `data-theme`, so a new theme draws the charts again, as dark mode does now.
+6. **The backend** adds the person's appearance, `GET` and `PUT /appearance/me` (as `/notificationPreference/me`
+   works), stored per person with a Flyway migration (`V19__appearance.sql`). A theme id the catalog does not know is
+   refused as `invalid-request` with a field problem at `/theme`, an existing problem type. The OpenAPI description is
+   regenerated and committed (ADR-0034).
+7. **Moving from today's switch:** a browser with `isDarkTheme` set and no saved appearance starts in *Armature dark*
+   or *Armature light* to match, and saves that the first time the person is signed in.
+8. **Left as they are:** the sign in pages (no person is known yet), the help site, the backend's MCP App pages, and
+   channel digests.
 
 ## Checks for readability
 
-`palettes.test.ts` in core computes, for every palette in the catalog and for any contributed palette at registration:
-contrast against the light and dark card surfaces, and OKLab differences between neighbors under simulated protan,
-deutan, and tritan vision. A built in palette that misses the neighbor target fails the build. A contributed one is
-accepted but marked *may be hard to tell apart* in the picker (see question 5).
+`themes.test.ts` in core checks every theme in the catalog: text and secondary text against the background and the
+surface at 4.5 to 1, top bar text against the top bar at 4.5 to 1, brand ink on the brand tint at 4.5 to 1, and the
+chart colors' neighbors under simulated color vision at 8 or more. A theme that fails any of them fails the build.
 
-## Existing boards
+## Existing people and boards
 
-Nothing changes for them: the column is empty, the local copy in IndexedDB has no field, and both mean `armature`. A
-host that does not know the field yet keeps it, because the local copy keeps exactly what the server sends.
+Boards do not change: a theme is the person's, not the board's. Someone who never chooses keeps today's look: their
+dark mode setting picks *Armature dark* or *Armature light*.
 
 ## Parts
 
 | Part | What | Visible change |
 | --- | --- | --- |
-| 17a | Status colors apart from subject colors (Statistic themes); the catalog file, `PaletteRegistry`, `paletteStyle`, the readability checks; `look.css` mapping; charts drawn again when the palette changes | None |
-| 17b | Backend: `palette` on the board, migration, validation against the catalog, OpenAPI, `.http` file, composition keeps it; core's board resources and sync carry it | None in the hosts |
-| 17c | Both hosts: a **Colors** section in the **Board Layouts** panel under *Board width*, one button per palette showing its five colors and name, pressed for the current one; the board drawn in it; the conformance scenario; the user guide | A person picks a palette |
-| 17d | The assistant: `compose_board`'s optional `palette`; the help page for it | "Use the color-blind safe colors" works |
-| 17e | Capabilities: `contributes.palettes` in the schema and registry, the backend catalog, the picker group, the fallback when removed; an example manifest | A capability adds a palette |
+| 17a | Status colors apart from subject colors (Statistic themes); the catalog file with the five themes, `ThemeRegistry`, `themeStyle`, the readability checks; `look.css` checked against the Armature themes | None |
+| 17b | Both hosts: themes applied at runtime, including MUI and Angular Material; the **Appearance** panel in place of the dark mode switch, kept in the browser; moving from `isDarkTheme`; charts drawn again on a new theme; the conformance scenario | A person picks a theme |
+| 17c | Backend: `/appearance/me`, migration, validation against the catalog, OpenAPI, `.http` file; core and both hosts save and load it, so it follows the person | The theme follows the person |
+| 17d | The user guide and developer guide pages, and the guide's pictures, which stay in *Armature dark* | Docs |
 
 Each part is one branch and pull request, merged on green checks, with its report in `docs/increments/INC-17x.md`.
 
 ## Tests
 
-- **Core:** the registry, the fallback for an absent or unknown id, `paletteStyle`, the readability checks, and the
-  catalog matching the backend's copy.
-- **Elements:** a Statistic's themes keep their colors under every palette; a chart draws again when its board's
-  palette changes, and in dark mode with a palette.
-- **Backend:** `BoardDetails` validation, PATCH round trip with ETag, the migration, composition keeping the palette,
-  the authorization matrix unchanged (a reader cannot change it), and the generated OpenAPI drift check.
-- **Conformance, both hosts:** `palette.spec.ts` (tagged `@look`): the panel offers the four; choosing one changes the
-  charts' colors and the cards' tint; it survives a reload and appears in a second browser; dark mode with a palette;
-  a board with no palette looks as before (the existing pictures do not change).
-- No test needs a model: the assistant part is tested with the fake model, as today.
+- **Core:** the registry, the fallback, `themeStyle`, the readability checks, and the catalog matching the backend's
+  copy.
+- **Elements:** a Statistic's themes keep their colors in every theme; a chart draws again when the theme changes.
+- **Hosts, both:** `theme.spec.ts` (tagged `@look`): Appearance offers the five; choosing one changes the top bar, the
+  cards, a dialog, and the charts; it survives a reload; a browser with `isDarkTheme` starts in the matching Armature
+  theme; nobody's choice changes today's pictures.
+- **Backend:** `/appearance/me` round trip, one person cannot read or change another's, an unknown id is refused, the
+  migration, and the generated OpenAPI drift check.
+- No test needs a model.
 
 ## Docs
 
-- User guide: *Change a board's layout* gains *Choose a board's colors*; *Boards and gadgets* mentions it; the
-  Statistic's page says its theme keeps its meaning under any palette; pictures taken again.
-- Extension docs: `contributes.palettes` in the manifest reference and the contribution point catalog.
-- Developer guide: *Add a palette*, and where the colors come from (catalog, CSS variables, chart look).
-- ADR-0040: *A palette is a board detail drawn through CSS variables.*
+- User guide: a new *Choose a theme* task page; *Armature at a glance* mentions it; the Statistic's page says its
+  theme keeps its meaning in every theme.
+- Developer guide: *Add a theme* (the catalog, the checks, how the hosts apply it).
+- ADR-0040: *Themes are a person's choice, drawn through CSS variables.*
 
 ## Out of scope
 
-The app's chrome and brand colors, palettes typed in by a person, more than five colors, a palette per gadget, an
-organization default, and the backend's MCP App pages.
+A theme per board, an organization default, themes a person edits, themes brought by capabilities, following the
+device's dark or light setting, and the sign in pages, help site, MCP App pages, and digests.
 
 ## Open questions for the owner
 
-1. **Which palettes to start with?** Recommended: the four above, Armature (default), Color-blind safe, Indigo, and
-   High contrast.
-2. **Should a single gadget be able to use a different palette?** Recommended: no. The Statistic's *Theme* already
-   covers one figure, and one palette per board keeps its charts comparable.
-3. **Should the palette also change the top bar and buttons?** Recommended: no, only the gadgets, so the app stays
-   recognizable and the logo stays readable.
-4. **Should an organization be able to set a default palette for new boards?** Recommended: not now; it can be added
-   later without changing boards.
-5. **May capabilities bring their own palettes, and what if one fails the readability check?** Recommended: yes, as the
-   last part, accepted with a *may be hard to tell apart* note in the picker rather than refused, because a company's
-   own colors are often the reason to add one.
+1. **Which themes to start with?** Recommended: the five above, with *Armature dark* as the default.
+2. **Should a board be able to have its own theme?** Recommended: no, because the top bar would change color between
+   tabs.
+3. **Should the theme follow the person across devices, or stay per browser like dark mode today?** Recommended: follow
+   the person (part 17c); part 17b alone gives a per browser version.
+4. **Should an organization be able to set a default theme?** Recommended: not now; it can be added later.
+5. **Should there be a color-blind safe option?** Recommended: yes, later, as an Appearance switch that changes only the
+   chart colors to Okabe and Ito's set in any theme.
+6. **Should capabilities be able to bring themes?** Recommended: not in this plan; a later increment can add it with
+   the same readability checks.
