@@ -1,6 +1,5 @@
 package com.addf.backend.armature.tmf;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
@@ -84,18 +83,25 @@ public class QueryEngine {
         return JsonValues.at(resource, path).stream().findFirst();
     }
 
+    /**
+     * Refuses a path whose first name is not one of {@code attributes}. The problem names the query parameter the path
+     * came from: {@code fields} or {@code sort} for those, and the filter's own name for a filter.
+     */
     private static void checkAttributes(QueryParameters query, Set<String> attributes) {
-        List<String> unknown = new ArrayList<>();
-        Stream.concat(
-                        query.fields() == null ? Stream.empty() : query.fields().stream(),
-                        Stream.concat(query.sort().stream().map(QueryParameters.SortKey::path), query.filter().paths()))
-                .map(path -> path.split("\\.")[0])
-                .filter(name -> !attributes.contains(name) && !unknown.contains(name))
-                .forEach(unknown::add);
-        if (!unknown.isEmpty()) {
-            throw new InvalidQueryException(unknown.getFirst(), "this resource has no attribute '"
-                    + unknown.getFirst() + "'. Known attributes: " + String.join(", ", attributes.stream().sorted().toList())
-                    + ".");
+        if (query.fields() != null) {
+            check("fields", query.fields().stream(), attributes);
         }
+        check("sort", query.sort().stream().map(QueryParameters.SortKey::path), attributes);
+        query.filter().paths().forEach(path -> check(path, Stream.of(path), attributes));
+    }
+
+    private static void check(String parameter, Stream<String> paths, Set<String> attributes) {
+        paths.map(path -> path.split("\\.")[0])
+                .filter(name -> !attributes.contains(name))
+                .findFirst()
+                .ifPresent(name -> {
+                    throw new InvalidQueryException(parameter, "this resource has no attribute '" + name
+                            + "'. Known attributes: " + String.join(", ", attributes.stream().sorted().toList()) + ".");
+                });
     }
 }

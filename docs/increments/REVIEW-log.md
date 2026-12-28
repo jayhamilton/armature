@@ -35,3 +35,17 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
 - **Not fixed:** the test run still waits once. The demo's own MCP client keeps a stream open to the demo status map
   server in the same application, and closing that server early blocked in a trial. That is demo only, and left for a
   later entry.
+
+### 2. A bad query names the parameter it came from
+
+- **Checked:** TMF 630 queries on `/board` (`fields`, `sort`, filters, `offset`, `limit`) with bad values, against a
+  running backend; PATCH with and without `If-Match`, stale ETags, read only attributes, bad JSON Patch operations.
+  All but one answered as the conformance page says.
+- **Found:** `sort=titel` and `fields=colour` named the attribute as the parameter (`Query parameter 'titel'`, pointer
+  `/query/titel`). The `invalid-query` help page and `InvalidQueryException` both say the pointer names the parameter.
+- **Changed:** `QueryEngine` checks `fields`, `sort`, and each filter separately and names the parameter: `/query/sort`,
+  `/query/fields`, or the filter's own name. `BoardApiTest.aBadQueryParameterIsInvalidQuery` covers all three.
+- **Not fixed (a product decision):** a dotted path into a plain value (`title.foo=x`, `title.like=x`) is not refused;
+  it matches nothing and answers an empty list, where an unknown top level attribute is `invalid-query`. Refusing it
+  needs the nested attributes of every resource, and it would also refuse operators that are not supported today
+  (TMF 630 also lists `.eq` and `.regex`), so it is a choice about which operators to offer.
