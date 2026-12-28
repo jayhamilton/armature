@@ -186,15 +186,14 @@ export class SidenavComponent implements OnInit, OnDestroy {
         this.agentPanel?.close();
       }
 
-      if (!this.selectedBoardId) {
-        this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
-          if (board && board.id != null) {
-            this.selectedBoardId = board.id;
-          } else if (this.boardData.length > 0) {
-            this.selectedBoardId = this.boardData[0].id;
-          }
-        });
-      }
+      // The board on screen is always the last selected one, also after making or deleting a board.
+      this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
+        if (board && board.id != null) {
+          this.selectedBoardId = board.id;
+        } else if (this.boardData.length > 0) {
+          this.selectedBoardId = this.boardData[0].id;
+        }
+      });
     });
   }
 

@@ -51,8 +51,9 @@ export function Sidenav() {
       }
     });
 
+    // The board on screen is always the last selected one, also after making or deleting a board.
     boardService.getLastSelectedBoard().subscribe((board) => {
-      setSelectedBoardId((current) => current ?? (board && board.id != null ? board.id : current));
+      if (board && board.id != null) setSelectedBoardId(board.id);
     });
   }
 
