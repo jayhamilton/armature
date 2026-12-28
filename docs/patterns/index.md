@@ -142,5 +142,6 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Strategy with registry | ConcreteStrategy | [`resolveRowAdd`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveRowLayout`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | Registry | [`CHANGE_KINDS`](../../web/packages/core/src/boards/board-changes.ts) | Open/Closed: a new change is a new entry, the engine is unchanged |
+| Strategy with registry | Registry | [`ThemeRegistry`](../../web/packages/core/src/theme/theme-registry.ts) | Open/Closed: a new theme is a new entry; hosts never branch on a theme's id. |
 | Strategy with registry | Registry | [`TypeRegistry`](../../web/packages/core/src/type-registry.ts) | Open/Closed: a new `@type` is a new registration; callers never branch on type. |
 <!-- ts-catalog:end -->

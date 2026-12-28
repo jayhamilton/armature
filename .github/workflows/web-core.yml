@@ -5,11 +5,15 @@ on:
     paths:
       - "web/packages/core/**"
       - "docs/patterns/**"
+      - "contracts/themes/**"
+      - "web/hosts/look.css"
       - ".github/workflows/web-core.yml"
   pull_request:
     paths:
       - "web/packages/core/**"
       - "docs/patterns/**"
+      - "contracts/themes/**"
+      - "web/hosts/look.css"
       - ".github/workflows/web-core.yml"
 
 defaults:

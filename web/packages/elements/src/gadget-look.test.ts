@@ -17,3 +17,10 @@ test("a statistic's chosen color wins over its title, and only single figures an
   assert.equal(gadgetLook("TextComponent", {}).tinted, true);
   assert.equal(gadgetLook("BarChartComponent", {}).tinted, false);
 });
+
+test("a statistic's status colors keep their meaning in every theme: they are not the theme's subject colors", () => {
+  assert.equal(gadgetLook("StatisticComponent", { statTheme: "success" }).subject, "var(--app-status-good)");
+  assert.equal(gadgetLook("StatisticComponent", { statTheme: "warning" }).subject, "var(--app-status-warning)");
+  assert.equal(gadgetLook("StatisticComponent", { statTheme: "danger" }).subject, "var(--app-status-bad)");
+  assert.equal(gadgetLook("StatisticComponent", { statTheme: "info" }).subject, "var(--app-status-info)");
+});
