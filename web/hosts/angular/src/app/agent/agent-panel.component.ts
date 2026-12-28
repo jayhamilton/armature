@@ -109,7 +109,7 @@ interface ChatMessage {
                   }
 
                   @if (part.type === 'component' && part.componentType === 'board-composition') {
-                    <app-board-composition-card [href]="part.compositionHref"></app-board-composition-card>
+                    <app-board-composition-card [href]="part.compositionHref" [applied]="part.compositionApplied"></app-board-composition-card>
                   }
                   @if (part.type === 'component' && part.componentType === 'answer') {
                     <app-answer-card [href]="part.answerHref"></app-answer-card>
@@ -501,6 +501,7 @@ export class AgentPanelComponent implements OnDestroy {
       content: text
     };
 
+    const earlier = this.messages;
     this.messages = [...this.messages, userMessage];
     if (asked === undefined) this.prompt = '';
     this.userIsNearBottom = true;
@@ -508,7 +509,7 @@ export class AgentPanelComponent implements OnDestroy {
     this.cdr.markForCheck();
     this.scrollToBottom();
 
-    this.agentService.chatStream(userMessage.content!).subscribe({
+    this.agentService.chatStream(userMessage.content!, earlier).subscribe({
       next: (event) => this.handleAgUiEvent(event),
       error: () => {
         this.currentAssistantMessage = undefined;

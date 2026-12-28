@@ -52,6 +52,8 @@ New tests: `RestPenetrationTest`, `McpPenetrationTest`, `A2aPenetrationTest` (pa
 | --- | --- | --- |
 | Connect with no token | 401 with `resource_metadata` | `McpAuthorizationTest.withoutATokenTheClientIsToldWhereToGetOne` |
 | Another organization's token follows a board's `href` with `navigate_boards`, and proposes over it with `compose_board` | The board is not shown | `McpPenetrationTest.anotherOrganizationsBoardIsNotReachedByFollowingItsHref`; `McpAuthorizationTest.withATokenTheToolsActAsThatPerson` |
+| Change a gadget with `update_gadget` from outside the chat, or on a board the person may not change (INC-15a) | Only a proposal; refused | `AgentToolsTest.anOutsideAgentOnlyProposesAndNobodyWritesWhereTheyMayNot` |
+| Have the assistant put a picture or an embedded page in a gadget, whose address would carry a board's data out (INC-15a) | Refused | `AgentToolsTest.theAssistantAddsNoPicturesOrEmbeds` |
 | Post into an open session with no token; post to a session id never issued | 401; 404 | `McpPenetrationTest.aSessionIsReachedOnlyWithATokenAndItsUnguessableId` |
 
 ### A2A

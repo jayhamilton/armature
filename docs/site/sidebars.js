@@ -34,7 +34,7 @@ module.exports = {
     {
       type: 'category', label: 'The assistant',
       items: [
-        'concepts/the-assistant', 'tasks/ask-the-assistant', 'tasks/apply-a-proposed-board', 'concepts/pinned-answers',
+        'concepts/the-assistant', 'tasks/ask-the-assistant', 'tasks/write-with-the-assistant', 'tasks/apply-a-proposed-board', 'concepts/pinned-answers',
         'tasks/pin-an-answer',
       ],
     },

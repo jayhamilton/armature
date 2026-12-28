@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.stream.Collectors;
 
 import com.addf.backend.armature.agent.AgentTools.ComposedGadget;
 import com.addf.backend.armature.agent.AgentTools.ComposedRow;
@@ -14,6 +16,7 @@ import com.addf.backend.armature.board.Board;
 import com.addf.backend.armature.board.BoardComposition;
 import com.addf.backend.armature.board.BoardCompositionService;
 import com.addf.backend.armature.board.BoardProposal;
+import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.datasource.DataView;
@@ -82,6 +85,94 @@ public class AgentActions {
             }
             return new Composed(compositions.propose(actor, base == null ? null : base.id(), proposal));
         });
+    }
+
+    /** A gadget's change that was stored, and whether it is on the board already. */
+    public record Updated(BoardComposition composition, String gadgetTitle, List<String> fields, boolean applied) {
+    }
+
+    /**
+     * Changes some of one gadget's settings, as {@code update_gadget} describes it. The change is a composition like
+     * any other, so it has a diff and an undo; with {@code applyNow} it is applied at once.
+     *
+     * @param named the gadget's id, title, or type in words
+     * @param values the new values by field; the other fields stay as they are
+     */
+    public Updated updateGadget(Actor actor, String boardId, String named, Map<String, Object> values, boolean applyNow) {
+        requirePeerGrant(actor, applyNow ? Permission.BOARD_EDIT : Permission.AGENT_COMPOSE);
+        return ActingAs.actor(actor, () -> {
+            Board board = boards.board(actor, boardId);
+            GadgetInstance gadget = one(board, named);
+            Map<String, Object> current = library.editable(gadget.type(), gadget.properties());
+            checkFields(gadget, current, values);
+            Map<String, Object> properties = library.changed(library.withPages(gadget.type(), gadget.properties()), values);
+            String title = values.get("title") instanceof String given ? given : gadget.title();
+            if (values.entrySet().stream().allMatch(value -> Objects.equals(value.getValue(), value.getKey().equals("title")
+                    ? gadget.title() : current.get(value.getKey())))) {
+                throw new UnknownChoice("The gadget '" + gadget.title() + "' already says exactly that.",
+                        "Nothing changed. Tell the person so.");
+            }
+            if (!board.state().editable()) {
+                // Refused before anything is stored: apply would refuse it too, and leave a proposal behind.
+                throw new ProblemException(ProblemType.BOARD_READ_ONLY, "The board is " + board.state().name()
+                        + ", so its gadgets cannot change.");
+            }
+            BoardComposition proposed = compositions.propose(actor, board.id(), only(board, gadget.id(), title, properties));
+            return new Updated(applyNow ? compositions.apply(actor, proposed.id()) : proposed, title,
+                    List.copyOf(values.keySet()), applyNow);
+        });
+    }
+
+    private static GadgetInstance one(Board board, String named) {
+        List<GadgetInstance> found = GadgetContents.named(board, named);
+        if (found.size() == 1) {
+            return found.getFirst();
+        }
+        String onBoard = board.gadgets().stream().map(gadget -> "- %s: '%s' (%s)".formatted(gadget.id(), gadget.title(),
+                gadget.type())).collect(Collectors.joining("\n"));
+        throw found.isEmpty()
+                ? new UnknownChoice("The board has no gadget '" + named + "'.", board.gadgets().isEmpty()
+                        ? "It has no gadgets. To add one, propose it with compose_board."
+                        : "Give the id of one of these, or propose a new gadget with compose_board:\n" + onBoard)
+                : new UnknownChoice("The board has " + found.size() + " gadgets that '" + named + "' could mean.",
+                        "Give the id of the right one, or ask the person which they mean:\n" + onBoard);
+    }
+
+    /** Every field must be one the gadget has: a value dropped in silence would be reported as written. */
+    private static void checkFields(GadgetInstance gadget, Map<String, Object> current, Map<String, Object> values) {
+        if (values == null || values.isEmpty()) {
+            throw new UnknownChoice("No values were given.", "Give the new value of at least one of these fields: "
+                    + String.join(", ", current.keySet()) + ".");
+        }
+        List<String> unknown = values.keySet().stream().filter(key -> !current.containsKey(key)).toList();
+        if (!unknown.isEmpty()) {
+            throw new UnknownChoice("The gadget '" + gadget.title() + "' has no field " + String.join(", ", unknown)
+                    + " that you can write.", "Nothing changed. Call update_gadget again with these fields: "
+                    + String.join(", ", current.keySet()) + ".");
+        }
+        values.forEach((key, value) -> {
+            if (GadgetContents.addsAnEmbed(current.get(key), value)) {
+                throw new UnknownChoice("The assistant cannot add pictures or embedded pages to a gadget.",
+                        "Nothing changed. Write it again as text only; the person can add a picture in the gadget's editor.");
+            }
+        });
+    }
+
+    /** The board as it is, but for one gadget. */
+    private static BoardProposal only(Board board, String gadgetId, String title, Map<String, Object> properties) {
+        List<BoardProposal.ProposedRow> rows = new ArrayList<>();
+        for (BoardRow row : board.rows()) {
+            List<BoardProposal.ProposedGadget> gadgets = new ArrayList<>();
+            for (int column = 0; column < row.layout().columnCount(); column++) {
+                for (GadgetInstance gadget : board.column(row.id(), column)) {
+                    boolean changed = gadget.id().equals(gadgetId);
+                    gadgets.add(new BoardProposal.ProposedGadget(gadget.id(), null, changed ? title : null, column,
+                            changed ? properties : null));
+                }
+            }
+            rows.add(new BoardProposal.ProposedRow(row.id(), row.layout().value(), gadgets));
+        }
+        return new BoardProposal(board.details().title(), board.details().description(), rows);
     }
 
     /** Applies a composition the actor proposed. */

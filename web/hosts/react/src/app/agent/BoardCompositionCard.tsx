@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import {
   compositionActions,
   describeChange,
+  describeFields,
   presentProblem,
   ProblemError,
   type BoardCompositionResource,
@@ -34,6 +35,12 @@ export function BoardCompositionCard({ part }: PartCardProps) {
   const [failure, setFailure] = useState<string>();
   const [working, setWorking] = useState(false);
   const href = part.compositionHref;
+  const alreadyApplied = part.compositionApplied === true;
+
+  useEffect(() => {
+    // The assistant changed the board on the server, so this browser's copy catches up.
+    if (alreadyApplied) syncController.refresh().catch(() => undefined);
+  }, [alreadyApplied, href]);
 
   useEffect(() => {
     if (!href) return;
@@ -65,7 +72,9 @@ export function BoardCompositionCard({ part }: PartCardProps) {
 
   return (
     <div className="agent-panel-component-card agent-panel-composition" data-testid="board-composition">
-      <div className="agent-panel-component-label">{composition?.newBoard ? 'Proposed new board' : 'Proposed board changes'}</div>
+      <div className="agent-panel-component-label">
+        {alreadyApplied ? 'Changed on your board' : composition?.newBoard ? 'Proposed new board' : 'Proposed board changes'}
+      </div>
       {!composition && !failure && <p>Loading the proposal…</p>}
       {composition && (
         <>
@@ -75,7 +84,17 @@ export function BoardCompositionCard({ part }: PartCardProps) {
           </div>
           <ul className="agent-panel-composition-changes">
             {composition.changes.map((change, index) => (
-              <li key={index}>{describeChange(change)}</li>
+              <li key={index}>
+                {describeChange(change)}
+                {describeFields(change).map((field) => (
+                  <dl key={field.label} className="agent-panel-field-change">
+                    <dt>{field.label}, before</dt>
+                    <dd className="agent-panel-field-before">{field.from || 'Empty'}</dd>
+                    <dt>{field.label}, now</dt>
+                    <dd>{field.to || 'Empty'}</dd>
+                  </dl>
+                ))}
+              </li>
             ))}
           </ul>
           <div className="agent-panel-composition-actions">

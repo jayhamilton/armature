@@ -1,0 +1,36 @@
+[
+  {
+    "type": "RUN_STARTED",
+    "threadId": "thread-1",
+    "runId": "run-1"
+  },
+  {
+    "type": "TEXT_MESSAGE_START",
+    "messageId": "message-1"
+  },
+  {
+    "type": "TEXT_MESSAGE_CONTENT",
+    "messageId": "message-1",
+    "delta": "I wrote the description into your text gadget."
+  },
+  {
+    "type": "TEXT_MESSAGE_END",
+    "messageId": "message-1"
+  },
+  {
+    "type": "CUSTOM",
+    "name": "ui-part",
+    "value": {
+      "id": 1,
+      "text": null,
+      "type": "component",
+      "componentType": "board-composition",
+      "payload": "{\"href\": \"/boardComposition/c-2\", \"id\": \"c-2\", \"applied\": true}"
+    }
+  },
+  {
+    "type": "RUN_FINISHED",
+    "threadId": "thread-1",
+    "runId": "run-1"
+  }
+]

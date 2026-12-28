@@ -14,14 +14,16 @@ export type AgUiFixture =
   | 'row-layout-missing-row'
   | 'run-error'
   | 'compose-board'
-  | 'answer-with-gadget';
+  | 'answer-with-gadget'
+  | 'update-gadget';
 
 /** What a host sent to `/api/agent/chat`. */
 export interface AgentChatRequest {
   message: string;
-  boardContext?: { boardId?: number; boardTitle?: string };
+  boardContext?: { boardId?: number; boardTitle?: string; boardHref?: string };
   gadgetLibrary?: { componentType: string; title: string }[];
   boardGadgets?: { instanceId: number; title: string; componentType: string }[];
+  history?: { role: string; text: string }[];
 }
 
 function fixture(name: AgUiFixture): unknown[] {

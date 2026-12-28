@@ -47,7 +47,9 @@ const COLUMNS: Readonly<Record<string, string>> = {
 
 /** A diff line in plain words, for the panel: "Adds Revenue", "Changes a row to three equal columns". */
 export function describeChange(change: BoardChange): string {
-  const name = change.title ? `"${change.title}"` : "a gadget";
+  // A renamed gadget is named as the person knows it; the new title is one of its changed fields.
+  const known = change.op === "changeGadget" ? (contentsOf(change.from)?.title ?? change.title) : change.title;
+  const name = known ? `"${known}"` : "a gadget";
   const layout = (value: unknown) => COLUMNS[String(value)] ?? String(value);
   switch (change.op) {
     case "retitleBoard":
@@ -71,6 +73,59 @@ export function describeChange(change: BoardChange): string {
     default:
       return change.op;
   }
+}
+
+/** One field a `changeGadget` line changes, before and after, in words. */
+export interface FieldChange {
+  readonly label: string;
+  readonly from: string;
+  readonly to: string;
+}
+
+interface GadgetContents {
+  readonly title?: string;
+  readonly properties?: {
+    readonly gadget?: { readonly propertyPages?: readonly { readonly properties?: readonly GadgetField[] }[] };
+  };
+}
+
+interface GadgetField {
+  readonly key: string;
+  readonly label?: string;
+  readonly value?: unknown;
+}
+
+/**
+ * What a `changeGadget` line changes, field by field, so a person sees the words and not only the gadget's
+ * name (INC-15a). Only words, numbers, and switches; empty for any other line.
+ */
+export function describeFields(change: BoardChange): FieldChange[] {
+  if (change.op !== "changeGadget") return [];
+  const before = contentsOf(change.from);
+  const after = contentsOf(change.to);
+  const old = new Map(fieldsOf(before).map((field) => [field.key, field.value]));
+  const changed = fieldsOf(after)
+    .filter((field) => field.key !== "title" && isPlain(field.value) && (old.get(field.key) ?? "") !== (field.value ?? ""))
+    .map((field) => ({ label: field.label ?? field.key, from: plain(old.get(field.key)), to: plain(field.value) }));
+  return (before?.title ?? "") === (after?.title ?? "")
+    ? changed
+    : [{ label: "Title", from: before?.title ?? "", to: after?.title ?? "" }, ...changed];
+}
+
+function contentsOf(value: unknown): GadgetContents | undefined {
+  return typeof value === "object" && value !== null ? (value as GadgetContents) : undefined;
+}
+
+function fieldsOf(contents: GadgetContents | undefined): GadgetField[] {
+  return (contents?.properties?.gadget?.propertyPages ?? []).flatMap((page) => page.properties ?? []);
+}
+
+function isPlain(value: unknown): boolean {
+  return value === null || value === undefined || typeof value !== "object";
+}
+
+function plain(value: unknown): string {
+  return isPlain(value) ? String(value ?? "") : "";
 }
 
 export interface CompositionClientOptions {

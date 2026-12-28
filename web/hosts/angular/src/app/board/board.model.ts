@@ -10,6 +10,8 @@ export interface IBoard {
   description: string;
   structure: string;
   id: number;
+  /** Where the board is on the server, for the assistant. */
+  href?: string;
   relationship: Hiearchy;
   tabs: ITab[];
   rows: IRow[];

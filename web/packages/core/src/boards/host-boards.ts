@@ -1,6 +1,6 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import type { BoardSync } from "./board-sync.js";
-import { gadgetHref, type GadgetInstanceResource } from "./board-resources.js";
+import { boardHref, gadgetHref, type GadgetInstanceResource } from "./board-resources.js";
 import { ROW_LAYOUT_COLUMNS } from "./row-layouts.js";
 import type { BoardCopy } from "./board-store.js";
 
@@ -42,6 +42,8 @@ export interface HostTab {
 
 export interface HostBoard<G extends HostGadget = HostGadget> {
   id: number;
+  /** Where the board is on the server; not there for a board a host makes up, such as an empty one. */
+  href?: string;
   title: string;
   description: string;
   structure: string;
@@ -106,6 +108,7 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
   const tabbing = preferences.tabs[String(id)];
   return {
     id,
+    href: boardHref(copy.board.id),
     title: copy.board.title,
     description: copy.board.description ?? "",
     structure: rows[0]?.structure ?? "",

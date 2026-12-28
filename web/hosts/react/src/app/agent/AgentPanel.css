@@ -296,6 +296,12 @@
   padding-left: 20px;
 }
 
+/* A changed field, before and after (INC-15a). */
+.agent-panel-field-change { margin: 6px 0 0; font-size: 0.85rem; }
+.agent-panel-field-change dt { color: var(--app-text-secondary); }
+.agent-panel-field-change dd { margin: 2px 0 6px; padding: 6px 8px; max-height: 8em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--app-brand); background: var(--app-brand-tint); }
+.agent-panel-field-change dd.agent-panel-field-before { border-left-color: var(--app-border); background: none; color: var(--app-text-secondary); }
+
 .agent-panel-composition-actions {
   display: flex;
   gap: 8px;

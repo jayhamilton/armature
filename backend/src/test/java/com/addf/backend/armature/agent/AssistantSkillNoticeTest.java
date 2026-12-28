@@ -49,7 +49,7 @@ class AssistantSkillNoticeTest extends ApiTest {
         Actor alice = actors.resolve(signedIn.userId(SignedInClients.ALICE), Map.of()).orElseThrow();
         List<Object> events = new CopyOnWriteArrayList<>();
         CountDownLatch done = new CountDownLatch(1);
-        agent.chatStream(new AgentRequest(message, null, null, null), alice, new SseEmitter(0L) {
+        agent.chatStream(new AgentRequest(message, null, null, null, null), alice, new SseEmitter(0L) {
             @Override
             public void send(SseEmitter.SseEventBuilder event) {
                 event.build().stream().map(ResponseBodyEmitter.DataWithMediaType::getData).forEach(events::add);

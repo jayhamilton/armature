@@ -167,6 +167,7 @@ export function AgentPanel() {
     const state = runRef.current.view().state;
     if (!text || (state !== 'idle' && state !== 'failed')) return;
 
+    const earlier = messages;
     setMessages((current) => [...current, { id: Date.now(), role: 'user', content: text }]);
     if (asked === undefined) setPrompt('');
     runRef.current.send();
@@ -180,7 +181,7 @@ export function AgentPanel() {
         firstValueFrom(boardService.getLastSelectedBoard()),
         firstValueFrom(libraryService.getLibrary()),
       ]);
-      const request = buildAgentRequest(text, board, library);
+      const request = buildAgentRequest(text, board, library, earlier);
       for await (const event of streamChat(request, {
         baseUrl: syncController.backendUrl,
         headers: () => syncController.headers('POST'),

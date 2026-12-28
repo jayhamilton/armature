@@ -3,8 +3,10 @@ import { MatButtonModule } from '@angular/material/button';
 import {
   compositionActions,
   describeChange,
+  describeFields,
   presentProblem,
   ProblemError,
+  type BoardChange,
   type BoardCompositionResource,
   type CompositionAction,
 } from '@armature/core';
@@ -31,7 +33,7 @@ const STATE_LABELS: Record<BoardCompositionResource['state'], string> = {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="agent-panel__component-card" data-testid="board-composition">
-      <div class="agent-panel__component-label">{{ composition?.newBoard ? 'Proposed new board' : 'Proposed board changes' }}</div>
+      <div class="agent-panel__component-label">{{ applied ? 'Changed on your board' : composition?.newBoard ? 'Proposed new board' : 'Proposed board changes' }}</div>
       @if (!composition && !failure) {
         <p>Loading the proposal…</p>
       }
@@ -41,8 +43,18 @@ const STATE_LABELS: Record<BoardCompositionResource['state'], string> = {
           <span class="agent-panel__applied-badge">{{ stateLabel(current) }}</span>
         </div>
         <ul class="agent-panel__composition-changes">
-          @for (line of changes(current); track $index) {
-            <li>{{ line }}</li>
+          @for (change of current.changes; track $index) {
+            <li>
+              {{ line(change) }}
+              @for (field of fields(change); track field.label) {
+                <dl class="agent-panel__field-change">
+                  <dt>{{ field.label }}, before</dt>
+                  <dd class="agent-panel__field-before">{{ field.from || 'Empty' }}</dd>
+                  <dt>{{ field.label }}, now</dt>
+                  <dd>{{ field.to || 'Empty' }}</dd>
+                </dl>
+              }
+            </li>
           }
         </ul>
         <div class="agent-panel__composition-actions">
@@ -67,6 +79,10 @@ const STATE_LABELS: Record<BoardCompositionResource['state'], string> = {
   styles: [
     `.agent-panel__composition-title { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }`,
     `.agent-panel__composition-changes { margin: 8px 0; padding-left: 20px; }`,
+    `.agent-panel__field-change { margin: 6px 0 0; font-size: 0.85rem; }`,
+    `.agent-panel__field-change dt { color: var(--app-text-secondary); }`,
+    `.agent-panel__field-change dd { margin: 2px 0 6px; padding: 6px 8px; max-height: 8em; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid var(--app-brand); background: var(--app-brand-tint); }`,
+    `.agent-panel__field-change dd.agent-panel__field-before { border-left-color: var(--app-border); background: none; color: var(--app-text-secondary); }`,
     `.agent-panel__composition-actions { display: flex; gap: 8px; flex-wrap: wrap; }`,
     `.agent-panel__composition-failure { color: var(--app-error, #f44336); margin-bottom: 0; }`,
   ],
@@ -74,6 +90,8 @@ const STATE_LABELS: Record<BoardCompositionResource['state'], string> = {
 export class BoardCompositionCardComponent implements OnChanges {
   /** The composition's link, from the `board-composition` ui part. */
   @Input() href?: string;
+  /** The change is on the board already (`update_gadget`, INC-15a), so this browser's copy catches up. */
+  @Input() applied?: boolean;
 
   composition?: BoardCompositionResource;
   failure?: string;
@@ -84,6 +102,7 @@ export class BoardCompositionCardComponent implements OnChanges {
 
   ngOnChanges() {
     if (!this.href) return;
+    if (this.applied) this.syncController.sync.refresh().catch(() => undefined);
     this.syncController.sync
       .compositions()
       .load(this.href)
@@ -111,9 +130,8 @@ export class BoardCompositionCardComponent implements OnChanges {
     return compositionActions(composition);
   }
 
-  changes(composition: BoardCompositionResource): string[] {
-    return composition.changes.map(describeChange);
-  }
+  readonly line = (change: BoardChange) => describeChange(change);
+  readonly fields = (change: BoardChange) => describeFields(change);
 
   label(action: CompositionAction): string {
     return ACTION_LABELS[action];

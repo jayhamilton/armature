@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.ObjectProvider;
@@ -47,6 +48,11 @@ public class GadgetLibrary {
      * source, so a value set alone would name an endpoint that nothing reads (SPEC-INC-14, 14a).
      */
     private static final String ENDPOINT_PICKER = "dataSource";
+
+    private static final Set<String> TYPED_IN_DATA = Set.of("chartData", "tableData");
+    private static final Set<String> WRITABLE = Set.of("string", "number", "integer", "boolean");
+    /** What a gadget draws, and what it loads from elsewhere: a person chooses those. */
+    private static final Set<String> NOT_FOR_THE_ASSISTANT = Set.of(ENDPOINT_PICKER, "chartData", "tableData", "videoUrl");
 
     private final Map<String, Map<String, Object>> builtIn = new LinkedHashMap<>();
     private final Map<String, Map<String, Object>> basesOnly = new LinkedHashMap<>();
@@ -129,8 +135,48 @@ public class GadgetLibrary {
             @SuppressWarnings("unchecked")
             Map<String, Object> gadget = (Map<String, Object>) copy.get("gadget");
             setValues(gadget, values);
+            if (values.get("title") instanceof String title) {
+                gadget.put("title", title);
+            }
         }
         return copy;
+    }
+
+    /**
+     * The settings of a gadget the assistant may write, with their values: words, numbers, and switches. Not where
+     * its data comes from, nor the data itself, which nobody should have made up for them.
+     */
+    public Map<String, Object> editable(String type, Map<String, Object> properties) {
+        Map<String, Object> editable = new LinkedHashMap<>();
+        for (Map<String, Object> property : properties(withPages(type, properties).get("gadget"))) {
+            if (property.get("schema") instanceof Map<?, ?> schema && WRITABLE.contains(String.valueOf(schema.get("type")))
+                    && !NOT_FOR_THE_ASSISTANT.contains(String.valueOf(property.get("key")))) {
+                editable.put(String.valueOf(property.get("key")), property.get("value"));
+            }
+        }
+        return editable;
+    }
+
+    /** The data typed into a gadget, for one that reads none: the library's sample until someone changes it. */
+    public Optional<Object> sampleData(Map<String, Object> properties) {
+        return properties(properties.get("gadget")).stream()
+                .filter(property -> TYPED_IN_DATA.contains(String.valueOf(property.get("key"))))
+                .map(property -> property.get("value")).filter(java.util.Objects::nonNull).findFirst();
+    }
+
+    /** The properties, with the library's property pages when the gadget was placed without any (through the API). */
+    Map<String, Object> withPages(String type, Map<String, Object> properties) {
+        if (!properties(properties.get("gadget")).isEmpty() || !raw().containsKey(type)) {
+            return properties;
+        }
+        Map<String, Object> filled = new LinkedHashMap<>(properties);
+        Map<String, Object> gadget = copy(raw().get(type));
+        gadget.remove("instanceId");
+        if (properties.get("gadget") instanceof Map<?, ?> given) {
+            given.forEach((key, value) -> gadget.put(String.valueOf(key), value));
+        }
+        filled.put("gadget", gadget);
+        return filled;
     }
 
     /** One line per gadget type, for a tool description: {@code NumberCardComponent (kpi): Add number cards...}. */

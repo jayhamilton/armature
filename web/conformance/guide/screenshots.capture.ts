@@ -271,3 +271,53 @@ test('a sync conflict', async () => {
   await expect(alice.getByRole('button', { name: 'Reapply my changes' })).toBeVisible();
   await picture(alice, 'sync-conflict');
 });
+
+test('the assistant writes in a gadget', async ({ browser }) => {
+  const page = await signedIn(browser, 'alice@example.com'); // without the conflict of the picture before
+  const words = '## December at a glance\n\nThe bill is **USD 254.50**. Website hosting is the largest charge, at USD 120, and two extra '
+    + 'servers added USD 84.50.';
+  const library = JSON.parse(readFileSync(`${REPO}/web/hosts/react/public/assets/api/library.json`, 'utf8')) as Entry[];
+  const notes = (content?: string) => {
+    const entry = structuredClone(library.find((one) => one.componentType === 'TextComponent')!);
+    const field = entry.propertyPages.flatMap((one) => one.properties).find((property) => property.key === 'content')!;
+    if (content !== undefined) field.value = content;
+    return { '@type': 'TextComponent', title: 'Notes', column: 0, properties: { gadget: { ...entry, title: 'Notes', subtitle: '' } } };
+  };
+  const post = async (href: string, data?: unknown) => {
+    const answered = await page.request.post(href, { ...(data ? { data } : {}), headers: await csrf(page) });
+    expect(answered.ok(), await answered.text()).toBe(true);
+    return answered.json();
+  };
+  const proposal = { title: 'December notes', rows: [
+    { structure: 'one_col', gadgets: [notes()] },
+    { structure: 'one_col', gadgets: [gadget('BarChartComponent', 'Charges by service (USD)', 0, 'billing', 0)] },
+  ] };
+  const made = await post('/boardComposition', { proposal });
+  await post(`${made.href}/apply`);
+  await page.reload();
+  await page.getByRole('navigation').getByText('December notes').first().click();
+  await expect(page.locator('.board-row').getByText('Notes', { exact: true })).toBeVisible();
+
+  // What update_gadget does: the same board but for the one gadget, proposed and applied in one step.
+  const { proposal: placed } = made;
+  const rows = placed.rows.map((row: any) => ({ ...row, gadgets: row.gadgets.map((one: any) =>
+    one['@type'] === 'TextComponent' ? { ...notes(words), id: one.id } : { id: one.id, column: one.column }) }));
+  const written = await post('/boardComposition', { board: made.board, proposal: { ...placed, rows } });
+  await post(`${written.href}/apply`);
+  await reply(page, 'I described the board in your Notes gadget.', 'board-composition', { id: written.id, href: written.href, applied: true } as never);
+  const open = page.getByRole('button', { name: 'Open assistant' });
+  if (await open.isVisible()) await open.click();
+  await ask(page).fill('Describe what is on this board and put the answer in the text gadget');
+  await close(page, 'Send message');
+  const undo = page.getByTestId('board-composition').last().getByRole('button', { name: 'Undo' });
+  await expect(undo).toBeVisible();
+  await expect(page.locator('.text-gadget-content')).toContainText('two extra servers added');
+  // Only the conversation scrolls to the card, not the page behind it.
+  await undo.evaluate((button) => {
+    const conversation = button.closest<HTMLElement>('.agent-panel-conversation')!;
+    conversation.scrollTop = conversation.scrollHeight;
+    document.scrollingElement!.scrollTop = 0;
+  });
+  await picture(page, 'assistant-writes', { ring: [undo] });
+  await page.context().close();
+});

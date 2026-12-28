@@ -49,6 +49,10 @@ public class AgentTools {
 
     public static final String ACTOR_KEY = "actor";
     public static final String RECORDER_KEY = "agentToolCallRecorder";
+    /** The href of the board on the person's screen, in a chat turn. */
+    public static final String OPEN_BOARD_KEY = "openBoard";
+    /** Set in a chat turn, where a person sees each change with its Undo. */
+    public static final String CHAT_KEY = "chat";
 
     private static final Pattern BOARD = Pattern.compile("^/board/([^/?#]+)$");
     private static final Pattern COMPOSITION = Pattern.compile("^/boardComposition/([^/?#]+)$");
@@ -64,11 +68,12 @@ public class AgentTools {
     private final HelpSearch help;
     private final GadgetLibrary library;
     private final AgentActions actions;
+    private final GadgetContents gadgets;
     private final JsonMapper json;
 
     public AgentTools(BoardService boards, BoardLinks boardLinks, BoardCompositionService compositions,
             BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, AgentActions actions,
-            JsonMapper json) {
+            GadgetContents gadgets, JsonMapper json) {
         this.boards = boards;
         this.boardLinks = boardLinks;
         this.compositions = compositions;
@@ -76,12 +81,14 @@ public class AgentTools {
         this.help = help;
         this.library = library;
         this.actions = actions;
+        this.gadgets = gadgets;
         this.json = json;
     }
 
     @Tool(name = "navigate_boards", description = "Read Armature by following links. With no href: the "
             + "boards the person can see, each with its href. With a board's href (/board/{id}): its title, "
-            + "state, rows, gadgets with their ids, and the links for what the person may do with it now. "
+            + "state, rows, gadgets with their ids, what each says and the data it shows, and the links for what the "
+            + "person may do with it now. "
             + "With a composition's href (/boardComposition/{id}): a proposal and its changes. Never changes "
             + "anything. Use it to find a board, see what is on it, or check what is allowed.")
     public String navigateBoards(
@@ -160,6 +167,69 @@ public class AgentTools {
         }
     }
 
+    @Tool(name = "update_gadget", description = "Write into one gadget that is already on a board: the words of a "
+            + "Text gadget, or a gadget's title, subtitle, or labels. Use it whenever the person wants something "
+            + "written, put, summarized, or changed in a gadget, instead of answering only in the chat. A Text "
+            + "gadget's words are its field content, in Markdown. Give the finished text itself, never a "
+            + "description of it. Only the fields you give change, and the person can undo it.")
+    public String updateGadget(
+            @ToolParam(description = "The gadget: its id, its title, or its type in words, such as 'text'.")
+            String gadget,
+            @ToolParam(description = "The new values by field, such as {\"content\": \"## Summary\\nSales are up.\"}.")
+            Map<String, Object> values,
+            @ToolParam(required = false, description = "The board's id; leave out for the board on screen.")
+            String boardId,
+            ToolContext context) {
+        Actor actor = actor(context);
+        if (actor == null) {
+            return NOT_SIGNED_IN;
+        }
+        String board = boardId == null || boardId.isBlank() ? openBoard(context) : boardId(boardId);
+        if (board == null) {
+            return "Say which board: call navigate_boards with no href, then give its boardId.";
+        }
+        AgentToolCallRecorder recorder = recorder(context);
+        ToolCall call = new ToolCall("update_gadget", text(Map.of("gadget", gadget == null ? "" : gadget,
+                "values", values == null ? Map.of() : values)));
+        try {
+            AgentActions.Updated updated = actions.updateGadget(actor, board, gadget, values, personIsWatching(context));
+            BoardComposition composition = updated.composition();
+            String href = BoardCompositionRepresentations.href(composition.id());
+            recorder.record(call, new AgentUiPart(recorder.nextPartId(), "component", null, "board-composition",
+                    text(Map.of("href", href, "id", composition.id(), "applied", updated.applied()))));
+            String fields = String.join(", ", updated.fields());
+            return updated.applied()
+                    ? "Done: " + fields + " of the gadget '" + updated.gadgetTitle() + "' changed on the board. The "
+                            + "person sees the change with an Undo button. Say in one sentence what you wrote; do not repeat it."
+                    : "Proposed " + href + ", which changes " + fields + " of the gadget '" + updated.gadgetTitle()
+                            + "'. Nothing has changed yet: the person applies or rejects it.";
+        } catch (AgentActions.UnknownChoice unknown) {
+            recorder.record(call, null);
+            return unknown.detail() + " " + unknown.guidance();
+        } catch (ProblemException problem) {
+            recorder.record(call, null);
+            return refused(problem);
+        }
+    }
+
+    /** The board on the person's screen, which a chat turn carries; null for anyone else. */
+    private static String openBoard(ToolContext context) {
+        return context != null && context.getContext().get(OPEN_BOARD_KEY) instanceof String href ? boardId(href) : null;
+    }
+
+    private static String boardId(String idOrHref) {
+        Matcher href = BOARD.matcher(idOrHref.strip());
+        return href.matches() ? href.group(1) : idOrHref.strip();
+    }
+
+    /**
+     * Whether a person sees this turn's changes as they happen, with their Undo: only in the chat panel. An outside
+     * agent's change waits for the person instead, as its proposals do.
+     */
+    private static boolean personIsWatching(ToolContext context) {
+        return context != null && Boolean.TRUE.equals(context.getContext().get(CHAT_KEY));
+    }
+
     @Tool(name = "search_help", description = "Search Armature's help pages: what an error or problem means "
             + "and what to do about it, what a link or action does, and what a gadget is for. Use it for any "
             + "question about how Armature works or why something was refused, and cite the page's href.")
@@ -211,8 +281,9 @@ public class AgentTools {
             result.put("answer", href);
             result.put("view", answered.view().description());
             result.put("data", data.length() > MAX_DATA ? data.substring(0, MAX_DATA) + "..." : data);
-            result.put("next", "Answer the question from this data in one or two sentences. The person sees the "
-                    + "data as a gadget below your reply and can pin it, so do not list the data back.");
+            result.put("next", "If the person asked for this to be written or put in a gadget, call update_gadget with "
+                    + "the finished text now. Otherwise answer the question from this data in one or two sentences: the "
+                    + "person sees the data as a gadget below your reply and can pin it, so do not list the data back.");
             return text(result);
         } catch (AgentActions.UnknownChoice unknown) {
             return unknown.detail() + " " + unknown.guidance();
@@ -241,9 +312,10 @@ public class AgentTools {
         view.put("title", board.details().title());
         view.put("description", board.details().description());
         view.put("state", board.state().name());
+        Map<String, Map<String, Object>> contents = gadgets.of(actor, board);
         List<Map<String, Object>> rows = new ArrayList<>();
         for (BoardRow row : board.rows()) {
-            List<Map<String, Object>> gadgets = new ArrayList<>();
+            List<Map<String, Object>> placed = new ArrayList<>();
             for (int column = 0; column < row.layout().columnCount(); column++) {
                 for (GadgetInstance gadget : board.column(row.id(), column)) {
                     Map<String, Object> entry = new LinkedHashMap<>();
@@ -251,10 +323,11 @@ public class AgentTools {
                     entry.put("type", gadget.type());
                     entry.put("title", gadget.title());
                     entry.put("column", column);
-                    gadgets.add(entry);
+                    entry.putAll(contents.getOrDefault(gadget.id(), Map.of()));
+                    placed.add(entry);
                 }
             }
-            rows.add(Map.of("id", row.id(), "layout", row.layout().value(), "gadgets", gadgets));
+            rows.add(Map.of("id", row.id(), "layout", row.layout().value(), "gadgets", placed));
         }
         view.put("rows", rows);
         view.put("links", hrefs(boardLinks.board(actor, board)));

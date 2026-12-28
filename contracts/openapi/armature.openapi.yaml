@@ -3595,6 +3595,21 @@ components:
           type: string
           description: The board's display title.
           example: Production Overview
+    AgentMessage:
+      type: object
+      description: "An earlier message of the conversation, so \"put that in the text\
+        \ gadget\" has a \"that\"."
+      properties:
+        role:
+          type: string
+          description: Who said it.
+          enum:
+          - user
+          - assistant
+        text:
+          type: string
+          description: What was said.
+          example: Describe what is on this board
     AgentRequest:
       type: object
       description: A chat message sent to the dashboard assistant.
@@ -3616,6 +3631,12 @@ components:
             \ Omitted or empty for non-UI callers."
           items:
             $ref: "#/components/schemas/GadgetLibraryEntry"
+        history:
+          type: array
+          description: "The conversation so far, oldest first, without this message.\
+            \ Only the last few messages are used."
+          items:
+            $ref: "#/components/schemas/AgentMessage"
         message:
           type: string
           description: The user's message.

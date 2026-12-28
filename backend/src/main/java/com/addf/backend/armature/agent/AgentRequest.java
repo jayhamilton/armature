@@ -17,6 +17,9 @@ public record AgentRequest(
         @Schema(description = "The gadgets currently on the active board, so the assistant can ground "
                 + "move_gadget/remove_gadget's gadgetQuery in a real title instead of guessing. Omitted "
                 + "or empty for non-UI callers or an empty board.")
-        List<BoardGadgetEntry> boardGadgets
+        List<BoardGadgetEntry> boardGadgets,
+        @Schema(description = "The conversation so far, oldest first, without this message. Only the last few "
+                + "messages are used.")
+        List<AgentMessage> history
 ) {
 }

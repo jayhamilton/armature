@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { combineLatest, Observable, switchMap } from 'rxjs';
-import { buildAgentRequest, streamChat, type AgUiEvent } from '@armature/core';
+import { buildAgentRequest, streamChat, type AgUiEvent, type ConversationMessage } from '@armature/core';
 import { BoardService } from '../board/board.service';
 import { SyncController } from '../board/sync-controller.service';
 import { LibraryService } from '../library/library.service';
@@ -23,10 +23,10 @@ export class AgentService {
    * the board resources do, so the assistant acts as the person signed in; someone not signed in can
    * still chat.
    */
-  chatStream(message: string): Observable<AgUiEvent> {
+  chatStream(message: string, earlier: readonly ConversationMessage[] = []): Observable<AgUiEvent> {
     return combineLatest([this.boardService.getLastSelectedBoard(), this.libraryService.getLibrary()]).pipe(
       switchMap(([board, library]) => {
-        const request = buildAgentRequest(message, board, library);
+        const request = buildAgentRequest(message, board, library, earlier);
 
         return new Observable<AgUiEvent>((subscriber) => {
           const abort = new AbortController();
