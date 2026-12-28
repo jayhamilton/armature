@@ -56,3 +56,33 @@ test("bubble radii are scaled between the minimum and maximum radius", () => {
   assert.deepEqual(radii, [2, 12]);
   assert.equal(chart.data.datasets[0]?.backgroundColor, `${PALETTE[0]}99`);
 });
+
+test("Gradient Fill fades bars and pie slices, and an area's fill is a flat tint without it", () => {
+  const values = [{ name: "a", value: 1 }, { name: "b", value: 2 }];
+  assert.equal(typeof barChart({ chartGradient: true }, values).data.datasets[0]?.backgroundColor, "function");
+  assert.equal(barChart({ chartGradient: false }, values).data.datasets[0]?.backgroundColor, PALETTE[0]);
+
+  assert.equal(typeof pieChart({ chartGradient: "true" }, values).data.datasets[0]?.backgroundColor, "function");
+  assert.ok(Array.isArray(pieChart({}, values).data.datasets[0]?.backgroundColor));
+
+  const line = [{ name: "A", series: [{ name: "Mon", value: 1 }, { name: "Tue", value: 2 }] }];
+  assert.equal(typeof lineChart({ chartGradient: true }, line, true).data.datasets[0]?.backgroundColor, "function");
+  assert.equal(lineChart({ chartGradient: false }, line, true).data.datasets[0]?.backgroundColor, `${PALETTE[0]}30`);
+  // A line chart has no such setting: a single line keeps its wash.
+  assert.equal(typeof lineChart({}, line).data.datasets[0]?.backgroundColor, "function");
+});
+
+test("a gradient is drawn across the chart's own area", () => {
+  const stops: [number, string][] = [];
+  const ctx = {
+    createLinearGradient: () => ({ addColorStop: (at: number, c: string) => stops.push([at, c]) }),
+    createRadialGradient: () => ({ addColorStop: (at: number, c: string) => stops.push([at, c]) }),
+  } as unknown as CanvasRenderingContext2D;
+  const chart = { ctx, chartArea: { left: 0, right: 100, top: 0, bottom: 100 } };
+  const bar = barChart({ chartGradient: true }, [{ name: "a", value: 1 }]).data.datasets[0]?.backgroundColor as (c: unknown) => unknown;
+  bar({ chart });
+  assert.deepEqual(stops.splice(0), [[0, `${PALETTE[0]}ff`], [1, `${PALETTE[0]}73`]]);
+  const pie = pieChart({ chartGradient: true }, [{ name: "a", value: 1 }, { name: "b", value: 1 }]).data.datasets[0]?.backgroundColor as (c: unknown) => unknown;
+  pie({ chart, dataIndex: 1 });
+  assert.deepEqual(stops.splice(0), [[0, `${PALETTE[1]}66`], [1, `${PALETTE[1]}ff`]]);
+});

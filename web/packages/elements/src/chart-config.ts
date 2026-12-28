@@ -136,7 +136,7 @@ export function barChart(config: GadgetConfig, data: readonly Point[], look: Cha
         {
           label: text(config, "title", "Value"),
           data: sorted.map((point) => point.value),
-          backgroundColor: look.subject,
+          backgroundColor: bool(config, "chartGradient") ? fade(look.subject, 1, 0.45) : look.subject,
           hoverBackgroundColor: faded(look.subject, 0.8),
           borderRadius: bool(config, "chartRoundEdges") ? 12 : 4,
           maxBarThickness: 44,
@@ -159,9 +159,37 @@ function wash(hue: string, strength: number) {
   };
 }
 
+/** For Gradient Fill on a bar chart: the color at full strength at the top of the chart, fading toward its foot. */
+function fade(hue: string, top: number, foot: number) {
+  return ({ chart }: { chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } } }) => {
+    if (!chart.chartArea) return hue;
+    const gradient = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+    gradient.addColorStop(0, faded(hue, top));
+    gradient.addColorStop(1, faded(hue, foot));
+    return gradient;
+  };
+}
+
+/** For Gradient Fill on a pie: each slice paler at the middle and full at the edge. */
+function radial(hues: readonly string[]) {
+  return ({ chart, dataIndex }: { chart: { ctx: CanvasRenderingContext2D; chartArea?: { left: number; right: number; top: number; bottom: number } }; dataIndex: number }) => {
+    const hue = hues[dataIndex] ?? hues[0] ?? "#000000";
+    const area = chart.chartArea;
+    if (!area) return hue;
+    const x = (area.left + area.right) / 2;
+    const y = (area.top + area.bottom) / 2;
+    const radius = Math.max(1, Math.min(area.right - area.left, area.bottom - area.top) / 2);
+    const gradient = chart.ctx.createRadialGradient(x, y, 0, x, y, radius);
+    gradient.addColorStop(0, faded(hue, 0.4));
+    gradient.addColorStop(1, hue);
+    return gradient;
+  };
+}
+
 /**
  * A line chart, or an area chart with `area`, one line per series over the union of their categories. A single line is
  * filled under it as well; several are only when they are areas, and more faintly, since they lie over each other.
+ * An area chart's fill fades toward the foot with Gradient Fill (`chartGradient`), and is one flat tint without it.
  */
 export function lineChart(config: GadgetConfig, series: readonly Series[], area = false, look: ChartLook = LIGHT): ChartConfiguration<"line"> {
   const labels = [...new Set(series.flatMap((line) => line.series.map((point) => point.name)))];
@@ -174,11 +202,13 @@ export function lineChart(config: GadgetConfig, series: readonly Series[], area 
       datasets: series.map((line, index) => {
         const byName = new Map(line.series.map((point) => [point.name, point.value]));
         const hue = several ? color(look, index) : look.subject;
+        const strength = several ? 0.2 : 0.38;
+        const flat = area && !bool(config, "chartGradient");
         return {
           label: line.name,
           data: labels.map((label) => byName.get(label) ?? null),
           borderColor: hue,
-          backgroundColor: wash(hue, several ? 0.2 : 0.38),
+          backgroundColor: flat ? faded(hue, strength / 2) : wash(hue, strength),
           fill: area || !several,
           borderWidth: 2.25,
           borderJoinStyle: "round" as const,
@@ -202,6 +232,7 @@ export function lineChart(config: GadgetConfig, series: readonly Series[], area 
 /** A pie chart, or a doughnut with `chartDoughnut`. */
 export function pieChart(config: GadgetConfig, data: readonly Point[], look: ChartLook = LIGHT): ChartConfiguration<"pie" | "doughnut"> {
   const doughnut = bool(config, "chartDoughnut");
+  const hues = data.map((_, index) => color(look, index));
   return {
     type: doughnut ? "doughnut" : "pie",
     data: {
@@ -209,7 +240,7 @@ export function pieChart(config: GadgetConfig, data: readonly Point[], look: Cha
       datasets: [
         {
           data: data.map((point) => point.value),
-          backgroundColor: data.map((_, index) => color(look, index)),
+          backgroundColor: bool(config, "chartGradient") ? radial(hues) : hues,
           borderColor: look.surface,
           borderWidth: 2,
           ...(doughnut ? { cutout: "66%" } : {}),

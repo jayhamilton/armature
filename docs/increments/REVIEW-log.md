@@ -123,3 +123,14 @@ Found during the review and left alone, each for the reason given. A later pass 
   this environment has no browser to run the suite, so it was not written blind.
 - **Two React lint warnings** (`oxlint`, not run in CI) were read and are not bugs: `Date.now` in a click handler, and a
   ref kept current during render.
+
+### 7. Gradient Fill works
+
+- **Decided by the owner (2026-12-28):** make Gradient Fill, Show Data Labels, and Show Timeline work, one at a time.
+- **Changed:** with Gradient Fill on, a bar fades from full color at the top toward its foot, and a pie slice is paler at
+  the middle and full at its edge. An area chart's fill fades toward the foot with it on, and is one flat tint with it
+  off; before, it always faded. So that a new area chart keeps the look of INC-16b, the gadget library now starts it
+  with Gradient Fill on (all four `library*.json`, and the backend's copy, made from React's at build). Unit tests in
+  `chart-config.test.ts`; the three help pages say what the setting does.
+- **Note:** an area chart placed before this change with Gradient Fill off now has a flat fill. Ticking the setting
+  brings the fade back.

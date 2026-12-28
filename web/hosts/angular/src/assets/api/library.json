@@ -410,7 +410,7 @@
             "controlType": "checkbox",
             "key": "chartGradient",
             "label": "Gradient Fill",
-            "value": false,
+            "value": true,
             "required": false,
             "order": 19,
             "schema": {
