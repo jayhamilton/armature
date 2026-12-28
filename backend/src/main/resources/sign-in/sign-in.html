@@ -3,8 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Sign in to Armature</title>
-  <!-- The web hosts' sign in card (web/hosts/*/src/app/login), so the step from the host to this page does not show.
+  <title>{{title}}</title>
+  <!-- One frame for the issuer's pages: sign in, the consent a device asks for, and the page after it.
+       SignInPageController fills in the title, subtitle, message, and body, the body from parts/.
+       The look is the web hosts' sign in card (web/hosts/*/src/app/login), so the step from the host to this page does not show.
        Its colors are the ones in web/hosts/look.css, light and dark. Change them together. This page is on the backend's
        address, so it cannot read the host's choice of theme; it follows the device's instead. -->
   <style>
@@ -75,6 +77,11 @@
     }
     button:hover { background: var(--app-brand-ink); }
     button:focus-visible { outline: 2px solid var(--app-brand); outline-offset: 2px; }
+    button.secondary { color: var(--app-brand-ink); background: transparent; box-shadow: inset 0 0 0 1px var(--app-border); }
+    button.secondary:hover { background: var(--app-brand-tint); }
+    .login-text { width: 100%; margin: 0 0 12px; font-size: 0.9375rem; line-height: 1.5; text-align: left; }
+    .login-text code { font-size: 1rem; font-weight: 600; letter-spacing: 0.04em; }
+    .login-list { width: 100%; margin: 0 0 16px; padding-left: 20px; font-size: 0.9375rem; line-height: 1.6; text-align: left; }
     .login-message {
       width: 100%; margin: 0 0 16px; padding: 10px 12px; border-radius: 8px; font-size: 0.875rem; text-align: left;
       background: var(--app-brand-tint);
@@ -91,16 +98,9 @@
         <svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="var(--app-logo)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 18V7.500H18M30 7.500h10.500V18M40.500 30v10.500H30M18 40.500H7.500V30"/></svg>
       </div>
       <h1>Armature</h1>
-      <p class="login-subtitle">Sign in to continue</p>
+      <p class="login-subtitle">{{subtitle}}</p>
       {{message}}
-      <form method="post" action="{{action}}">
-        <label for="username">Username</label>
-        <input type="text" id="username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus>
-        <label for="password">Password</label>
-        <input type="password" id="password" name="password" autocomplete="current-password" required>
-        <input type="hidden" name="{{csrfName}}" value="{{csrfToken}}">
-        <button type="submit">Sign in</button>
-      </form>
+      {{body}}
       <a class="login-help" href="{{helpUrl}}" target="_blank" rel="noopener noreferrer">Help documentation</a>
     </div>
   </main>

@@ -1,5 +1,7 @@
 package com.addf.backend.armature.identity.internal;
 
+import static com.addf.backend.armature.identity.internal.web.SignInPageController.DEVICE_CONSENT;
+import static com.addf.backend.armature.identity.internal.web.SignInPageController.DEVICE_DONE;
 import static org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher.pathPattern;
 
 import java.util.LinkedHashMap;
@@ -50,6 +52,8 @@ import org.springframework.security.web.AuthenticationEntryPoint;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.DelegatingAuthenticationEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationFailureHandler;
+import org.springframework.security.web.authentication.SimpleUrlAuthenticationSuccessHandler;
 import org.springframework.security.web.csrf.CsrfFilter;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy;
 import org.springframework.security.web.csrf.CsrfToken;
@@ -119,10 +123,16 @@ class IdentitySecurityConfiguration {
         HttpSessionRequestCache issuerRequests = new HttpSessionRequestCache();
         issuerRequests.setSessionAttrName("ARMATURE_ISSUER_SAVED_REQUEST");
         http.oauth2AuthorizationServer(server -> {
-            http.securityMatcher(new OrRequestMatcher(server.getEndpointsMatcher(), pathPattern("/login")));
+            http.securityMatcher(new OrRequestMatcher(server.getEndpointsMatcher(), pathPattern("/login"),
+                    pathPattern(DEVICE_CONSENT), pathPattern(DEVICE_DONE)));
             server.oidc(Customizer.withDefaults())
                     .deviceAuthorizationEndpoint(Customizer.withDefaults())
-                    .deviceVerificationEndpoint(Customizer.withDefaults())
+                    // Armature's own consent page and the page after it (SignInPageController), in place of
+                    // Spring Security's, which load a stylesheet from another site and end on /?success.
+                    .deviceVerificationEndpoint(verification -> verification
+                            .consentPage(DEVICE_CONSENT)
+                            .deviceVerificationResponseHandler(new SimpleUrlAuthenticationSuccessHandler(DEVICE_DONE))
+                            .errorResponseHandler(new SimpleUrlAuthenticationFailureHandler(DEVICE_DONE + "?error")))
                     .clientAuthentication(authentication -> authentication
                             .authenticationConverter(DeviceClientAuthentication.converter("/oauth2/device_authorization",
                                     "/oauth2/token"))
