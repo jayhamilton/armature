@@ -82,7 +82,7 @@ export function Login() {
     <div className="login-page">
       <Card variant="outlined" className="login-card">
         <div className="login-brand">
-          <MatIcon style={{ fontSize: 30 }}>space_dashboard</MatIcon>
+          <img src="/assets/images/logo.svg" alt="" width={56} height={56} />
         </div>
 
         <Typography className="login-title">Armature</Typography>

@@ -45,8 +45,10 @@
   font-weight: 600;
 }
 
+/* The logo the documentation shows (docs/site/static/img/logo.svg), in its own color. */
 .app-logo {
-  color: var(--app-bar-mark);
+  display: block;
+  flex: none;
 }
 
 .app-toolbar .sync-status {
