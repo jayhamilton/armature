@@ -15,12 +15,21 @@ import './Configuration.css';
 
 const TABS = ['Application', 'Boards', 'Endpoints', 'Datasets', 'Capabilities'];
 
-/** Ported from armature-ui's ConfigurationComponent (the "Board settings" dialog). */
+/** The dialog's one height, the same in the Angular host. */
+const CONFIGURATION_HEIGHT = 'min(720px, calc(100vh - 64px))';
+
+/**
+ * Ported from armature-ui's ConfigurationComponent (the "Board settings" dialog).
+ *
+ * The dialog has one height whatever the tab shows: a dialog is centered, so one that took the height of its tab
+ * jumped at the top and the bottom each time a tab changed. A tab with more than fits scrolls inside the dialog,
+ * under the tab names, which stay in place.
+ */
 export function Configuration({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [tabIndex, setTabIndex] = useState(0);
 
   return (
-    <Dialog open={open} onClose={onClose} maxWidth={false} slotProps={{ paper: { sx: { width: 1100, maxWidth: '95vw' } } }}>
+    <Dialog open={open} onClose={onClose} maxWidth={false} slotProps={{ paper: { sx: { width: 1100, maxWidth: '95vw', height: CONFIGURATION_HEIGHT } } }}>
       <DialogTitle className="configuration-title">Configuration</DialogTitle>
       <DialogContent className="configuration-content">
         <Tabs value={tabIndex} onChange={(_e, v) => setTabIndex(v)}>
