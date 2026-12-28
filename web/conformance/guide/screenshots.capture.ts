@@ -14,7 +14,7 @@ const BACKEND = process.env.ARMATURE_E2E_BACKEND ?? 'http://localhost:8080';
 const HERE = dirname(fileURLToPath(import.meta.url));
 const REPO = `${HERE}/../../..`;
 const IMAGES = `${REPO}/docs/help/images`;
-const QUESTION = "Why was my bill higher this month, and is it related to last week's fiber outage?";
+const QUESTION = "Why was my bill higher this month, and is it related to last week's slowdown?";
 const BOARD = 'December bill';
 
 test.describe.configure({ mode: 'serial' });
@@ -113,16 +113,16 @@ test('ask, and apply the proposed board', async () => {
     rows: [
       { structure: 'two_col_equal', gadgets: [
         gadget('BarChartComponent', 'Charges by service (USD)', 0, 'billing', 0),
-        gadget('LineChartComponent', '5G data by day (GB)', 1, '5g', 0)] },
+        gadget('LineChartComponent', 'Visitors by day (thousands)', 1, 'traffic', 0)] },
       { structure: 'two_col_equal', gadgets: [
-        gadget('StatisticComponent', 'Fiber connection', 0, 'fiber', 0),
-        gadget('TableComponent', 'Router failover', 1, 'devices', 0)] },
+        gadget('StatisticComponent', 'Site speed', 0, 'hosting', 0),
+        gadget('TableComponent', 'Servers', 1, 'servers', 0)] },
     ],
   };
   const made = await alice.request.post('/boardComposition', { data: { proposal }, headers: await csrf(alice) });
   expect(made.status(), await made.text()).toBe(201);
-  await reply(alice, 'Your December bill is USD 254.50, USD 84.50 more than usual, for extra 5G data. It is related: the fiber was down from '
-    + 'Dec 8 to Dec 9, and your routers moved to 5G. Here is a board that shows it.', 'board-composition', await made.json());
+  await reply(alice, 'Your December bill is USD 254.50, USD 84.50 more than usual, for extra servers. It is related: your sale slowed the '
+    + 'site down on Dec 8 and 9, and scaling added two servers to keep up. Here is a board that shows it.', 'board-composition', await made.json());
 
   const open = alice.getByRole('button', { name: 'Open assistant' });
   if (await open.isVisible()) await open.click();
@@ -136,7 +136,7 @@ test('ask, and apply the proposed board', async () => {
   await card.getByRole('button', { name: 'Apply' }).click();
   await expect(card).toContainText('Applied');
   await openBoard(BOARD);
-  await expect(alice.getByText('Router failover').first()).toBeAttached();
+  await expect(alice.getByText('Servers').first()).toBeAttached();
   await close(alice, 'Close assistant');
   await alice.getByRole('button', { name: 'Layout', exact: true }).click();
   await alice.getByRole('button', { name: 'Full', exact: true }).click();
@@ -170,25 +170,25 @@ test('layout, and what a board offers in its state', async () => {
 
 test('create a board', async () => {
   const dialog = await openSettings(alice, 'Boards');
-  await dialog.getByRole('textbox', { name: 'Title' }).fill('Main office');
-  await dialog.getByRole('textbox', { name: 'Description' }).fill('What the front desk watches');
+  await dialog.getByRole('textbox', { name: 'Title' }).fill('Online store');
+  await dialog.getByRole('textbox', { name: 'Description' }).fill('What the shop team watches');
   await picture(alice, 'create-a-board', { ring: [dialog.getByRole('button', { name: 'Add', exact: true })] });
   await close(alice, 'Close');
-  await createBoard(alice, 'Main office');
+  await createBoard(alice, 'Online store');
 });
 
 test('define an endpoint, make a dataset, and choose it for a gadget', async ({ browser }) => {
   const erin = await signedIn(browser, 'erin@example.com');
   const endpoints = await openSettings(erin, 'Endpoints');
   await endpoints.getByRole('textbox', { name: 'Name' }).fill('Monthly charges');
-  await endpoints.getByRole('textbox', { name: 'Address' }).fill('/demo/billing/appliedCustomerBillingRate');
+  await endpoints.getByRole('textbox', { name: 'Address' }).fill('/demo/billing/charge');
   await endpoints.getByRole('button', { name: 'Test', exact: true }).click();
   await expect(endpoints.getByText(/Can be drawn as it is by: .*Table/)).toBeVisible();
   await picture(erin, 'define-an-endpoint', { ring: [endpoints.getByRole('button', { name: 'Test', exact: true })] });
   await endpoints.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(endpoints.getByRole('row', { name: /Monthly charges/ })).toBeVisible();
   await endpoints.getByRole('tab', { name: 'Capabilities' }).click();
-  await expect(endpoints.getByRole('row', { name: /Fiber/ }).first()).toBeVisible();
+  await expect(endpoints.getByRole('row', { name: /Hosting/ }).first()).toBeVisible();
   await picture(erin, 'capabilities');
   await erin.context().close();
 
@@ -197,7 +197,7 @@ test('define an endpoint, make a dataset, and choose it for a gadget', async ({ 
   await datasets.getByRole('button', { name: 'Read', exact: true }).click();
   await datasets.getByRole('combobox', { name: 'What to show' }).selectOption({ label: 'A name and a number from each row' });
   await datasets.getByRole('combobox', { name: 'Name', exact: true }).selectOption('/name');
-  await datasets.getByRole('combobox', { name: 'Number' }).selectOption('/taxExcludedAmount/value');
+  await datasets.getByRole('combobox', { name: 'Number' }).selectOption('/amount/value');
   await datasets.getByRole('textbox', { name: 'Name', exact: true }).fill('Charges this month');
   await expect(datasets.getByRole('group', { name: 'Preview' })).toBeVisible();
   await datasets.getByRole('group', { name: 'Preview' }).scrollIntoViewIfNeeded();
@@ -223,11 +223,11 @@ test('define an endpoint, make a dataset, and choose it for a gadget', async ({ 
 });
 
 test('pin an answer', async () => {
-  const made = await callTool(alice, BACKEND, 'answer_with_gadget', { question: 'How are my devices?', view: 'devices', title: 'My devices' });
+  const made = await callTool(alice, BACKEND, 'answer_with_gadget', { question: 'How are my servers?', view: 'servers', title: 'My servers' });
   const href = made.answer as string;
-  await reply(alice, 'All three devices are up, and both routers are on fiber with 5G on standby.', 'answer', { id: href.split('/').pop()!, href });
+  await reply(alice, 'Your three servers are running. The two that scaling added for the sale have been removed.', 'answer', { id: href.split('/').pop()!, href });
   await alice.getByRole('button', { name: 'Open assistant' }).click();
-  await ask(alice).fill('How are my devices?');
+  await ask(alice).fill('How are my servers?');
   await close(alice, 'Send message');
   const pin = alice.getByRole('button', { name: 'Pin to board' });
   await expect(pin).toBeVisible();
@@ -239,22 +239,22 @@ test('pin an answer', async () => {
   await close(alice, 'Close assistant');
 });
 
-test('run a command while the fiber is down', async () => {
-  await addGadget(alice, 'Connection health');
-  await scenario('outage');
+test('run a command while the site is slow', async () => {
+  await addGadget(alice, 'Site health');
+  await scenario('slowdown');
   const commands = alice.getByRole('button', { name: 'Commands', exact: true }).first();
   await expect(commands).toBeVisible({ timeout: 20_000 });
   await commands.click();
-  await expect(alice.getByRole('menuitem', { name: 'Open a repair ticket' })).toBeVisible();
+  await expect(alice.getByRole('menuitem', { name: 'Open a support ticket' })).toBeVisible();
   await picture(alice, 'run-a-command');
   await alice.keyboard.press('Escape');
   await scenario('billed');
 });
 
 test('a sync conflict', async () => {
-  await openBoard('Main office');
+  await openBoard('Online store');
   const boards = (await (await alice.request.get('/board', { headers: { Accept: 'application/json' } })).json()) as { id: string; title: string }[];
-  const { id } = boards.find((board) => board.title === 'Main office')!;
+  const { id } = boards.find((board) => board.title === 'Online store')!;
   // Working offline, while someone else saves the same board.
   await alice.context().setOffline(true);
   const read = await alice.request.get(`/board/${id}`);

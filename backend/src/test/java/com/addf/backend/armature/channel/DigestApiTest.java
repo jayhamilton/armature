@@ -55,7 +55,7 @@ class DigestApiTest {
     void alice() {
         signedIn = new SignedInClients(context);
         alice = signedIn.as(SignedInClients.ALICE);
-        signedIn.anonymous().post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        signedIn.anonymous().post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
         JsonNode boards = alice.get().uri("/board?title=Customer services").exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
         board = boards.get(0).get("id").asString();
@@ -86,10 +86,10 @@ class DigestApiTest {
         JsonNode card = JSON.readTree(notification.at("/attempts/0/rendering/body").asString());
         JsonNode facts = card.at("/attachments/0/content/body/2/facts");
         assertThat(facts.size()).isEqualTo(4);
-        assertThat(facts.findValuesAsString("value")).contains("Down");
+        assertThat(facts.findValuesAsString("value")).contains("Slow");
         assertThat(card.at("/attachments/0/content/actions/0/url").asString()).endsWith("/board/" + board);
         String email = notification.at("/attempts/1/rendering/body").asString();
-        assertThat(email).contains("<td>Down</td>").contains("/board/" + board);
+        assertThat(email).contains("<td>Slow</td>").contains("/board/" + board);
         assertThat(notification.at("/attempts/1/address").asString()).isEqualTo("alice@example.com");
 
         alice.delete().uri(digest.get("href").asString()).exchange().expectStatus().isNoContent();
@@ -105,9 +105,9 @@ class DigestApiTest {
 
         Notice notice = com.addf.backend.armature.identity.ActingAs.actor(owner, () -> builder.notice(owner, digest));
 
-        assertThat(notice.items()).extracting(Notice.Item::title).containsExactly("Fiber connection",
-                "5G data usage (GB)", "Devices", "Charges by service (USD)");
-        assertThat(notice.items().getFirst().value()).isEqualTo("Down");
+        assertThat(notice.items()).extracting(Notice.Item::title).containsExactly("Site speed",
+                "Visitors by day (thousands)", "Servers", "Charges by service (USD)");
+        assertThat(notice.items().getFirst().value()).isEqualTo("Slow");
         for (String channel : java.util.List.of("email", "sms", "teams", "slack")) {
             Rendering rendering = router.renderer(channel).orElseThrow().render(notice);
             assertThat(rendering.body()).as(channel).contains(notice.link().href()).contains("/board/" + board);

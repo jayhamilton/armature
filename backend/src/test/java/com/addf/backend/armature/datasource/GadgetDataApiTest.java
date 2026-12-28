@@ -29,10 +29,10 @@ import tools.jackson.databind.json.JsonMapper;
 @TestPropertySource(properties = "armature.datasource.allowed-hosts=127.0.0.1")
 class GadgetDataApiTest extends ApiTest {
 
-    /** What the stand in REST service answers: TMF style usage records. */
+    /** What the stand in REST service answers: visitor counts by day. */
     private static final String USAGE = """
-            [{"id":"u1","@type":"Usage","usageDate":"2026-12-07","usageCharacteristic":[{"name":"dataGB","value":4.1}]},
-             {"id":"u2","@type":"Usage","usageDate":"2026-12-08","usageCharacteristic":[{"name":"dataGB","value":19.6}]}]
+            [{"id":"d1","@type":"Day","date":"2026-12-07","counts":[{"name":"visitors","value":4.1}]},
+             {"id":"d2","@type":"Day","date":"2026-12-08","counts":[{"name":"visitors","value":19.6}]}]
             """;
 
     private HttpServer service;
@@ -69,7 +69,7 @@ class GadgetDataApiTest extends ApiTest {
 
     @Test
     void aStaticSourceAnswersItsValue() {
-        JsonNode gadget = place("{\"@type\":\"StaticJsonSource\",\"value\":[{\"name\":\"Fiber\",\"value\":3}]}");
+        JsonNode gadget = place("{\"@type\":\"StaticJsonSource\",\"value\":[{\"name\":\"Hosting\",\"value\":3}]}");
         String data = gadget.get("_links").get("arm:data").get("href").asString();
         assertThat(data).isEqualTo(gadget.get("href").asString() + "/data");
 
@@ -88,7 +88,7 @@ class GadgetDataApiTest extends ApiTest {
     void aRestSourceIsReadOnTheServerAndShaped() {
         String endpoint = endpoint("http://127.0.0.1:" + service.getAddress().getPort(), "header", "X-Api-Key", "s3cret");
         JsonNode gadget = place("{\"@type\":\"RestSource\",\"endpoint\":{\"id\":\"" + endpoint + "\"},\"path\":\"/usage\","
-                + "\"updateMode\":\"poll\",\"map\":{\"name\":\"/usageDate\",\"value\":\"/usageCharacteristic/0/value\"}}");
+                + "\"updateMode\":\"poll\",\"map\":{\"name\":\"/date\",\"value\":\"/counts/0/value\"}}");
 
         JsonNode read = body(client.get().uri(gadget.get("_links").get("arm:data").get("href").asString()).exchange());
         assertThat(read.get("value").toString()).isEqualTo(

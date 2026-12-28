@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
-import { CapabilityStub, CONNECTION_HEALTH_HELP } from '../support/capability-stub';
+import { CapabilityStub, SITE_HEALTH_HELP } from '../support/capability-stub';
 import { DataStub } from '../support/data-stub';
 import { addGadget, createBoard, openSettings } from '../support/host';
 
@@ -16,21 +16,21 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   const server = new FakeBoardServer();
   const page = await browserOn(browser, server, baseURL());
   const data = new DataStub();
-  data.value = { value: 'Down', label: 'Main office fiber' };
+  data.value = { value: 'Slow', label: 'Online store' };
   await data.serve(page);
   const capability = new CapabilityStub();
   await capability.serve(page);
 
-  await createBoard(page, 'Main office');
-  await addGadget(page, 'Connection health');
+  await createBoard(page, 'Online store');
+  await addGadget(page, 'Site health');
   // The gadget is on the board (the library's card for the type is out of sight in the closed panel).
   await expect(page.getByRole('button', { name: 'Remove', exact: true })).toBeVisible();
 
   // The new gadget reaches the server with the type's data source, and its data then offers a command.
   await expect.poll(() => [...server.boards.values()].flatMap((copy) => copy.gadgets).length).toBe(1);
   const gadget = [...server.boards.values()].flatMap((copy) => copy.gadgets)[0]!;
-  expect((gadget.properties as { dataSource?: { capability?: string } }).dataSource?.capability).toBe('fiber');
-  // The connection is down, so the data now links to the repair ticket command. A pull gives the gadget its
+  expect((gadget.properties as { dataSource?: { capability?: string } }).dataSource?.capability).toBe('hosting');
+  // The site is slow, so the data now links to the support ticket command. A pull gives the gadget its
   // data link if it has none yet; the stream's change makes it read the data again if it already has one.
   data.links = { 'arm:command': [CapabilityStub.openTicket(gadget.id)] };
   server.changeGadgetElsewhere(gadget.id, gadget.properties as Record<string, never>);
@@ -38,17 +38,17 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   data.changed(gadget.id);
 
   await page.getByRole('button', { name: 'Commands', exact: true }).click();
-  await page.getByRole('menuitem', { name: 'Open a repair ticket' }).click();
-  await expect(page.getByTestId('command-outcome')).toHaveText('Open a repair ticket: done (TT-1)');
-  expect(capability.commandsRun).toEqual([`/gadgetInstance/${gadget.id}/command/fiber.openTicket`]);
+  await page.getByRole('menuitem', { name: 'Open a support ticket' }).click();
+  await expect(page.getByTestId('command-outcome')).toHaveText('Open a support ticket: done (TT-1)');
+  expect(capability.commandsRun).toEqual([`/gadgetInstance/${gadget.id}/command/hosting.openTicket`]);
 
   await page.getByRole('button', { name: 'Help', exact: true }).click();
-  await expect(page.getByText(CONNECTION_HEALTH_HELP.split('\n')[2]!)).toBeVisible();
+  await expect(page.getByText(SITE_HEALTH_HELP.split('\n')[2]!)).toBeVisible();
   await page.getByRole('button', { name: 'Close help panel' }).click();
 
-  // The connection is good again: the data no longer links to the command, so the menu goes.
+  // The site is fast again: the data no longer links to the command, so the menu goes.
   data.links = {};
-  data.value = { value: 'Good', label: 'Main office fiber' };
+  data.value = { value: 'Good', label: 'Online store' };
   data.changed(gadget.id);
   await expect(page.getByRole('button', { name: 'Commands', exact: true })).toHaveCount(0);
 
@@ -70,16 +70,16 @@ test('@sync the Capabilities tab offers what each capability\'s links allow and 
 
   const dialog = await openSettings(page, 'Capabilities');
   const table = dialog.getByRole('table', { name: 'Capabilities' });
-  await expect(table.getByText('Fiber', { exact: true })).toBeVisible();
+  await expect(table.getByText('Hosting', { exact: true })).toBeVisible();
   await expect(table.getByText('ACTIVE', { exact: true })).toBeVisible();
   await expect(table.getByText('1 endpoint, 1 data view, 1 gadget type, 1 command, 1 setting, 1 help page')).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Enable Fiber' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Enable Hosting' })).toHaveCount(0);
 
-  await dialog.getByRole('button', { name: 'Disable Fiber' }).click();
-  await expect(dialog.getByTestId('capabilities-message')).toHaveText('Fiber is disabled.');
+  await dialog.getByRole('button', { name: 'Disable Hosting' }).click();
+  await expect(dialog.getByTestId('capabilities-message')).toHaveText('Hosting is disabled.');
   await expect(table.getByText('DISABLED', { exact: true })).toBeVisible();
-  await expect(dialog.getByRole('button', { name: 'Disable Fiber' })).toHaveCount(0);
-  await expect(dialog.getByRole('button', { name: 'Enable Fiber' })).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Disable Hosting' })).toHaveCount(0);
+  await expect(dialog.getByRole('button', { name: 'Enable Hosting' })).toBeVisible();
 
   // A manifest with a problem is refused with where the problem is; a good one is registered.
   const manifestBox = dialog.getByRole('textbox', { name: 'Manifest' });
@@ -102,7 +102,7 @@ test('@sync the Capabilities tab offers Register only when the list offers arm:r
   await capability.serve(page);
 
   const dialog = await openSettings(page, 'Capabilities');
-  await expect(dialog.getByRole('table', { name: 'Capabilities' }).getByText('Fiber', { exact: true })).toBeVisible();
+  await expect(dialog.getByRole('table', { name: 'Capabilities' }).getByText('Hosting', { exact: true })).toBeVisible();
   await expect(dialog.getByRole('textbox', { name: 'Manifest' })).toHaveCount(0);
   await expect(dialog.getByRole('button', { name: 'Register', exact: true })).toHaveCount(0);
 });

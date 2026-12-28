@@ -67,7 +67,7 @@ import tools.jackson.databind.node.ObjectNode;
  * records every tool the model asks to call (including calls the one change per message cap turns away),
  * and writes the accuracy, the extra calls, and every miss to {@code target/tool-selection/}.
  *
- * <p>{@link ToolSelectionScore} says when a run is right. The demo's fiber is cut while it runs, and the web server is
+ * <p>{@link ToolSelectionScore} says when a run is right. The demo's online store is slow while it runs, and the web server is
  * real, so questions about the services read real answers (SPEC-INC-13, 13b).
  *
  * <p>Needs a model that answers, so it is tagged {@code tool-eval} and left out of every default and CI
@@ -123,7 +123,7 @@ class ToolSelectionEvaluation {
         Actor alice = actors.resolve(signedIn.userId(SignedInClients.ALICE), Map.of()).orElseThrow();
         ObjectNode fixture = (ObjectNode) prompts.get("request");
         ((ObjectNode) fixture.get("boardContext")).put("boardHref", "/board/" + salesBoard(boards, alice, fixture).id());
-        signedIn.as(SignedInClients.ALICE).post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        signedIn.as(SignedInClients.ALICE).post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
         String expectedKey = toolNames().contains("compose_board") ? "inc03" : "intent";
 
         List<Map<String, Object>> results = new ArrayList<>();

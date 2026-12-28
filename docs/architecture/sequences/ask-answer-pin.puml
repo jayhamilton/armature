@@ -6,7 +6,7 @@
 skinparam sequenceMessageAlign left
 skinparam responseMessageBelowArrow true
 
-title Ask, answer, pin, return: "is my fiber up?"
+title Ask, answer, pin, return: "How is my site doing?"
 
 actor Alice
 participant "AgentPanel\n(React or Angular host)" as Panel
@@ -20,19 +20,19 @@ participant "PinnedAnswerController\n/answer/{id}/pin" as Pin
 participant "PinnedAnswerService" as Pins
 participant "BoardService" as Boards
 participant "PinnedAnswerRefresher" as Refresher
-participant "Fiber service\n(demo)" as Fiber
+participant "Hosting service\n(demo)" as Hosting
 
 == Ask and answer ==
-Alice -> Panel : "Is my fiber up?", Send
+Alice -> Panel : "How is my site doing?", Send
 Panel -> Agent : POST /api/agent/chat (AG-UI stream)
-Agent -> Tools : answer_with_gadget(question, view: fiber-connection)
-Tools -> Views : view(fiber-connection)
+Agent -> Tools : answer_with_gadget(question, view: site-speed)
+Tools -> Views : view(site-speed)
 Tools -> Answers : answer(as Alice, question, StatisticComponent bound to the view's source)
-Answers -> Data : value(RestSource demo-fiber, select, map)
-Data -> Fiber : GET /demo/fiber/service
+Answers -> Data : value(RestSource demo-hosting, select, map)
+Data -> Hosting : GET /demo/hosting/site
 Answers --> Tools : answer a-1 (value: Good)
 Tools --> Agent : the data, "answer from it"
-Agent --> Panel : TEXT "Your fiber is up." then CUSTOM ui-part { answer, href: /answer/a-1 }
+Agent --> Panel : TEXT "Your site is fast." then CUSTOM ui-part { answer, href: /answer/a-1 }
 Panel -> Client : load(/answer/a-1)
 Client --> Panel : question, gadget, value, _links: arm:pin
 Panel -> Panel : card: the gadget's element with the value,\nPin to board (from the link)
@@ -48,12 +48,12 @@ Pin --> Client : 201 p-1, _links: arm:refresh, arm:board, arm:gadgetInstance
 Panel -> Panel : "Pinned to Customer services";\nsync: the gadget appears on the board
 
 == Return ==
-Fiber -> Refresher : ExternalDataChanged(/demo/fiber) (the outage)
+Hosting -> Refresher : ExternalDataChanged(/demo/hosting) (the slowdown)
 Refresher -> Pins : markStale, beginRefresh: STALE, REFRESHING
 Refresher -> Data : read(as Alice, the pinned gadget)
-Data -> Fiber : GET /demo/fiber/service
-Refresher -> Pins : succeed(value: Down): FRESH\nPinnedAnswerRefreshed(changed)
+Data -> Hosting : GET /demo/hosting/site
+Refresher -> Pins : succeed(value: Slow): FRESH\nPinnedAnswerRefreshed(changed)
 Pins -> Panel : GadgetDataChanged, so gadget.data.changed on the board's stream
-Panel -> Panel : the pinned gadget reads arm:data again: Down
+Panel -> Panel : the pinned gadget reads arm:data again: Slow
 note over Refresher : Also refreshes answers older than an hour,\nand on POST arm:refresh.
 @enduml

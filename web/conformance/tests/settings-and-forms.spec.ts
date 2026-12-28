@@ -114,7 +114,7 @@ test("an endpoint's host is approved where its address is typed, and can be take
   // It came with a capability, so it offers no change.
   await expect(dialog.getByRole('button', { name: /^(Edit|Delete) Plant API$/ })).toHaveCount(0);
 
-  await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/devices');
+  await dialog.getByRole('textbox', { name: 'Address' }).fill('/demo/servers');
   await expect(dialog.getByText('Approved hosts (0)')).toBeVisible();
   await expect(dialog.getByRole('button', { name: /^Approve/ })).toHaveCount(0);
 

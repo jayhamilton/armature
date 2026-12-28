@@ -12,9 +12,9 @@ import org.springframework.stereotype.Component;
 /**
  * The demo scenario's current step, shared by the four services. Moving it publishes
  * {@link ExternalDataChanged} for each service whose data changed, standing in for a webhook, so gadgets whose
- * sources push see the change (INC-04c). Since SPEC-INC-09 (09a, decision 5) the Fiber service sends a real
- * webhook instead, through its hub ({@link FiberHub}): {@code connection.degraded} when its connection goes
- * down, {@code connection.restored} when it comes back, {@code connection.changed} for any other change.
+ * sources push see the change (INC-04c). Since SPEC-INC-09 (09a, decision 5) the Hosting service sends a real
+ * webhook instead, through its hub ({@link HostingHub}): {@code site.slowed} when the site slows down,
+ * {@code site.recovered} when it is fast again, {@code site.changed} for any other change.
  */
 @Component
 public class DemoScenario {
@@ -23,18 +23,18 @@ public class DemoScenario {
     private static final Map<String, Function<DemoStep, List<?>>> SERVICES = new LinkedHashMap<>();
 
     static {
-        SERVICES.put(DemoData.FIVE_G, step -> List.of(DemoData.fiveGServices(step), DemoData.fiveGUsage(step)));
-        SERVICES.put(DemoData.DEVICES, DemoData::devices);
+        SERVICES.put(DemoData.TRAFFIC, step -> List.of(DemoData.trafficSites(step), DemoData.visitors(step)));
+        SERVICES.put(DemoData.SERVERS, DemoData::servers);
         SERVICES.put(DemoData.BILLING, step -> List.of(DemoData.bills(step), DemoData.charges(step)));
     }
 
     private final ApplicationEventPublisher events;
-    private final FiberHub fiberHub;
+    private final HostingHub hostingHub;
     private volatile DemoStep step = DemoStep.NORMAL;
 
-    public DemoScenario(ApplicationEventPublisher events, FiberHub fiberHub) {
+    public DemoScenario(ApplicationEventPublisher events, HostingHub hostingHub) {
         this.events = events;
-        this.fiberHub = fiberHub;
+        this.hostingHub = hostingHub;
     }
 
     public DemoStep step() {
@@ -50,25 +50,25 @@ public class DemoScenario {
                 events.publishEvent(new ExternalDataChanged(address));
             }
         });
-        fiberEvent(before, next);
+        hostingEvent(before, next);
     }
 
-    /** What the Fiber service tells its hub's subscribers about a move, if its data changed at all. */
-    private void fiberEvent(DemoStep before, DemoStep next) {
-        List<?> was = List.of(DemoData.fiberServices(before), DemoData.fiberAlarms(before));
-        List<?> now = List.of(DemoData.fiberServices(next), DemoData.fiberAlarms(next));
+    /** What the Hosting service tells its hub's subscribers about a move, if its data changed at all. */
+    private void hostingEvent(DemoStep before, DemoStep next) {
+        List<?> was = List.of(DemoData.sites(before), DemoData.incidents(before));
+        List<?> now = List.of(DemoData.sites(next), DemoData.incidents(next));
         if (was.equals(now)) {
             return;
         }
-        String healthBefore = DemoData.fiberHealth(before);
-        String healthNow = DemoData.fiberHealth(next);
-        String type = healthBefore.equals(healthNow) ? FiberHub.CHANGED
-                : "Down".equals(healthNow) ? FiberHub.DEGRADED : FiberHub.RESTORED;
-        Map<String, Object> service = new LinkedHashMap<>();
-        service.put("id", "fbr-001");
-        service.put("href", DemoData.FIBER + "/service/fbr-001");
-        service.put("@type", "Service");
-        service.put("connectionHealth", healthNow);
-        fiberHub.publish(type, Map.of("service", service));
+        String healthBefore = DemoData.siteHealth(before);
+        String healthNow = DemoData.siteHealth(next);
+        String type = healthBefore.equals(healthNow) ? HostingHub.CHANGED
+                : "Slow".equals(healthNow) ? HostingHub.SLOWED : HostingHub.RECOVERED;
+        Map<String, Object> site = new LinkedHashMap<>();
+        site.put("id", "site-001");
+        site.put("href", DemoData.HOSTING + "/site/site-001");
+        site.put("@type", "Site");
+        site.put("health", healthNow);
+        hostingHub.publish(type, Map.of("site", site));
     }
 }

@@ -19,7 +19,7 @@ Armature checks a whole manifest before it stores anything, so a capability is n
 
 - Fix each member `errors` points at. The rules are in `contracts/capabilities/capability-manifest.v1.schema.json` and the manifest reference in the extension guide.
 - A help page in a registered manifest must carry its `markdown`; a `path` works only for manifests read from a capability folder.
-- Command ids are `<capability id>.<name>`, such as `fiber.openTicket`.
+- Command ids are `<capability id>.<name>`, such as `hosting.openTicket`.
 - Send the corrected manifest again.
 
 ## For the assistant

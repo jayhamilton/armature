@@ -16,7 +16,7 @@ System_Ext(mcpClient, "MCP client", "Such as Claude Desktop, or GitHub Copilot i
 System_Ext(codex, "OpenAI Codex", "Would use the same tools; needs streamable HTTP, not built yet", $tags="option")
 System_Ext(apiClient, "API client", "Scripts, peer services, the .http file; signs in with the device flow")
 System_Ext(a2aPeer, "A2A peer agent", "Acts for a person with an exchanged token")
-System_Ext(capService, "Capability services", "Fiber, 5G, Device Management, Billing, Field crews: a manifest plus REST, MCP, or A2A")
+System_Ext(capService, "Capability services", "Hosting, Traffic, Servers, Billing, Support engineers: a manifest plus REST, MCP, or A2A")
 System_Ext(subscriber, "Hub subscriber", "Signed webhooks")
 System_Ext(channels, "Messaging channels", "Email, SMS, Teams, Slack; not connected: deliveries go to the outbox")
 System_Ext(ollama, "Ollama", "Local model; heads the fallback chain by default")

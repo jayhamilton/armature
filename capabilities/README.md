@@ -16,35 +16,35 @@ offers what it contributes while it is working: gadget types, data sources, endp
 
 | Folder | Contributes | Activates on |
 | --- | --- | --- |
-| [`fiber/`](fiber/manifest.json) | Endpoint `demo-fiber`, data source `fiber-connection`, gadget type `ConnectionHealthGadget`, help *Connection health*; since INC-09a the events `connection.degraded`, `connection.restored`, and `connection.changed` from its hub; since INC-13c the skill `investigate-outage` | `onBoardOpen`, `onAsk:fiber` |
-| [`5g/`](5g/manifest.json) | Endpoint `demo-5g`, data source `5g-usage`, gadget type `UsageTrendGadget`, help *5G data usage* | `onAsk:5g`, `onAsk:usage` |
-| [`devices/`](devices/manifest.json) | Endpoint `demo-devices`, data source `devices`, gadget type `DeviceStatusGadget`, help *Device status* | `onAsk:devices`, `onAsk:router` |
+| [`hosting/`](hosting/manifest.json) | Endpoint `demo-hosting`, data source `site-speed`, gadget type `SiteHealthGadget`, help *Site health*; since INC-09a the events `site.slowed`, `site.recovered`, and `site.changed` from its hub; since INC-13c the skill `investigate-slowdown` | `onBoardOpen`, `onAsk:hosting` |
+| [`traffic/`](traffic/manifest.json) | Endpoint `demo-traffic`, data source `visitors-by-day`, gadget type `VisitorTrendGadget`, help *Visitors by day* | `onAsk:traffic`, `onAsk:visitors` |
+| [`servers/`](servers/manifest.json) | Endpoint `demo-servers`, data source `servers`, gadget type `ServerStatusGadget`, help *Server status* | `onAsk:servers`, `onAsk:scaling` |
 | [`billing/`](billing/manifest.json) | Endpoint `demo-billing`, data source `billing-charges`, gadget type `ChargesGadget`, help *Charges by service* | `onAsk:bill`, `onAsk:billing`, `onAsk:charges` |
 
 ## A service that sends events (INC-09a)
 
-The Fiber service has a TMF hub at `/demo/fiber/hub`. Its manifest declares three events, each with a schema, the
+The Hosting service has a TMF hub at `/demo/hosting/hub`. Its manifest declares three events, each with a schema, the
 endpoint whose data it changes, and that hub, so Armature subscribes there when it starts, with its listener as the
-callback and a signing secret. When the demo scenario moves, the service sends `connection.degraded` (the connection
-went down), `connection.restored` (back up), or `connection.changed` (anything else), signed; Armature checks the
-signature and the schema, and the gadgets and pinned answers over the fiber data are refreshed. The other three
+callback and a signing secret. When the demo scenario moves, the service sends `site.slowed` (the store's pages
+became slow), `site.recovered` (fast again), or `site.changed` (anything else), signed; Armature checks the
+signature and the schema, and the gadgets and pinned answers over the hosting data are refreshed. The other three
 services have no hub, so the scenario still tells Armature about them from inside the process.
 
 ## A skill for the assistant (INC-13c)
 
-The Fiber capability is `trusted` and teaches the assistant one skill,
-[`investigate-outage`](fiber/skills/investigate-outage/SKILL.md): what to read, and in what order, when someone says the
-connection is down. It reaches the assistant only for requests with one of the words its manifest lists.
+The Hosting capability is `trusted` and teaches the assistant one skill,
+[`investigate-slowdown`](hosting/skills/investigate-slowdown/SKILL.md): what to read, and in what order, when someone says the
+site is slow. It reaches the assistant only for requests with one of the words its manifest lists.
 
 ## An MCP server in two lines (INC-07a)
 
-[`outage-map/`](outage-map/manifest.json) is a short manifest: an id and the address of an MCP server. The server,
-*Outage map*, is a third party service written with the MCP SDK alone (it runs inside the demo backend at
-`/demo/mcp/outage-map`, as the REST services run under `/demo`). Armature reads its name, version, tools, and MCP
+[`status-map/`](status-map/manifest.json) is a short manifest: an id and the address of an MCP server. The server,
+*Status map*, is a third party service written with the MCP SDK alone (it runs inside the demo backend at
+`/demo/mcp/status-map`, as the REST services run under `/demo`). Armature reads its name, version, tools, and MCP
 App from the server when it registers the folder, and skips it, with a line in the log, when the server cannot be
 reached.
 
-Its tools reach the assistant and data views (INC-07b), and its MCP App becomes the gadget type *Outage map*
+Its tools reach the assistant and data views (INC-07b), and its MCP App becomes the gadget type *Status map*
 (INC-07c, INC-07d): the service's own view, shown in a sandboxed frame in either host with the tool's result as its
 data. The folder leaves `trust` at `untrusted`, so the view only draws what it is given; a Capability Admin raises it
 to `limited` (read only tools) or `trusted` (tools that change things, and links on allowed sites), as
@@ -52,15 +52,15 @@ to `limited` (read only tools) or `trusted` (tools that change things, and links
 
 ## Another team's agent (INC-08d)
 
-[`field-crews/`](field-crews/manifest.json) names an A2A agent by its card. The agent, *Field crews*, is another
-team's service written with the A2A SDK alone (it runs inside the demo backend at `/demo/a2a/field-crews`). Its skill
-`crew-availability` becomes the data view *Repair crews* through `A2aSkillSource`: Armature sends the skill's input as
-a data part and reads the crews from the finished task's data artifact. While the demo's fiber near the main office is
-cut, the north crew is out on it. Activation reads the agent's card, and the capability is `FAILED` while it does not
+[`support-engineers/`](support-engineers/manifest.json) names an A2A agent by its card. The agent, *Support engineers*, is another
+team's service written with the A2A SDK alone (it runs inside the demo backend at `/demo/a2a/support-engineers`). Its skill
+`engineer-availability` becomes the data view *Support engineers* through `A2aSkillSource`: Armature sends the skill's input as
+a data part and reads the engineers from the finished task's data artifact. While the demo's online store is slow,
+the north engineer is busy with it. Activation reads the agent's card, and the capability is `FAILED` while it does not
 answer.
 
 Every capability also activates when one of its data sources is first read. The services themselves are the
-backend's mock TMF APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
+backend's mock REST APIs under `/demo` (INC-04b), so the demo runs with one command; each manifest reaches them
 through a relative endpoint address, exactly as it would reach a service of its own.
 
 A folder keeps its help pages as markdown files beside `manifest.json`, each named by a `path`; the build

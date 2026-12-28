@@ -27,10 +27,10 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The plan's INC-09 outcome, first half (SPEC-INC-09, 09c): a {@code connection.degraded} event from the Fiber mock,
+ * The plan's INC-09 outcome, first half (SPEC-INC-09, 09c): a {@code site.slowed} event from the Hosting mock,
  * delivered by webhook, marks Alice's pinned answer stale, refreshes it, and notifies her on her preferred channel
  * (Teams, set for the demo). With an urgent only first channel, the same notice falls through. A real port, because
- * the Fiber hub calls Armature over HTTP.
+ * the Hosting hub calls Armature over HTTP.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
         properties = "spring.ai.ollama.init.pull-model-strategy=never")
@@ -71,10 +71,10 @@ class EventToNotificationTest {
     @Test
     void aDegradedConnectionReachesAliceOnTeamsWithALinkToTheBoard() throws InterruptedException {
         assertThat(demoPreference.at("/channels/0/channel").asString()).isEqualTo("teams");
-        JsonNode pinned = pinFiberAnswer();
+        JsonNode pinned = pinHostingAnswer();
         java.util.Set<String> before = notificationIds();
 
-        anyone().post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        anyone().post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
 
         JsonNode notification = eventuallyNotified(pinned, before);
         assertThat(notification.get("deliveredOn")).extracting(JsonNode::asString).containsExactly("teams");
@@ -83,10 +83,10 @@ class EventToNotificationTest {
         assertThat(attempt.get("reason").asString()).isEqualTo("outbox");
         JsonNode card = JSON.readTree(attempt.at("/rendering/body").asString());
         assertThat(card.at("/attachments/0/contentType").asString()).isEqualTo("application/vnd.microsoft.card.adaptive");
-        assertThat(card.at("/attachments/0/content/body/2/facts/0/value").asString()).isEqualTo("Down");
+        assertThat(card.at("/attachments/0/content/body/2/facts/0/value").asString()).isEqualTo("Slow");
         assertThat(card.at("/attachments/0/content/actions/0/url").asString())
                 .endsWith("/board/" + pinned.at("/board/id").asString());
-        assertThat(notification.get("summary").asString()).contains("Is my fiber up?").contains("Down");
+        assertThat(notification.get("summary").asString()).contains("How is my site doing?").contains("Slow");
     }
 
     @Test
@@ -94,10 +94,10 @@ class EventToNotificationTest {
         alice.put().uri("/notificationPreference/me").contentType(MediaType.APPLICATION_JSON).body("""
                 {"channels":[{"channel":"sms","address":"+12015550123","urgentOnly":true},
                              {"channel":"email","address":"alice@example.com"}]}""").exchange().expectStatus().isOk();
-        JsonNode pinned = pinFiberAnswer();
+        JsonNode pinned = pinHostingAnswer();
         java.util.Set<String> before = notificationIds();
 
-        anyone().post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        anyone().post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
 
         JsonNode notification = eventuallyNotified(pinned, before);
         assertThat(notification.get("deliveredOn")).extracting(JsonNode::asString).containsExactly("email");
@@ -113,8 +113,8 @@ class EventToNotificationTest {
                 .jsonPath("$.errors[1].pointer").isEqualTo("/channels/1/channel");
     }
 
-    private JsonNode pinFiberAnswer() {
-        JsonNode result = JSON.readTree(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, null,
+    private JsonNode pinHostingAnswer() {
+        JsonNode result = JSON.readTree(tools.answerWithGadget("How is my site doing?", "site-speed", null, null,
                 toolContext()));
         return alice.post().uri(result.get("answer").asString() + "/pin").exchange().expectStatus().isCreated()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
@@ -132,7 +132,7 @@ class EventToNotificationTest {
     }
 
     /**
-     * Reads Alice's notifications until a new one says this pinned answer's board now reads Down, for up to 10
+     * Reads Alice's notifications until a new one says this pinned answer's board now reads Slow, for up to 10
      * seconds. Earlier pinned answers share the board and are told about the scenario's other moves too.
      */
     private JsonNode eventuallyNotified(JsonNode pinned, java.util.Set<String> before) throws InterruptedException {
@@ -143,7 +143,7 @@ class EventToNotificationTest {
                 if (!before.contains(notification.get("id").asString())
                         && notification.at("/_links/related/href").asString().endsWith(board)
                         && notification.get("kind").asString().equals("answer.changed")
-                        && notification.get("summary").asString().contains("Down")) {
+                        && notification.get("summary").asString().contains("Slow")) {
                     return notification;
                 }
             }

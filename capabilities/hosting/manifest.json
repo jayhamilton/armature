@@ -1,0 +1,277 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "hosting",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Hosting",
+  "description": "Site health, incidents, and support tickets for the online store (demo).",
+  "engines": {
+    "armature": "^1.4.0"
+  },
+  "trust": "trusted",
+  "activationEvents": [
+    "onBoardOpen",
+    "onAsk:hosting"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-hosting",
+        "name": "Hosting (demo)",
+        "address": "/demo/hosting",
+        "description": "Site health and incidents"
+      }
+    ],
+    "events": [
+      {
+        "type": "site.slowed",
+        "title": "Site slowed",
+        "description": "The online store became slow.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "site"
+          ],
+          "properties": {
+            "site": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "health"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "health": {
+                  "enum": [
+                    "Good",
+                    "Slow"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-hosting"
+        ],
+        "hub": {
+          "endpoint": "demo-hosting"
+        }
+      },
+      {
+        "type": "site.recovered",
+        "title": "Site recovered",
+        "description": "The online store is fast again.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "site"
+          ],
+          "properties": {
+            "site": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "health"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "health": {
+                  "enum": [
+                    "Good",
+                    "Slow"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-hosting"
+        ],
+        "hub": {
+          "endpoint": "demo-hosting"
+        }
+      },
+      {
+        "type": "site.changed",
+        "title": "Site changed",
+        "description": "Something else about the site changed, such as an incident being resolved.",
+        "schema": {
+          "type": "object",
+          "required": [
+            "site"
+          ],
+          "properties": {
+            "site": {
+              "type": "object",
+              "required": [
+                "id",
+                "href",
+                "health"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "href": {
+                  "type": "string"
+                },
+                "@type": {
+                  "type": "string"
+                },
+                "health": {
+                  "enum": [
+                    "Good",
+                    "Slow"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "affects": [
+          "demo-hosting"
+        ],
+        "hub": {
+          "endpoint": "demo-hosting"
+        }
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "site-speed",
+        "title": "Site speed",
+        "description": "whether the online store is fast or slow now (Hosting service)",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Online store",
+          "statCaption": "From the hosting service"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-hosting"
+          },
+          "path": "/site",
+          "select": "/0",
+          "map": {
+            "value": "/health",
+            "label": "/name"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "SiteHealthGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Site health",
+        "subtitle": "Is the site fast?",
+        "description": "Shows whether the online store is fast or slow, from the hosting service.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "site-speed",
+        "values": {
+          "statLabel": "Online store",
+          "statCaption": "From the hosting service"
+        },
+        "help": "site-health",
+        "icon": "speed"
+      }
+    ],
+    "commands": [
+      {
+        "command": "hosting.openTicket",
+        "title": "Open a support ticket",
+        "request": {
+          "method": "POST",
+          "endpoint": "demo-hosting",
+          "path": "/ticket",
+          "body": {
+            "description": "${data.label} is ${data.value}, seen on the gadget ${gadget.title}.",
+            "severity": "${config.hosting.ticketSeverity}"
+          }
+        }
+      }
+    ],
+    "menus": {
+      "gadget/header": [
+        {
+          "command": "hosting.openTicket",
+          "when": "gadget.capability == hosting && data.value == Slow"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Hosting",
+      "properties": [
+        {
+          "key": "hosting.ticketSeverity",
+          "label": "Support ticket severity",
+          "controlType": "dropdown",
+          "value": "major",
+          "required": true,
+          "order": 1,
+          "options": [
+            {
+              "key": "minor",
+              "value": "Minor"
+            },
+            {
+              "key": "major",
+              "value": "Major"
+            },
+            {
+              "key": "critical",
+              "value": "Critical"
+            }
+          ],
+          "schema": {
+            "type": "string"
+          }
+        }
+      ]
+    },
+    "help": [
+      {
+        "slug": "site-health",
+        "title": "Site health",
+        "path": "help/site-health.md"
+      }
+    ],
+    "skills": [
+      {
+        "name": "investigate-slowdown",
+        "words": [
+          "slowdown",
+          "slow",
+          "down",
+          "offline",
+          "broken"
+        ],
+        "path": "skills/investigate-slowdown/SKILL.md"
+      }
+    ]
+  }
+}

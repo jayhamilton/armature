@@ -1,0 +1,47 @@
+[
+    {
+        "id": "srv-01",
+        "href": "/demo/servers/server/srv-01",
+        "@type": "Server",
+        "name": "Web server 1",
+        "role": "Web",
+        "scaling": "Always on",
+        "state": "running"
+    },
+    {
+        "id": "srv-02",
+        "href": "/demo/servers/server/srv-02",
+        "@type": "Server",
+        "name": "Web server 2",
+        "role": "Web",
+        "scaling": "Always on",
+        "state": "running"
+    },
+    {
+        "id": "srv-03",
+        "href": "/demo/servers/server/srv-03",
+        "@type": "Server",
+        "name": "Database server",
+        "role": "Database",
+        "scaling": "Always on",
+        "state": "running"
+    },
+    {
+        "id": "srv-04",
+        "href": "/demo/servers/server/srv-04",
+        "@type": "Server",
+        "name": "Web server 3",
+        "role": "Web",
+        "scaling": "Added Dec 8 to 9",
+        "state": "removed"
+    },
+    {
+        "id": "srv-05",
+        "href": "/demo/servers/server/srv-05",
+        "@type": "Server",
+        "name": "Web server 4",
+        "role": "Web",
+        "scaling": "Added Dec 8 to 9",
+        "state": "removed"
+    }
+]

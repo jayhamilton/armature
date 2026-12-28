@@ -34,7 +34,7 @@ public class ManifestValidator {
     static final Pattern WORD = Pattern.compile("[A-Za-z0-9][A-Za-z0-9-]*");
     static final Pattern PREFIX = Pattern.compile("[A-Za-z][A-Za-z0-9_]*");
     static final Pattern ORIGIN = Pattern.compile("https?://[A-Za-z0-9.-]+(:[0-9]{1,5})?");
-    /** An event type: dotted lower case words, such as {@code connection.degraded} or {@code dev.armature.board.published}. */
+    /** An event type: dotted lower case words, such as {@code site.slowed} or {@code dev.armature.board.published}. */
     static final Pattern EVENT_TYPE = Pattern.compile("[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+");
 
     /** The members a short manifest may have (SPEC-INC-07, decision 2): the rest comes from its MCP server. */
@@ -95,7 +95,7 @@ public class ManifestValidator {
         if (type != null && !type.equals("CapabilityManifest")) {
             check.add("/@type", "must be CapabilityManifest.");
         }
-        String id = check.matching(manifest, "", "id", ID, true, "lower case words joined by single dashes, such as fiber-insights");
+        String id = check.matching(manifest, "", "id", ID, true, "lower case words joined by single dashes, such as hosting-insights");
         check.requiredString(manifest, "", "publisher");
         String version = check.requiredString(manifest, "", "version");
         if (version != null && SemanticVersion.parse(version).isEmpty()) {
@@ -154,7 +154,7 @@ public class ManifestValidator {
         if (type != null && !type.equals("CapabilityManifest")) {
             check.add("/@type", "must be CapabilityManifest.");
         }
-        check.matching(manifest, "", "id", ID, true, "lower case words joined by single dashes, such as fiber-insights");
+        check.matching(manifest, "", "id", ID, true, "lower case words joined by single dashes, such as hosting-insights");
         address(check, manifest, "", "mcpServer");
         trust(check, manifest);
         check.optionalString(manifest, "", "displayName");
@@ -202,7 +202,7 @@ public class ManifestValidator {
             if (!filter.has("server")) {
                 check.add(pointer + "/server", "is required.");
             }
-            check.matching(filter, pointer, "prefix", PREFIX, false, "a name of letters, digits, and _, such as outage_map");
+            check.matching(filter, pointer, "prefix", PREFIX, false, "a name of letters, digits, and _, such as status_map");
             check.strings(filter, pointer, "include", (p, tool) -> { });
             check.strings(filter, pointer, "exclude", (p, tool) -> { });
         });
@@ -369,7 +369,7 @@ public class ManifestValidator {
         check.ids(contributes, at, "skills", "skill", "name", ID, (pointer, skill) -> {
             check.strings(skill, pointer, "words", (wordAt, word) -> {
                 if (!WORD.matcher(word).matches()) {
-                    check.add(wordAt, "must be one word, such as outage.");
+                    check.add(wordAt, "must be one word, such as slowdown.");
                 }
             });
             if (skill.path("words").isEmpty()) {
@@ -397,7 +397,7 @@ public class ManifestValidator {
         Set<String> keys = new HashSet<>();
         check.each(properties, at + "/properties", (pointer, setting) -> {
             check.members(setting, pointer, "setting");
-            String key = check.matching(setting, pointer, "key", SETTING, true, "words joined by dots, such as fiber.ticketSeverity");
+            String key = check.matching(setting, pointer, "key", SETTING, true, "words joined by dots, such as hosting.ticketSeverity");
             if (key != null && !keys.add(key)) {
                 check.add(pointer + "/key", "is used by another setting.");
             }
@@ -606,8 +606,8 @@ public class ManifestValidator {
                 String id = pattern == null ? requiredString(item, pointer, idMember)
                         : matching(item, pointer, idMember, pattern, true,
                                 pattern == ID ? "lower case words joined by single dashes"
-                                        : pattern == EVENT_TYPE ? "dotted lower case words, such as connection.degraded"
-                                        : "a name such as ConnectionHealthGadget");
+                                        : pattern == EVENT_TYPE ? "dotted lower case words, such as site.slowed"
+                                        : "a name such as SiteHealthGadget");
                 if (id != null && !ids.add(id)) {
                     add(pointer + "/" + escape(idMember), "is used twice in this manifest.");
                 }

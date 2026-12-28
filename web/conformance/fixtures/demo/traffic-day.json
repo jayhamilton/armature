@@ -1,0 +1,72 @@
+[
+    {
+        "id": "day-2026-12-01",
+        "href": "/demo/traffic/day/day-2026-12-01",
+        "@type": "TrafficDay",
+        "date": "2026-12-01",
+        "visitorsThousands": 2.1
+    },
+    {
+        "id": "day-2026-12-02",
+        "href": "/demo/traffic/day/day-2026-12-02",
+        "@type": "TrafficDay",
+        "date": "2026-12-02",
+        "visitorsThousands": 1.9
+    },
+    {
+        "id": "day-2026-12-03",
+        "href": "/demo/traffic/day/day-2026-12-03",
+        "@type": "TrafficDay",
+        "date": "2026-12-03",
+        "visitorsThousands": 2.4
+    },
+    {
+        "id": "day-2026-12-04",
+        "href": "/demo/traffic/day/day-2026-12-04",
+        "@type": "TrafficDay",
+        "date": "2026-12-04",
+        "visitorsThousands": 2.2
+    },
+    {
+        "id": "day-2026-12-05",
+        "href": "/demo/traffic/day/day-2026-12-05",
+        "@type": "TrafficDay",
+        "date": "2026-12-05",
+        "visitorsThousands": 2.6
+    },
+    {
+        "id": "day-2026-12-06",
+        "href": "/demo/traffic/day/day-2026-12-06",
+        "@type": "TrafficDay",
+        "date": "2026-12-06",
+        "visitorsThousands": 2.0
+    },
+    {
+        "id": "day-2026-12-07",
+        "href": "/demo/traffic/day/day-2026-12-07",
+        "@type": "TrafficDay",
+        "date": "2026-12-07",
+        "visitorsThousands": 2.3
+    },
+    {
+        "id": "day-2026-12-08",
+        "href": "/demo/traffic/day/day-2026-12-08",
+        "@type": "TrafficDay",
+        "date": "2026-12-08",
+        "visitorsThousands": 18.4
+    },
+    {
+        "id": "day-2026-12-09",
+        "href": "/demo/traffic/day/day-2026-12-09",
+        "@type": "TrafficDay",
+        "date": "2026-12-09",
+        "visitorsThousands": 21.7
+    },
+    {
+        "id": "day-2026-12-10",
+        "href": "/demo/traffic/day/day-2026-12-10",
+        "@type": "TrafficDay",
+        "date": "2026-12-10",
+        "visitorsThousands": 2.5
+    }
+]

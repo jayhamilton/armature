@@ -7,7 +7,7 @@
   "additionalProperties": false,
   "properties": {
     "@type": { "const": "CapabilityManifest" },
-    "id": { "$ref": "#/$defs/id", "description": "The capability's name, unique in an Armature, such as fiber-insights." },
+    "id": { "$ref": "#/$defs/id", "description": "The capability's name, unique in an Armature, such as hosting-insights." },
     "publisher": { "type": "string", "minLength": 1, "description": "Who publishes it, such as a team or company." },
     "version": {
       "type": "string",
@@ -151,7 +151,7 @@
       "additionalProperties": false,
       "properties": {
         "command": { "type": "string" },
-        "when": { "type": "string", "description": "A when clause, such as gadget.type == ConnectionHealthGadget && data.value == Down." },
+        "when": { "type": "string", "description": "A when clause, such as gadget.type == SiteHealthGadget && data.value == Slow." },
         "group": { "type": "string" }
       }
     },
@@ -246,7 +246,7 @@
       "required": ["type", "title"],
       "additionalProperties": false,
       "properties": {
-        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "description": "Dotted lower case words, such as connection.degraded; not declared by another capability. Activation event onEvent:<type>." },
+        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)+$", "description": "Dotted lower case words, such as site.slowed; not declared by another capability. Activation event onEvent:<type>." },
         "title": { "type": "string" },
         "description": { "type": "string" },
         "schema": { "type": "object", "description": "A JSON Schema (draft 2020-12) for the TMF event's event member." },

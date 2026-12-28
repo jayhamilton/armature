@@ -72,7 +72,7 @@ class ManifestValidatorTest {
         String manifest = """
                 {"@type":"CapabilityManifest","id":"teacher","publisher":"p","version":"1.0.0","displayName":"Teacher",
                  "engines":{"armature":"^1.4.0"},"trust":"%s","contributes":{"skills":[%s]}}""";
-        String look = "{\"name\":\"look\",\"words\":[\"outage\"],\"markdown\":\"" + good + "\"}";
+        String look = "{\"name\":\"look\",\"words\":[\"slowdown\"],\"markdown\":\"" + good + "\"}";
 
         assertThat(validator.problems(JSON.readTree(manifest.formatted("trusted", look)), false)).isEmpty();
         assertThat(validator.problems(JSON.readTree(manifest.formatted("limited", look)), false))
@@ -110,16 +110,16 @@ class ManifestValidatorTest {
     @Test
     void commandsAreNamedAfterTheirCapabilityAndReferencesMustBeDeclared() {
         JsonNode manifest = JSON.readTree("""
-                {"@type":"CapabilityManifest","id":"fiber","publisher":"p","version":"1.0.0","displayName":"Fiber",
+                {"@type":"CapabilityManifest","id":"hosting","publisher":"p","version":"1.0.0","displayName":"Hosting",
                  "engines":{"armature":"^1.0.0"},
                  "contributes":{
-                   "endpoints":[{"id":"demo-fiber","address":"/demo/fiber","health":"/service"}],
+                   "endpoints":[{"id":"demo-hosting","address":"/demo/hosting","health":"/service"}],
                    "commands":[{"command":"other.openTicket","title":"Open",
-                     "request":{"method":"POST","endpoint":"demo-fiber","path":"/troubleTicket"}}],
-                   "gadgets":[{"@type":"ConnectionHealthGadget","@baseType":"StatisticComponent","title":"Health",
+                     "request":{"method":"POST","endpoint":"demo-hosting","path":"/ticket"}}],
+                   "gadgets":[{"@type":"SiteHealthGadget","@baseType":"StatisticComponent","title":"Health",
                      "description":"d","dataSource":"nowhere"}],
-                   "configuration":{"title":"Fiber","properties":[
-                     {"key":"fiber.severity","label":"Severity","controlType":"dropdown"}]}}}""");
+                   "configuration":{"title":"Hosting","properties":[
+                     {"key":"hosting.severity","label":"Severity","controlType":"dropdown"}]}}}""");
         assertThat(validator.problems(manifest, false)).extracting(FieldProblem::pointer).containsExactlyInAnyOrder(
                 "/contributes/commands/0/command", "/contributes/gadgets/0/dataSource",
                 "/contributes/configuration/properties/0/options");

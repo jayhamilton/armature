@@ -3,7 +3,7 @@ import Link from '@docusaurus/Link';
 import { gsap, useMotion } from './motion';
 import s from './landing.module.css';
 
-/** docs/demo/measurements.json, December 26, 2026. */
+/** docs/demo/measurements.json, December 27, 2026. */
 const ROWS = [['Different apps to learn', 4, 1], ['Screens to read', 13, 4], ['Clicks', 9, 5], ['Fields to fill in', 8, 3]];
 
 const Units = ({ count, kind }) => (
@@ -25,8 +25,8 @@ export function Measured() {
       <div className={s.wrap}>
         <h2>One question, counted both ways</h2>
         <p className={s.intro}>
-          We ran a question like this one, about a higher bill, through four separate portals and through Armature, on the
-          demo’s data, and counted every step.
+          We ran this question through four separate portals and through Armature, on the demo’s data, and counted every
+          step.
         </p>
         <p className={s.legend}><span data-kind="portals">Four portals</span><span data-kind="armature">Armature</span></p>
         <dl className={s.measures}>
@@ -35,7 +35,7 @@ export function Measured() {
           ))}
         </dl>
         <p className={s.fine}>
-          This is a scripted demo. A person’s time is estimated at about 54 seconds against 82, not counting the time an
+          This is a scripted demo. A person’s time is estimated at about 52 seconds against 82, not counting the time an
           AI model takes to answer. <Link href="https://github.com/jayhamilton/armature/blob/main/docs/demo/README.md">How it was measured</Link>
         </p>
       </div>

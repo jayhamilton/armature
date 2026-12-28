@@ -24,8 +24,8 @@ class CapabilityEventContractTest {
 
     @Test
     void theEventMatchesItsSchema() throws Exception {
-        CapabilityEventReceived event = new CapabilityEventReceived(UUID.randomUUID(), TIME, "fiber",
-                "connection.degraded", "e-1", TIME, List.of("/demo/fiber"));
+        CapabilityEventReceived event = new CapabilityEventReceived(UUID.randomUUID(), TIME, "hosting",
+                "site.slowed", "e-1", TIME, List.of("/demo/hosting"));
         JsonNode schema = JSON.readTree(Files.readString(Path.of("../contracts/events/" + event.type() + ".v"
                 + event.schemaVersion() + ".schema.json")));
         JsonNode json = JSON.valueToTree(event);

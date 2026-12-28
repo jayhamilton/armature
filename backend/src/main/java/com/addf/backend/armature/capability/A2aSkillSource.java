@@ -16,7 +16,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * {@code { "@type": "A2aSkillSource", "agent": "field-crews", "skill": "crew-availability", "input": {} }}: reads a
+ * {@code { "@type": "A2aSkillSource", "agent": "support-engineers", "skill": "engineer-availability", "input": {} }}: reads a
  * gadget's data by asking a peer agent of its capability for a skill (SPEC-INC-08, 08d). The answer is the first data
  * part of the task's artifacts; a task that does not complete is {@code data-source-unavailable}, with the peer's own
  * words. Shaping ({@code select}, {@code map}) and {@code updateMode} {@code poll} or {@code none} work as for any

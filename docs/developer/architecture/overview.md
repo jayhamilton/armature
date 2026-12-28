@@ -25,7 +25,7 @@ The same picture in detail, with what each part runs on. Select a picture to ope
 | `@armature/elements` | [`web/packages/elements`](https://github.com/jayhamilton/armature/blob/main/web/packages/elements) | The gadgets, as Lit custom elements that draw from `config` and `data` alone |
 | Hosts | [`web/hosts/react`](https://github.com/jayhamilton/armature/blob/main/web/hosts/react), [`web/hosts/angular`](https://github.com/jayhamilton/armature/blob/main/web/hosts/angular) | The app shell around core and elements. React is the reference; Angular must match it |
 | Contracts | [`contracts/`](https://github.com/jayhamilton/armature/blob/main/contracts) | What every stack reads: the OpenAPI and AsyncAPI descriptions, event schemas, the capability manifest schema |
-| Capabilities | [`capabilities/`](https://github.com/jayhamilton/armature/blob/main/capabilities) | Demo manifests and their help: Fiber, 5G, Device Management, Billing, an MCP server, an A2A agent |
+| Capabilities | [`capabilities/`](https://github.com/jayhamilton/armature/blob/main/capabilities) | Demo manifests and their help: Hosting, Traffic, Servers, Billing, an MCP server, an A2A agent |
 | PostgreSQL | `postgres` profile | Boards, identity, the event publication registry, the audit trail, with row level security per organization. An in memory store serves demos |
 
 ## One request, end to end

@@ -65,21 +65,21 @@ class PinAndReturnTest {
 
     @Test
     void aPinnedAnswerFollowsAChangeInTheMockData() throws InterruptedException {
-        JsonNode result = JSON.readTree(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, null,
+        JsonNode result = JSON.readTree(tools.answerWithGadget("How is my site doing?", "site-speed", null, null,
                 context()));
         JsonNode pinned = alice.post().uri(result.get("answer").asString() + "/pin").exchange().expectStatus()
                 .isCreated().expectBody(JsonNode.class).returnResult().getResponseBody();
         assertThat(pinned.at("/value/value").asString()).isEqualTo("Good");
 
-        scenario.move(DemoStep.OUTAGE);
+        scenario.move(DemoStep.SLOWDOWN);
 
         JsonNode returned = eventually(pinned.get("href").asString(),
-                read -> read.get("state").asString().equals("FRESH") && read.at("/value/value").asString().equals("Down"));
+                read -> read.get("state").asString().equals("FRESH") && read.at("/value/value").asString().equals("Slow"));
         assertThat(returned.get("version").asLong()).isGreaterThan(1);
         JsonNode data = alice.get().uri(pinned.at("/gadgetInstance/href").asString() + "/data")
                 .accept(MediaType.APPLICATION_JSON).exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
-        assertThat(data.at("/value/value").asString()).isEqualTo("Down");
+        assertThat(data.at("/value/value").asString()).isEqualTo("Slow");
     }
 
     /** Reads the pinned answer until it matches, for up to 10 seconds: the refresh runs in the background. */

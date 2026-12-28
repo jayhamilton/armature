@@ -1,0 +1,12 @@
+[
+    {
+        "id": "site-001",
+        "href": "/demo/hosting/site/site-001",
+        "@type": "Site",
+        "name": "Online store",
+        "state": "active",
+        "health": "Good",
+        "pageSeconds": 0.8,
+        "fastPagesPercent": 95.7
+    }
+]

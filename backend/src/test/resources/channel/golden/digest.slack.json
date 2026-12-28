@@ -16,13 +16,13 @@
     "type" : "section",
     "fields" : [ {
       "type" : "mrkdwn",
-      "text" : "*Fiber connection*\nDown"
+      "text" : "*Site speed*\nSlow"
     }, {
       "type" : "mrkdwn",
-      "text" : "*5G data usage (GB)*\nlatest 21.7 (Dec 8), 9 points"
+      "text" : "*Visitors by day (thousands)*\nlatest 21.7 (Dec 8), 9 points"
     }, {
       "type" : "mrkdwn",
-      "text" : "*Devices*\n3 rows"
+      "text" : "*Servers*\n5 rows"
     }, {
       "type" : "mrkdwn",
       "text" : "*Charges by service (USD)*\n4 rows"

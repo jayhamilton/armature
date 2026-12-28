@@ -1,0 +1,68 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "traffic",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Traffic",
+  "description": "The online store's visitors by day (demo).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:traffic",
+    "onAsk:visitors"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-traffic",
+        "name": "Traffic (demo)",
+        "address": "/demo/traffic",
+        "description": "Visitors by day"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "visitors-by-day",
+        "title": "Visitors by day (thousands)",
+        "description": "the online store's visitors per day, in thousands, including spikes during a sale (Traffic service)",
+        "gadgetType": "LineChartComponent",
+        "values": {},
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-traffic"
+          },
+          "path": "/day",
+          "map": {
+            "name": "/date",
+            "value": "/visitorsThousands"
+          },
+          "updateMode": "push"
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "VisitorTrendGadget",
+        "@baseType": "LineChartComponent",
+        "title": "Visitors by day",
+        "subtitle": "Thousands per day",
+        "description": "Shows the online store's visitors per day, so a spike during a sale stands out.",
+        "semanticTypes": [
+          "trend"
+        ],
+        "dataSource": "visitors-by-day",
+        "help": "visitor-trend",
+        "icon": "trending_up"
+      }
+    ],
+    "help": [
+      {
+        "slug": "visitor-trend",
+        "title": "Visitors by day",
+        "path": "help/visitor-trend.md"
+      }
+    ]
+  }
+}

@@ -9,20 +9,20 @@ import { FakeAgentActions } from "./fake-agent-actions.test-support.js";
 const answer: AnswerResource = {
   id: "a1",
   href: "/answer/a1",
-  question: "Is my fiber up?",
+  question: "How is my site doing?",
   gadget: {
     type: "StatisticComponent",
-    title: "Fiber connection",
+    title: "Site speed",
     properties: {
       gadget: {
         componentType: "StatisticComponent",
-        title: "Fiber connection",
-        propertyPages: [{ properties: [{ key: "statLabel", value: "Main office fiber" }, { key: "title", value: "Old" }] }],
+        title: "Site speed",
+        propertyPages: [{ properties: [{ key: "statLabel", value: "Online store" }, { key: "title", value: "Old" }] }],
       },
-      dataSource: { "@type": "RestSource", endpoint: { id: "demo-fiber" } },
+      dataSource: { "@type": "RestSource", endpoint: { id: "demo-hosting" } },
     },
   },
-  value: { value: "Down", label: "Fiber 1 Gbps" },
+  value: { value: "Slow", label: "Online store" },
   answeredAt: "2026-12-22T01:00:00Z",
   _links: { self: { href: "/answer/a1" }, "arm:pin": { href: "/answer/a1/pin" } },
 };
@@ -30,9 +30,9 @@ const answer: AnswerResource = {
 const pinned: PinnedAnswerResource = {
   id: "p1",
   href: "/pinnedAnswer/p1",
-  question: "Is my fiber up?",
+  question: "How is my site doing?",
   state: "FRESH",
-  value: { value: "Down" },
+  value: { value: "Slow" },
   refreshedAt: "2026-12-22T01:00:00Z",
   answer: { id: "a1", href: "/answer/a1" },
   board: { id: "b1", href: "/board/b1" },
@@ -50,7 +50,7 @@ describe("answers in the panel", () => {
   });
 
   it("gives the element the answer's title and property values", () => {
-    assert.deepEqual(answerConfig(answer), { title: "Fiber connection", statLabel: "Main office fiber" });
+    assert.deepEqual(answerConfig(answer), { title: "Site speed", statLabel: "Online store" });
   });
 
   it("offers pin and refresh exactly when the links do", () => {

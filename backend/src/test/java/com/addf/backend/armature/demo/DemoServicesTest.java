@@ -59,40 +59,40 @@ class DemoServicesTest {
 
     @Test
     void aliceHasABoardThatReadsAllFourServices() {
-        JsonNode stat = data("Fiber connection");
+        JsonNode stat = data("Site speed");
         assertThat(stat.get("value").asString()).isEqualTo("Good");
-        assertThat(stat.get("label").asString()).isEqualTo("Fiber 1 Gbps, main office");
-        assertThat(data("5G data usage (GB)")).hasSize(7);
-        assertThat(data("Devices").get(0).toString())
-                .isEqualTo("{\"name\":\"Main office router\",\"connection\":\"Fiber\",\"failover\":\"Standby\",\"firmware\":\"7.2.1\"}");
+        assertThat(stat.get("label").asString()).isEqualTo("Online store");
+        assertThat(data("Visitors by day (thousands)")).hasSize(7);
+        assertThat(data("Servers").get(0).toString())
+                .isEqualTo("{\"name\":\"Web server 1\",\"role\":\"Web\",\"scaling\":\"Always on\",\"state\":\"running\"}");
         assertThat(data("Charges by service (USD)").values().stream().map(row -> row.get("name").asString()).toList())
-                .containsExactly("Fiber", "5G", "Device Management");
+                .containsExactly("Website hosting", "Content delivery", "Backups");
     }
 
     @Test
     void movingTheScenarioChangesWhatTheGadgetsReadAndSaysWhichServicesChanged() {
-        anybody.post().uri("/demo/scenario/outage").exchange().expectStatus().isOk();
+        anybody.post().uri("/demo/scenario/slowdown").exchange().expectStatus().isOk();
 
-        assertThat(data("Fiber connection").get("value").asString()).isEqualTo("Down");
-        assertThat(data("5G data usage (GB)").get(8).get("value").asDouble()).isEqualTo(21.7);
-        assertThat(data("Devices").get(0).get("failover").asString()).isEqualTo("Active");
-        // Fiber tells Armature through its hub's webhook since INC-09a (CapabilityWebhooksTest), not from inside.
+        assertThat(data("Site speed").get("value").asString()).isEqualTo("Slow");
+        assertThat(data("Visitors by day (thousands)").get(8).get("value").asDouble()).isEqualTo(21.7);
+        assertThat(data("Servers").get(3).get("scaling").asString()).isEqualTo("Added Dec 8");
+        // Hosting tells Armature through its hub's webhook since INC-09a (CapabilityWebhooksTest), not from inside.
         assertThat(events.stream(ExternalDataChanged.class).map(ExternalDataChanged::address).toList())
-                .containsExactly("/demo/5g", "/demo/devices");
+                .containsExactly("/demo/traffic", "/demo/servers");
 
         events.clear();
         anybody.post().uri("/demo/scenario/billed").exchange().expectStatus().isOk();
         assertThat(data("Charges by service (USD)").values().stream().map(row -> row.get("name").asString()).toList())
-                .contains("5G data overage");
+                .contains("Extra servers");
         assertThat(events.stream(ExternalDataChanged.class).map(ExternalDataChanged::address).toList())
                 .contains("/demo/billing");
     }
 
     @Test
-    void everyItemIsTmfShapedAndItsHrefReadsIt() {
+    void everyItemNamesItselfAndItsHrefReadsIt() {
         anybody.post().uri("/demo/scenario/credited").exchange().expectStatus().isOk();
-        for (String collection : List.of("/demo/fiber/service", "/demo/fiber/alarm", "/demo/5g/service", "/demo/5g/usage",
-                "/demo/devices/resource", "/demo/billing/customerBill", "/demo/billing/appliedCustomerBillingRate")) {
+        for (String collection : List.of("/demo/hosting/site", "/demo/hosting/incident", "/demo/traffic/site", "/demo/traffic/day",
+                "/demo/servers/server", "/demo/billing/bill", "/demo/billing/charge")) {
             JsonNode items = body(anybody.get().uri(collection).exchange());
             assertThat(items.size()).as(collection).isPositive();
             for (JsonNode item : items) {
@@ -101,17 +101,17 @@ class DemoServicesTest {
                         .isEqualTo(item.get("id").asString());
             }
         }
-        assertThat(body(anybody.get().uri("/demo/billing/customerBill").exchange()).get(0).get("taxExcludedAmount")
+        assertThat(body(anybody.get().uri("/demo/billing/bill").exchange()).get(0).get("amount")
                 .get("value").asDouble()).isEqualTo(170.0);
     }
 
     @Test
-    void aRepairTicketCanBeOpened() {
-        var created = anybody.post().uri("/demo/fiber/troubleTicket").contentType(MediaType.APPLICATION_JSON)
-                .body("{\"description\":\"No signal since 9 AM\"}").exchange();
+    void aSupportTicketCanBeOpened() {
+        var created = anybody.post().uri("/demo/hosting/ticket").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"description\":\"Pages are slow since 9 AM\"}").exchange();
         created.expectStatus().isCreated();
         assertThat(body(created).get("status").asString()).isEqualTo("acknowledged");
-        expectProblem(anybody.post().uri("/demo/fiber/troubleTicket").contentType(MediaType.APPLICATION_JSON)
+        expectProblem(anybody.post().uri("/demo/hosting/ticket").contentType(MediaType.APPLICATION_JSON)
                 .body("{}").exchange(), ProblemType.INVALID_REQUEST);
     }
 

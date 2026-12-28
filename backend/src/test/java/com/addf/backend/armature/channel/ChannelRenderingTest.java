@@ -26,17 +26,17 @@ class ChannelRenderingTest {
     private static final List<ChannelRenderer> RENDERERS = List.of(new Renderers.Email(), new Renderers.Sms(),
             new Renderers.Teams(JSON), new Renderers.Slack(JSON), new Renderers.InApp());
 
-    /** The answer change notice the Fiber outage sends Alice. */
+    /** The answer change notice the Hosting slowdown sends Alice. */
     static final Notice ANSWER_CHANGED = new Notice("answer.changed", Notice.Urgency.NORMAL, "Your pinned answer changed",
-            "\u201cIs my fiber up?\u201d now reads Down.", List.of(new Notice.Item("Main office fiber", "Down")),
+            "\u201cHow is my site doing?\u201d now reads Slow.", List.of(new Notice.Item("Online store", "Slow")),
             new Notice.Link("https://armature.example.com/board/4b8f0a52", "Open Pinned answers"));
 
-    /** The Monday digest of Alice's Customer services board during the outage. */
+    /** The Monday digest of Alice's Customer services board during the slowdown. */
     static final Notice DIGEST = new Notice("digest", Notice.Urgency.NORMAL, "Customer services: your weekly digest",
             "Customer services is PUBLISHED. Here is what each gadget shows now.", List.of(
-                    new Notice.Item("Fiber connection", "Down"),
-                    new Notice.Item("5G data usage (GB)", "latest 21.7 (Dec 8), 9 points"),
-                    new Notice.Item("Devices", "3 rows"),
+                    new Notice.Item("Site speed", "Slow"),
+                    new Notice.Item("Visitors by day (thousands)", "latest 21.7 (Dec 8), 9 points"),
+                    new Notice.Item("Servers", "5 rows"),
                     new Notice.Item("Charges by service (USD)", "4 rows")),
             new Notice.Link("https://armature.example.com/board/7c1d2e3f", "Open Customer services"));
 

@@ -3,8 +3,8 @@
 **Ask a question. Get back a live interface that answers it.**
 
 Companies ship a separate user experience for every capability they sell. A photographer moves
-between Lightroom and Photoshop; a telecom customer checks billing in one portal, configures
-services in another, and monitors them in a third. Each product makes sense to the team that
+between Lightroom and Photoshop; an online store checks its bill in one portal, manages
+its servers in another, and watches its traffic in a third. Each product makes sense to the team that
 built it, but the customer carries the cost: more logins, more layouts, and the work of joining
 the answers themselves. Cognitive load grows with every portal.
 

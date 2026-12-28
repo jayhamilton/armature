@@ -13,9 +13,9 @@ export default defineConfig({
     rollupOptions: {
       input: {
         index: resolve(import.meta.dirname, 'index.html'),
-        fiber: resolve(import.meta.dirname, 'fiber/index.html'),
-        fiveg: resolve(import.meta.dirname, '5g/index.html'),
-        devices: resolve(import.meta.dirname, 'devices/index.html'),
+        hosting: resolve(import.meta.dirname, 'hosting/index.html'),
+        traffic: resolve(import.meta.dirname, 'traffic/index.html'),
+        servers: resolve(import.meta.dirname, 'servers/index.html'),
         billing: resolve(import.meta.dirname, 'billing/index.html'),
       },
     },

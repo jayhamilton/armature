@@ -13,7 +13,7 @@ Running a command on a gadget was refused because the gadget does not offer that
 
 ## Why
 
-A capability offers a command on a gadget only while the gadget's data calls for it, for example *Open a repair ticket* only while a connection is down. The data may have changed since the menu was shown, or the capability that contributes the command may have been disabled.
+A capability offers a command on a gadget only while the gadget's data calls for it, for example *Open a support ticket* only while a site is slow. The data may have changed since the menu was shown, or the capability that contributes the command may have been disabled.
 
 ## What you can do
 

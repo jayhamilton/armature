@@ -14,13 +14,13 @@
         "wrap" : true
       }, {
         "type" : "TextBlock",
-        "text" : "“Is my fiber up?” now reads Down.",
+        "text" : "“How is my site doing?” now reads Slow.",
         "wrap" : true
       }, {
         "type" : "FactSet",
         "facts" : [ {
-          "title" : "Main office fiber",
-          "value" : "Down"
+          "title" : "Online store",
+          "value" : "Slow"
         } ]
       } ],
       "actions" : [ {

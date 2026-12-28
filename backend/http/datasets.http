@@ -35,16 +35,16 @@ Content-Type: application/json
 
 { "host": "169.254.169.254" }
 
-### Connect the demo's device inventory
+### Connect the demo's list of servers
 # @name endpoint
 # @expect 200
 POST {{baseUrl}}/api/endpoints
 Authorization: Bearer {{token}}
 Content-Type: application/json
 
-{ "name": "Devices walkthrough", "address": "/demo/devices", "authType": "none" }
+{ "name": "Servers walkthrough", "address": "/demo/servers", "authType": "none" }
 
-### Save a question: how many devices there are in each state
+### Save a question: how many servers there are in each state
 # @name dataset
 # @expect 201
 POST {{baseUrl}}/dataset
@@ -52,11 +52,11 @@ Authorization: Bearer {{token}}
 Content-Type: application/json
 
 {
-  "name": "Devices by state",
-  "description": "How many devices are available, suspended, and so on",
+  "name": "Servers by state",
+  "description": "How many servers are running, removed, and so on",
   "endpoint": { "id": "{{endpoint.response.body.$.id}}" },
-  "path": "/resource",
-  "summarize": { "measure": "count", "by": "/resourceStatus" },
+  "path": "/server",
+  "summarize": { "measure": "count", "by": "/state" },
   "shape": "points"
 }
 
@@ -70,16 +70,16 @@ Authorization: Bearer {{token}}
 GET {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
 Authorization: Bearer {{token}}
 
-### Show the devices themselves instead: columns replace the count
+### Show the servers themselves instead: columns replace the count
 # @expect 200
 PATCH {{baseUrl}}/dataset/{{dataset.response.body.$.id}}
 Authorization: Bearer {{token}}
 Content-Type: application/merge-patch+json
 
 {
-  "name": "Devices",
+  "name": "Servers",
   "summarize": null,
-  "columns": [{ "name": "Device", "from": "/name" }, { "name": "State", "from": "/resourceStatus" }],
+  "columns": [{ "name": "Server", "from": "/name" }, { "name": "State", "from": "/state" }],
   "shape": "rows"
 }
 

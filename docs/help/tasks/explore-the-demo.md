@@ -6,8 +6,8 @@ topic: task
 
 # Explore the demo
 
-A demo installation comes with five people, four mock services (Fiber, 5G, Device Management, Billing), an outage map
-app, and a field crews agent, so you can try Armature end to end. The demo users are for a demo only.
+A demo installation comes with five people, four mock services (Hosting, Traffic, Servers, Billing), a status map
+app, and a support engineers agent, so you can try Armature end to end. The demo users are for a demo only.
 
 | Sign in as | Password | Role |
 | --- | --- | --- |
@@ -21,13 +21,13 @@ app, and a field crews agent, so you can try Armature end to end. The demo users
 
 1. Open Armature and select **Sign in**. Sign in as Alice.
 2. Select **Assistant** at the top of the screen and ask: *Why was my bill higher this month, and is it related to last
-   week's fiber outage?*
+   week's slowdown?*
 3. Read the answer, then select **Apply** on the board the assistant proposes. The board shows the charges, the
-   outage, 5G data by day, and the routers' failover.
+   site's speed, visitors by day, and the servers.
 
-   [![The board the assistant made: charges by service, 5G data by day, the fiber connection, and router failover](../images/board.png)](../images/board.png)
+   [![The board the assistant made: charges by service, visitors by day, the site's speed, and the servers](../images/board.png)](../images/board.png)
 
-4. Optionally, an administrator moves the demo services through their story (normal, outage, restored, billed,
+4. Optionally, an administrator moves the demo services through their story (normal, slowdown, recovered, billed,
    credited). Boards and pinned answers that show those services update on their own.
 
 ## Result

@@ -11,7 +11,7 @@
   {
     "type": "TEXT_MESSAGE_CONTENT",
     "messageId": "message-1",
-    "delta": "Your main office router is on standby, so the fiber is carrying your traffic."
+    "delta": "All your servers are running, and scaling has not added any."
   },
   {
     "type": "TEXT_MESSAGE_END",

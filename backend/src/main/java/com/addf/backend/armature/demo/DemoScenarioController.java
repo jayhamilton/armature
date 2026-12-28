@@ -20,7 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @PrimaryAdapter
 @RestController
 @ConditionalOnBooleanProperty(name = "armature.demo.enabled", matchIfMissing = true)
-@Tag(name = "Demo: scenario", description = "Moves the four demo services through the outage scenario")
+@Tag(name = "Demo: scenario", description = "Moves the four demo services through the slowdown scenario")
 @RequestMapping("/demo/scenario")
 class DemoScenarioController {
 
@@ -36,7 +36,7 @@ class DemoScenarioController {
         return representation();
     }
 
-    @Operation(summary = "Move the scenario", description = "normal, outage, restored, billed, or credited.")
+    @Operation(summary = "Move the scenario", description = "normal, slowdown, recovered, billed, or credited.")
     @PostMapping("/{step}")
     Map<String, Object> move(@PathVariable String step) {
         scenario.move(DemoStep.fromValue(step).orElseThrow(() -> new InvalidRequestException(List.of(

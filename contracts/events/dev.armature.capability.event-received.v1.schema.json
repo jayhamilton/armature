@@ -33,7 +33,7 @@
     },
     "eventType": {
       "type": "string",
-      "description": "The service's event type, as the capability's manifest declares it, such as connection.degraded."
+      "description": "The service's event type, as the capability's manifest declares it, such as site.slowed."
     },
     "eventId": {
       "type": "string",

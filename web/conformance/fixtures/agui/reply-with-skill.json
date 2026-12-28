@@ -11,7 +11,7 @@
   {
     "type": "TEXT_MESSAGE_CONTENT",
     "messageId": "message-1",
-    "delta": "The line is down."
+    "delta": "The site is slow."
   },
   {
     "type": "TEXT_MESSAGE_END",
@@ -23,7 +23,7 @@
     "value": {
       "id": 1,
       "type": "text",
-      "text": "The assistant was given steps by Fiber for this answer (investigate-outage)."
+      "text": "The assistant was given steps by Hosting for this answer (investigate-slowdown)."
     }
   },
   {

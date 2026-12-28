@@ -1,0 +1,43 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "support-engineers",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Support engineers",
+  "description": "Which support engineers are free, for which area, and when, from the Support engineers agent (demo, A2A).",
+  "engines": {
+    "armature": "^1.2.0"
+  },
+  "activationEvents": [
+    "onAsk:engineer",
+    "onAsk:support"
+  ],
+  "contributes": {
+    "agents": [
+      {
+        "id": "support-engineers",
+        "name": "Support engineers",
+        "card": "/demo/a2a/support-engineers/.well-known/agent-card.json",
+        "description": "Another team's A2A agent for support engineers"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "engineer-availability",
+        "title": "Support engineers",
+        "description": "the support engineers, their area, whether they are free now, and their next free slot (Support engineers)",
+        "gadgetType": "TableComponent",
+        "values": {},
+        "source": {
+          "@type": "A2aSkillSource",
+          "agent": "support-engineers",
+          "skill": "engineer-availability",
+          "input": {},
+          "select": "/engineers",
+          "updateMode": "poll",
+          "pollSeconds": 60
+        }
+      }
+    ]
+  }
+}

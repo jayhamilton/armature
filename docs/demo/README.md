@@ -5,7 +5,7 @@ Traditional portals against Armature, measured (SPEC-INC-10, 10e). The script, w
 
 ## The result
 
-Measured in CI on Dec 26, 2026 ([measurements.json](measurements.json)), for Alice and her one question:
+Measured on Dec 27, 2026 ([measurements.json](measurements.json)), for Alice and her one question:
 
 | | Four portals | Armature |
 | --- | --- | --- |
@@ -13,25 +13,25 @@ Measured in CI on Dec 26, 2026 ([measurements.json](measurements.json)), for Ali
 | Screens to read or find her way around | 13 | 4 |
 | Clicks | 9 | 5 |
 | Fields typed | 8 (four sign ins) | 3 (one sign in, one question) |
-| Keystrokes | 120 | 111 |
-| A person's time, estimated | about 82 s | about 54 s, plus the model's time to answer |
+| Keystrokes | 120 | 107 |
+| A person's time, estimated | about 82 s | about 52 s, plus the model's time to answer |
 
 Two things the table does not show. In the portals Alice still has to put the four facts together herself, and that
 thinking is not in the 82 seconds; in Armature the answer arrives put together, with a board that keeps it. And the
-54 seconds leave out the model: with a real model add its time to answer, which was not measured here (no model runs
-in CI). The gap is about 28 seconds, so a model that answers faster than that keeps Armature ahead on time; a slower
+52 seconds leave out the model: with a real model add its time to answer, which was not measured here (no model runs
+in CI). The gap is about 29 seconds, so a model that answers faster than that keeps Armature ahead on time; a slower
 one puts the portals ahead on time alone, while Armature still needs fewer UIs, screens, clicks, and fields.
 
 **Code to add a service:**
 
 | Service | Its portal | Its manifest |
 | --- | --- | --- |
-| Fiber | 62 lines, 3 files (TypeScript, HTML, CSS) | 263 lines of JSON: endpoint, 3 events, data source, gadget, command, menu, 2 settings, help |
-| 5G | 64 lines, 3 files | 68 lines of JSON: endpoint, data source, gadget, help |
-| Device Management | 56 lines, 3 files | 75 lines of JSON: endpoint, data source, gadget, help |
+| Hosting | 62 lines, 3 files (TypeScript, HTML, CSS) | 277 lines of JSON: endpoint, 3 events, data source, gadget, command, menu, 2 settings, help, skill |
+| Traffic | 64 lines, 3 files | 68 lines of JSON: endpoint, data source, gadget, help |
+| Servers | 56 lines, 3 files | 75 lines of JSON: endpoint, data source, gadget, help |
 | Billing | 79 lines, 3 files | 69 lines of JSON: endpoint, data source, gadget, help |
 
-The honest reading: in lines, a manifest is about the size of these portals, and Fiber's, which declares events,
+The honest reading: in lines, a manifest is about the size of these portals, and Hosting's, which declares events,
 commands, and settings, is larger. The portals here are as small as a portal can be (one table each, no tests, no
 sign in behind them), so a real one is far larger. What differs is what the lines buy: a portal is one more UI that
 only the people who open it see, while a manifest is data, with no code to build or test, and puts the service in

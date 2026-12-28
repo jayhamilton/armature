@@ -33,7 +33,7 @@ import tools.jackson.databind.json.JsonMapper;
 class PresentChartPinTest {
 
     private static final Map<String, Object> CHART = Map.of("chartType", "bar", "title", "Tickets by team",
-            "labels", List.of("Fiber", "5G"), "series", List.of(Map.of("name", "Open", "values", List.of(4, 9))));
+            "labels", List.of("Hosting", "Traffic"), "series", List.of(Map.of("name", "Open", "values", List.of(4, 9))));
 
     @LocalServerPort
     private int port;
@@ -60,7 +60,7 @@ class PresentChartPinTest {
         JsonNode pinned = get(content.at("/pinnedAnswer/href").asString(), token);
         assertThat(pinned.get("state").asString()).isEqualTo("FRESH");
         assertThat(pinned.get("question").asString()).isEqualTo("Tickets by team");
-        assertThat(pinned.get("value").toString()).isEqualTo("[{\"name\":\"Fiber\",\"value\":4.0},{\"name\":\"5G\",\"value\":9.0}]");
+        assertThat(pinned.get("value").toString()).isEqualTo("[{\"name\":\"Hosting\",\"value\":4.0},{\"name\":\"Traffic\",\"value\":9.0}]");
         JsonNode gadget = get(pinned.at("/gadgetInstance/href").asString(), token);
         assertThat(gadget.get("@type").asString()).isEqualTo("BarChartComponent");
         assertThat(gadget.get("title").asString()).isEqualTo("Tickets by team");
@@ -80,9 +80,9 @@ class PresentChartPinTest {
     @Test
     void anAreaChartKeepsEverySeries() {
         List<Map<String, Object>> rows = ChartsApp.rows("area", List.of("Mon", "Tue"), List.of(
-                new ChartSeries("Fiber", List.of(1.0, 2.0)), new ChartSeries("5G", List.of(3.0, 4.0))));
-        assertThat(json.valueToTree(rows).toString()).isEqualTo("[{\"name\":\"Fiber\",\"series\":[{\"name\":\"Mon\","
-                + "\"value\":1.0},{\"name\":\"Tue\",\"value\":2.0}]},{\"name\":\"5G\",\"series\":[{\"name\":\"Mon\","
+                new ChartSeries("Hosting", List.of(1.0, 2.0)), new ChartSeries("Traffic", List.of(3.0, 4.0))));
+        assertThat(json.valueToTree(rows).toString()).isEqualTo("[{\"name\":\"Hosting\",\"series\":[{\"name\":\"Mon\","
+                + "\"value\":1.0},{\"name\":\"Tue\",\"value\":2.0}]},{\"name\":\"Traffic\",\"series\":[{\"name\":\"Mon\","
                 + "\"value\":3.0},{\"name\":\"Tue\",\"value\":4.0}]}]");
     }
 

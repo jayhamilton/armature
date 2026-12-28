@@ -13,7 +13,7 @@ import org.jmolecules.event.annotation.DomainEvent;
  * as a person. Schema: {@code contracts/events/dev.armature.capability.event-received.v1.schema.json}.
  *
  * @param subject the capability's id
- * @param eventType the service's event type, as the manifest declares it, such as {@code connection.degraded}
+ * @param eventType the service's event type, as the manifest declares it, such as {@code site.slowed}
  * @param eventId the service's own id for the event, which a repeated delivery carries again
  * @param eventTime when the service says it happened
  * @param affects the addresses of the capability's endpoints whose data may have changed

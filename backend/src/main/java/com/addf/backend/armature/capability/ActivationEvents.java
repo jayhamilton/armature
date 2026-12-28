@@ -24,7 +24,7 @@ import org.springframework.stereotype.Component;
  * word matched whole and in any case. The implicit {@code onDataSource:} is {@link CapabilityGuard}'s, and
  * {@code onCommand:} arrives with commands (06c). Since SPEC-INC-09, {@code onEvent:<type>} when an in process
  * event of that type is published: a capability's service event received by webhook ({@link CapabilityEventReceived},
- * its service's type, such as {@code connection.degraded}), or one of Armature's own domain events (its type, such
+ * its service's type, such as {@code site.slowed}), or one of Armature's own domain events (its type, such
  * as {@code dev.armature.board.published}). Each event activates every inactive capability that lists it; one that
  * fails is {@code FAILED}, with why, and the event goes on to the others.
  */

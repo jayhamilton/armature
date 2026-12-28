@@ -10,7 +10,7 @@ export interface IGadget {
   tags: ITag[];
   propertyPages: IPropertyPage[];
   actions: IAction[];
-  /** A contributed type's own name, e.g. ConnectionHealthGadget (INC-06); absent for built in types. */
+  /** A contributed type's own name, e.g. SiteHealthGadget (INC-06); absent for built in types. */
   type?: string;
   /** The capability that contributes the type, absent for built in types. */
   capability?: string;

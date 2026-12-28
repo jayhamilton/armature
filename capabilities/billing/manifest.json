@@ -4,7 +4,7 @@
   "publisher": "armature-demo",
   "version": "1.0.0",
   "displayName": "Billing",
-  "description": "This month's bill and its charges by service, including overage and credits (demo, TMF678).",
+  "description": "This month's bill and its charges by service, including extra servers and credits (demo).",
   "engines": {
     "armature": "^1.0.0"
   },
@@ -26,7 +26,7 @@
       {
         "id": "billing-charges",
         "title": "Charges by service (USD)",
-        "description": "this month's bill charges by service in USD, including overage and credits (Billing)",
+        "description": "this month's bill charges by service in USD, including extra servers and credits (Billing)",
         "gadgetType": "BarChartComponent",
         "values": {},
         "source": {
@@ -34,10 +34,10 @@
           "endpoint": {
             "id": "demo-billing"
           },
-          "path": "/appliedCustomerBillingRate",
+          "path": "/charge",
           "map": {
             "name": "/name",
-            "value": "/taxExcludedAmount/value"
+            "value": "/amount/value"
           },
           "updateMode": "push"
         }
@@ -49,7 +49,7 @@
         "@baseType": "BarChartComponent",
         "title": "Charges by service",
         "subtitle": "This month, USD",
-        "description": "Compares this month's charges by service, so an overage or a credit stands out.",
+        "description": "Compares this month's charges by service, so an extra charge or a credit stands out.",
         "semanticTypes": [
           "comparison"
         ],

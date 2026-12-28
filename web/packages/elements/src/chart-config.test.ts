@@ -6,11 +6,11 @@ test("a bar chart sorts tallest first and reads axis and legend properties", () 
   const chart = barChart(
     { title: "Charges", chartLegend: "true", chartShowXAxis: false, chartShowYAxisLabel: true, chartYAxisLabel: "USD" },
     [
-      { name: "5G", value: 35 },
-      { name: "Fiber", value: 120 },
+      { name: "Traffic", value: 35 },
+      { name: "Hosting", value: 120 },
     ],
   );
-  assert.deepEqual(chart.data.labels, ["Fiber", "5G"]);
+  assert.deepEqual(chart.data.labels, ["Hosting", "Traffic"]);
   assert.deepEqual(chart.data.datasets[0]?.data, [120, 35]);
   assert.deepEqual(chart.data.datasets[0]?.backgroundColor, [PALETTE[0], PALETTE[1]]);
   assert.equal(chart.options?.plugins?.legend?.display, true);

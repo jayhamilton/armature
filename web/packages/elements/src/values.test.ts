@@ -23,9 +23,9 @@ test("a flat list of name and value becomes one series; a multi series list is k
 });
 
 test("a statistic takes the data source's value, then the properties", () => {
-  assert.deepEqual(statistic({ statLabel: "Fiber", statValue: "1" }, { value: "Down", caption: "Since 9:12" }), {
-    value: "Down",
-    label: "Fiber",
+  assert.deepEqual(statistic({ statLabel: "Hosting", statValue: "1" }, { value: "Slow", caption: "Since 9:12" }), {
+    value: "Slow",
+    label: "Hosting",
     change: "",
     caption: "Since 9:12",
   });
@@ -33,7 +33,7 @@ test("a statistic takes the data source's value, then the properties", () => {
   // A typed in change says nothing about a live value: only the source's own is shown beside one.
   const typed = { statValue: "94.2%", statChange: "+2.4%" };
   assert.equal(statistic(typed, undefined).change, "+2.4%");
-  assert.equal(statistic(typed, { value: "Down" }).change, "");
+  assert.equal(statistic(typed, { value: "Slow" }).change, "");
   assert.equal(statistic(typed, 42).change, "");
   assert.equal(statistic(typed, { value: 42, change: "-3" }).change, "-3");
   assert.equal(trend("+12%"), "up");

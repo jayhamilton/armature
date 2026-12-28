@@ -19,9 +19,9 @@ import tools.jackson.databind.node.ObjectNode;
  * (SPEC-INC-04, decision 4).
  *
  * <ul>
- * <li>{@code select}: a JSON Pointer into the answer, for example {@code /0/usage}.</li>
+ * <li>{@code select}: a JSON Pointer into the answer, for example {@code /0/days}.</li>
  * <li>{@code map}: for each element of an array (or the one value), a new object whose members are
- * read by JSON Pointer, for example {@code { "name": "/usageDate", "value": "/usageCharacteristic/0/value" }}.
+ * read by JSON Pointer, for example {@code { "name": "/date", "value": "/visitors/0/value" }}.
  * A pointer that finds nothing gives {@code null}.</li>
  * <li>{@code summarize} (SPEC-INC-14, 14b), instead of {@code map}: how many rows there are ({@code measure}
  * {@code count}) or the total of a number in them ({@code sum}, {@code of} a JSON Pointer). With {@code by}, a JSON

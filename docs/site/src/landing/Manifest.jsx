@@ -3,12 +3,12 @@ import Link from '@docusaurus/Link';
 import { gsap, ScrollTrigger, useMotion } from './motion';
 import s from './landing.module.css';
 
-/** An example in the shape of a real manifest (see the capabilities folder). Each line belongs to one part of what the service gains. */
+/** The demo's hosting manifest, shortened (capabilities/hosting). Each line belongs to one part of what the service gains. */
 const LINES = [
   [null, '{'],
   [null, '  "id": "hosting",'],
   [null, '  "contributes": {'],
-  ['data', '    "endpoints": [{ "address": "https://hosting.example.com" }],'],
+  ['data', '    "endpoints": [{ "address": "/demo/hosting" }],'],
   ['data', '    "events": [{ "type": "site.slowed" }],'],
   ['data', '    "dataSources": [{ "id": "site-speed" }],'],
   ['gadget', '    "gadgets": [{'],
@@ -64,7 +64,7 @@ export function Manifest() {
           <figure className={s.code}>
             <pre><code>{LINES.map(([part, text], at) => <span key={at} data-part={part ?? 'frame'}>{text}{'\n'}</span>)}</code></pre>
             <figcaption>
-              An example for a hosting service, shortened. <Link href="https://github.com/jayhamilton/armature/tree/main/capabilities">Working manifests</Link> come with the demo.
+              The demo’s hosting service, shortened. <Link href="https://github.com/jayhamilton/armature/blob/main/capabilities/hosting/manifest.json">Read the whole manifest</Link>.
             </figcaption>
           </figure>
           <div data-steps>

@@ -2,7 +2,7 @@ import type { Page, Route } from '@playwright/test';
 
 /** The stand in for `/gadgetInstance/{id}/data` and `/eventStream`: a value, and events to send. */
 export class DataStub {
-  value: unknown = [{ service: 'Fiber', health: 'Good' }];
+  value: unknown = [{ service: 'Hosting', health: 'Good' }];
   /** The data's `_links` beyond `self`, such as the commands the gadget offers now (INC-06d). */
   links: Record<string, unknown> = {};
   /** Why the data source does not answer, while it does not (INC-14a). */

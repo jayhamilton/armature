@@ -5,7 +5,7 @@ import { ProblemError } from "../problem/problem.js";
 import { BoardEventStream, type BoardStreamEvent, type EventSourceLike } from "./board-event-stream.js";
 import { GadgetDataClient } from "./gadget-data.js";
 
-const resource = { "@type": "GadgetData", value: [{ name: "Fiber", value: 120 }] };
+const resource = { "@type": "GadgetData", value: [{ name: "Hosting", value: 120 }] };
 
 describe("gadget data", () => {
   it("reads the data link, and asks with the ETag next time", async () => {

@@ -8,7 +8,7 @@ import { stubBackend } from '../support/backend-stub';
  * The side by side demo (SPEC-INC-10, 10e): one person, one question, measured in both worlds.
  *
  * Alice, the operations manager at Acme Corp, asks: "Why was my bill higher this month, and is it related to last
- * week's fiber outage?" In the traditional world she opens four portals; in Armature she asks once.
+ * week's hosting slowdown?" In the traditional world she opens four portals; in Armature she asks once.
  *
  * Every step goes through a {@link Journey}, which counts clicks, fields typed, screens, and distinct UIs, times the
  * run, and estimates a person's time with the keystroke level model (Card, Moran, and Newell): each click a mental
@@ -17,7 +17,7 @@ import { stubBackend } from '../support/backend-stub';
  * Armature's answer comes from a scripted assistant, so a real model's time to answer is not measured (decision 10).
  */
 
-const QUESTION = "Why was my bill higher this month, and is it related to last week's fiber outage?";
+const QUESTION = "Why was my bill higher this month, and is it related to last week's slowdown?";
 const EMAIL = 'alice@example.com';
 const PASSWORD = 'armature-demo';
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -115,9 +115,9 @@ function nonBlankLines(path: string): number {
 /** What it takes to put a service in front of a customer: its portal's code, or its manifest. */
 function codeToAddAService() {
   const services = [
-    { service: 'Fiber', portal: 'fiber', capability: 'fiber' },
-    { service: '5G', portal: '5g', capability: '5g' },
-    { service: 'Device Management', portal: 'devices', capability: 'devices' },
+    { service: 'Hosting', portal: 'hosting', capability: 'hosting' },
+    { service: 'Traffic', portal: 'traffic', capability: 'traffic' },
+    { service: 'Servers', portal: 'servers', capability: 'servers' },
     { service: 'Billing', portal: 'billing', capability: 'billing' },
   ];
   return services.map(({ service, portal, capability }) => {
@@ -147,49 +147,49 @@ test.describe.serial('the side by side demo', () => {
 
     // Billing: why is the bill higher?
     await page.goto(`${PORTALS}/billing/`);
-    journey.screen('MyBill', 'sign in');
+    journey.screen('Billing Center', 'sign in');
     await journey.type(page.getByRole('textbox', { name: 'User ID' }), EMAIL);
     await journey.type(page.getByLabel('Password'), PASSWORD);
     await journey.click(page.getByRole('button', { name: 'Sign in securely' }));
-    journey.screen('MyBill', 'home');
+    journey.screen('Billing Center', 'home');
     await journey.click(page.getByRole('button', { name: 'Statements' }));
-    journey.screen('MyBill', 'statements');
+    journey.screen('Billing Center', 'statements');
     await journey.click(page.getByRole('button', { name: 'Statement 2026-12' }));
-    journey.screen('MyBill', 'statement 2026-12');
-    await expect(page.getByRole('table', { name: 'Charges' })).toContainText('5G data overage');
+    journey.screen('Billing Center', 'statement 2026-12');
+    await expect(page.getByRole('table', { name: 'Charges' })).toContainText('Extra servers');
 
-    // 5G: what was the overage?
-    await page.goto(`${PORTALS}/5g/`);
-    journey.screen('5G Business Hub', 'log in');
+    // Traffic: what made it need more servers?
+    await page.goto(`${PORTALS}/traffic/`);
+    journey.screen('Traffic Insights', 'log in');
     await journey.type(page.getByRole('textbox', { name: 'Username' }), EMAIL);
     await journey.type(page.getByLabel('Password'), PASSWORD);
     await journey.click(page.getByRole('button', { name: 'Log in' }));
-    journey.screen('5G Business Hub', 'lines');
-    await journey.click(page.getByRole('tab', { name: 'Usage' }));
-    journey.screen('5G Business Hub', 'usage');
-    await expect(page.getByRole('table', { name: 'Daily data' })).toContainText('21.7');
+    journey.screen('Traffic Insights', 'sites');
+    await journey.click(page.getByRole('tab', { name: 'Visitors' }));
+    journey.screen('Traffic Insights', 'visitors');
+    await expect(page.getByRole('table', { name: 'Visitors by day' })).toContainText('21.7');
 
-    // Fiber: when was the outage?
-    await page.goto(`${PORTALS}/fiber/`);
-    journey.screen('FiberNet Customer Center', 'sign in');
+    // Hosting: when was the slowdown?
+    await page.goto(`${PORTALS}/hosting/`);
+    journey.screen('Hosting Status', 'sign in');
     await journey.type(page.getByRole('textbox', { name: 'Email' }), EMAIL);
     await journey.type(page.getByLabel('Password'), PASSWORD);
     await journey.click(page.getByRole('button', { name: 'Sign in' }));
-    journey.screen('FiberNet Customer Center', 'overview');
-    await journey.click(page.getByRole('button', { name: 'Outages' }));
-    journey.screen('FiberNet Customer Center', 'outages');
-    await expect(page.getByRole('table', { name: 'Outages' })).toContainText('2026-12-08T09:12:00Z');
+    journey.screen('Hosting Status', 'overview');
+    await journey.click(page.getByRole('button', { name: 'Incidents' }));
+    journey.screen('Hosting Status', 'incidents');
+    await expect(page.getByRole('table', { name: 'Incidents' })).toContainText('2026-12-08T09:12:00Z');
 
-    // Device Management: did the routers fail over?
-    await page.goto(`${PORTALS}/devices/`);
-    journey.screen('DeviceCare', 'welcome');
+    // Servers: did scaling add any?
+    await page.goto(`${PORTALS}/servers/`);
+    journey.screen('Server Manager', 'welcome');
     await journey.type(page.getByRole('textbox', { name: 'Account email' }), EMAIL);
     await journey.type(page.getByLabel('Password'), PASSWORD);
     await journey.click(page.getByRole('button', { name: 'Continue' }));
-    journey.screen('DeviceCare', 'devices');
-    await journey.click(page.getByRole('button', { name: 'Main office router' }));
-    journey.screen('DeviceCare', 'main office router');
-    await expect(page.getByLabel('Main office router')).toContainText('failover');
+    journey.screen('Server Manager', 'servers');
+    await journey.click(page.getByRole('button', { name: 'Web server 3' }));
+    journey.screen('Server Manager', 'web server 3');
+    await expect(page.getByLabel('Web server 3')).toContainText('Added Dec 8 to 9');
 
     journey.end();
     measured.portals = journey.result();
@@ -266,13 +266,13 @@ async function scriptedAnswer(page: Page): Promise<void> {
       contentType: 'application/json',
       body: JSON.stringify({
         id: 'c-scenario', href, '@type': 'BoardComposition', state, newBoard: true,
-        proposal: { title: 'December bill and the outage' },
+        proposal: { title: 'December bill and the slowdown' },
         changes: [
-          { op: 'retitleBoard', from: null, to: 'December bill and the outage' },
+          { op: 'retitleBoard', from: null, to: 'December bill and the slowdown' },
           { op: 'addGadget', gadget: 'g1', title: 'Charges this month' },
-          { op: 'addGadget', gadget: 'g2', title: 'Fiber outages' },
-          { op: 'addGadget', gadget: 'g3', title: '5G data by day' },
-          { op: 'addGadget', gadget: 'g4', title: 'Router failover' },
+          { op: 'addGadget', gadget: 'g2', title: 'Site speed' },
+          { op: 'addGadget', gadget: 'g3', title: 'Visitors by day' },
+          { op: 'addGadget', gadget: 'g4', title: 'Server scaling' },
         ],
         _links: state === 'PROPOSED'
           ? { self: { href }, 'arm:apply': { href: `${href}/apply`, title: 'Apply' }, 'arm:reject': { href: `${href}/reject`, title: 'Reject' } }

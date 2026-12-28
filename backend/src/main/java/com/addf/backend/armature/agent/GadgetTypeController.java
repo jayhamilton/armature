@@ -48,7 +48,7 @@ public class GadgetTypeController {
     @Operation(summary = "List gadget types", description = "Built in types first, then contributed ones. A "
             + "contributed type has its own type name and capability, componentType names the element that draws "
             + "it, and dataSource is what a new gadget of the type reads. Supports fields, filtering (for example "
-            + "capability=fiber), sort, offset, and limit.")
+            + "capability=hosting), sort, offset, and limit.")
     @GetMapping(path = "/gadgetType", produces = MediaType.APPLICATION_JSON_VALUE)
     public ResponseEntity<List<JsonNode>> list(@RequestParam MultiValueMap<String, String> query) {
         List<Map<String, Object>> types = library.rawEntries().stream().map(GadgetTypeController::resource).toList();

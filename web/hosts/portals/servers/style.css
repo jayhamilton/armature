@@ -1,0 +1,5 @@
+body { font-family: "Courier New", monospace; margin: 0; background: #fff; color: #111; }
+.welcome { max-width: 26rem; margin: 3rem auto; border: 2px solid #111; padding: 1.5rem; }
+.bar { background: #ffd400; padding: 0.8rem 1.5rem; font-weight: bold; } .bar span { margin-left: 2rem; font-weight: normal; }
+.servers { list-style: square; margin: 1.5rem; } .servers button { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+dl { margin: 1.5rem; display: grid; grid-template-columns: 10rem 1fr; } button#back { margin-left: 1.5rem; }

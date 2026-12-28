@@ -35,7 +35,7 @@ Container_Boundary(ms, "armature-ms") {
   Component(boards, "BoardService", "board module", "The gadget and its board, as the person asking")
 }
 
-System_Ext(services, "Demo services (Fiber, 5G, Device Management, Billing)", "TMF shaped REST under /demo; a real deployment's systems instead")
+System_Ext(services, "Demo services (Hosting, Traffic, Servers, Billing)", "Mock REST under /demo; a real deployment's systems instead")
 
 Rel(customer, element, "Looks at")
 Rel(customer, endpointsTab, "Brings a service's data")

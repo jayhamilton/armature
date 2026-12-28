@@ -12,13 +12,13 @@ topic: task
 2. Open the board you want the answer on, if any.
 3. Select **Pin to board** on the card.
 
-   [![An Answer card with a table of devices and Pin to board marked](../images/pin-an-answer.png)](../images/pin-an-answer.png)
+   [![An Answer card with a table of servers and Pin to board marked](../images/pin-an-answer.png)](../images/pin-an-answer.png)
 
 The answer goes in a new row at the bottom of the board on screen. With no board on screen, it goes to the board you
 last pinned to, or to a new board called *Pinned answers*. The card then says where it is pinned and whether it is up
 to date.
 
-[![The same answer on the board after pinning; the card says Up to date and Pinned to Main office](../images/pinned-answer.png)](../images/pinned-answer.png)
+[![The same answer on the board after pinning; the card says Up to date and Pinned to Online store](../images/pinned-answer.png)](../images/pinned-answer.png)
 
 You need to be an Editor or Owner of the board, and the board must not be locked or archived.
 

@@ -61,12 +61,12 @@ class AnswerWithDataTest {
     }
 
     @Test
-    void aQuestionAboutTheFiberIsAnsweredWithItsGadgetAndData() {
-        scenario.move(DemoStep.OUTAGE);
-        JsonNode result = JSON.readTree(tools.answerWithGadget("Is my fiber up?", "fiber-connection", null, null,
+    void aQuestionAboutTheHostingIsAnsweredWithItsGadgetAndData() {
+        scenario.move(DemoStep.SLOWDOWN);
+        JsonNode result = JSON.readTree(tools.answerWithGadget("How is my site doing?", "site-speed", null, null,
                 context()));
 
-        assertThat(result.get("data").asString()).contains("Down");
+        assertThat(result.get("data").asString()).contains("Slow");
         assertThat(recorder.parts()).singleElement().satisfies(part -> {
             assertThat(part.componentType()).isEqualTo("answer");
             assertThat(JSON.readTree(part.payload()).get("href").asString()).isEqualTo(result.get("answer").asString());
@@ -74,12 +74,12 @@ class AnswerWithDataTest {
 
         JsonNode answer = alice.get().uri(result.get("answer").asString()).exchange().expectStatus().isOk()
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
-        assertThat(answer.get("question").asString()).isEqualTo("Is my fiber up?");
+        assertThat(answer.get("question").asString()).isEqualTo("How is my site doing?");
         assertThat(answer.at("/gadget/type").asString()).isEqualTo("StatisticComponent");
-        assertThat(answer.at("/gadget/title").asString()).isEqualTo("Fiber connection");
+        assertThat(answer.at("/gadget/title").asString()).isEqualTo("Site speed");
         assertThat(answer.at("/gadget/properties/gadget/componentType").asString()).isEqualTo("StatisticComponent");
-        assertThat(answer.at("/gadget/properties/dataSource/endpoint/id").asString()).isEqualTo("demo-fiber");
-        assertThat(answer.at("/value/value").asString()).isEqualTo("Down");
+        assertThat(answer.at("/gadget/properties/dataSource/endpoint/id").asString()).isEqualTo("demo-hosting");
+        assertThat(answer.at("/value/value").asString()).isEqualTo("Slow");
     }
 
     @Test
@@ -90,7 +90,7 @@ class AnswerWithDataTest {
                 .expectBody(JsonNode.class).returnResult().getResponseBody();
         assertThat(answer.at("/gadget/type").asString()).isEqualTo("PieChartComponent");
         assertThat(answer.at("/gadget/title").asString()).isEqualTo("This month's charges");
-        assertThat(answer.at("/value/0/name").asString()).isEqualTo("Fiber");
+        assertThat(answer.at("/value/0/name").asString()).isEqualTo("Website hosting");
     }
 
     private ToolContext context() {

@@ -5,9 +5,9 @@ description: "Run a command a capability contributes to this gadget, offered whi
 
 # arm:command
 
-Run a command a capability contributes to a gadget, such as the Fiber capability's *Open a repair ticket*.
+Run a command a capability contributes to a gadget, such as the Hosting capability's *Open a support ticket*.
 A gadget's data (`GET /gadgetInstance/{id}/data`) carries one `arm:command` link per command it offers now:
-the link's `name` is the command (`fiber.openTicket`) and its `title` what a menu shows.
+the link's `name` is the command (`hosting.openTicket`) and its `title` what a menu shows.
 
 | | |
 | --- | --- |

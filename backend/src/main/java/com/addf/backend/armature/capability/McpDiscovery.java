@@ -104,7 +104,7 @@ class McpDiscovery {
         return manifest;
     }
 
-    /** {@code show_outage_map} as {@code ShowOutageMap}: letters and digits, each word capitalized. */
+    /** {@code show_status_map} as {@code ShowStatusMap}: letters and digits, each word capitalized. */
     static String typeName(String toolName) {
         StringBuilder name = new StringBuilder();
         for (String word : toolName.split("[^A-Za-z0-9]+")) {
@@ -116,7 +116,7 @@ class McpDiscovery {
         return typed.isEmpty() || Character.isDigit(typed.charAt(0)) ? "Tool" + typed : typed;
     }
 
-    /** {@code show_outage_map} as {@code Show outage map}, for a title when the tool has none. */
+    /** {@code show_status_map} as {@code Show status map}, for a title when the tool has none. */
     static String words(String toolName) {
         String spaced = toolName.replaceAll("[^A-Za-z0-9]+", " ").strip().toLowerCase(Locale.ROOT);
         return spaced.isEmpty() ? toolName : Character.toUpperCase(spaced.charAt(0)) + spaced.substring(1);

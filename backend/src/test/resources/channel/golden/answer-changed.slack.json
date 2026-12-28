@@ -1,5 +1,5 @@
 {
-  "text" : "Your pinned answer changed: “Is my fiber up?” now reads Down.",
+  "text" : "Your pinned answer changed: “How is my site doing?” now reads Slow.",
   "blocks" : [ {
     "type" : "header",
     "text" : {
@@ -10,13 +10,13 @@
     "type" : "section",
     "text" : {
       "type" : "mrkdwn",
-      "text" : "“Is my fiber up?” now reads Down."
+      "text" : "“How is my site doing?” now reads Slow."
     }
   }, {
     "type" : "section",
     "fields" : [ {
       "type" : "mrkdwn",
-      "text" : "*Main office fiber*\nDown"
+      "text" : "*Online store*\nSlow"
     } ]
   }, {
     "type" : "actions",

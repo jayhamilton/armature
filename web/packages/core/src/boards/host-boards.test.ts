@@ -146,7 +146,7 @@ describe("a gadget's data source (INC-04)", () => {
     order: 0,
     properties: {
       gadget: { componentType: "BarChartComponent", title: "Charges", propertyPages: [{ properties: [{ key: "dataSource", value: "" }] }] },
-      dataSource: { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push" },
+      dataSource: { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/charge", updateMode: "push" },
     },
   };
 
@@ -195,7 +195,7 @@ describe("a gadget's data source (INC-04)", () => {
   });
 
   it("keeps a capability's data source when the picker says manual or is empty", () => {
-    const charges = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push", capability: "billing" };
+    const charges = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/charge", updateMode: "push", capability: "billing" };
     assert.deepEqual(gadgetProperties(barChart(charges))["dataSource"], charges);
     assert.deepEqual(gadgetProperties(pick(barChart(charges), ""))["dataSource"], charges);
     // Even one that looks just like a picked endpoint: the capability member says whose it is.
@@ -211,7 +211,7 @@ describe("a gadget's data source (INC-04)", () => {
   });
 
   it("keeps a source the picker did not make when the picker says manual", () => {
-    const shaped = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/appliedCustomerBillingRate", updateMode: "push" };
+    const shaped = { "@type": "RestSource", endpoint: { id: "demo-billing" }, path: "/charge", updateMode: "push" };
     assert.deepEqual(gadgetProperties(barChart(shaped))["dataSource"], shaped);
     const typed = { "@type": "StaticJsonSource", value: [1, 2] };
     assert.deepEqual(gadgetProperties(barChart(typed))["dataSource"], typed);
