@@ -20,7 +20,6 @@ class EventServiceImpl {
   private boardCreatedCompleteRequestSubject = new Subject<IEvent>();
   private boardDeleteRequestSubject = new Subject<IEvent>();
   private boardDeletedCompleteRequestSubject = new Subject<IEvent>();
-  private sideNavClickEvent = new Subject<IEvent>();
   private sideLayoutSubject = new Subject<IEvent>();
   private addGadgetSubect = new Subject<IEvent>();
   private libraryMenuSubject = new Subject<IEvent>();
@@ -67,13 +66,6 @@ class EventServiceImpl {
   }
   listenForCloseLibraryPanelEvent(): Observable<IEvent> {
     return this.closeLibraryPanelSubject.asObservable();
-  }
-
-  emitBoardMenuSideNavClickEvent() {
-    this.sideNavClickEvent.next({ data: {} });
-  }
-  listenForBoardMenuSideNavClickEvent(): Observable<IEvent> {
-    return this.sideNavClickEvent.asObservable();
   }
 
   emitBoardSelectedEvent(event: IEvent) {

@@ -28,7 +28,7 @@ export interface ErrorPresenterData {
   imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatIcon],
   template: `
     <h2 mat-dialog-title style="display: flex; align-items: center; gap: 10px">
-      <mat-icon style="color: #f44336">sync_problem</mat-icon>{{ presented.title }}
+      <mat-icon style="color: var(--app-error)">sync_problem</mat-icon>{{ presented.title }}
     </h2>
     <mat-dialog-content>
       @if (data.subject) {

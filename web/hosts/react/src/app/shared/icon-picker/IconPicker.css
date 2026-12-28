@@ -8,7 +8,7 @@
   align-items: center;
   gap: 8px;
   border: 1px solid var(--app-input-border);
-  border-radius: 4px;
+  border-radius: 6px;
   height: 40px;
   box-sizing: border-box;
   padding: 0 16px;
@@ -35,12 +35,12 @@
 }
 
 .icon-picker-option.MuiIconButton-root {
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .icon-picker-option.selected {
   background-color: var(--app-brand-tint-strong);
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 .icon-picker-empty {

@@ -1,41 +1,106 @@
 .app-toolbar {
-  background-color: var(--app-brand) !important;
-  color: var(--app-brand-contrast) !important;
-}
-
-.app-toolbar .MuiIconButton-root {
-  color: var(--app-brand-contrast);
-}
-
-.app-title {
-  font-size: 1.1rem;
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  background: var(--app-bar) !important;
+  color: var(--app-bar-text) !important;
+  box-shadow: none !important;
 }
 
 .app-toolbar .MuiToolbar-root {
-  gap: 8px;
+  gap: 4px;
+  min-height: 56px;
+  padding: 0 20px 0 28px;
+}
+
+.app-toolbar .MuiIconButton-root {
+  color: inherit;
+}
+
+.app-toolbar .MuiButton-root:not(.assistant-button):hover,
+.app-toolbar .MuiIconButton-root:hover {
+  background: var(--app-bar-hover);
+}
+
+/* A label's icon is a little smaller than one that stands alone. */
+:is(.app-toolbar, .board-bar) .MuiButton-startIcon > * {
+  width: 20px;
+  height: 20px;
+  font-size: 20px !important;
+}
+
+.app-toolbar .assistant-button {
+  margin: 0 8px;
+}
+
+.app-toolbar :is(button, a):focus-visible {
+  outline: 2px solid var(--app-bar-text);
+  outline-offset: 2px;
+}
+
+.app-title {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 9px;
+  margin-right: 20px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app-logo {
+  color: var(--app-bar-mark);
 }
 
 .app-toolbar .sync-status {
   display: inline-flex;
+  flex: none;
+  color: var(--app-bar-text-quiet);
 }
 
-/* Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c). */
 .app-toolbar .MuiButton-root,
 .board-bar .MuiButton-root {
+  flex: none;
   min-width: 40px;
-  text-transform: none;
   white-space: nowrap;
 }
 
-@media (max-width: 900px) {
-  .bar-label {
+/* Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c). */
+@media (max-width: 1100px) {
+  .app-toolbar .bar-label {
     display: none;
   }
 
-  .app-toolbar .MuiButton-startIcon,
+  .app-toolbar .MuiButton-startIcon {
+    margin: 0;
+  }
+}
+
+@media (max-width: 900px) {
+  .board-bar .bar-label {
+    display: none;
+  }
+
   .board-bar .MuiButton-startIcon {
     margin: 0;
+  }
+
+  .app-toolbar .MuiToolbar-root {
+    padding: 0 8px 0 14px;
+  }
+
+  .app-toolbar .assistant-button {
+    margin: 0 4px;
+  }
+
+  .app-title {
+    margin-right: 4px;
+  }
+
+  /* Still read out by screen readers. */
+  .app-name,
+  .sync-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }

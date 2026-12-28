@@ -15,8 +15,8 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background-color: var(--app-panel-header);
-  color: var(--app-brand-contrast);
+  background-color: var(--app-surface); border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
   flex-shrink: 0;
 }
 
@@ -29,7 +29,7 @@
 }
 
 .help-panel-close {
-  color: var(--app-brand-contrast);
+  color: var(--app-text-secondary);
   flex-shrink: 0;
 }
 

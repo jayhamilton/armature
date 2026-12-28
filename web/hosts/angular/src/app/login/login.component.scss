@@ -26,7 +26,7 @@
   box-sizing: border-box;
   padding: 40px 32px 32px;
   text-align: center;
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--app-surface);
   box-shadow: var(--app-card-shadow-hover);
 }
@@ -62,8 +62,8 @@ mat-card-title {
 
 .login-help {
   margin-top: 24px;
-  border-radius: 4px;
-  color: var(--app-brand);
+  border-radius: 6px;
+  color: var(--app-brand-ink);
   font-size: 0.875rem;
 }
 
@@ -110,6 +110,6 @@ mat-card-content {
 
 .login-actions button {
   height: 44px;
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 0.9375rem;
 }

@@ -1,0 +1,28 @@
+@if (boards().length > 0) {
+  <nav class="board-switcher" aria-label="Boards">
+    <div class="board-switches" #tabs>
+      @for (board of boards(); track board.id) {
+        <button type="button" class="board-switch" [attr.aria-current]="board.id === selected() ? 'page' : null" (click)="select(board.id)">
+          <mat-icon class="board-switch-icon">{{ board.icon || 'dashboard' }}</mat-icon>
+          <span>{{ board.title }}</span>
+        </button>
+      }
+      @if (mark(); as at) {
+        <span class="board-switch-mark" [style.--left]="at.left + 'px'" [style.--width]="at.width"></span>
+      }
+    </div>
+  </nav>
+  @if (overflowing()) {
+    <button mat-icon-button [matMenuTriggerFor]="all" matTooltip="All boards" aria-label="All boards">
+      <mat-icon>expand_more</mat-icon>
+    </button>
+  }
+  <mat-menu #all="matMenu">
+    @for (board of boards(); track board.id) {
+      <button mat-menu-item [class.current-board]="board.id === selected()" (click)="select(board.id)">
+        <mat-icon>{{ board.icon || 'dashboard' }}</mat-icon>
+        <span>{{ board.title }}</span>
+      </button>
+    }
+  </mat-menu>
+}

@@ -27,7 +27,6 @@ import { EventService } from '../eventservice/event.service';
 export class BoardBannerComponent implements OnInit {
   boardTitle: string = '';
   boardDescription: string = '';
-  boardIcon: string = '';
   private currentBoardId?: number;
 
   readonly editing$ = this.boardEditing.view$;
@@ -103,7 +102,6 @@ export class BoardBannerComponent implements OnInit {
         if (event.data['id'] === this.currentBoardId) {
           this.boardTitle = event.data['title'];
           this.boardDescription = event.data['description'] || '';
-          this.boardIcon = event.data['icon'] || 'dashboard';
         }
       });
 
@@ -126,13 +124,11 @@ export class BoardBannerComponent implements OnInit {
     this.currentBoardId = board.id;
     this.boardTitle = board.title;
     this.boardDescription = board.description || '';
-    this.boardIcon = board.icon || 'dashboard';
   }
 
   private clearBoard() {
     this.currentBoardId = undefined;
     this.boardTitle = '';
     this.boardDescription = '';
-    this.boardIcon = '';
   }
 }

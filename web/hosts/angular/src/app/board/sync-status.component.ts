@@ -30,15 +30,19 @@ const DISCARD = 'Discard my changes';
   selector: 'app-sync-status',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButton, MatIcon, MatTooltip],
+  styles: `
+    .sync-status { display: inline-flex; }
+    .sync-status mat-icon { flex: none; width: 20px; height: 20px; font-size: 20px; }
+  `,
   template: `
     <span role="status" aria-label="Sync status" class="sync-status">
       @if (actionable()) {
         <button mat-button [matTooltip]="look().hint" (click)="act()" style="color: inherit">
-          <mat-icon>{{ look().icon }}</mat-icon>{{ look().label }}
+          <mat-icon>{{ look().icon }}</mat-icon><span class="sync-label">{{ look().label }}</span>
         </button>
       } @else {
         <span [matTooltip]="look().hint" style="display: inline-flex; align-items: center; gap: 6px; padding: 0 8px; font-size: 0.85rem">
-          <mat-icon>{{ look().icon }}</mat-icon>{{ look().label }}
+          <mat-icon>{{ look().icon }}</mat-icon><span class="sync-label">{{ look().label }}</span>
         </span>
       }
     </span>

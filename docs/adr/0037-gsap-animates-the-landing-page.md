@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted. The owner asked for the page, and suggested GSAP, on 2026-12-27.
+Accepted. The owner asked for the page, and suggested GSAP, on 2026-12-27. Amended by ADR-0039: the hosts use GSAP too, and
+already did when this was written.
 
 ## Context and Problem Statement
 

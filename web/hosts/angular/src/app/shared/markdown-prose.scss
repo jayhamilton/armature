@@ -30,7 +30,7 @@
   }
 
   a {
-    color: var(--app-brand);
+    color: var(--app-brand-ink);
   }
 
   blockquote {
@@ -54,7 +54,7 @@
     font-size: 0.9em;
     background: var(--app-background);
     padding: 2px 5px;
-    border-radius: 4px;
+    border-radius: 6px;
   }
 
   pre {

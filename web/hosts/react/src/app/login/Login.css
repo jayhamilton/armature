@@ -21,14 +21,14 @@
   box-sizing: border-box;
   padding: 40px 32px 32px;
   text-align: center;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   box-shadow: var(--app-card-shadow-hover) !important;
 }
 
 .login-brand {
   width: 56px;
   height: 56px;
-  border-radius: 14px;
+  border-radius: 12px;
   background: var(--app-brand);
   display: flex;
   align-items: center;
@@ -50,8 +50,8 @@
 
 .login-help {
   margin-top: 24px;
-  border-radius: 4px;
-  color: var(--app-brand);
+  border-radius: 6px;
+  color: var(--app-brand-ink);
   font-size: 0.875rem;
 }
 
@@ -91,7 +91,7 @@
 
 .login-actions .MuiButton-root {
   height: 44px;
-  border-radius: 8px;
+  border-radius: 7px;
   font-size: 0.9375rem;
   text-transform: none;
   box-shadow: none;

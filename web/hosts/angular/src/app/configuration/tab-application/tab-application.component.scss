@@ -1,9 +1,7 @@
 .section-label {
   font-size: 0.85rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--app-brand);
+  color: var(--app-text);
   margin: 16px 0 4px;
 }
 
@@ -25,6 +23,7 @@
 }
 
 .setting-title {
+  color: var(--app-text);
   font-size: 0.95rem;
   font-weight: 500;
 }
@@ -65,5 +64,5 @@
   display: inline-flex;
   align-items: center;
   font-size: 0.85rem;
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import AppBar from '@mui/material/AppBar';
 import Button from '@mui/material/Button';
 import IconButton from '@mui/material/IconButton';
@@ -10,7 +10,6 @@ import Tooltip from '@mui/material/Tooltip';
 import { useNavigate } from 'react-router-dom';
 import { environment } from 'src/environments/environment';
 import { appConfigService } from '../app-config/app-config.service';
-import { boardService } from '../board/board.service';
 import { eventService } from '../eventservice/event.service';
 import { themeService } from '../theme/theme.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
@@ -18,19 +17,18 @@ import { useObservableValue } from 'src/lib/useObservable';
 import { Configuration } from '../configuration/Configuration';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from '../shared/icons/TuneTwoRailIcon';
-import { BoardType, type IBoard } from '../board/board.model';
 import { SyncStatus } from '../board/SyncStatus';
 import { boardEditing } from '../board/board-editing';
 import { syncController } from '../board/sync-controller';
+import { BoardSwitcher } from '../board-switcher/BoardSwitcher';
 import './Menu.css';
 
 /**
- * The app bar: what concerns the whole app, whichever board is open (INC-11c). What concerns the board on
+ * The app bar: the boards, and what concerns the whole app, whichever board is open (INC-11c, INC-16a). What concerns the board on
  * screen is beside its title, in BoardBanner. Ported from armature-ui's MenuComponent.
  */
 export function Menu() {
   const navigate = useNavigate();
-  const [boardExists, setBoardExists] = useState(false);
   const [agentPanelOpen, setAgentPanelOpen] = useState(false);
   const [configOpen, setConfigOpen] = useState(false);
   const [accountAnchor, setAccountAnchor] = useState<HTMLElement | null>(null);
@@ -38,25 +36,7 @@ export function Menu() {
   const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
 
-  function refreshBoardExists() {
-    boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
-      setBoardExists(board?.id !== BoardType.EMPTYBOARDCOLLECTION);
-    });
-  }
-
-  useEffect(() => {
-    refreshBoardExists();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => refreshBoardExists());
-  useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => refreshBoardExists());
-  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => refreshBoardExists());
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
-
-  function toggleMenu() {
-    eventService.emitBoardMenuSideNavClickEvent();
-  }
 
   function toggleAgentPanel() {
     if (agentPanelOpen) {
@@ -78,22 +58,20 @@ export function Menu() {
     <>
       <AppBar position="static" className="app-toolbar">
         <Toolbar>
-          {boardExists && (
-            <Tooltip title="Open board menu">
-              <IconButton className="example-icon" aria-label="Open board menu" onClick={toggleMenu}>
-                <MatIcon>menu</MatIcon>
-              </IconButton>
-            </Tooltip>
-          )}
-
-          <span className="app-title">{appTitle}</span>
+          <span className="app-title">
+            <MatIcon className="app-logo">space_dashboard</MatIcon>
+            <span className="app-name">{appTitle}</span>
+          </span>
+          <BoardSwitcher />
           <span className="example-spacer" />
 
           <SyncStatus />
 
           <Tooltip title={agentPanelOpen ? 'Close assistant' : 'Open assistant'}>
             <Button
-              color="inherit"
+              className="assistant-button"
+              variant="contained"
+              disableElevation
               aria-label={agentPanelOpen ? 'Close assistant' : 'Open assistant'}
               onClick={toggleAgentPanel}
               startIcon={<MatIcon>auto_awesome</MatIcon>}

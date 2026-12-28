@@ -16,8 +16,8 @@
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background-color: var(--app-panel-header);
-    color: var(--app-brand-contrast);
+    background-color: var(--app-surface); border-bottom: 1px solid var(--app-border);
+    color: var(--app-text);
     flex-shrink: 0;
 }
 
@@ -27,7 +27,7 @@
 }
 
 .layout-panel-close {
-    color: var(--app-brand-contrast);
+    color: var(--app-text-secondary);
     flex-shrink: 0;
 }
 
@@ -40,9 +40,7 @@
 .section-label {
     font-size: 0.85rem;
     font-weight: 500;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: var(--app-brand);
+    color: var(--app-text);
     margin: 8px 0;
 }
 
@@ -82,7 +80,7 @@
     &.selected {
         background-color: var(--app-brand-tint-strong);
         border-left-color: var(--app-brand);
-        color: var(--app-brand);
+        color: var(--app-brand-ink);
     }
 }
 
@@ -117,7 +115,7 @@
     box-sizing: border-box;
     list-style: none;
     background-color: var(--app-surface);
-    color: var(--app-brand);
+    color: var(--app-brand-ink);
     border-left: 3px solid var(--app-brand);
     border-radius: 2px;
     box-shadow: 0 5px 5px -3px rgba(0, 0, 0, 0.2),
@@ -227,7 +225,7 @@
 
 .width-choice button[aria-pressed='true'] {
   background-color: var(--app-brand-tint-strong);
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
   font-weight: 500;
 }
 

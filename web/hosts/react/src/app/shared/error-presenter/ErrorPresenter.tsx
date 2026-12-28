@@ -52,7 +52,7 @@ export function ErrorPresenter({
   return (
     <Dialog open onClose={onClose} maxWidth="sm" fullWidth aria-labelledby="error-presenter-title">
       <DialogTitle id="error-presenter-title" sx={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <MatIcon style={{ color: '#f44336' }}>sync_problem</MatIcon>
+        <MatIcon style={{ color: 'var(--app-error)' }}>sync_problem</MatIcon>
         {presented.title}
       </DialogTitle>
       <DialogContent>

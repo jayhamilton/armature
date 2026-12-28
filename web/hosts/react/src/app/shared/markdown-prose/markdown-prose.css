@@ -46,7 +46,7 @@
 }
 
 .markdown-prose a {
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 .markdown-prose blockquote {

@@ -1,5 +1,6 @@
 @use '@angular/material' as mat;
 @use 'theme-colors';
+@use '../../look';
 
 @include mat.core();
 
@@ -9,6 +10,10 @@ $light-theme: mat.define-theme((
     primary: theme-colors.$primary-palette,
     tertiary: theme-colors.$tertiary-palette,
   ),
+  typography: (
+    plain-family: var(--app-font),
+    brand-family: var(--app-font),
+  ),
 ));
 
 $dark-theme: mat.define-theme((
@@ -16,6 +21,10 @@ $dark-theme: mat.define-theme((
     theme-type: dark,
     primary: theme-colors.$primary-palette,
     tertiary: theme-colors.$tertiary-palette,
+  ),
+  typography: (
+    plain-family: var(--app-font),
+    brand-family: var(--app-font),
   ),
 ));
 
@@ -27,70 +36,28 @@ html {
   @include mat.all-component-colors($dark-theme);
 }
 
-// Small set of app-level tokens for the hardcoded brand/gray colors that
-// live outside Material's own component styles (headers, hover tints,
-// page backgrounds). Not a full design-token system — just enough to let
-// those spots respond to the .dark-theme toggle.
-:root {
-  --app-brand: #3f51b5;
-  --app-brand-contrast: #fff;
-  --app-brand-tint: rgba(63, 81, 181, 0.08);
-  --app-brand-tint-strong: rgba(63, 81, 181, 0.15);
-  // The toolbar (mat-toolbar color="primary") is a fixed #3f51b5 regardless
-  // of theme. --app-brand matches that exactly in light mode, so a panel
-  // header using --app-brand sits flush under the toolbar in the same
-  // color and reads as one continuous shape. Deeper and distinct on purpose.
-  --app-panel-header: #303f9f;
-  --app-surface: #fff;
-  --app-background: whitesmoke;
-  --app-text-secondary: #666;
-  --app-border: #e0e0e0;
-  // Matches mat-form-field's own outline color (--mdc-outlined-text-field-outline-color),
-  // which Material scopes locally to each form field rather than publishing
-  // as an inherited custom property. Used to keep custom form controls
-  // (e.g. the icon picker) visually consistent with real mat-form-fields
-  // in the same row.
-  --app-input-border: #757684;
-  // Matches the M3 error palette generated in theme-colors.scss (values 90/40),
-  // so ad-hoc error UI (e.g. the login failure message) reads as the same
-  // "error" color Material's own form-field/validation states use.
-  --app-error: #ba1a1a;
-  --app-error-bg: #ffdad6;
-  // Soft layered shadow used by gadget/library cards instead of a hard 1px
-  // border, so they read as lifted off the page rather than flat outlined
-  // boxes. -hover is the deeper version used on interactive card hover.
-  --app-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.08);
-  --app-card-shadow-hover: 0 4px 8px rgba(0, 0, 0, 0.08), 0 8px 20px rgba(0, 0, 0, 0.12);
-}
-
-.dark-theme {
-  --app-brand: #5d6fd4;
-  --app-brand-contrast: #fff;
-  --app-brand-tint: rgba(151, 165, 255, 0.16);
-  --app-brand-tint-strong: rgba(151, 165, 255, 0.28);
-  --app-panel-header: #4355b9;
-  --app-surface: #1a1b22;
-  --app-background: #121319;
-  --app-text-secondary: #abaab3;
-  --app-border: #46464d;
-  --app-input-border: #8f909e;
-  --app-error: #ffb4ab;
-  --app-error-bg: #93000a;
-  // Dark backgrounds need noticeably more opaque shadows to read as elevation
-  // at all — the light-theme alpha values are nearly invisible against #121319.
-  --app-card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.4);
-  --app-card-shadow-hover: 0 4px 10px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.5);
+// Material's shapes and surfaces, in Armature's look (web/hosts/look.css).
+html {
+    @each $kind in (text, filled, outlined, protected, tonal) {
+        --mat-button-#{$kind}-container-shape: 7px;
+        --mat-button-#{$kind}-label-text-size: 0.9375rem;
+        --mat-button-#{$kind}-label-text-tracking: normal;
+    }
+    --mat-icon-button-container-shape: 7px;
+    --mat-form-field-outlined-container-shape: 7px;
+    --mat-menu-container-shape: 10px;
+    --mat-menu-item-label-text-size: 0.9375rem;
+    --mat-menu-item-label-text-tracking: normal;
 }
 
 html,
-body {
-    height: 100%;
-}
-
-body {
-    margin: 0;
-    font-family: Roboto, "Helvetica Neue", sans-serif;
-    background: var(--app-background) !important;
+.dark-theme {
+    --mat-button-text-label-text-color: var(--app-text);
+    --mat-menu-container-color: var(--app-surface);
+    --mat-select-panel-background-color: var(--app-surface);
+    --mat-table-background-color: var(--app-surface);
+    --mat-sidenav-content-background-color: var(--app-background);
+    --mat-sidenav-container-background-color: var(--app-surface);
 }
 
 .example-spacer {
@@ -127,7 +94,7 @@ mat-dialog-container {
     // M3's default dialog corner radius (28px) reads as oversized against
     // this app's mostly-4px card/panel radii. Same --mat- (not --mdc-)
     // token pattern as the color override above.
-    --mat-dialog-container-shape: 8px;
+    --mat-dialog-container-shape: 12px;
 }
 
 // Material's default dialog backdrop (rgba(0,0,0,.32)) is too subtle to read
@@ -155,7 +122,7 @@ mat-card-content svg text {
    the gadget lands, and the column it lands in has a solid border. Outlines, so nothing moves when they appear. */
 mat-card.cdk-drag-preview {
   background: var(--app-surface);
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: 0 0 0 2px var(--app-brand), 0 16px 40px rgba(0, 0, 0, 0.35);
   opacity: 0.92;
 }
@@ -163,7 +130,7 @@ mat-card.cdk-drag-preview {
 .board-row > .cdk-drop-list mat-card.cdk-drag-placeholder {
   box-sizing: border-box;
   border: 2px dashed var(--app-brand);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--app-brand-tint-strong);
   box-shadow: none;
 }
@@ -172,7 +139,7 @@ mat-card.cdk-drag-preview {
 .board-row > .cdk-drop-list-dragging,
 .board-row > .cdk-drop-list-receiving {
   min-height: 96px;
-  border-radius: 12px;
+  border-radius: 10px;
   outline: 1px dashed var(--app-text-secondary);
   outline-offset: 6px;
 }
@@ -225,6 +192,6 @@ mat-card.cdk-drag-preview.cdk-drag-animating {
 .board-row > .cdk-drop-list > .gadget-drop-slot {
   box-sizing: border-box;
   border: 2px dashed var(--app-brand);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--app-brand-tint-strong);
 }

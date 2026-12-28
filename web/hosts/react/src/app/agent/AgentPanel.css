@@ -5,7 +5,8 @@
   height: 100%;
   width: 480px;
   background: var(--app-surface);
-  box-shadow: 0 2px 4px -1px rgba(0, 0, 0, 0.2), 0 4px 5px 0 rgba(0, 0, 0, 0.14), 0 1px 10px 0 rgba(0, 0, 0, 0.12);
+  border-left: 1px solid var(--app-border);
+  box-sizing: border-box;
 }
 
 .agent-panel-header {
@@ -14,8 +15,8 @@
   justify-content: space-between;
   gap: 8px;
   padding: 12px 16px;
-  background-color: var(--app-panel-header);
-  color: var(--app-brand-contrast);
+  background-color: var(--app-surface); border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
   flex-shrink: 0;
 }
 
@@ -48,7 +49,7 @@
 }
 
 .agent-panel-header-btn {
-  color: var(--app-brand-contrast) !important;
+  color: var(--app-text-secondary) !important;
 }
 
 /* A background highlight rather than a color swap: the header is brand colored. */
@@ -77,7 +78,7 @@
 .agent-panel-empty-state,
 .agent-panel-message {
   border: 1px solid var(--app-border);
-  border-radius: 12px;
+  border-radius: 10px;
   padding: 12px;
   background: var(--app-surface);
 }
@@ -114,8 +115,6 @@
 .agent-panel-component-label {
   font-size: 0.8rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--app-text-secondary);
   margin-bottom: 6px;
 }
@@ -222,7 +221,7 @@
 
 .agent-panel-send:hover {
   background: var(--app-brand-tint-strong) !important;
-  color: var(--app-brand) !important;
+  color: var(--app-brand-ink) !important;
 }
 
 .agent-panel-mic {
@@ -233,8 +232,8 @@
 }
 
 .agent-panel-mic-active {
-  color: #d32f2f !important;
-  border-color: #d32f2f !important;
+  color: var(--app-error) !important;
+  border-color: var(--app-error) !important;
   animation: agent-panel-mic-pulse 1.2s infinite ease-in-out;
 }
 

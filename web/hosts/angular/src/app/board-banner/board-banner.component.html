@@ -1,11 +1,11 @@
 @if (boardTitle) {
   <div class="board-banner">
-    <mat-icon class="banner-icon">{{ boardIcon || 'dashboard' }}</mat-icon>
-    <span class="banner-title">{{ boardTitle }}</span>
-    @if (boardDescription) {
-      <span class="banner-separator"></span>
-      <span class="banner-description">{{ boardDescription }}</span>
-    }
+    <div class="banner-text">
+      <span class="banner-title">{{ boardTitle }}</span>
+      @if (boardDescription) {
+        <span class="banner-description">{{ boardDescription }}</span>
+      }
+    </div>
     <div class="board-bar" role="toolbar" aria-label="Board" *checkPermissions>
       @if (editing$ | async; as editing) {
         @if (editing.boardState) {

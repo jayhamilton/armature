@@ -18,8 +18,8 @@ When you ask the assistant for a board, or for changes to one, it answers with a
 2. Select **Apply** to make them, or **Reject** to drop the proposal.
 3. Changed your mind after applying? Select **Undo** on the same card.
 
-The card shows the proposal's state: Proposed, Applied, Rejected, or Undone. A new board appears in your board menu;
-select it to open it.
+The card shows the proposal's state: Proposed, Applied, Rejected, or Undone. A new board appears as a tab at the
+top of the screen; select it to open it.
 
 The buttons appear only if you may change the board (Editor, Owner, or Org Admin), and Org Admins do not ask the
 assistant to change boards they do not own.

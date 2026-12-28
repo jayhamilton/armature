@@ -1,26 +1,53 @@
-// M3's mat-toolbar ignores the `color="primary"` HTML attribute entirely
-// (unlike the old M2 prebuilt theme, where it painted the toolbar in the
-// primary palette) — left alone it just inherits the neutral
-// surface/background tone, which is why brand color and contrast have to
-// be set explicitly here. M3's icon-button also reads its own color from
-// these tokens instead of inheriting the toolbar's `color`.
+// The same as the React host's Menu.css. Material's own tokens are set where it reads a color from them.
 mat-toolbar {
-  background-color: var(--app-brand);
-  color: var(--app-brand-contrast);
-  --mdc-icon-button-icon-color: var(--app-brand-contrast);
-  --mat-icon-button-icon-color: var(--app-brand-contrast);
-  --mat-toolbar-container-text-color: var(--app-brand-contrast);
-  --mat-button-text-label-text-color: var(--app-brand-contrast);
+  gap: 4px;
+  height: 56px;
+  padding: 0 20px 0 28px;
+  font-size: 15px;
+  letter-spacing: normal;
+  --mat-toolbar-container-background-color: var(--app-bar);
+  --mat-toolbar-container-text-color: var(--app-bar-text);
+  --mat-icon-button-icon-color: var(--app-bar-text);
+  --mat-icon-button-state-layer-color: var(--app-bar-text);
+  --mat-button-text-label-text-color: var(--app-bar-text);
+  --mat-button-text-state-layer-color: var(--app-bar-text);
 }
 
-.menu-text {
-  font-size: 0.6em;
+mat-toolbar :is(button, a):focus-visible {
+  outline: 2px solid var(--app-bar-text);
+  outline-offset: 2px;
+}
+
+mat-toolbar > * {
+  flex: none;
+}
+
+mat-toolbar > app-board-switcher {
+  flex: 0 1 auto;
+}
+
+mat-toolbar > .example-spacer {
+  flex: 1 1 0;
 }
 
 .app-title {
-  font-size: 1.1rem;
-  font-weight: 400;
-  letter-spacing: 0.3px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-right: 20px;
+  font-weight: 600;
+}
+
+.app-logo {
+  color: var(--app-bar-mark);
+}
+
+app-sync-status {
+  color: var(--app-bar-text-quiet);
+}
+
+.assistant-button {
+  margin: 0 8px;
 }
 
 // An svg icon is inline by default and sits above the line of the font icons beside it.
@@ -28,13 +55,42 @@ mat-toolbar {
   display: block;
 }
 
-/* Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c). */
-@media (max-width: 900px) {
+// Bar buttons say what they do; where there is no room, the icon and its accessible name remain (INC-11c).
+@media (max-width: 1100px) {
   .bar-label {
     display: none;
   }
 
   .mat-mdc-button-base .mat-icon {
     margin: 0;
+  }
+
+  .mat-mdc-button-base:is(.mat-mdc-button, .mat-mdc-unelevated-button) {
+    min-width: 40px;
+    padding: 0 8px;
+  }
+}
+
+@media (max-width: 900px) {
+  mat-toolbar {
+    padding: 0 8px 0 14px;
+  }
+
+  .app-title {
+    margin-right: 4px;
+  }
+
+  .assistant-button {
+    margin: 0 4px;
+  }
+
+  // Still read out by screen readers.
+  .app-name,
+  :host ::ng-deep .sync-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
 }
