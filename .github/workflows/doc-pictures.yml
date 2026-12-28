@@ -1,0 +1,133 @@
+name: Doc pictures
+
+# Takes the pictures of the app that the documentation shows, in dark mode, from the running hosts and the demo
+# backend (web/conformance/guide/README.md): the user guide's (docs/help/images) and the React and Angular READMEs'
+# (web/hosts/*/documentation). It commits nothing: the pictures are kept as an artifact of the run, for a person to
+# look at before committing them. Run it from the Actions tab, or push a branch named pictures/<anything>.
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "pictures/**"
+
+jobs:
+  pictures:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: user-guide
+            host: react
+            url: http://localhost:4173
+            serve: npx vite preview --port 4173 --strictPort
+            script: guide:pictures
+          - name: readme-react
+            host: react
+            url: http://localhost:4173
+            serve: npx vite preview --port 4173 --strictPort
+            script: readme:pictures
+          - name: readme-angular
+            host: angular
+            url: http://localhost:4300
+            serve: npx ng serve
+            script: readme:pictures
+    name: pictures (${{ matrix.name }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: |
+            web/packages/core/package-lock.json
+            web/packages/elements/package-lock.json
+            web/hosts/${{ matrix.host }}/package-lock.json
+            web/conformance/package-lock.json
+
+      - name: Build the backend
+        working-directory: backend
+        run: ./mvnw -q -DskipTests package
+
+      - name: Build @armature/core
+        working-directory: web/packages/core
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build @armature/elements
+        working-directory: web/packages/elements
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the host
+        working-directory: web/hosts/${{ matrix.host }}
+        run: |
+          npm ci
+          if [ "${{ matrix.host }}" = react ]; then npm run build; fi
+
+      - name: Install the conformance suite
+        working-directory: web/conformance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      # One step, so the backend and the host started in the background are still running when the pictures are
+      # taken. A fresh backend for each job: the pictures show the boards the run makes.
+      - name: Start the backend and the host, then take the pictures
+        env:
+          ARMATURE_HOST_URL: ${{ matrix.url }}
+          ARMATURE_E2E_BACKEND: http://localhost:8080
+          ARMATURE_GUIDE_HOST: ${{ matrix.host }}
+        run: |
+          (cd backend && java -jar target/armature-ms-*.jar --spring.ai.ollama.init.pull-model-strategy=never > ../backend.log 2>&1 &)
+          (cd web/hosts/${{ matrix.host }} && ${{ matrix.serve }} > ../../../host.log 2>&1 &)
+          for url in http://localhost:8080/actuator/health ${{ matrix.url }}; do
+            started=false
+            for i in $(seq 1 90); do
+              if curl -sf "$url" > /dev/null; then started=true; break; fi
+              sleep 2
+            done
+            if [ "$started" != true ]; then echo "$url did not start"; tail -50 backend.log host.log; exit 1; fi
+          done
+          cd web/conformance && npm run ${{ matrix.script }}
+
+      - name: Turn the quick start video into the README's moving picture
+        if: matrix.name == 'readme-angular'
+        working-directory: web/hosts/angular/documentation
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          video=$(ls quick-start-video/*.webm | head -1)
+          start=$(cat quick-start-video/quick-start.start)
+          ffmpeg -loglevel error -y -ss "$start" -i "$video" \
+            -vf "fps=10,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4" \
+            -loop 0 quick-start.gif
+          rm -rf quick-start-video
+
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-${{ matrix.name }}
+          path: |
+            docs/help/images
+            web/hosts/${{ matrix.host }}/documentation
+
+      - name: Keep the report and the logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-failure-${{ matrix.name }}
+          path: |
+            web/conformance/test-results
+            web/conformance/playwright-report
+            backend.log
+            host.log

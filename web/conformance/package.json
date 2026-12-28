@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "guide:pictures": "playwright test -c playwright.guide.config.ts",
+    "guide:pictures": "playwright test -c playwright.guide.config.ts screenshots.capture.ts",
+    "readme:pictures": "playwright test -c playwright.guide.config.ts readme.capture.ts",
     "typecheck": "tsc -p tsconfig.json"
   },
   "devDependencies": {
