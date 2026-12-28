@@ -74,10 +74,45 @@ You have a signed in browser on a local backend, with the demo's boards, capabil
 
 ## Tests
 
-| Stack | Command |
-| --- | --- |
-| Backend | `cd backend && ./mvnw -q test` (add `-DexcludedGroups=live-model,tool-eval,postgres` without a model or Docker) |
-| React host | `cd web/hosts/react && npm run build` |
-| Angular host | `cd web/hosts/angular && npx ng build && npx ng test --watch=false --browsers=ChromeHeadless` |
-| Diagrams | `docs/architecture/check-svg.sh` |
-| This site | `cd docs/site && npm ci && npm run build` |
+Run each stack's tests from the `armature` folder. The commands work as typed in Command Prompt, PowerShell, and bash,
+except where a note says otherwise.
+
+**Backend:**
+
+```shell
+cd backend
+./mvnw -q test
+```
+
+On Windows, run `mvnw.cmd -q test` in Command Prompt or `.\mvnw.cmd -q test` in PowerShell instead of the second
+line. Without a model or Docker, add `"-DexcludedGroups=live-model,tool-eval,postgres"` to the end of that line,
+quotes included, to skip the tests that need them.
+
+**React host:**
+
+```shell
+cd web/hosts/react
+npm run build
+```
+
+**Angular host:**
+
+```shell
+cd web/hosts/angular
+npx ng build
+npx ng test --watch=false --browsers=ChromeHeadless
+```
+
+**Diagrams,** in bash or Git Bash on Windows:
+
+```bash
+docs/architecture/check-svg.sh
+```
+
+**This site:**
+
+```shell
+cd docs/site
+npm ci
+npm run build
+```
