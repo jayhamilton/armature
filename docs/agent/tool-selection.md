@@ -124,6 +124,21 @@ Four of the 15 reworded replies still make it sound as if an engineer is assigne
 no skill still produced both of the plain untruths: that engineers are already assigned, and that the South engineer covers the
 affected area.
 
+### The demo as an online store (2026-12-27)
+
+The 14 reworded requests about the demo's services, with the reworded skill, on the same model and computer. The other
+groups do not touch the demo's services and were not asked again. The requests changed, so this is a new starting point,
+not a comparison with the tables above.
+
+| Requests | Right tools | Right tools and complete reply |
+| --- | --- | --- |
+| service data | 24/24 (100%) | 24/24 (100%) |
+| slowdown | 14/18 (78%) | 14/18 (78%) |
+| **both** | **38/42 (90%)** | **38/42 (90%)** |
+
+There were 9 repeated calls. Three of the four misses never looked for an engineer; two of those are the request that has
+none of the skill's words ("pages take ages to load"). The fourth made an extra call without naming a data view.
+
 ### Not measured
 
 The seven tools from before INC-03b, and the three from INC-03b, were never measured. The INC-03 claim that fewer tools
