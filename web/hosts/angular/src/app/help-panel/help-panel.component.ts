@@ -3,6 +3,8 @@ import { HttpClient } from '@angular/common/http';
 import { from, Observable, Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { marked } from 'marked';
+import { helpPanelLinks } from '@armature/core';
+import { environment } from 'src/environments/environment';
 import { EventService } from '../eventservice/event.service';
 import { SyncController } from '../board/sync-controller.service';
 import { MatIcon } from '@angular/material/icon';
@@ -72,7 +74,9 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (markdown) => {
           if (thisRequestId !== this.requestId) return;
-          this.renderedHtml = marked.parse(markdown, { async: false }) as string;
+          const html = marked.parse(markdown, { async: false }) as string;
+          // A built in page links to the guides site; any link opens in a new tab, never in place of the app.
+          this.renderedHtml = helpTopic.startsWith(CONTRIBUTED) ? html : helpPanelLinks(html, environment.helpUrl);
           this.loading = false;
           this.changeDetectorRef.detectChanges();
         },

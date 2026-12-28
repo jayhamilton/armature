@@ -59,3 +59,16 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
   (INC-15a) is the fifth.
 - **Changed:** `AGENTIC_PROTOCOLS.md` now states what is built for MCP, A2A, and AG-UI and where, with links to the ADRs
   and reports. The README lists `update_gadget`.
+
+### 4. Links in a gadget's help open the guides site
+
+- **Checked:** every relative link in the repository's Markdown (a small script); the help panel in both hosts.
+- **Found:** eight gadget help pages link to `../tasks/connect-a-gadget-to-data.md`. That works on the guides site, but
+  the hosts copy the pages into their own assets and draw them in the help panel, where the link pointed at a page the
+  app does not have. Any link in the panel, `https://undraw.co` on the Illustration page too, also replaced the app in
+  its own tab.
+- **Changed:** core's `helpPanelLinks` points a relative page link at the guides site (`environment.helpUrl`, with
+  `.md` dropped, as Docusaurus serves it) and opens every link to another page in a new tab. Both help panels use it for
+  built in pages. Unit tests in core, and a conformance test in `help.spec.ts` for both hosts.
+- **Not changed:** a contributed gadget type's help comes from the server and is shown as it is; its links are its
+  publisher's.
