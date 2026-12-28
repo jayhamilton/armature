@@ -60,6 +60,9 @@ export class MenuComponent {
       // `width` above, which was silently clamping this dialog — override
       // it explicitly, capped to the viewport for narrow windows.
       maxWidth: '95vw',
+      // One height whatever the tab shows, the same as the React host: a centered dialog that took the height of its
+      // tab jumped at the top and the bottom each time the tab changed. A long tab scrolls inside it.
+      height: 'min(720px, calc(100vh - 64px))',
     });
   }
 

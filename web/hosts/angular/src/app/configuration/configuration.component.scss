@@ -7,10 +7,30 @@
   border-bottom: 1px solid var(--app-border);
 }
 
+// The dialog has a fixed height (menu.component.ts): the tab names stay put and the open tab's own body scrolls.
 mat-dialog-content {
   padding-top: 16px !important;
   min-width: 700px;
-  min-height: 300px;
+  max-height: none;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+mat-tab-group {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:host ::ng-deep .mat-mdc-tab-body-wrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+// Room for a scroll bar always, so a tab that scrolls is no narrower than one that does not.
+:host ::ng-deep .mat-mdc-tab-body-content {
+  scrollbar-gutter: stable;
 }
 
 mat-dialog-actions {

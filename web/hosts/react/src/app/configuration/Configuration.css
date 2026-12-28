@@ -8,11 +8,24 @@
 
 .configuration-content {
   padding-top: 16px !important;
-  min-height: 300px;
+  /* The dialog has a fixed height (Configuration.tsx): the tab names stay put and the tab's own body scrolls. */
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden !important;
+}
+
+.configuration-content > .MuiTabs-root {
+  flex: none;
 }
 
 .configuration-tab-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding-top: 8px;
+  overflow-y: auto;
+  /* Room for a scroll bar always, so a tab that scrolls is no narrower than one that does not. */
+  scrollbar-gutter: stable;
 }
 
 .configuration-actions {
