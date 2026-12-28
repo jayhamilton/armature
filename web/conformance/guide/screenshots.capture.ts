@@ -96,6 +96,19 @@ test('layout, and what a board offers in its state', async () => {
   await alice.keyboard.press('Escape');
 });
 
+test('choose a theme', async () => {
+  await alice.getByRole('button', { name: 'Account' }).click();
+  await alice.getByRole('menuitem', { name: 'Appearance' }).click();
+  const dialog = alice.getByRole('dialog', { name: 'Appearance' });
+  const cosmic = dialog.getByRole('radio', { name: /^Cosmic\b/ });
+  await cosmic.click();
+  await expect(alice.locator('body')).toHaveAttribute('data-theme', 'cosmic');
+  await picture(alice, 'choose-a-theme', { ring: [cosmic] });
+  // Back to the pictures' own theme, for the ones after this.
+  await dialog.getByRole('radio', { name: /^Armature dark\b/ }).click();
+  await close(alice, 'Close');
+});
+
 test('create a board', async () => {
   const dialog = await openSettings(alice, 'Boards');
   await dialog.getByRole('textbox', { name: 'Title' }).fill('Online store');

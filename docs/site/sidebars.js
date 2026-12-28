@@ -11,7 +11,7 @@ module.exports = {
   user: [
     {
       type: 'category', label: 'Get started', collapsed: false,
-      items: ['concepts/armature-at-a-glance', 'tasks/explore-the-demo', 'tasks/sign-in-and-out'],
+      items: ['concepts/armature-at-a-glance', 'tasks/explore-the-demo', 'tasks/sign-in-and-out', 'tasks/choose-a-theme'],
     },
     {
       // How services extend Armature without a release: capabilities, and the optional assistant skills inside them. Kept
