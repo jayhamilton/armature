@@ -84,3 +84,12 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
   gone. The build now warns only about budgets and two CommonJS modules inside the MCP SDK.
 - **Not changed:** the size budgets (2.29 MB initial bundle against 500 kB, three component stylesheets over 3 kB).
   Raising them or splitting the bundle is a choice about the budget, not a bug.
+
+### 6. Every module has its canvas
+
+- **Checked:** `docs/architecture/modules`, which `ModuleDocumentationTest` writes, against what is committed.
+- **Found:** eight modules added since INC-06 (`a2a`, `a2aclient`, `audit`, `capability`, `channel`, `hub`, `mcpclient`,
+  `model`) had their diagram committed but not their canvas (`module-<name>.adoc`: base package, components, events).
+  INC-06a noted the first of them; the test that writes them now runs locally.
+- **Changed:** the eight canvases are committed, as the test writes them, and `check-svg.sh` (the Docs workflow) fails
+  when a module diagram has no canvas beside it, so a new module cannot leave its canvas out again.

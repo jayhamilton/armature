@@ -1,0 +1,71 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.capability`
+|Spring components
+|_Primary adapters_
+
+* `c.a.b.a.c.CapabilityController`
+* `c.a.b.a.c.CapabilityToolController`
+* `c.a.b.a.c.CommandController`
+* `c.a.b.a.c.McpAppController`
+
+_Secondary adapters_
+
+* `c.a.b.a.c.CapabilityRepository` (via `c.a.b.a.c.internal.InMemoryCapabilityRepository`)
+* `c.a.b.a.c.CapabilityRepository` (via `c.a.b.a.c.internal.JdbcCapabilityRepository`)
+
+_Services_
+
+* `c.a.b.a.c.CapabilityCommands`
+* `c.a.b.a.c.CapabilityEvents`
+* `c.a.b.a.c.CapabilityLifecycle`
+* `c.a.b.a.c.CapabilityRegistry`
+
+_Event listeners_
+
+* `c.a.b.a.c.CapabilityWebhooks`
+
+_Others_
+
+* `c.a.b.a.c.A2aSkillSource`
+* `c.a.b.a.c.CapabilityApps`
+* `c.a.b.a.c.CapabilityContributions`
+* `c.a.b.a.c.CapabilityGuard`
+* `c.a.b.a.c.CapabilityLinks`
+* `c.a.b.a.c.CapabilityTools`
+* `c.a.b.a.c.ManifestValidator`
+* `c.a.b.a.c.McpToolSource`
+|Bean references
+|* `c.a.b.a.a.A2aPeers` (in A2A client)
+* `c.a.b.a.d.DataSourceRegistry` (in Data source)
+* `c.a.b.a.m.McpConnections` (in MCP client)
+* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.d.GadgetDataService` (in Data source)
+* `c.a.b.a.d.EndpointClient` (in Data source)
+* `c.a.b.a.t.QueryEngine` (in TMF 630)
+* `c.a.b.a.d.EndpointStore` (in Data source)
+* `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.a.GadgetLibrary` (in Agent)
+|Aggregate roots
+|* `c.a.b.a.c.Capability`
+|Value types
+|* `c.a.b.a.c.CapabilityFailure`
+* `c.a.b.a.c.CapabilityManifest`
+|Published events
+|* `c.a.b.a.c.CapabilityEventReceived` created by:
+** `c.a.b.a.c.CapabilityEvents.receive(…)`
+
+|Events listened to
+|* `c.a.b.a.a.PinnedAnswerFact` 
+* `c.a.b.a.a.AssistantAsked` 
+* `c.a.b.a.b.BoardLifecycleEvent` 
+* `c.a.b.a.s.BoardStreamOpened` 
+* `c.a.b.a.c.CapabilityStateChanged` 
+* `c.a.b.a.c.CapabilityEventReceived` 
+* `org.springframework.boot.context.event.ApplicationReadyEvent` 
+* `c.a.b.a.c.CapabilityStateChanged` 
+* `org.springframework.context.event.ContextRefreshedEvent` 
+* `c.a.b.a.c.CapabilityStateChanged` 
+* `org.springframework.boot.context.event.ApplicationReadyEvent` 
+|===
