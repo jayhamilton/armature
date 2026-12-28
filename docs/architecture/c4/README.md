@@ -32,7 +32,7 @@ Source: [`context.puml`](context.puml).
 
 ## Container (current)
 
-The deployables as built after INC-10: `armature-ms` and its facades, the React and Angular hosts over IndexedDB, PostgreSQL with row level security, the demo portals, and everything they talk to.
+The deployables as built after INC-10: `armature-ms` and its facades, the React and Angular hosts over IndexedDB, PostgreSQL with row level security, and everything they talk to. The traditional portals used in the side by side demo are not part of Armature, so they are not shown; the [demo guide](../../demo/README.md) covers them.
 
 [![Container (current) view](container-current.svg)](container-current.svg)
 
