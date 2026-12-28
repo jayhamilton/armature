@@ -8,6 +8,7 @@ import { MatTooltip } from '@angular/material/tooltip';
 import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
 import { RbacDirective } from '../_authorization/rbac.directive';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
+import { ShareDialogComponent, type ShareDialogData } from './share-dialog.component';
 import { BoardEditingService } from '../board/board-editing.service';
 import { BoardService } from '../board/board.service';
 import { IBoard } from '../board/board.model';
@@ -72,8 +73,15 @@ export class BoardBannerComponent implements OnInit {
   }
 
   private run({ name }: BoardCommand) {
-    if (name === 'pause' || name === 'resume') this.boardService.togglePaused();
+    if (name === 'share') this.openSharing();
+    else if (name === 'pause' || name === 'resume') this.boardService.togglePaused();
     else this.boardEditing.fire(name);
+  }
+
+  private openSharing() {
+    if (this.currentBoardId === undefined) return;
+    const data: ShareDialogData = { boardId: this.currentBoardId, boardTitle: this.boardTitle };
+    this.dialog.open(ShareDialogComponent, { width: '560px', maxWidth: '95vw', data });
   }
 
   private setupEventHandlers() {

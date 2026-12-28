@@ -148,6 +148,20 @@ export {
   type Ref,
   type RowResource,
 } from "./boards/board-resources.js";
+export {
+  BOARD_ROLES,
+  memberLabel,
+  roleName,
+  SharingClient,
+  sharingView,
+  type BoardRoleId,
+  type Member,
+  type RoleAssignment,
+  type ShareRow,
+  type SharingClientOptions,
+  type SharingTarget,
+  type SharingView,
+} from "./boards/sharing.js";
 export { BOARD_ACTIONS, boardActions, isTransition, TRANSITIONS, type BoardAction, type Transition } from "./boards/board-actions.js";
 export {
   createBoardEditingMachine,

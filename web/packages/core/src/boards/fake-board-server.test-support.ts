@@ -25,6 +25,10 @@ export class FakeBoardServer {
   offersLinks = false;
   /** Relations left out of every board's links, as when the person may not take that action. */
   readonly withheld = new Set<string>();
+  /** The organization's members, as `GET /user` lists them (SPEC-SHARE-01). */
+  readonly members: { id: string; name: string; email: string }[] = [];
+  /** Role assignments on boards, by id, as `/roleAssignment` keeps them. */
+  readonly assignments = new Map<string, { id: string; href: string; user: { id: string; name: string }; role: { id: string; name: string }; scope: { id: string; "@referredType": "Board" } }>();
 
   readonly fetch = (async (input: string, init: RequestInit = {}) => {
     if (this.offline) {
@@ -87,7 +91,7 @@ export class FakeBoardServer {
     };
     if (EDITABLE.has(board.state)) offer("arm:configure", href);
     offer("arm:remove", href);
-    offer("arm:share", `${href}/roleAssignment`);
+    offer("arm:share", "/roleAssignment");
     for (const [name, [from]] of Object.entries(LIFECYCLE)) {
       if (from === board.state) offer(`arm:${name}`, `${href}/${name}`);
     }
@@ -96,6 +100,9 @@ export class FakeBoardServer {
 
   private handle(method: string, url: URL, ifMatch: string | undefined, body: Record<string, JsonValue>): Response {
     const [, collection, id, part, partId] = url.pathname.split("/");
+    if (collection === "user" || collection === "roleAssignment") {
+      return this.sharing(method, collection, id, url, body);
+    }
     if (method === "GET" && collection === "board" && !id) {
       return list([...this.boards.values()].map((copy) => this.sent(copy.board)), url);
     }
@@ -178,6 +185,45 @@ export class FakeBoardServer {
     return problem(405, "method-not-allowed", `${method} ${url.pathname}`);
   }
 
+  /** `/user` and `/roleAssignment`, as the backend answers them since INC-01c3. */
+  private sharing(method: string, collection: string, id: string | undefined, url: URL, body: Record<string, JsonValue>): Response {
+    if (collection === "user" && method === "GET") {
+      return list(this.members.map((member) => ({ ...member, href: `/user/${member.id}`, "@type": "User" })), url);
+    }
+    if (collection === "roleAssignment" && method === "GET" && !id) {
+      const scope = url.searchParams.get("scope.id");
+      return list([...this.assignments.values()].filter((assignment) => !scope || assignment.scope.id === scope), url);
+    }
+    if (collection === "roleAssignment" && method === "POST" && !id) {
+      const userId = (body.user as { id?: string } | undefined)?.id ?? "";
+      const roleId = (body.role as { id?: string } | undefined)?.id ?? "";
+      const boardId = (body.scope as { id?: string } | undefined)?.id ?? "";
+      const member = this.members.find((candidate) => candidate.id === userId);
+      const role = ROLE_NAMES[roleId];
+      if (!this.boards.has(boardId)) return problem(404, "resource-not-found", `No board '${boardId}'`);
+      if (!member || !role) return problem(400, "invalid-request", "Name a member and a board role.");
+      const held = [...this.assignments.values()].find((assignment) => assignment.scope.id === boardId && assignment.user.id === userId);
+      if (held) {
+        return problem(409, "already-shared", `${member.name} already holds ${held.role.name} on this board.`, { current: { href: held.href } });
+      }
+      const assignmentId = crypto.randomUUID();
+      const assignment = {
+        id: assignmentId,
+        href: `/roleAssignment/${assignmentId}`,
+        user: { id: member.id, name: member.name },
+        role: { id: roleId, name: role },
+        scope: { id: boardId, "@referredType": "Board" as const },
+      };
+      this.assignments.set(assignmentId, assignment);
+      return new Response(JSON.stringify(assignment), { status: 201, headers: { Location: assignment.href, "Content-Type": "application/json" } });
+    }
+    if (collection === "roleAssignment" && method === "DELETE" && id) {
+      if (!this.assignments.delete(id)) return problem(404, "resource-not-found", `No role assignment '${id}'`);
+      return new Response(null, { status: 204 });
+    }
+    return problem(405, "method-not-allowed", `${method} ${url.pathname}`);
+  }
+
   private boardHolding(gadgetId: string): string {
     return [...this.boards.values()].find((copy) => copy.gadgets.some((gadget) => gadget.id === gadgetId))?.board.id ?? "";
   }
@@ -209,6 +255,7 @@ const LIFECYCLE: Readonly<Record<string, readonly [string, string]>> = {
   archive: ["PUBLISHED", "ARCHIVED"],
 };
 const EDITABLE = new Set(["DRAFT", "PUBLISHED"]);
+const ROLE_NAMES: Readonly<Record<string, string>> = { "board-viewer": "Viewer", "board-editor": "Editor", "board-owner": "Owner" };
 
 function json(status: number, body: unknown, version: number): Response {
   return new Response(status === 204 ? null : JSON.stringify(body), { status, headers: { ETag: `"${version}"`, "Content-Type": "application/json" } });

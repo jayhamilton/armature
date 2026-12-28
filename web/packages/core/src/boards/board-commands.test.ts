@@ -19,6 +19,12 @@ describe("the board bar's commands (INC-11c)", () => {
     assert.deepEqual(shown("open", false, "configure"), [undefined, "pause"]);
   });
 
+  it("offers sharing after pausing and before what ends a board, when the links offer it (SPEC-SHARE-01)", () => {
+    assert.deepEqual(shown("open", false, "configure", "publish", "discard", "share"), ["publish", "pause", "share", "discard"]);
+    assert.deepEqual(shown("readOnly", false, "unlock", "share"), ["unlock", "share"]);
+    assert.deepEqual(shown("open", false, "configure", "publish"), ["publish", "pause"]);
+  });
+
   it("keeps the way back from pausing in sight, and the transitions in the menu", () => {
     assert.deepEqual(shown("guarded", true, "configure", "publish"), ["resume", "publish"]);
   });

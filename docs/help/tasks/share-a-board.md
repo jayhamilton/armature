@@ -9,10 +9,24 @@ topic: task
 A board's Owner, or an Org Admin, can share it with someone in the same organization as a **Viewer**, **Editor**, or
 **Owner** (see [Roles and permissions](../concepts/roles-and-permissions.md)).
 
-There is no sharing screen yet. Sharing is done through Armature's API, for example with the requests in
-`backend/http/sharing.http`, or by asking someone who runs your installation.
+## Steps
 
-## Steps (through the API)
+1. Open the board.
+2. Open **More board actions** (the three dots beside the board's title) and choose **Share board**. The command is
+   there only if you may share this board.
+3. The dialog lists who holds a role on the board now, with their email and role.
+4. To share, choose a **Person** from your organization, choose a **Role**, and select **Share**. People who already
+   hold a role, and the board's owner, are not offered.
+5. To take a role back, select **Remove** beside the person. It takes effect at once.
+6. To change someone's role, remove them, then share again with the new role.
+7. Select **Done** to close the dialog.
+
+If the server refuses a change, the dialog says why and nothing is changed. A board kept only in this browser, with
+no server, cannot be shared.
+
+## Through the API
+
+Scripts and agents can do the same with Armature's API, for example with the requests in `backend/http/sharing.http`.
 
 1. Find the person: `GET /user?email=bob@example.com`. Note their `id`.
 2. Share the board:

@@ -8,7 +8,7 @@ Visualizes trends across multiple series as smooth connected lines — good for 
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
 - **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
-- **Show Timeline** — adds a mini range-selector strip below the chart for zooming into a time range.
+- **Show Timeline** — with eight or more points along the X axis, shows a strip under the chart with two sliders, **Show from** and **Show to**, that choose the first and last point drawn. The choice lasts while the board is open. On for a new chart.
 - **Animations** — enables draw-in/transition animations.
 
 > **Note:** a single line is filled faintly under it. Several lines are not, because the fills would lie over each other: use an Area Chart for that.

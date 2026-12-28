@@ -3,7 +3,7 @@ import type { HostEditingView } from "./host-board-editing.js";
 
 /** Something the board bar offers to do with the board on screen (INC-11c). */
 export interface BoardCommand {
-  readonly name: Transition | "pause" | "resume";
+  readonly name: Transition | "pause" | "resume" | "share";
   /** The full name, as its menu item and to a screen reader. */
   readonly label: string;
   /** The words on its button, beside the board's title. */
@@ -23,6 +23,8 @@ export interface CommandConfirmation {
 
 const PAUSE: BoardCommand = { name: "pause", label: "Pause editing", shortLabel: "Pause editing", icon: "edit_off" };
 const RESUME: BoardCommand = { name: "resume", label: "Resume editing", shortLabel: "Resume editing", icon: "edit" };
+/** Opens the host's Share dialog when the board offers `arm:share` (SPEC-SHARE-01). */
+const SHARE: BoardCommand = { name: "share", label: "Share board", shortLabel: "Share", icon: "share" };
 
 /** In the order the menu lists them: what ends a board comes last. */
 const TRANSITION_COMMANDS: readonly (BoardCommand & { name: Transition })[] = [
@@ -58,8 +60,8 @@ const NEXT_STEPS: ReadonlySet<Transition> = new Set<Transition>(["publish", "unl
 
 /**
  * What the board bar shows, the same in every host: at most one main button, and a menu with the rest.
- * Transitions come from the board's links alone. While editing is paused the main button is always the
- * way back.
+ * Transitions and sharing come from the board's links alone. While editing is paused the main button is
+ * always the way back. Sharing sits after pausing and before what ends a board (SPEC-SHARE-01, decision 1).
  */
 export function boardCommands(view: Pick<HostEditingView, "actions" | "paused" | "state">): {
   readonly main: BoardCommand | undefined;
@@ -68,7 +70,8 @@ export function boardCommands(view: Pick<HostEditingView, "actions" | "paused" |
   const pausable = view.state === "open" || view.state === "guarded";
   const offered = TRANSITION_COMMANDS.filter((command) => view.actions.has(command.name));
   const main = pausable && view.paused ? RESUME : offered.find((command) => NEXT_STEPS.has(command.name));
-  const more = offered.filter((command) => command !== main);
+  const rest = offered.filter((command) => command !== main);
+  const more = view.actions.has("share") ? [SHARE, ...rest] : rest;
   return { main, more: pausable && !view.paused ? [PAUSE, ...more] : more };
 }
 

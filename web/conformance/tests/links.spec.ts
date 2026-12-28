@@ -34,7 +34,7 @@ test('@links a board is published and locked from its links, and a locked board 
 
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Draft');
   const draftMenu = await moreActions(page);
-  await expect(draftMenu.getByRole('menuitem')).toHaveText([/Pause editing/, /Discard draft/]);
+  await expect(draftMenu.getByRole('menuitem')).toHaveText([/Pause editing/, /Share board/, /Discard draft/]);
   await page.keyboard.press('Escape');
   await expect(draftMenu).toHaveCount(0);
 
@@ -50,8 +50,11 @@ test('@links a board is published and locked from its links, and a locked board 
   await expect(page.getByRole('button', { name: 'Layout', exact: true })).toHaveCount(0);
   // Its gadgets stay where they are, and the pointer does not say otherwise.
   await expect(gadgetTitle).not.toHaveCSS('cursor', 'move');
-  // Nothing is left for the menu: a locked board has nothing to pause.
-  await expect(page.getByRole('button', { name: 'More board actions' })).toHaveCount(0);
+  // A locked board has nothing to pause, so the menu holds only sharing (SPEC-SHARE-01).
+  const lockedMenu = await moreActions(page);
+  await expect(lockedMenu.getByRole('menuitem')).toHaveText([/Share board/]);
+  await page.keyboard.press('Escape');
+  await expect(lockedMenu).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Unlock board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
@@ -69,7 +72,7 @@ test('@links a board whose server offers no arm:lock shows no lock control', asy
 
   await page.getByRole('button', { name: 'Publish board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
-  await expect((await moreActions(page)).getByRole('menuitem')).toHaveText([/Pause editing/, /Archive board/]);
+  await expect((await moreActions(page)).getByRole('menuitem')).toHaveText([/Pause editing/, /Share board/, /Archive board/]);
 });
 
 test('@links pausing editing is this screen only: the board on the server does not change', async ({ browser }) => {

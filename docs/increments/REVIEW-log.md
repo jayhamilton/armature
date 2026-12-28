@@ -109,7 +109,7 @@ Found during the review and left alone, each for the reason given. A later pass 
   (entry 2). Refusing it means choosing which operators to offer. On hold by the owner (2026-12-28) until the choice
   is clearer.
 - **No sharing screen:** a board offers `arm:share`, and the guide says sharing is done through the API. Showing it in
-  the hosts is a new screen. The owner asked for it to be planned and built (2026-12-28).
+  the hosts is a new screen. Built at the owner's ask (entry 12).
 - **Build budgets:** raised (entry 11).
 
 **Not covered by a test, and not testable here**
@@ -172,3 +172,20 @@ Found during the review and left alone, each for the reason given. A later pass 
   bundle is 2.29 MB (about 467 kB sent compressed) and the largest stylesheet, the board's, is 4.97 kB, so the build
   is quiet again and a large jump still warns.
 - **Checked:** `ng build` prints no budget warning. The two CommonJS notes from the MCP SDK remain; they are not ours.
+
+### 12. A board is shared from its menu
+
+- **Asked for by the owner (2026-12-28):** plan and build a sharing screen. The plan is
+  [`.work/specs/SPEC-SHARE-01.md`](../../.work/specs/SPEC-SHARE-01.md).
+- **Changed:** a board that offers `arm:share` has **Share board** in its menu, in both hosts. The dialog lists who
+  holds a role, shares with a member of the organization as Viewer, Editor, or Owner, and takes a share back with
+  **Remove**. People who already hold a role, and the board's owner, are not offered, because the server refuses them.
+  A refusal shows its detail in the dialog. In core: `SharingClient`, `sharingView`, `HostBoardRepository.sharingOf`,
+  `HostSync.sharing`, and the command in `boardCommands`; the fake board server answers `/user` and `/roleAssignment`.
+- **Not done, by decision:** no change of role in place (remove, then share again), and sharing goes straight to the
+  server, not through the outbox. Both are in the plan's decisions.
+- **Also:** the hosts' copies of the four chart help pages, made from `docs/help` at install, had not been taken
+  again after entries 7 to 9. They are now.
+- **Checked:** core unit tests for the client, the view, and the command's place in the menu. Both hosts build. The new
+  conformance scenarios (`sharing.spec.ts`) and the updated menus in `links.spec.ts` run in CI, as this environment
+  has no browser. The guide's **Share a board** page now describes the dialog first.
