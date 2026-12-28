@@ -134,3 +134,10 @@ Found during the review and left alone, each for the reason given. A later pass 
   `chart-config.test.ts`; the three help pages say what the setting does.
 - **Note:** an area chart placed before this change with Gradient Fill off now has a flat fill. Ticking the setting
   brings the fade back.
+
+### 8. Show Data Labels works
+
+- **Changed:** with Show Data Labels on, a bar chart writes each bar's value at its end, above a bar that rises and below
+  one that falls, short for large numbers as on the axis, with room kept above the tallest bar. INC-04e had left this
+  for a Chart.js plugin that needed a dependency policy row; a plugin of Armature's own, a few lines in
+  `@armature/elements` (`value-labels.ts`), does it instead. Unit tests in `value-labels.test.ts`.
