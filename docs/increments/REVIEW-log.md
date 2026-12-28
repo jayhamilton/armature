@@ -49,3 +49,13 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
   it matches nothing and answers an empty list, where an unknown top level attribute is `invalid-query`. Refusing it
   needs the nested attributes of every resource, and it would also refuse operators that are not supported today
   (TMF 630 also lists `.eq` and `.regex`), so it is a choice about which operators to offer.
+
+### 3. The agent protocols page says what is built
+
+- **Checked:** the assistant's tools, the MCP and A2A servers, and the docs that describe them, against the code and a
+  running backend's agent card.
+- **Found:** `backend/AGENTIC_PROTOCOLS.md` was still the INC-00a working log: placeholder tools, an MCP server with no
+  tools, AG-UI undecided (INC-11f noted this). The backend README said the assistant has four tools; `update_gadget`
+  (INC-15a) is the fifth.
+- **Changed:** `AGENTIC_PROTOCOLS.md` now states what is built for MCP, A2A, and AG-UI and where, with links to the ADRs
+  and reports. The README lists `update_gadget`.
