@@ -154,3 +154,16 @@ Found during the review and left alone, each for the reason given. A later pass 
   always been on for them. Turning it off in the gadget's settings hides it.
 - **Process note:** PR 114's branch was rebased and force pushed (with lease) to bring in main before its log entry.
   The repository's rules ask for no force push, even on one's own branch; later branches take main by merging.
+
+### 10. A device's sign in asks and ends on Armature's own pages
+
+- **Checked:** the device flow in a browser, as the `.http` walkthroughs and an MCP client use it.
+- **Found:** after signing in, the person saw Spring Security's consent page, which loads a stylesheet from another site,
+  unlike Armature's sign in page, which loads nothing from elsewhere. After Allow, the browser ended on `/?success`,
+  which the backend answers with a raw `resource-not-found` problem; the developer guide even warned of a "not found"
+  page.
+- **Changed:** the issuer shows its own consent page (which client asks, the code to compare with the device, what it
+  may do, Allow and Cancel) and a page after it ("You are signed in", or "Not signed in" after Cancel or a code that is
+  not accepted), in the sign in page's frame. `sign-in.html` is now that frame, with the forms in `sign-in/parts/`.
+  The command line client has a name to show. `BrowserSignInTest` covers both ways over real HTTP, and
+  `SignedInClients.approveDevice` follows the new consent page.
