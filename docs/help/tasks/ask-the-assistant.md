@@ -16,7 +16,7 @@ topic: task
    [![The Assistant panel beside a board, with a question typed and Send message marked](../images/ask-the-assistant.png)](../images/ask-the-assistant.png)
 
 3. While it works, the panel shows *Thinking…*. Its reply can be text, an **Answer** card with a gadget, or a
-   **Proposed board** card.
+   **Proposed board** card. If a service's skill was given for your question, a line under the reply names it.
 
 Select **Close assistant** to hide the panel; the conversation stays.
 
@@ -34,3 +34,4 @@ whoever runs your installation.
 ## Related topics
 
 - [The assistant](../concepts/the-assistant.md)
+- [Skills for the assistant](../concepts/assistant-skills.md)

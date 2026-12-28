@@ -1,7 +1,8 @@
 // @ts-check
 /**
- * The developer guide's table of contents (SPEC-DOCS-01): deliberately short, in reading order. The API reference
- * is generated from the committed OpenAPI description by scripts/api-reference.mjs on every build.
+ * The developer guide's table of contents (SPEC-DOCS-01): deliberately short. Extending comes first, because adding a
+ * capability or a skill changes no Armature code; the architecture follows, in reading order. The API reference is
+ * generated from the committed OpenAPI description by scripts/api-reference.mjs on every build.
  */
 /** @type {import('@docusaurus/plugin-content-docs').SidebarsConfig} */
 module.exports = {
@@ -9,17 +10,17 @@ module.exports = {
     'index',
     'get-started/run-armature-locally',
     {
+      type: 'category', label: 'Extend Armature', collapsed: false,
+      items: [
+        'extend/ways-to-extend', 'extend/write-a-capability', 'extend/teach-the-assistant-a-skill', 'extend/add-a-gadget-element',
+        'extend/add-a-data-source-strategy', 'extend/add-a-rest-resource', 'extend/copilot-and-codex',
+      ],
+    },
+    {
       type: 'category', label: 'Architecture', collapsed: false,
       items: [
         'architecture/overview', 'architecture/backend-modules', 'architecture/resources-links-and-problems',
         'architecture/identity-and-access', 'architecture/web-hosts-and-sync',
-      ],
-    },
-    {
-      type: 'category', label: 'Extend Armature', collapsed: false,
-      items: [
-        'extend/ways-to-extend', 'extend/write-a-capability', 'extend/add-a-gadget-element',
-        'extend/add-a-data-source-strategy', 'extend/add-a-rest-resource', 'extend/copilot-and-codex',
       ],
     },
     {

@@ -1,0 +1,42 @@
+@startuml extension
+' The two ways to extend Armature without changing it: a capability (its plugin) and the skills a trusted capability
+' teaches the assistant. Each box stands for real parts: contributes.* in the manifest schema
+' (contracts/capabilities/capability-manifest.v1.schema.json), and the skills under .claude/skills.
+!pragma layout smetana
+top to bottom direction
+skinparam packageStyle rectangle
+skinparam defaultTextAlignment center
+skinparam nodesep 30
+skinparam ranksep 45
+
+title Ways to extend Armature
+
+rectangle "**You, or a coding assistant**\nfollowing armature-create-capability" as author #303F9F;text:white
+rectangle "**Capability manifest**\nArmature's plugin: one JSON file,\nregistered while Armature runs" as manifest #C5CAE9;line:3F51B5
+
+rectangle "What a capability adds<U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0><U+00A0>" as adds #FAFAFF;line:7986CB {
+  rectangle "**Data views**\nREST, MCP tools, A2A skills" as views #E8EAF6;line:3F51B5
+  rectangle "**Gadget types**\nand MCP Apps" as gadgets #E8EAF6;line:3F51B5
+  rectangle "**Commands**\nand settings" as commands #E8EAF6;line:3F51B5
+  rectangle "**Help pages**" as help #E8EAF6;line:3F51B5
+  rectangle "**Skills**\nsteps for the assistant,\ntrusted capabilities only" as skills #E8EAF6;line:3F51B5
+}
+
+rectangle "**People**\nin the React or Angular app" as people #303F9F;text:white
+rectangle "**The assistant**\nanswers, proposes, explains" as assistant #303F9F;text:white
+rectangle "**Your service**\nREST, MCP, or A2A" as service #ECEFF1;line:90A4AE
+
+author --> manifest : writes
+manifest --> views
+manifest --> gadgets
+manifest --> commands
+manifest --> help
+manifest --> skills
+views --> service : reads
+gadgets --> people : gadget library
+commands --> people : Commands menu
+help --> people : help panel
+views --> assistant : answers from
+help --> assistant : quotes
+skills --> assistant : given for matching requests
+@enduml

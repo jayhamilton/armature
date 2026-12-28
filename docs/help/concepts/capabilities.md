@@ -6,8 +6,8 @@ topic: concept
 
 # Capabilities
 
-A **capability** is a service described by one manifest. When an administrator registers it, everything it offers
-appears in every Armature screen, with no new portal and no change to Armature:
+A **capability** is Armature's plugin: a service described by one manifest. When an administrator registers it,
+everything it offers appears in every Armature screen, with no new portal and no change to Armature:
 
 | A capability can add | Where you see it |
 | --- | --- |
@@ -17,6 +17,7 @@ appears in every Armature screen, with no new portal and no change to Armature:
 | Settings | The capability's **Settings** on the Capabilities tab, for example a ticket's default severity |
 | Help | The gadget's help panel and this guide's assistant |
 | An app | An App gadget the service draws itself, in a sandbox |
+| Skills | The assistant, for requests that call for them; a line under the reply says so. Only from a capability trusted fully. See [Skills for the assistant](assistant-skills.md) |
 
 [![The Capabilities tab: each registered capability with its state, what it adds, and its actions](../images/capabilities.png)](../images/capabilities.png)
 
@@ -43,6 +44,7 @@ role. Everyone signed in sees what capabilities add. Writing a manifest is cover
 
 ## Related topics
 
+- [Skills for the assistant](assistant-skills.md)
 - [Register a capability](../tasks/register-a-capability.md)
 - [Manage a capability](../tasks/manage-a-capability.md)
 - [Run a command on a gadget](../tasks/run-a-command.md)

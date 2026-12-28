@@ -14,6 +14,14 @@ module.exports = {
       items: ['concepts/armature-at-a-glance', 'tasks/explore-the-demo', 'tasks/sign-in-and-out'],
     },
     {
+      // Armature's two ways to grow without a release, kept near the top so they are seen early.
+      type: 'category', label: 'Extend with capabilities and skills', collapsed: false,
+      items: [
+        'concepts/capabilities', 'concepts/assistant-skills', 'tasks/register-a-capability',
+        'tasks/manage-a-capability', 'tasks/run-a-command',
+      ],
+    },
+    {
       type: 'category', label: 'Boards and gadgets',
       items: [
         'concepts/boards-and-gadgets', 'tasks/create-a-board', 'tasks/change-a-board-layout', 'tasks/add-a-gadget',
@@ -39,11 +47,10 @@ module.exports = {
       ],
     },
     {
-      type: 'category', label: 'Data and capabilities',
+      type: 'category', label: 'Data',
       items: [
         'concepts/data-sources-and-endpoints', 'tasks/connect-a-gadget-to-data', 'tasks/make-a-dataset',
         'tasks/define-an-endpoint',
-        'concepts/capabilities', 'tasks/register-a-capability', 'tasks/manage-a-capability', 'tasks/run-a-command',
       ],
     },
     {
