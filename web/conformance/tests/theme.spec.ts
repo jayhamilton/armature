@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stubBackend } from '../support/backend-stub';
+import { FakeBoardServer, serveBoards } from '../support/board-server-stub';
 import { addGadget, chooseTheme, createBoard, login } from '../support/host';
 
 /** SPEC-INC-17: one theme for the whole app, chosen in the account menu's Appearance dialog. */
@@ -54,4 +55,30 @@ test('a browser that chose light mode before themes starts in Armature light', a
   await login(page);
   expect(await theme(page)).toBe('armature-light');
   await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
+});
+
+test("a signed in person's saved theme follows them to a new browser, and a new choice is saved for them (17c)", async ({ browser }) => {
+  const context = await browser.newContext({ baseURL: test.info().project.use.baseURL!, viewport: { width: 1400, height: 900 } });
+  await serveBoards(context, new FakeBoardServer());
+  const saved: string[] = [];
+  await context.route(
+    (url) => url.pathname === '/appearance/me',
+    async (route) => {
+      const request = route.request();
+      if (request.method() === 'PUT') saved.push((JSON.parse(request.postData()!) as { theme: string }).theme);
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        body: JSON.stringify({ id: 'me', href: '/appearance/me', '@type': 'Appearance', theme: saved.at(-1) ?? 'cosmic', themes: [] }),
+      });
+    }
+  );
+  const page = await context.newPage();
+  await page.goto('/');
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+  await expect.poll(() => theme(page)).toBe('cosmic');
+
+  await chooseTheme(page, 'Light');
+  await expect.poll(() => saved).toEqual(['light']);
+  await context.close();
 });

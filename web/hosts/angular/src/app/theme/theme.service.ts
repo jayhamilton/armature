@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, map, type Observable } from 'rxjs';
-import { themes, themeStyle, type ThemeDefinition } from '@armature/core';
+import { reconcileAppearance, themes, themeStyle, type AppearanceClient, type ThemeDefinition } from '@armature/core';
 
 /** Where this browser keeps the chosen theme's id (SPEC-INC-17). */
 const THEME_KEY = 'armatureTheme';
@@ -26,6 +26,7 @@ function storedThemeId(): string | undefined {
 })
 export class ThemeService {
   private themeSubject = new BehaviorSubject<ThemeDefinition>(themes.themeOf(storedThemeId()));
+  private server: AppearanceClient | undefined;
   theme$: Observable<ThemeDefinition> = this.themeSubject.asObservable();
   isDark$: Observable<boolean> = this.theme$.pipe(map((theme) => theme.mode === 'dark'));
 
@@ -42,11 +43,28 @@ export class ThemeService {
     return themes.all();
   }
 
+  /** Shows the theme, keeps it in this browser, and saves it with the person when they are signed in (SPEC-INC-17). */
   setTheme(id: string) {
+    const theme = this.show(id);
+    void this.server?.save(theme.id).catch(() => undefined);
+  }
+
+  /**
+   * Once the person is signed in: their saved theme wins over this browser's, and a browser choice with none saved is
+   * saved for them. Later choices are saved as they are made.
+   */
+  async follow(server: AppearanceClient): Promise<void> {
+    this.server = server;
+    const saved = await reconcileAppearance(server, storedThemeId());
+    if (saved && saved !== this.themeSubject.value.id) this.show(saved);
+  }
+
+  private show(id: string): ThemeDefinition {
     const theme = themes.themeOf(id);
     localStorage.setItem(THEME_KEY, theme.id);
     this.themeSubject.next(theme);
     this.apply(theme);
+    return theme;
   }
 
   private apply(theme: ThemeDefinition) {
