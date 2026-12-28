@@ -141,3 +141,16 @@ Found during the review and left alone, each for the reason given. A later pass 
   one that falls, short for large numbers as on the axis, with room kept above the tallest bar. INC-04e had left this
   for a Chart.js plugin that needed a dependency policy row; a plugin of Armature's own, a few lines in
   `@armature/elements` (`value-labels.ts`), does it instead. Unit tests in `value-labels.test.ts`.
+
+### 9. Show Timeline works
+
+- **Changed:** a line or area chart with eight or more points along the X axis shows a strip under it, with a small
+  line of the whole and two sliders, **Show from** and **Show to**. The chart draws only the points between them. The
+  ends cannot cross, the sliders work from the keyboard and read out the point's name, and the choice lasts while the
+  board is open (it starts again at the whole range when the points change). Fewer points, or the setting off, show no
+  strip. The logic is in `chart-config.ts` (unit tested) and the strip in `LineChartElement`, so both hosts and the area
+  chart have it; `timeline.spec.ts` checks it in both hosts.
+- **Note:** line and area charts already on boards with eight or more points now show the strip, since the setting has
+  always been on for them. Turning it off in the gadget's settings hides it.
+- **Process note:** PR 114's branch was rebased and force pushed (with lease) to bring in main before its log entry.
+  The repository's rules ask for no force push, even on one's own branch; later branches take main by merging.
