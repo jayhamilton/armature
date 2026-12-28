@@ -46,6 +46,9 @@ test('@sync what the assistant writes in a text gadget shows on the board, and c
   await askAssistant(page, 'Describe what is on this board');
   server.changeGadgetElsewhere(gadget.id, written);
   await askAssistant(page, 'Put that in the text gadget');
+  // The gadget lights up for a moment, so that the change is seen (INC-16d).
+  const edge = page.locator('.gadget-edge');
+  await expect(edge).toHaveCount(1);
 
   // What the assistant needs for it: which board, and what "that" is.
   expect(sent[1]!.boardContext?.boardHref).toBe(`/board/${boardId}`);
@@ -54,6 +57,8 @@ test('@sync what the assistant writes in a text gadget shows on the board, and c
 
   const board = page.locator('.text-gadget-content, app-text-gadget');
   await expect(board.first()).toContainText('The launch went well.');
+  await expect(edge).toHaveCount(0);
+  await expect(page.locator('.gadget-text p')).toHaveText(['The launch went well.']); // whole again, after coming line by line
   const card = page.getByTestId('board-composition');
   await expect(card).toContainText('Changed on your board');
   await expect(card).toContainText('The launch went *well*.');

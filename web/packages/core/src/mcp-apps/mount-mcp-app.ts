@@ -1,6 +1,7 @@
 import { AppBridge, PostMessageTransport } from "@modelcontextprotocol/ext-apps/app-bridge";
 
 import type { McpApp } from "./load-mcp-app.js";
+import { followTheme, themeAt } from "./page-theme.js";
 
 export interface MountMcpAppCallbacks {
   /** The view finished its `ui/initialize` handshake and has its tool result. */
@@ -33,7 +34,7 @@ export function mountMcpApp(
     const contentWindow = frame.contentWindow;
     if (!contentWindow) return;
 
-    const connected = new AppBridge(app.client, { name: "Armature", version: "1.0.0" }, {});
+    const connected = new AppBridge(app.client, { name: "Armature", version: "1.0.0" }, {}, { hostContext: { theme: themeAt(frame) } });
     bridge = connected;
     connected.oninitialized = () => {
       connected.sendToolInput({ arguments: {} });
@@ -52,10 +53,12 @@ export function mountMcpApp(
     connected.connect(new PostMessageTransport(contentWindow, contentWindow)).catch(fail);
   };
 
+  const unfollow = followTheme(frame, () => bridge);
   frame.addEventListener("load", onLoad, { once: true });
   frame.srcdoc = app.html;
 
   return () => {
+    unfollow();
     frame.removeEventListener("load", onLoad);
     void bridge?.close();
   };

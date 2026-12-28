@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { animationService } from '../../animation/animation.service';
 import { eventService } from '../../eventservice/event.service';
 import { boardService } from '../../board/board.service';
@@ -24,9 +24,10 @@ export function GadgetHost({ gadgetData }: { gadgetData: IGadget }) {
   // reload) — reset local state rather than merging into the old one. The
   // same when the gadget's data source changed on the server (INC-04e), so
   // the gadget follows its new data link. And the same when its settings did:
-  // changed in another browser, by the assistant, or by an undo.
+  // changed in another browser, by the assistant, or by an undo. Before the
+  // browser paints, so that what is new can be pointed out (INC-16d).
   const settings = JSON.stringify([gadgetData.title, gadgetData.subtitle, gadgetData.propertyPages]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     setLiveGadget(gadgetData);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gadgetData.instanceId, gadgetData.dataLink?.href, gadgetData.dataLink?.sourceId, settings]);

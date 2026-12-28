@@ -323,17 +323,17 @@ interface ChatMessage {
     `.agent-panel__header-subtitle { font-size: 0.75rem; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }`,
     `.agent-panel__header-actions { display: flex; align-items: center; flex-shrink: 0; }`,
     `.agent-panel__header-btn { color: var(--app-text-secondary); flex-shrink: 0; }`,
-    // A color swap for the active state (the original treatment) would be low
-    // contrast now that the header itself is brand-colored - a background
-    // highlight reads clearly regardless of the exact brand hue.
-    `.agent-panel__voice-toggle--active { background-color: rgba(255, 255, 255, 0.2); }`,
+    `.agent-panel__voice-toggle--active { background-color: var(--app-brand-tint-strong); }`,
     `.agent-panel__body { flex: 1; display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; min-height: 0; }`,
     `.agent-panel__conversation { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding-right: 4px; }`,
     `.agent-panel__composer { display: flex; flex-direction: column; gap: 8px; }`,
     `.agent-panel__input { width: 100%; }`,
-    `.agent-panel__empty-state, .agent-panel__message { border: 1px solid var(--app-border); border-radius: 10px; padding: 12px; background: var(--app-surface); }`,
-    `.agent-panel__message--assistant { background: var(--app-brand-tint); border-color: var(--app-brand-tint-strong); }`,
-    `.agent-panel__message-role { font-weight: 600; margin-bottom: 6px; }`,
+    // What the person said is set apart; the assistant's words stand on the panel itself, and only cards have a frame.
+    `.agent-panel__message { padding: 10px 14px; border-radius: 10px; background: var(--app-surface-quiet); animation: agent-panel-arrive 0.3s ease-out; }`,
+    `.agent-panel__message--assistant { padding: 4px 0; border-radius: 0; background: none; }`,
+    `.agent-panel__message-role { margin-bottom: 2px; font-size: 13px; color: var(--app-text-secondary); }`,
+    `@keyframes agent-panel-arrive { from { opacity: 0; transform: translateY(4px); } }`,
+    `@media (prefers-reduced-motion: reduce) { .agent-panel__message { animation: none; } }`,
     `.agent-panel__message-content p { margin: 0; white-space: pre-wrap; }`,
     `.agent-panel__response-title { font-weight: 600; margin-bottom: 6px; }`,
     `.agent-panel__tools { margin-top: 8px; }`,
@@ -355,7 +355,7 @@ interface ChatMessage {
     `.agent-panel__typing-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--app-text-secondary); transition: transform 260ms ease, opacity 260ms ease; }`,
     `.agent-panel__jump-latest { align-self: center; font-size: 0.85rem; }`,
     `.agent-panel__composer-actions { display: flex; gap: 8px; align-self: flex-end; }`,
-    `.agent-panel__send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--app-brand); color: var(--app-brand-contrast); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }`,
+    `.agent-panel__send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--app-brand); color: var(--app-brand-contrast); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }`,
     `.agent-panel__send:hover { background: var(--app-brand-tint-strong); color: var(--app-brand-ink); }`,
     `.agent-panel__send mat-icon { display: flex; align-items: center; justify-content: center; font-size: 20px; width: 20px; height: 20px; }`,
     `.agent-panel__mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--app-border); display: inline-flex; align-items: center; justify-content: center; line-height: 1; color: var(--app-text-secondary); }`,

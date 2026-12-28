@@ -22,7 +22,8 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
 ## It acts as you
 
 The assistant has your permissions and no more. It changes only boards you may change. A new board, or a change to a
-board's layout, is nothing until you apply it. What it writes in one gadget takes effect at once, and you can undo it. Its answers use only the data you may read.
+board's layout, is nothing until you apply it. What it writes in one gadget takes effect at once, and you can undo it.
+A gadget it added or changed lights up around its edge for a moment, so you can see what is different. Its answers use only the data you may read.
 
 ## What it needs
 

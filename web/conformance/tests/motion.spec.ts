@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { stubBackend } from '../support/backend-stub';
+import { browserOn, FakeBoardServer, titlesOn } from '../support/board-server-stub';
 import { addGadget, createBoard, login } from '../support/host';
 
 const card = (page: Page, title: string) => page.locator('.gadget-card', { has: page.getByRole('heading', { name: title, exact: true }) });
@@ -65,24 +66,28 @@ test('a gadget in a row below goes straight to its new place, in sight all the w
   expect(start).toBeGreaterThan((await top('Bar Chart')) + 200);
   expect(await top('Pie Chart')).toBe(await top('Bar Chart'));
 
-  await page.evaluate(() => {
+  await page.evaluate((from) => {
     const frames: { top: number; seen: boolean }[] = [];
     Object.assign(window, { frames });
-    const end = performance.now() + 900;
+    let still = 0;
+    // Until it has moved and then stood still for a while, however long the clicks below take.
     const step = () => {
       const title = [...document.querySelectorAll('.gadget-title')].find((element) => element.textContent?.trim() === 'Statistic');
       const box = title?.closest('.gadget-card')?.getBoundingClientRect();
       if (box) {
         const at = { x: box.left + 10, y: Math.min(box.bottom, innerHeight) - 4 };
-        frames.push({ top: Math.round(box.top), seen: at.y < box.top || !!document.elementFromPoint(at.x, at.y)?.closest('.gadget-card') });
+        const top = Math.round(box.top);
+        still = top !== from && top === frames.at(-1)?.top ? still + 1 : 0;
+        frames.push({ top, seen: at.y < box.top || !!document.elementFromPoint(at.x, at.y)?.closest('.gadget-card') });
       }
-      if (performance.now() < end) requestAnimationFrame(step);
+      if (still < 30) requestAnimationFrame(step);
+      else Object.assign(window, { settled: true });
     };
     step();
-  });
+  }, start);
   await page.getByText(/^Row 1/).first().click();
   await page.getByRole('group', { name: 'Row 1 columns' }).getByRole('button', { name: 'One column' }).click();
-  await page.waitForTimeout(1000);
+  await page.waitForFunction(() => (window as unknown as { settled?: boolean }).settled);
   const frames = await page.evaluate(() => (window as unknown as { frames: { top: number; seen: boolean }[] }).frames);
   const end = frames.at(-1)!.top;
   expect(end).toBeGreaterThan(start + 200); // the first row grew
@@ -161,4 +166,49 @@ test('full size with the keyboard alone (INC-16c)', async ({ page }) => {
   await expect(dialog.getByRole('button', { name: 'Remove', exact: true })).toBeHidden();
   await page.keyboard.press('Enter');
   await expect(dialog).toHaveCount(0);
+});
+
+/** The titles of the gadgets that light up from now on. */
+async function lightsUp(page: Page): Promise<() => Promise<string[]>> {
+  await page.evaluate(() => {
+    const lit: string[] = [];
+    Object.assign(window, { lit });
+    new MutationObserver((changes) => {
+      for (const node of changes.flatMap((change) => [...change.addedNodes])) {
+        if (node instanceof HTMLElement && node.classList.contains('gadget-edge')) {
+          lit.push(node.closest('.gadget-card')!.querySelector('.gadget-title')!.textContent!.trim());
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  return () => page.evaluate(() => (window as unknown as { lit: string[] }).lit);
+}
+
+test('@sync what changed on the board elsewhere moves to its place, and only what is new lights up (INC-16d)', async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const mine = await browserOn(browser, server, test.info().project.use.baseURL!);
+  await createBoard(mine, 'Shop');
+  const ownChanges = await lightsUp(mine);
+  await addGadget(mine, 'Bar Chart');
+  await expect.poll(() => titlesOn(server)).toContain('Shop');
+  await expect.poll(() => [...server.boards.values()][0]!.gadgets.length).toBe(1);
+
+  const other = await browserOn(browser, server, test.info().project.use.baseURL!);
+  await expect(card(other, 'Bar Chart')).toBeVisible();
+  const lit = await lightsUp(other);
+  const widths = await watch(other, 'Bar Chart');
+
+  await mine.getByRole('button', { name: 'Layout', exact: true }).click();
+  await mine.getByRole('group', { name: 'Row 1 columns' }).getByRole('button', { name: 'One column' }).click();
+  await mine.waitForTimeout(1100); // a second add within a second is ignored
+  await addGadget(mine, 'Statistic');
+  await expect.poll(() => [...server.boards.values()][0]!.gadgets.length).toBe(2);
+  await mine.waitForTimeout(1500); // both changes are on the server
+
+  await other.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(card(other, 'Statistic')).toBeVisible();
+  await expect.poll(lit).toEqual(['Statistic']);
+  await other.waitForTimeout(700);
+  expect((await widths()).length).toBeGreaterThan(4);
+  expect(await ownChanges()).toEqual([]); // a person's own change needs no pointing out
 });

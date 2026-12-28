@@ -4,7 +4,7 @@ import { CdkDragDrop, moveItemInArray, transferArrayItem, CdkDropListGroup, CdkD
 import { IEvent, EventService } from '../eventservice/event.service';
 import { BoardType, IBoard } from './board.model';
 import { BoardService } from './board.service';
-import { columnSpans, MOVE_INSTRUCTIONS, moveToSlot, type GadgetSlot } from '@armature/core';
+import { columnSpans, MOVE_INSTRUCTIONS, moveToSlot, whatChanged, type GadgetSlot } from '@armature/core';
 import { BoardEditingService } from './board-editing.service';
 import { GadgetMoveService } from './gadget-move.service';
 import { animate, style, transition, trigger } from '@angular/animations';
@@ -103,7 +103,7 @@ export class BoardComponent implements OnInit {
         this.displayLastSelectedBoard();
       });
 
-    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.displayLastSelectedBoard());
+    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.showWhatChanged());
 
     this.eventService
       .listenForBoardSelectedEvent()
@@ -254,6 +254,22 @@ export class BoardComponent implements OnInit {
     this.changeDetectorRef.detectChanges();
 
     this.animationService.completeLayoutFlip();
+  }
+
+  /**
+   * Changed by the assistant, or someone else (INC-16d): its gadgets move to their places, and what is new is pointed
+   * out. After the current cascade of events, like every other redraw.
+   */
+  private showWhatChanged() {
+    this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
+      const { gadgets, places } = whatChanged(this.boardExists ? this.boardData : null, board);
+      if (places) this.animationService.beginLayoutFlip();
+      this.prepareBoardAndShow(board);
+      if (!places && gadgets.length === 0) return;
+      const count = board.rows.flatMap((row) => row.columns.flatMap((column) => column.gadgets)).length;
+      // After the redraw that prepareBoardAndShow has put in the same queue.
+      queueMicrotask(() => this.animationService.completeLayoutFlip(count, gadgets));
+    });
   }
 
   /**

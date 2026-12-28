@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useState } from 'react';
+import { type KeyboardEvent, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   DndContext,
   DragOverlay,
@@ -15,6 +15,7 @@ import {
   moveDirectionOf,
   moveToSlot,
   sameSlot,
+  whatChanged,
   slotOf,
   stepSlot,
   columnSpans,
@@ -71,7 +72,7 @@ export function Board() {
 
   useEventEffect(eventService.listenForBoardCreatedCompleteEvent(), () => displayLastSelectedBoard());
   useEventEffect(eventService.listenForBoardDeletedCompleteEvent(), () => displayLastSelectedBoard());
-  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => displayLastSelectedBoard());
+  useEventEffect(eventService.listenForBoardsChangedElsewhereEvent(), () => showWhatChanged());
   useEventEffect(eventService.listenForBoardSelectedEvent(), (event: IEvent) =>
     displayNavSelectedBoard(event.data)
   );
@@ -83,7 +84,21 @@ export function Board() {
     animationService.beginLayoutFlip();
     boardOnScreen.change(mutate);
   }
-  useLayoutEffect(() => animationService.completeLayoutFlip(), [boardData]);
+  /** Changed by the assistant, or someone else (INC-16d): its gadgets move to their places, and what is new is pointed out. */
+  const pointOut = useRef<readonly number[]>([]);
+  function showWhatChanged() {
+    boardService.getLastSelectedBoard().subscribe((board) => {
+      const { gadgets, places } = whatChanged(boardOnScreen.current(), board);
+      if (places) animationService.beginLayoutFlip();
+      pointOut.current = gadgets;
+      boardOnScreen.show(board);
+    });
+  }
+  useLayoutEffect(() => {
+    const gadgets = boardData?.rows?.flatMap((row) => row.columns.flatMap((column) => column.gadgets)).length;
+    animationService.completeLayoutFlip(gadgets, pointOut.current);
+    pointOut.current = [];
+  }, [boardData]);
 
   useEventEffect(eventService.listenForLayoutChangeEvent(), (event: IEvent) => {
     changeLayout((next) => {

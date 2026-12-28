@@ -6,24 +6,25 @@
 <meta name="color-scheme" content="light dark">
 <title>Armature Charts</title>
 <style>
-  /* Same deliberate always-on gradient look as board-summary.html, for a
-     consistent Armature MCP App identity regardless of host theme. */
+  /* Armature's look (web/hosts/look.css), light or dark as the host says; on its own, as the system does. */
   :root {
-    --fg: #f5f3ff;
-    --fg-muted: #c7bcec;
-    --border: rgba(255, 255, 255, 0.18);
-    --card-bg: rgba(255, 255, 255, 0.08);
-    --pill-bg: rgba(255, 255, 255, 0.14);
-    --accent: #b39ddb;
+    color-scheme: light dark;
+    --fg: light-dark(#17191a, #eceeee);
+    --fg-muted: light-dark(#62686b, #9aa1a4);
+    --border: light-dark(#e3e4e3, #2a2e30);
+    --pill-bg: light-dark(#eff0ef, #222627);
+    --card-bg: light-dark(#ffffff, #191c1d);
+    --hover-bg: light-dark(#f6f6f5, #222627);
+    --accent: light-dark(#155fc4, #6db1ff);
   }
   * { box-sizing: border-box; }
   html, body { min-height: 100%; }
   body {
     margin: 0;
     padding: 16px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: Geist, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--fg);
-    background: linear-gradient(135deg, #2a1458 0%, #20296b 55%, #0a0e2e 100%);
+    background: var(--card-bg);
   }
   header {
     display: flex;
@@ -60,8 +61,6 @@
     border: 1px solid var(--border);
     border-radius: 10px;
     background: var(--card-bg);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
   }
   .empty-state {
     margin: 0;
@@ -121,12 +120,20 @@ const badgeEl = document.getElementById("presentation-badge");
 const canvas = document.getElementById("chart-canvas");
 const emptyEl = document.getElementById("empty-state");
 
-const PALETTE = ["#b39ddb", "#80cbc4", "#ffab91", "#90caf9", "#f48fb1", "#c5e1a5"];
+// Armature's subject colors, light and dark (web/hosts/look.css). A canvas cannot read them from CSS.
+const COLORS = {
+  light: { palette: ["#1a73e8", "#e2631a", "#9345c4", "#0f9a6c", "#efa80f"], text: "#17191a", quiet: "#62686b", line: "#e3e4e3", surface: "#ffffff" },
+  dark: { palette: ["#6db1ff", "#ff9f61", "#d29bf7", "#4fd6a4", "#fcc94f"], text: "#eceeee", quiet: "#9aa1a4", line: "#2a2e30", surface: "#191c1d" },
+};
+const systemDark = matchMedia("(prefers-color-scheme: dark)");
+let theme = systemDark.matches ? "dark" : "light";
+let shown;
 
 let chartInstance = null;
 
 function toChartConfig(data) {
   const chartType = data.chartType || "bar";
+  const { palette: PALETTE, text, quiet, line, surface } = COLORS[theme];
   const labels = data.labels || [];
   const series = data.series || [];
 
@@ -140,15 +147,19 @@ function toChartConfig(data) {
         ? labels.map((_, j) => PALETTE[j % PALETTE.length])
         : (chartType === "area" ? color + "40" : color),
     };
+    if (chartType === "pie") {
+      dataset.borderColor = surface;
+      dataset.borderWidth = 2;
+    }
+    if (chartType === "bar") dataset.borderRadius = 4;
     if (chartType === "area") {
       dataset.fill = true;
-      dataset.tension = 0.35;
     }
     return dataset;
   });
 
-  const axisTicks = { color: "#c7bcec" };
-  const axisGrid = { color: "rgba(255, 255, 255, 0.08)" };
+  const axisTicks = { color: quiet };
+  const axisGrid = { color: line };
 
   return {
     // Chart.js has no separate "area" chart - it's a line chart with fill enabled.
@@ -158,10 +169,10 @@ function toChartConfig(data) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { labels: { color: "#f5f3ff" } },
+        legend: { labels: { color: text } },
       },
       scales: chartType === "pie" ? {} : {
-        x: { ticks: axisTicks, grid: axisGrid },
+        x: { ticks: axisTicks, grid: { display: false } },
         y: { ticks: axisTicks, grid: axisGrid },
       },
     },
@@ -169,6 +180,7 @@ function toChartConfig(data) {
 }
 
 function render(data) {
+  shown = data;
   const hasData = !!(data && Array.isArray(data.labels) && data.labels.length
     && Array.isArray(data.series) && data.series.length);
 
@@ -212,15 +224,21 @@ app.ontoolresult = (result) => {
   app.requestDisplayMode({ mode }).catch(() => {});
 };
 
-app.onhostcontextchanged = (ctx) => {
-  if (ctx.theme) applyDocumentTheme(ctx.theme);
-};
+function useTheme(next) {
+  if (!next) return;
+  applyDocumentTheme(next);
+  if (next === theme) return;
+  theme = next;
+  if (shown) render(shown);
+}
+
+app.onhostcontextchanged = (ctx) => useTheme(ctx.theme);
 
 app.onerror = (err) => console.error("[armature charts app]", err);
 
 app.connect().then(() => {
   const ctx = app.getHostContext();
-  if (ctx && ctx.theme) applyDocumentTheme(ctx.theme);
+  useTheme(ctx && ctx.theme);
 });
 </script>
 </body>

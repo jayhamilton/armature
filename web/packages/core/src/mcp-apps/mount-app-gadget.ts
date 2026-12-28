@@ -1,6 +1,7 @@
 import { AppBridge, PostMessageTransport } from "@modelcontextprotocol/ext-apps/app-bridge";
 
 import { isAllowedLink, toolResultFrom, ValidatingTransport, type McpAppResource, type McpCallToolResult, type RefusedViewMessage } from "./app-gadget.js";
+import { followTheme, themeAt } from "./page-theme.js";
 
 export interface MountMcpAppGadgetOptions {
   /** Calls a tool for the view, through the server (`arm:app-tool`); left out when the app may call none. */
@@ -56,7 +57,7 @@ export function mountMcpAppGadget(
       logging: {},
       ...(mayCallTools ? { serverTools: {} } : {}),
       ...(mayOpenLinks ? { openLinks: {} } : {}),
-    });
+    }, { hostContext: { theme: themeAt(frame) } });
     bridge = connected;
     connected.oninitialized = () => {
       if (bridge !== connected) return;
@@ -100,6 +101,7 @@ export function mountMcpAppGadget(
     if (frame.contentWindow && frame.contentWindow !== connectedTo) start();
   };
 
+  const unfollow = followTheme(frame, () => bridge);
   frame.addEventListener("load", onLoad);
   start();
 
@@ -111,6 +113,7 @@ export function mountMcpAppGadget(
       }
     },
     unmount() {
+      unfollow();
       frame.removeEventListener("load", onLoad);
       void bridge?.close();
     },
