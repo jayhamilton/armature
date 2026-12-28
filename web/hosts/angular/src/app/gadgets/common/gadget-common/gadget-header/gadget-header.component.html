@@ -20,8 +20,19 @@
       <p class="gadget-subtitle">{{ subtitle }}</p>
     }
   </div>
-  @if (!locked) {
-    <div class="gadget-actions" [class.in-use]="inConfig">
+  <span class="gadget-reading" aria-hidden="true"></span>
+  <div class="gadget-actions" [class.in-use]="inConfig || full">
+    <button
+      mat-icon-button
+      class="full-button"
+      [matTooltip]="full ? '' : 'Full size'"
+      [attr.aria-label]="full ? 'Close ' + title : 'Open ' + title + ' full size'"
+      [attr.aria-expanded]="full"
+      (click)="toggleFullSize()"
+    >
+      <mat-icon>{{ full ? 'close_fullscreen' : 'open_in_full' }}</mat-icon>
+    </button>
+    @if (!locked) {
       @if (commands.length > 0) {
         <button mat-icon-button matTooltip="Commands" aria-label="Commands" [disabled]="runningCommand" [matMenuTriggerFor]="commandMenu">
           <mat-icon>more_vert</mat-icon>
@@ -41,8 +52,8 @@
       <button mat-icon-button class="remove-button" matTooltip="Remove" aria-label="Remove" (click)="remove()">
         <mat-icon>close</mat-icon>
       </button>
-    </div>
-  }
+    }
+  </div>
 </div>
 @if (inConfig) {
   <div class="config-mode-indicator">Configuration Mode</div>

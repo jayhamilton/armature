@@ -10,6 +10,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { commandOutcome, type CommandLink } from '@armature/core';
+import { showReadings, toggleFull } from '@armature/elements';
 import { GadgetMoveService } from 'src/app/board/gadget-move.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
 import { IPropertyPage } from '../gadget-base/gadget.model';
@@ -43,6 +44,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   runningCommand = false;
   menuLabel = 'Configure';
   locked = false;
+  /** Open full size (INC-16c). */
+  full = false;
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -62,6 +65,7 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.destroy$.subscribe({ complete: showReadings(this.elementRef.nativeElement) });
     if (this.inConfig) {
       this.setMenuLabel();
     }
@@ -172,6 +176,16 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
       // The command's answer arrives outside any event Angular sees (the app is zoneless).
       this.changeDetectorRef.markForCheck();
     }
+  }
+
+  toggleFullSize() {
+    const card = this.elementRef.nativeElement.closest<HTMLElement>('.gadget-card');
+    if (!card) return;
+    toggleFull(card, (moved, change) => this.animationService.moveCard(moved, change), (open) => {
+      this.full = open;
+      // Escape and a click beside it end outside any event Angular sees (the app is zoneless).
+      this.changeDetectorRef.markForCheck();
+    });
   }
 
   openHelp() {

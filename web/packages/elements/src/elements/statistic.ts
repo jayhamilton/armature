@@ -73,6 +73,15 @@ export class StatisticElement extends GadgetElement {
 
   protected override readonly shape = "statistic";
 
+  private shown: string | undefined;
+
+  protected override updated(): void {
+    const value = this.renderRoot.querySelector(".value");
+    const now = value?.textContent ?? undefined;
+    if (this.shown !== undefined && now !== undefined && now !== this.shown) this.lightUp(value);
+    this.shown = now;
+  }
+
   override render() {
     const misfit = this.misfit();
     if (misfit) return misfit;

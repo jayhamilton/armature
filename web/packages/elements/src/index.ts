@@ -14,6 +14,10 @@ export { describeAnswer, gadgetsForShape, gadgetsThatDraw, misfit, showsShape, t
 
 export { gadgetLook, type GadgetLook } from "./gadget-look.js";
 
+export { showReadings, type Reading } from "./reading.js";
+
+export { toggleFull, type Move } from "./gadget-full.js";
+
 export { stillGadget } from "./gadget-still.js";
 
 /** A gadget element: its tag, and the module that defines it. */

@@ -52,6 +52,67 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   color: var(--app-text-secondary);
 }
 
+/* What this gadget's chart says while another one is pointed at (INC-16c). */
+.gadget-reading {
+  flex: none;
+  font-size: 14px;
+  color: var(--app-text-secondary);
+}
+
+.gadget-reading b {
+  font-weight: 600;
+  color: color-mix(in oklab, var(--app-subject) 70%, var(--app-text));
+}
+
+/* Open full size (INC-16c): a popover, above everything, with the page faded behind it. */
+.gadget-card:popover-open {
+  position: fixed;
+  inset: 7vh 8vw;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  color: var(--app-text);
+  background-color: var(--app-surface);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.22);
+}
+
+.gadget-card::backdrop {
+  background: color-mix(in srgb, var(--app-background) 88%, transparent);
+}
+
+.gadget-card:popover-open > .gadget-body.gadget-body {
+  height: calc(100% - 48px) !important;
+}
+
+.gadget-card:popover-open .gadget-text {
+  max-height: none;
+  height: 100%;
+  max-width: 68ch;
+}
+
+/* Only what makes sense there: its button to put it back. */
+.gadget-card:popover-open .gadget-header {
+  cursor: default;
+}
+
+.gadget-card:popover-open .gadget-actions > :not(.full-button),
+.gadget-card:popover-open .gadget-handle {
+  display: none;
+}
+
+.gadget-card:popover-open .gadget-header {
+  padding-left: 18px;
+}
+
+@media (max-width: 820px) {
+  .gadget-card:popover-open {
+    inset: 12px;
+  }
+}
+
 /* The gadget's icon, and the button that moves it with the keyboard (INC-12b). */
 .gadget-handle {
   display: grid;
@@ -139,12 +200,16 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
     opacity: 1;
   }
 
+  .gadget-card .gadget-header {
+    padding-right: 48px;
+  }
+
   .gadget-card .gadget-header.move-cursor {
-    padding-right: 116px;
+    padding-right: 150px;
   }
 
   .gadget-card .gadget-header.has-commands {
-    padding-right: 150px;
+    padding-right: 184px;
   }
 }
 

@@ -3,8 +3,9 @@ import { Chart, registerables, type ChartConfiguration } from "chart.js";
 import { LIGHT, type ChartLook } from "./chart-config.js";
 import { SUBJECTS } from "./gadget-look.js";
 import { GadgetElement } from "./gadget-element.js";
+import { follow, mark, readAll, readingLine, type Reading } from "./reading.js";
 
-Chart.register(...registerables);
+Chart.register(...registerables, readingLine);
 
 /**
  * A gadget drawn with Chart.js on one canvas. Subclasses say what to draw with `chartConfiguration()`;
@@ -27,6 +28,9 @@ export abstract class ChartElement extends GadgetElement {
   private readonly themes = new MutationObserver(() => this.requestUpdate());
   private chart: Chart | undefined;
   private chartType: string | undefined;
+  private unfollow: (() => void) | undefined;
+  /** The name this chart is pointed at, so that moving within one day tells nobody again. */
+  private pointedAt: string | undefined;
 
   /**
    * The chart to draw for the current `config` and `data`. Any chart type: Chart.js types a configuration
@@ -45,6 +49,7 @@ export abstract class ChartElement extends GadgetElement {
       text: read("--app-text", LIGHT.text),
       quiet: read("--app-text-secondary", LIGHT.quiet),
       line: read("--app-border", LIGHT.line),
+      edge: read("--app-border-strong", LIGHT.edge),
       surface: read("--app-surface", LIGHT.surface),
       font: style.fontFamily || LIGHT.font,
     };
@@ -52,11 +57,33 @@ export abstract class ChartElement extends GadgetElement {
 
   override connectedCallback(): void {
     super.connectedCallback();
+    this.unfollow = follow(this);
     this.themes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
   }
 
+  /** One chart on the page is pointed at (INC-16c): this one marks the same name, and tells its card the value. */
+  read(name: string | undefined, pointedAt: boolean): void {
+    // The chart under the pointer marks it itself, with a tooltip.
+    if (!this.chart || pointedAt) return;
+    const value = mark(this.chart, name);
+    const detail: Reading | undefined = name !== undefined && value !== undefined ? { name, value } : undefined;
+    this.dispatchEvent(new CustomEvent("armature-reading", { bubbles: true, detail }));
+  }
+
+  private onPointer(event: PointerEvent): void {
+    const [nearest] = this.chart?.getElementsAtEventForMode(event, "index", { intersect: this.chartType !== "line" }, false) ?? [];
+    const name = nearest && this.chart?.data.labels?.[nearest.index];
+    this.point(typeof name === "string" ? name : undefined);
+  }
+
+  private point(name: string | undefined): void {
+    if (name === this.pointedAt) return;
+    this.pointedAt = name;
+    readAll(name, this);
+  }
+
   override render() {
-    return this.misfit() ?? html`<div class="canvas"><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
+    return this.misfit() ?? html`<div class="canvas" @pointermove=${this.onPointer} @pointerleave=${() => this.point(undefined)}><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
   }
 
   protected override updated(changed: PropertyValues): void {
@@ -83,6 +110,8 @@ export abstract class ChartElement extends GadgetElement {
 
   override disconnectedCallback(): void {
     this.themes.disconnect();
+    this.point(undefined);
+    this.unfollow?.();
     this.chart?.destroy();
     this.chart = undefined;
     super.disconnectedCallback();

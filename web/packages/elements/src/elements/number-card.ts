@@ -46,6 +46,20 @@ export class NumberCardElement extends GadgetElement {
 
   protected override readonly shape = "points";
 
+  /** Each tile's value by its name, as last drawn. */
+  private shown = new Map<string, string>();
+
+  protected override updated(): void {
+    const before = this.shown;
+    this.shown = new Map();
+    for (const tile of this.renderRoot.querySelectorAll(".tile")) {
+      const name = tile.querySelector(".name")?.textContent ?? "";
+      const value = tile.querySelector(".value")!;
+      this.shown.set(name, value.textContent ?? "");
+      if (before.has(name) && before.get(name) !== value.textContent) this.lightUp(value);
+    }
+  }
+
   override render() {
     const misfit = this.misfit();
     if (misfit) return misfit;

@@ -1,4 +1,4 @@
-import { ApplicationRef, Injectable } from '@angular/core';
+import { ApplicationRef, Injectable, inject } from '@angular/core';
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
 
@@ -28,7 +28,7 @@ export class AnimationService {
    */
   private readonly STAGGER_WINDOW_MS = 60;
 
-  private readonly LAYOUT_DURATION = 0.45;
+  private readonly LAYOUT_DURATION = 0.42;
 
   /** Attribute Flip uses to match a gadget across a full re-render. */
   static readonly FLIP_ID_ATTR = 'data-flip-id';
@@ -41,10 +41,11 @@ export class AnimationService {
   private flip: gsap.core.Timeline | null = null;
   /** Counts layout changes, so one still waiting for its gadgets gives way to the next. */
   private flipRun = 0;
+  private readonly appRef = inject(ApplicationRef);
+  /** The board's height before the change. */
+  private boardHeight = 0;
   private suppressEnter = false;
   private suppressTimer: any = null;
-
-  constructor(private appRef: ApplicationRef) {}
 
   get prefersReducedMotion(): boolean {
     return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -84,6 +85,28 @@ export class AnimationService {
     });
   }
 
+  private get board(): HTMLElement | null {
+    return document.querySelector('.board-grid');
+  }
+
+  /**
+   * Keeps the board and its rows as tall as they are now. Out of the flow, the gadgets would leave them with no height:
+   * lower rows would move up under gadgets on their way there, and what is around the board would cut them off.
+   */
+  private holdBoard(): void {
+    const { board } = this;
+    if (!board) return;
+    const rows = [...board.querySelectorAll<HTMLElement>('.board-row')].map((row) => ({ row, height: row.offsetHeight }));
+    board.style.minHeight = `${Math.max(this.boardHeight, board.offsetHeight)}px`;
+    for (const { row, height } of rows) row.style.minHeight = `${height}px`;
+  }
+
+  private releaseBoard(): void {
+    for (const held of [this.board, ...(this.board?.querySelectorAll<HTMLElement>('.board-row') ?? [])]) {
+      if (held) held.style.minHeight = '';
+    }
+  }
+
   /**
    * Records where every gadget currently sits, ahead of a change that will
    * move them — a row's column count changing, a row being added, removed,
@@ -116,8 +139,10 @@ export class AnimationService {
       `[${AnimationService.FLIP_ID_ATTR}]`,
       { kill: false } as Flip.FlipStateVars
     );
+    this.boardHeight = this.board?.offsetHeight ?? 0;
     this.flipRun++;
     this.flip?.kill();
+    this.releaseBoard();
     this.flip = null;
     if (this.layoutState.targets.length > 0) {
       gsap.killTweensOf(this.layoutState.targets);
@@ -159,6 +184,9 @@ export class AnimationService {
     const run = this.flipRun;
     this.waitForGadgetElements(state.targets.length).then(() => {
       if (run !== this.flipRun) return;
+      // A gadget built again is in the page now, but without its height until it is drawn.
+      this.appRef.tick();
+      this.holdBoard();
       this.flip = Flip.from(state, {
         // Forces GSAP to re-query the live DOM and match by FLIP_ID_ATTR
         // instead of reusing the stale (by now destroyed) captured elements.
@@ -185,40 +213,11 @@ export class AnimationService {
             ease: 'power2.in',
           }),
         onComplete: () => {
+          this.releaseBoard();
           this.setSuppressEnter(false);
-          this.notifyChartsToResize();
         },
       });
     });
-  }
-
-  /**
-   * ngx-charts has no ResizeObserver — BaseChartComponent only re-measures
-   * its container on a real `window` 'resize' event (debounced 200ms) or a
-   * bound @Input change (see @swimlane/ngx-charts' bindWindowResizeEvent/
-   * update). Flip moves and resizes gadget cards purely via transforms and
-   * temporary absolute positioning, neither of which fires that event, so a
-   * chart's <svg> is left sized against whatever it measured before the flip
-   * started — visibly overflowing its card — until something nudges it.
-   *
-   * Dispatching the event alone isn't sufficient here, though: ngx-charts'
-   * resize subscription recomputes its width/height correctly and calls
-   * ChangeDetectorRef.markForCheck(), but — same gap EventService documents
-   * for its own emits — a subscribe() callback reacting to an RxJS stream
-   * doesn't qualify as one of the triggers zoneless Angular auto-schedules a
-   * tick for, so the component's internal state updates while its <svg>
-   * never actually re-renders. An explicit tick is what flushes it — but it
-   * has to land *after* ngx-charts' own debounced subscription has actually
-   * called markForCheck(), or it checks the component while it's still
-   * clean and does nothing. Ticking twice, comfortably past the 200ms
-   * debounce and then again shortly after, covers that race without
-   * depending on either firing at exactly the expected moment; a tick when
-   * nothing is dirty is a harmless no-op.
-   */
-  private notifyChartsToResize(): void {
-    window.dispatchEvent(new Event('resize'));
-    setTimeout(() => this.appRef.tick(), 350);
-    setTimeout(() => this.appRef.tick(), 700);
   }
 
   /**
@@ -265,11 +264,7 @@ export class AnimationService {
   /**
    * Flip's onComplete does not fire when there was nothing to animate, so the
    * suppression is also released on a timer — otherwise one no-op layout
-   * change would silently disable every later enter animation. This is also
-   * the safety net for the resize nudge below: if a tween gets superseded by
-   * a later layout change and never reaches its own onComplete, this timer
-   * still fires once the dust settles, so charts recover without needing a
-   * manual refresh.
+   * change would silently disable every later enter animation.
    */
   private setSuppressEnter(value: boolean): void {
     this.suppressEnter = value;
@@ -283,9 +278,17 @@ export class AnimationService {
       this.suppressTimer = setTimeout(() => {
         this.suppressEnter = false;
         this.suppressTimer = null;
-        this.notifyChartsToResize();
+        this.releaseBoard();
       }, (this.LAYOUT_DURATION + 0.5) * 1000);
     }
+  }
+
+  /** A card opens full size, or goes back: it grows from where it was and shrinks back to it. */
+  moveCard(card: HTMLElement, change: () => void): void {
+    if (this.prefersReducedMotion) return change();
+    const from = Flip.getState(card);
+    change();
+    Flip.from(from, { duration: this.LAYOUT_DURATION, ease: 'power2.inOut', zIndex: 5 });
   }
 
   /**

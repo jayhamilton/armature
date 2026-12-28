@@ -23,7 +23,7 @@ test("a gadget's buttons appear when it is pointed at or reached with the keyboa
   await page.getByRole('button', { name: 'Move Bar Chart' }).focus();
   await expect.poll(() => shown(page)).toBe(1);
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Help', exact: true }).last()).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Open Bar Chart full size' })).toBeFocused();
 });
 
 test('on a small screen the buttons stay, and the title ends before them (INC-16b)', async ({ page }) => {
