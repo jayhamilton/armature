@@ -100,21 +100,17 @@ Found during the review and left alone, each for the reason given. A later pass 
 
 **Waiting on other work**
 
-- **The issuer's pages after a device sign in.** A person who signs in for the CLI or an MCP client (the device flow
-  in `backend/http`) ends on `/?success`, which the backend answers with a raw `resource-not-found` problem. The consent
-  page before it is Spring's own, styled from a stylesheet on another site, unlike the sign in page, which loads
-  nothing from elsewhere. Both belong in the look of `sign-in/sign-in.html`, which PR 105 is changing; this waits for
-  that merge.
+- **The issuer's pages after a device sign in.** Done in entry 10.
 
 **Product decisions for the owner**
 
-- **Chart settings that do nothing:** Gradient Fill, Show Data Labels, and Show Timeline have had no effect since
-  INC-04d (INC-16b). Remove them, or make them work.
+- **Chart settings that do nothing:** made to work (entries 7 to 9).
 - **Filter operators:** a dotted path into a plain value (`title.foo=x`) matches nothing instead of being refused
-  (entry 2). Refusing it means choosing which operators to offer.
+  (entry 2). Refusing it means choosing which operators to offer. On hold by the owner (2026-12-28) until the choice
+  is clearer.
 - **No sharing screen:** a board offers `arm:share`, and the guide says sharing is done through the API. Showing it in
-  the hosts is a new screen.
-- **Build budgets:** the Angular build is over its size budgets (entry 5).
+  the hosts is a new screen. Built at the owner's ask (entry 12).
+- **Build budgets:** raised (entry 11).
 
 **Not covered by a test, and not testable here**
 
@@ -167,6 +163,15 @@ Found during the review and left alone, each for the reason given. A later pass 
   not accepted), in the sign in page's frame. `sign-in.html` is now that frame, with the forms in `sign-in/parts/`.
   The command line client has a name to show. `BrowserSignInTest` covers both ways over real HTTP, and
   `SignedInClients.approveDevice` follows the new consent page.
+
+### 11. The Angular build's size budgets match the app
+
+- **Decided by the owner (2026-12-28):** raise the limits rather than split the bundle.
+- **Changed:** in `web/hosts/angular/angular.json`, the initial bundle warns above 2.5 MB and fails above 3 MB (was
+  500 kB and 2.5 MB), and a component's stylesheet warns above 6 kB and fails above 10 kB (was 3 kB and 8 kB). Today the
+  bundle is 2.29 MB (about 467 kB sent compressed) and the largest stylesheet, the board's, is 4.97 kB, so the build
+  is quiet again and a large jump still warns.
+- **Checked:** `ng build` prints no budget warning. The two CommonJS notes from the MCP SDK remain; they are not ours.
 
 ### 12. A board is shared from its menu
 

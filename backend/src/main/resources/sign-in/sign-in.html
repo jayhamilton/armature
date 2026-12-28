@@ -25,6 +25,7 @@
       --app-error: #b3261e;
       --app-error-bg: #fde7e4;
       --app-card-shadow-hover: 0 0 0 1px #c3c8ca, 0 6px 18px rgba(0, 0, 0, 0.08);
+      --app-logo: #5c6bc0; /* the documentation's logo, docs/site/static/img/logo.svg */
     }
     @media (prefers-color-scheme: dark) {
       :root {
@@ -42,6 +43,7 @@
         --app-error: #ffb4ab;
         --app-error-bg: #4a1613;
         --app-card-shadow-hover: 0 0 0 1px #4b5255, 0 6px 18px rgba(0, 0, 0, 0.4);
+        --app-logo: #fff; /* its white version, logo-light.svg */
         color-scheme: dark;
       }
     }
@@ -93,7 +95,7 @@
   <main class="login-page">
     <div class="login-card">
       <div class="login-brand" aria-hidden="true">
-        <svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="#5c6bc0" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 18V7.500H18M30 7.500h10.500V18M40.500 30v10.500H30M18 40.500H7.500V30"/></svg>
+        <svg width="56" height="56" viewBox="0 0 48 48" fill="none" stroke="var(--app-logo)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.500 18V7.500H18M30 7.500h10.500V18M40.500 30v10.500H30M18 40.500H7.500V30"/></svg>
       </div>
       <h1>Armature</h1>
       <p class="login-subtitle">{{subtitle}}</p>

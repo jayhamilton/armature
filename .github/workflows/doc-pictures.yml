@@ -125,7 +125,8 @@ jobs:
             docs/help/images
             web/hosts/${{ matrix.host }}/documentation
 
-      # Three jobs commit to the one branch, so each takes the others' commits first.
+      # Three jobs commit to the one branch, so each takes the others' commits first. A host's install refreshes its
+      # copies of the gadget help, which are set aside while it does.
       - name: Commit the pictures to the pictures/ branch
         if: startsWith(github.ref, 'refs/heads/pictures/')
         run: |
@@ -136,7 +137,7 @@ jobs:
           if git diff --cached --quiet; then echo "No picture changed"; exit 0; fi
           git commit -q -m "Take the ${{ matrix.name }} pictures again (Doc pictures run ${{ github.run_number }})"
           for attempt in 1 2 3 4 5; do
-            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
             sleep $((attempt * 5))
           done
           exit 1

@@ -82,7 +82,8 @@ export function Login() {
     <div className="login-page">
       <Card variant="outlined" className="login-card">
         <div className="login-brand">
-          <img src="/assets/images/logo.svg" alt="" width={56} height={56} />
+          <img className="logo-on-light" src="/assets/images/logo.svg" alt="" width={56} height={56} />
+          <img className="logo-on-dark" src="/assets/images/logo-light.svg" alt="" width={56} height={56} />
         </div>
 
         <Typography className="login-title">Armature</Typography>
