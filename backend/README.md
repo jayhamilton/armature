@@ -161,12 +161,13 @@ This microservice uses the following core dependencies:
 
 ## Agent and model integration
 
-The assistant works through four tools, which the MCP server offers too:
+The assistant works through five tools, which the MCP server offers too:
 
 | Tool | What it does |
 | --- | --- |
 | `navigate_boards` | Reads boards and proposals by following links |
 | `compose_board` | Proposes a new board or changes to one; nothing changes until the person applies it |
+| `update_gadget` | Writes into a gadget already on a board: a Text gadget's words, or a gadget's title, subtitle, or labels; the person can undo it |
 | `answer_with_gadget` | Answers with live data as a gadget that can be pinned |
 | `search_help` | Finds the help page for a question or an error |
 
@@ -178,7 +179,7 @@ The MCP server is at `http://localhost:8080/sse`. Since INC-03c it needs a beare
 
 GitHub Copilot can connect this way; Codex cannot yet, because it needs streamable HTTP ([Use Copilot and Codex](../docs/developer/extend/copilot-and-codex.md)).
 
-Besides the four tools above, it has two that answer with an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview), an interactive view the client draws in a sandboxed iframe:
+Besides the five tools above, it has two that answer with an [MCP App](https://modelcontextprotocol.io/extensions/apps/overview), an interactive view the client draws in a sandboxed iframe:
 
 - **`present_board_summary`** lists the gadgets on a board. It reads the board last sent with a message to the assistant, kept in memory, so it is empty until someone has used the assistant panel.
 - **`present_chart`** draws a bar, area, or pie chart from data the client gives it, and can pin it to the person's board.
