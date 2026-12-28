@@ -14,7 +14,8 @@ export async function callTool(page: Page, backend: string, name: string, args: 
   if (await allow.isVisible()) {
     for (const scope of await approval.locator('input[type=checkbox]').all()) await scope.check();
     await allow.click();
-    await approval.waitForURL(/success/);
+    // Armature's own page after the approval (SignInPageController.DEVICE_DONE, since PR 117).
+    await approval.waitForURL(/device-signed-in/);
   }
   await approval.close();
   const { access_token: token } = await form('/oauth2/token', {
