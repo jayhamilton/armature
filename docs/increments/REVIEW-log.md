@@ -189,3 +189,12 @@ Found during the review and left alone, each for the reason given. A later pass 
 - **Checked:** core unit tests for the client, the view, and the command's place in the menu. Both hosts build. The new
   conformance scenarios (`sharing.spec.ts`) and the updated menus in `links.spec.ts` run in CI, as this environment
   has no browser. The guide's **Share a board** page now describes the dialog first.
+
+### 13. Sharing is checked against the real backend
+
+- **Changed:** `sign-in.e2e.spec.ts` gains a scenario that runs in the "Sign in end to end" workflow, in both hosts,
+  against the real backend: Alice shares a new board with Bob as a Viewer from **Share board**, Bob signs in and sees
+  it, and once Alice removes him the server no longer lists it for him. Entry 12's scenarios use core's fake server,
+  so this one checks the dialog against the backend's own `/user` and `/roleAssignment`, its CSRF check, and the
+  hosts' proxies.
+- **Why not by hand:** this environment has no browser, so the dialog could not be clicked through here.

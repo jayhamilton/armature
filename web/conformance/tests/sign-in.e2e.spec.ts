@@ -77,3 +77,32 @@ test("an administrator defines an endpoint, someone else makes a dataset of it, 
   await expect(alice.getByRole('columnheader', { name: 'value' })).toBeVisible();
   await expect(alice.getByRole('cell', { name: 'Line A' })).toHaveCount(0);
 });
+
+test('an owner shares a board with a colleague from its menu, and takes it back (SPEC-SHARE-01)', async ({ browser }) => {
+  const title = `Shared ${Date.now()}`;
+  const alice = await signedIn(browser, 'alice@example.com');
+  await createBoard(alice, title);
+  await expect(syncStatus(alice)).toContainText('Synced');
+
+  await alice.getByRole('button', { name: 'More board actions' }).click();
+  await alice.getByRole('menuitem', { name: 'Share board' }).click();
+  const dialog = alice.getByRole('dialog', { name: 'Share board' });
+  await dialog.getByLabel('Person').selectOption({ label: 'Bob (bob@example.com)' });
+  await dialog.getByLabel('Role').selectOption({ label: 'Viewer' });
+  await dialog.getByRole('button', { name: 'Share', exact: true }).click();
+  const list = dialog.getByRole('list', { name: 'People with a role' });
+  await expect(list.getByRole('listitem')).toHaveCount(1);
+  await expect(list.getByRole('listitem')).toContainText(['Viewer']);
+
+  const bob = await signedIn(browser, 'bob@example.com');
+  await expect(bob.getByRole('navigation')).toContainText(title);
+
+  await dialog.getByRole('button', { name: 'Remove Bob' }).click();
+  await expect(dialog).toContainText('Not shared with anyone yet.');
+  await expect
+    .poll(async () => {
+      const boards = (await (await bob.request.get('/board', { headers: { Accept: 'application/json' } })).json()) as { title: string }[];
+      return boards.map((board) => board.title);
+    })
+    .not.toContain(title);
+});
