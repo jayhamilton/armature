@@ -1,5 +1,6 @@
 import type { ChartConfiguration } from "chart.js";
 import { bool, number, points, seriesOf, text, type GadgetConfig, type Point, type Series } from "./values.js";
+import { shortNumber, VALUE_LABEL_ROOM } from "./value-labels.js";
 
 /** The colors of the hosts' light theme (`--app-subject-1` on), used where a page has no Armature look. */
 export const PALETTE = ["#1a73e8", "#e2631a", "#9345c4", "#0f9a6c", "#efa80f"] as const;
@@ -52,13 +53,8 @@ function color(look: ChartLook, index: number): string {
   return faded(palette[index % palette.length] ?? look.subject, index < palette.length ? 1 : index < palette.length * 2 ? 0.55 : 0.3);
 }
 
-const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
-
 /** An axis number: in full under 10,000, then short, such as 20K. */
-function tick(value: string | number): string {
-  const amount = Number(value);
-  return Math.abs(amount) < 10_000 ? amount.toLocaleString() : compact.format(amount);
-}
+const tick = shortNumber;
 
 /** Legend, axes, and animation, read the same way for every chart from the shared chart properties. */
 function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbers" | "none", several: boolean): NonNullable<ChartConfiguration["options"]> {
@@ -128,6 +124,9 @@ export function barChart(config: GadgetConfig, data: readonly Point[], look: Cha
   // Only its name says which bar is which, so names turn rather than some being left out, as days under a line are.
   const names = options.scales?.["x"]?.ticks;
   if (names) Object.assign(names, { maxRotation: 50, autoSkip: sorted.length > 12 });
+  const showValues = bool(config, "chartShowDataLabel");
+  options.plugins = { ...options.plugins, armatureValues: { display: showValues, color: look.text, font: look.font } };
+  if (showValues) options.layout = { padding: { top: VALUE_LABEL_ROOM } };
   return {
     type: "bar",
     data: {
