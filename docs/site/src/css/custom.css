@@ -26,7 +26,7 @@
   box-shadow: 0 2px 10px rgb(0 0 0 / 12%);
 }
 
-/* The developer guide's start page: the two ways to extend Armature without code (capabilities and skills), side by side. */
+/* The developer guide's start page: a capability, the optional assistant skill inside one, and the Claude Code skills that help write one, side by side. */
 .extend-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));

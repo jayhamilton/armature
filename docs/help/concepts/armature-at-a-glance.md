@@ -9,7 +9,8 @@ topic: concept
 Armature brings the answers you need from many services onto one screen. Instead of learning a portal for each
 service, you keep **boards** of **gadgets**, ask the **assistant** a question in plain words, and pin its answer
 where you will see it again. Services join through **capabilities**, Armature's plugins, so a new service shows up
-in the same place you already work, and can teach the assistant a **skill** for its kind of question.
+in the same place you already work. A capability can also bring an optional **assistant skill** for its kind of
+question.
 
 [![A board named December bill, with four gadgets: charges by service, visitors by day, the site's speed, and the servers](../images/board.png)](../images/board.png)
 
@@ -20,14 +21,14 @@ in the same place you already work, and can teach the assistant a **skill** for 
 | Assistant | A chat panel that can answer with live data, propose a whole board, and explain what you see. See [The assistant](the-assistant.md). |
 | Pinned answer | An answer you put on a board. Armature keeps it current. See [Pinned answers](pinned-answers.md). |
 | Capability | Armature's plugin: a service described by one manifest. It adds data, gadget types, commands, help, and apps. See [Capabilities](capabilities.md). |
-| Skill | Know how a capability brings for the assistant: the steps for a kind of request. See [Skills for the assistant](assistant-skills.md). |
+| Assistant skill | Optional know how a capability can bring for the assistant: the steps for a kind of request. See [Assistant skills](assistant-skills.md). |
 | Problem | When something cannot be done, Armature says what happened, why, and what you can do, with a help page. See [Problems and help](problems-and-help.md). |
 
 ## Built to be extended
 
 Armature grows without a new release. A service plugs in as a **capability**, and its gadgets, commands, and help
-appear where you already work. A trusted capability can also teach the assistant a **skill**, so for a question about that
-service the assistant is given the steps its own team would take. Neither gives anyone a permission they did not have.
+appear where you already work. A trusted capability can also carry an optional **assistant skill**, so for a question
+about that service the assistant is given the steps its own team would take. Neither gives anyone a permission they did not have.
 
 ## Working offline
 
@@ -38,6 +39,6 @@ drops. See [Working offline and sync](working-offline-and-sync.md).
 
 - [Explore the demo](../tasks/explore-the-demo.md)
 - [Capabilities](capabilities.md)
-- [Skills for the assistant](assistant-skills.md)
+- [Assistant skills](assistant-skills.md)
 - [Roles and permissions](roles-and-permissions.md)
 - [Glossary](glossary.md)

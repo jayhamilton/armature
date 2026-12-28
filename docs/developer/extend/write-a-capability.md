@@ -7,7 +7,8 @@ topic: task
 # Write a capability
 
 A capability is Armature's plugin: one JSON manifest that says where a service is, the data it offers, the gadgets that show that data,
-the commands it carries out from a gadget's menu, its settings, its help, and, if it is trusted, skills for the assistant. No Armature code changes.
+the commands it carries out from a gadget's menu, its settings, its help, and, if it is trusted and you want them, assistant skills. No Armature code changes.
+The capability is the whole extension and works without any skill.
 
 ## Steps
 
@@ -24,12 +25,14 @@ the commands it carries out from a gadget's menu, its settings, its help, and, i
    problem with its JSON Pointer. Activate it, open the gadget library, and add your gadget.
 6. **Add a command** once the read side works: a request to your service, placed on `gadget/header` with a `when`
    clause, and any settings it needs.
-7. **Teach the assistant a skill** if answering well takes several steps in a certain order: a `SKILL.md` listed
-   under `contributes.skills`, in a `trusted` capability. See [Teach the assistant a skill](teach-the-assistant-a-skill.md).
+7. **Optionally, add an assistant skill** if the assistant has the data and tools but answering well takes several steps
+   in a certain order: a `SKILL.md` listed under `contributes.skills`, in a `trusted` capability. Skip this step when
+   the assistant already answers well. See [Add an assistant skill](teach-the-assistant-a-skill.md).
 
-A coding assistant can do these steps with you: the repository's `armature-create-capability` skill, in
+A coding assistant can do these steps with you: the repository's `armature-create-capability` Claude Code skill, in
 [`.claude/skills`](https://github.com/jayhamilton/armature/blob/main/.claude/skills/armature-create-capability/SKILL.md),
-walks through them and checks the manifest with `scripts/check-manifest.sh`.
+walks through them and checks the manifest with `scripts/check-manifest.sh`. It helps you write the capability; it is not
+part of it, and Armature never reads it.
 
 ### If your service already speaks MCP or A2A
 
@@ -39,7 +42,7 @@ See `capabilities/status-map` and `capabilities/support-engineers`.
 
 ## Result
 
-Your service's gadget is in every host's library, the assistant can answer from its data and follow its skills, and
+Your service's gadget is in every host's library, the assistant can answer from its data and is given its assistant skills if it has any, and
 disabling the capability takes it all away again.
 
 ## Reference
