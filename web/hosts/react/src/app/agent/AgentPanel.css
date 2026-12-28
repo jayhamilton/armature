@@ -52,9 +52,8 @@
   color: var(--app-text-secondary) !important;
 }
 
-/* A background highlight rather than a color swap: the header is brand colored. */
 .agent-panel-voice-toggle-active {
-  background-color: rgba(255, 255, 255, 0.2) !important;
+  background-color: var(--app-brand-tint-strong) !important;
 }
 
 .agent-panel-body {
@@ -75,22 +74,37 @@
   padding-right: 4px;
 }
 
-.agent-panel-empty-state,
+/* What the person said is set apart; the assistant's words stand on the panel itself, and only cards have a frame. */
 .agent-panel-message {
-  border: 1px solid var(--app-border);
+  padding: 10px 14px;
   border-radius: 10px;
-  padding: 12px;
-  background: var(--app-surface);
+  background: var(--app-surface-quiet);
+  animation: agent-panel-arrive 0.3s ease-out;
 }
 
 .agent-panel-message-assistant {
-  background: var(--app-brand-tint);
-  border-color: var(--app-brand-tint-strong);
+  padding: 4px 0;
+  border-radius: 0;
+  background: none;
 }
 
 .agent-panel-message-role {
-  font-weight: 600;
-  margin-bottom: 6px;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: var(--app-text-secondary);
+}
+
+@keyframes agent-panel-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-panel-message {
+    animation: none;
+  }
 }
 
 .agent-panel-message-content p {
@@ -216,7 +230,6 @@
   height: 44px;
   background: var(--app-brand) !important;
   color: var(--app-brand-contrast) !important;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
 .agent-panel-send:hover {

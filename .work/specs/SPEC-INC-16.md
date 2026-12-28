@@ -34,5 +34,6 @@ The help site and its landing page, and themes a person can choose beyond light 
 
 ## Tests
 
-The conformance suite in both hosts, `board-switcher.spec.ts` for the tabs and the small screen, and the guide's pictures
+The conformance suite in both hosts, `board-switcher.spec.ts` for the tabs and the small screen, `gadget-card.spec.ts` for
+the card and its charts, `motion.spec.ts` for what moves, full size, and reading across charts, and the guide's pictures
 taken again.

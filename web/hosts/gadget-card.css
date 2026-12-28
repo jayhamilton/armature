@@ -52,6 +52,16 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   color: var(--app-text-secondary);
 }
 
+/* Lights up around a gadget the assistant, or someone else, has just changed (INC-16d). */
+.gadget-edge {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border: 2px solid var(--app-subject);
+  border-radius: inherit;
+  pointer-events: none;
+}
+
 /* What this gadget's chart says while another one is pointed at (INC-16c). */
 .gadget-reading {
   flex: none;

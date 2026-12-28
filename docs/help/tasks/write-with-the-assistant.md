@@ -16,7 +16,7 @@ and labels.
    - *Describe what is on this board and put the answer in the text gadget*
    - *Write a two sentence summary of this month's bill in the text gadget*
    - *Shorten what the text gadget says*
-3. The gadget changes at once. The card **Changed on your board** shows the text before and after.
+3. The gadget changes at once, and its edge lights up for a moment. The card **Changed on your board** shows the text before and after.
 
    [![The assistant beside a board whose Notes gadget it has filled in; the card shows the text before and after, with Undo marked](../images/assistant-writes.png)](../images/assistant-writes.png)
 

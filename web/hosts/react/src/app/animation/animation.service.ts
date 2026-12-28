@@ -1,7 +1,8 @@
 import { gsap } from 'gsap';
 import { Flip } from 'gsap/Flip';
+import { SplitText } from 'gsap/SplitText';
 
-gsap.registerPlugin(Flip);
+gsap.registerPlugin(Flip, SplitText);
 
 /** Attribute Flip uses to match a gadget across a full re-render. */
 const FLIP_ID_ATTR = 'data-flip-id';
@@ -137,7 +138,9 @@ class AnimationServiceImpl {
 
   /**
    * Animates gadgets from their recorded positions to wherever the re-render
-   * put them. Must be called after the DOM has actually updated.
+   * put them. Must be called after the DOM has actually updated. `gadgets` is
+   * how many the board has now, when that may have changed, and `changed` are
+   * the ones to point out.
    *
    * Two things have to be true for this to actually animate anything, and
    * neither is true by default:
@@ -156,17 +159,20 @@ class AnimationServiceImpl {
    *    by the time this runs. Re-querying the DOM immediately would just
    *    match zero elements.
    */
-  completeLayoutFlip(): void {
+  completeLayoutFlip(gadgets?: number, changed: readonly number[] = []): void {
     const state = this.layoutState;
     this.layoutState = null;
+    const run = this.flipRun;
 
     if (!state) {
       this.setSuppressEnter(false);
+      if (changed.length > 0) {
+        void this.waitForGadgetElements(gadgets ?? 0).then(() => run === this.flipRun && this.pointOut(changed));
+      }
       return;
     }
 
-    const run = this.flipRun;
-    this.waitForGadgetElements(state.targets.length).then(() => {
+    this.waitForGadgetElements(gadgets ?? state.targets.length).then(() => {
       if (run !== this.flipRun) return;
       this.holdBoard();
       this.flip = Flip.from(state, {
@@ -199,6 +205,7 @@ class AnimationServiceImpl {
           this.setSuppressEnter(false);
         },
       });
+      this.pointOut(changed);
     });
   }
 
@@ -262,6 +269,28 @@ class AnimationServiceImpl {
         this.suppressTimer = null;
         this.releaseBoard();
       }, (this.LAYOUT_DURATION + 0.5) * 1000);
+    }
+  }
+
+  /**
+   * Shows what the assistant, or someone else, just changed (INC-16d): each gadget's edge lights up in its color, and new
+   * words in a note come line by line. The first one is brought into view.
+   */
+  private pointOut(instanceIds: readonly number[]): void {
+    const cards = instanceIds.flatMap((id) => document.querySelector<HTMLElement>(`[data-flip-id="${id}"] .gadget-card`) ?? []);
+    cards[0]?.scrollIntoView({ block: 'nearest', behavior: this.prefersReducedMotion ? 'auto' : 'smooth' });
+    for (const card of cards) {
+      const edge = document.createElement('div');
+      edge.className = 'gadget-edge';
+      card.append(edge);
+      gsap
+        .timeline({ onComplete: () => edge.remove() })
+        .fromTo(edge, { opacity: 0 }, { opacity: 1, duration: 0.25 })
+        .to(edge, { opacity: 0, duration: 0.8 }, '+=1.6');
+      const words = card.querySelector('.gadget-text');
+      if (!words || this.prefersReducedMotion) continue;
+      const split = SplitText.create([...words.children], { type: 'lines', aria: 'none' });
+      gsap.from(split.lines, { opacity: 0, duration: 0.4, stagger: 0.09, onComplete: () => split.revert() });
     }
   }
 
