@@ -110,6 +110,34 @@ class AgentToolsTest extends ApiTest {
     }
 
     @Test
+    void aBoardThatIsOnlyReshapedIsReadWithoutWhatItsGadgetsSay() {
+        String href = board.get("href").asString();
+        ToolContext reshaping = context(alice);
+        Map<String, Object> marked = new HashMap<>(reshaping.getContext());
+        marked.put(AgentTools.SHAPE_ONLY_KEY, true);
+
+        assertThat(json.readTree(tools.navigateBoards(href, context(alice))).at("/rows/0/gadgets/0").has("fields")).isTrue();
+        JsonNode gadget = json.readTree(tools.navigateBoards(href, new ToolContext(marked))).at("/rows/0/gadgets/0");
+        assertThat(gadget.get("title").asString()).isEqualTo("Notes");
+        assertThat(gadget.has("fields")).isFalse();
+    }
+
+    @Test
+    void anIdMadeUpForSomethingNewMeansNewAndAnyOtherUnknownIdIsRefused() {
+        JsonNode read = json.readTree(tools.navigateBoards(board.get("href").asString(), context(alice)));
+        ComposedRow kept = new ComposedRow(read.at("/rows/0/id").asString(), "one_col",
+                List.of(new ComposedGadget(read.at("/rows/0/gadgets/0/id").asString(), null, "Notes", 0, null)));
+        String id = board.get("id").asString();
+
+        assertThat(tools.composeBoard(id, "Agent ops", null, List.of(kept, new ComposedRow("0f9c6a52-row", "one_col",
+                List.of(new ComposedGadget(null, "TableComponent", "Open tickets", 0, null)))), context(alice)))
+                .startsWith("Refused:").contains("0f9c6a52-row");
+        assertThat(tools.composeBoard(id, "Agent ops", null, List.of(kept, new ComposedRow("new-row-1", "one_col",
+                List.of(new ComposedGadget("new-table-id", "TableComponent", "Open tickets", 0, null)))), context(alice)))
+                .startsWith("Proposed").contains("addRow").contains("addGadget 'Open tickets'");
+    }
+
+    @Test
     void refusalsComeBackAsTextTheModelCanExplain() {
         assertThat(tools.navigateBoards(null, context(null))).contains("not signed in");
         assertThat(tools.composeBoard(null, "Bad", null, List.of(new ComposedRow(null, "one_col",

@@ -33,6 +33,8 @@ Reproduced with the default local model on 2026-12-27, one try each:
 4. The card shows each changed field before and after.
 5. The React host follows a gadget changed elsewhere.
 6. The requests above, and more like them, in the tool selection evaluation.
+7. In the chat, `update_gadget` is offered only for a message about writing, and a message that only adds, moves, or removes
+   gadgets reads the board without their words and data. Other board changes are measured with the code from before as well.
 
 ## Out of scope
 
