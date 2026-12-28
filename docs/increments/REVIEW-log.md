@@ -72,3 +72,15 @@ Branches are named `review/<short-name>`. There is no spec per change; the entry
   built in pages. Unit tests in core, and a conformance test in `help.spec.ts` for both hosts.
 - **Not changed:** a contributed gadget type's help comes from the server and is shown as it is; its links are its
   publisher's.
+
+### 5. The Angular build's own warnings, and a stylesheet that was not there
+
+- **Checked:** the Angular host's production build output (`npx ng build`).
+- **Found:** the Add and Update buttons on the Boards and Endpoints tabs put their icon in an `@if` with text beside it,
+  so Material could not place the icon in the button's icon slot (NG8011, four warnings). `TabEndpointsComponent`
+  imported `MatHint` and never used it (NG8113). `index.html` linked `styles.css` by hand; the builder adds the hashed
+  stylesheet itself, so every built page also asked for `styles.css` and got a 404.
+- **Changed:** the icon and label follow `editMode` without an `@if`; the unused import and the hand written link are
+  gone. The build now warns only about budgets and two CommonJS modules inside the MCP SDK.
+- **Not changed:** the size budgets (2.29 MB initial bundle against 500 kB, three component stylesheets over 3 kB).
+  Raising them or splitting the bundle is a choice about the budget, not a bug.
