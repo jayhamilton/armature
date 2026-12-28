@@ -214,7 +214,7 @@ Found during the review and left alone, each for the reason given. A later pass 
 
 - **Found:** pressing Configure made the card 36 px taller for its "Configuration Mode" label, and in the panel Save
   sat under the open tab's fields, so it moved by 144 px (React) and 165 px (Angular) between the Bar Chart's two tabs.
-- **Changed (PR 131):** the label shows over the top of the card's body; in both hosts the panel's form fills the
+- **Changed (PR 131):** the label shows over the top of the card's body, on a solid background (added with the pictures, as the chart showed through the see-through tint); in both hosts the panel's form fills the
   panel with Save pinned to its bottom; "Saved!" shows beside Save instead of under the form.
 - **Checked:** `steady-gadget-configuration.spec.ts` records the card's height and Save's box in every frame.
 - **Looked at and left alone:** the board's width as a panel opens, a new gadget arriving, and the Board width choice
