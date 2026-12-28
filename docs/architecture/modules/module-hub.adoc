@@ -1,0 +1,33 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.hub`
+|Spring components
+|_Secondary adapters_
+
+* `c.a.b.a.h.HubSubscriptionRepository` (via `c.a.b.a.h.internal.InMemoryHubSubscriptionRepository`)
+* `c.a.b.a.h.HubSubscriptionRepository` (via `c.a.b.a.h.internal.JdbcHubSubscriptionRepository`)
+
+_Services_
+
+* `c.a.b.a.h.HubService`
+
+_Others_
+
+* `c.a.b.a.h.HubAudience` (via `c.a.b.a.h.BoardEventAudience`)
+* `c.a.b.a.h.HubAudience` (via `c.a.b.a.h.CapabilityEventAudience`)
+* `c.a.b.a.h.HubAudience` (via `c.a.b.a.h.PinnedAnswerAudience`)
+|Bean references
+|* `c.a.b.a.b.BoardService` (in Board)
+* `c.a.b.a.c.CapabilityRegistry` (in Capability)
+* `c.a.b.a.i.ActorResolver` (in Identity)
+* `c.a.b.a.d.EndpointClient` (in Data source)
+* `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.a.PinnedAnswerService` (in Answer)
+|Aggregate roots
+|* `c.a.b.a.h.HubSubscription`
+|Events listened to
+|* `c.a.b.a.a.PinnedAnswerFact` 
+* `c.a.b.a.b.BoardLifecycleEvent` 
+* `c.a.b.a.c.CapabilityEventReceived` 
+|===

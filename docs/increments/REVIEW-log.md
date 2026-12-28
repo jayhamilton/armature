@@ -1,0 +1,125 @@
+# Review log
+
+A running record of the feature by feature review that started on 2026-12-28, after INC-16. Each entry says what was
+checked, what was changed (with its pull request), and what was found but left alone. Changes are small, one per pull
+request, and merge on green checks as [ADR-0025](../adr/0025-increments-proceed-without-approval.md) allows. Items the
+owner is handling in the owner's own sessions, and the pre-release steps in [INC-10f](INC-10f.md), are not touched here.
+
+Branches are named `review/<short-name>`. There is no spec per change; the entry below is its record.
+
+## How each area is checked
+
+1. Run its tests (backend `./mvnw -q test -DexcludedGroups=live-model,tool-eval,postgres`, `web/packages/core` and
+   `web/packages/elements` `npm test`, the React build; the Angular tests and the conformance suite run in CI).
+2. Read its code, help topics, and OpenAPI description side by side, looking for bugs, gaps between the React and Angular
+   hosts, rough edges, and docs that say something the code does not do.
+3. Fix one small, clear thing at a time. A change to how a feature should behave is a product decision for the owner,
+   so it is written down here instead.
+
+## Baseline (2026-12-28, main at PR 104)
+
+- Backend: 566 tests pass. Web core: 190. Web elements: 28. The React host builds. Every check on main is green.
+- Every problem type has a help page and the other way round (already guarded by `ProblemCatalogTest`).
+
+## Entries
+
+### 1. Board streams end when the server stops
+
+- **Checked:** event streams (`/eventStream`), how the server shuts down.
+- **Found:** every backend test run ended with Surefire killing its JVM 30 seconds after the tests had finished. The web
+  server's graceful shutdown waits for requests still in progress, and an open board stream is one, so the server waited
+  out the whole shutdown timeout. A deployed server does the same while any browser has a board open.
+- **Changed:** `EventStreamController` keeps the streams it has open and ends them all when the application context
+  closes, which Spring announces before graceful shutdown begins. Browsers reconnect with `Last-Event-ID` by themselves.
+  New test: `EventStreamTest.shuttingDownEndsOpenStreamsSoTheServerDoesNotWaitForThem`.
+- **Not fixed:** the test run still waits once. The demo's own MCP client keeps a stream open to the demo status map
+  server in the same application, and closing that server early blocked in a trial. That is demo only, and left for a
+  later entry.
+
+### 2. A bad query names the parameter it came from
+
+- **Checked:** TMF 630 queries on `/board` (`fields`, `sort`, filters, `offset`, `limit`) with bad values, against a
+  running backend; PATCH with and without `If-Match`, stale ETags, read only attributes, bad JSON Patch operations.
+  All but one answered as the conformance page says.
+- **Found:** `sort=titel` and `fields=colour` named the attribute as the parameter (`Query parameter 'titel'`, pointer
+  `/query/titel`). The `invalid-query` help page and `InvalidQueryException` both say the pointer names the parameter.
+- **Changed:** `QueryEngine` checks `fields`, `sort`, and each filter separately and names the parameter: `/query/sort`,
+  `/query/fields`, or the filter's own name. `BoardApiTest.aBadQueryParameterIsInvalidQuery` covers all three.
+- **Not fixed (a product decision):** a dotted path into a plain value (`title.foo=x`, `title.like=x`) is not refused;
+  it matches nothing and answers an empty list, where an unknown top level attribute is `invalid-query`. Refusing it
+  needs the nested attributes of every resource, and it would also refuse operators that are not supported today
+  (TMF 630 also lists `.eq` and `.regex`), so it is a choice about which operators to offer.
+
+### 3. The agent protocols page says what is built
+
+- **Checked:** the assistant's tools, the MCP and A2A servers, and the docs that describe them, against the code and a
+  running backend's agent card.
+- **Found:** `backend/AGENTIC_PROTOCOLS.md` was still the INC-00a working log: placeholder tools, an MCP server with no
+  tools, AG-UI undecided (INC-11f noted this). The backend README said the assistant has four tools; `update_gadget`
+  (INC-15a) is the fifth.
+- **Changed:** `AGENTIC_PROTOCOLS.md` now states what is built for MCP, A2A, and AG-UI and where, with links to the ADRs
+  and reports. The README lists `update_gadget`.
+
+### 4. Links in a gadget's help open the guides site
+
+- **Checked:** every relative link in the repository's Markdown (a small script); the help panel in both hosts.
+- **Found:** eight gadget help pages link to `../tasks/connect-a-gadget-to-data.md`. That works on the guides site, but
+  the hosts copy the pages into their own assets and draw them in the help panel, where the link pointed at a page the
+  app does not have. Any link in the panel, `https://undraw.co` on the Illustration page too, also replaced the app in
+  its own tab.
+- **Changed:** core's `helpPanelLinks` points a relative page link at the guides site (`environment.helpUrl`, with
+  `.md` dropped, as Docusaurus serves it) and opens every link to another page in a new tab. Both help panels use it for
+  built in pages. Unit tests in core, and a conformance test in `help.spec.ts` for both hosts.
+- **Not changed:** a contributed gadget type's help comes from the server and is shown as it is; its links are its
+  publisher's.
+
+### 5. The Angular build's own warnings, and a stylesheet that was not there
+
+- **Checked:** the Angular host's production build output (`npx ng build`).
+- **Found:** the Add and Update buttons on the Boards and Endpoints tabs put their icon in an `@if` with text beside it,
+  so Material could not place the icon in the button's icon slot (NG8011, four warnings). `TabEndpointsComponent`
+  imported `MatHint` and never used it (NG8113). `index.html` linked `styles.css` by hand; the builder adds the hashed
+  stylesheet itself, so every built page also asked for `styles.css` and got a 404.
+- **Changed:** the icon and label follow `editMode` without an `@if`; the unused import and the hand written link are
+  gone. The build now warns only about budgets and two CommonJS modules inside the MCP SDK.
+- **Not changed:** the size budgets (2.29 MB initial bundle against 500 kB, three component stylesheets over 3 kB).
+  Raising them or splitting the bundle is a choice about the budget, not a bug.
+
+### 6. Every module has its canvas
+
+- **Checked:** `docs/architecture/modules`, which `ModuleDocumentationTest` writes, against what is committed.
+- **Found:** eight modules added since INC-06 (`a2a`, `a2aclient`, `audit`, `capability`, `channel`, `hub`, `mcpclient`,
+  `model`) had their diagram committed but not their canvas (`module-<name>.adoc`: base package, components, events).
+  INC-06a noted the first of them; the test that writes them now runs locally.
+- **Changed:** the eight canvases are committed, as the test writes them, and `check-svg.sh` (the Docs workflow) fails
+  when a module diagram has no canvas beside it, so a new module cannot leave its canvas out again.
+
+## Open after the first pass (2026-12-28)
+
+Found during the review and left alone, each for the reason given. A later pass starts here.
+
+**Waiting on other work**
+
+- **The issuer's pages after a device sign in.** A person who signs in for the CLI or an MCP client (the device flow
+  in `backend/http`) ends on `/?success`, which the backend answers with a raw `resource-not-found` problem. The consent
+  page before it is Spring's own, styled from a stylesheet on another site, unlike the sign in page, which loads
+  nothing from elsewhere. Both belong in the look of `sign-in/sign-in.html`, which PR 105 is changing; this waits for
+  that merge.
+
+**Product decisions for the owner**
+
+- **Chart settings that do nothing:** Gradient Fill, Show Data Labels, and Show Timeline have had no effect since
+  INC-04d (INC-16b). Remove them, or make them work.
+- **Filter operators:** a dotted path into a plain value (`title.foo=x`) matches nothing instead of being refused
+  (entry 2). Refusing it means choosing which operators to offer.
+- **No sharing screen:** a board offers `arm:share`, and the guide says sharing is done through the API. Showing it in
+  the hosts is a new screen.
+- **Build budgets:** the Angular build is over its size budgets (entry 5).
+
+**Not covered by a test, and not testable here**
+
+- **The guard on a confirmation** (INC-11d): confirming Archive or Discard after another board has taken the place of
+  the one asked about does nothing. A conformance test needs the fake board server to remove a board elsewhere, and
+  this environment has no browser to run the suite, so it was not written blind.
+- **Two React lint warnings** (`oxlint`, not run in CI) were read and are not bugs: `Date.now` in a click handler, and a
+  ref kept current during render.

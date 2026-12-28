@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react';
 import IconButton from '@mui/material/IconButton';
+import { helpPanelLinks } from '@armature/core';
+import { environment } from 'src/environments/environment';
 import { eventService } from '../eventservice/event.service';
 import { syncController } from '../board/sync-controller';
 import { useEventEffect } from 'src/lib/useEventEffect';
@@ -61,7 +63,9 @@ export function HelpPanel() {
     markdownOf(helpTopic)
       .then((markdown) => {
         if (thisRequestId !== requestId.current) return;
-        setRenderedHtml(renderMarkdown(markdown));
+        const html = renderMarkdown(markdown);
+        // A built in page links to the guides site; any link opens in a new tab, never in place of the app.
+        setRenderedHtml(helpTopic.startsWith(CONTRIBUTED) ? html : helpPanelLinks(html, environment.helpUrl));
         setLoading(false);
       })
       .catch(() => {

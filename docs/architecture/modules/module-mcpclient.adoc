@@ -1,0 +1,9 @@
+[%autowidth.stretch, cols="h,a"]
+|===
+|Base package
+|`com.addf.backend.armature.mcpclient`
+|Spring components
+|* `c.a.b.a.m.McpConnections`
+|Bean references
+|* `c.a.b.a.d.EndpointClient` (in Data source)
+|===
