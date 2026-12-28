@@ -23,7 +23,11 @@ const LINES = [
   ['command', '      "command": "hosting.openTicket",'],
   ['command', '      "when": "data.value == Slow"'],
   ['command', '    }] },'],
-  ['help', '    "help": [{ "slug": "site-health" }]'],
+  ['help', '    "help": [{ "slug": "site-health" }],'],
+  ['skill', '    "skills": [{'],
+  ['skill', '      "name": "investigate-slowdown",'],
+  ['skill', '      "words": ["slow", "slowdown", "down"]'],
+  ['skill', '    }]'],
   [null, '  }'],
   [null, '}'],
 ];
@@ -33,6 +37,7 @@ const PARTS = [
   ['gadget', 'A gadget in everyone’s library', 'Site health appears next to the built in charts and tables, in the React app and the Angular app alike.'],
   ['command', 'An action that shows up when it helps', 'Open a support ticket appears on the gadget while the site is slow, and is gone once it recovers.'],
   ['help', 'Help in the same place', 'The service’s own page opens in the help panel, and the assistant can quote it.'],
+  ['skill', 'Know how for the assistant', 'Say the site is slow and the assistant is given the hosting team’s steps: what to read, in what order, and who can help. The chat says whose steps they were.'],
 ];
 
 export function Manifest() {
@@ -56,9 +61,9 @@ export function Manifest() {
   return (
     <section className={`${s.section} ${s.tinted}`} ref={root}>
       <div className={s.wrap}>
-        <h2>Add a service with one manifest</h2>
+        <h2>Add a service, and what it knows, with one manifest</h2>
         <p className={s.intro}>
-          A service joins by describing itself. There is no new portal to build, and no Armature release to wait for.
+          A capability is Armature’s plugin: a service joins by describing itself. There is no new portal to build, and no Armature release to wait for.
         </p>
         <div className={s.manifest}>
           <figure className={s.code}>
@@ -71,7 +76,7 @@ export function Manifest() {
             {PARTS.map(([part, title, text]) => (
               <div key={part} className={s.step} data-step={part}><h3>{title}</h3><p>{text}</p></div>
             ))}
-            <p className={s.after}><Link to="/developer/extend/write-a-capability">Write a capability</Link></p>
+            <p className={s.after}><Link to="/developer/extend/write-a-capability">Write a capability</Link> · <Link to="/developer/extend/teach-the-assistant-a-skill">Teach the assistant a skill</Link></p>
           </div>
         </div>
       </div>

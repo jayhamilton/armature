@@ -2,6 +2,7 @@ import React from 'react';
 import Head from '@docusaurus/Head';
 import Layout from '@theme/Layout';
 import { Clients } from '../landing/Clients';
+import { Extend } from '../landing/Extend';
 import { Hero } from '../landing/Hero';
 import { Links } from '../landing/Links';
 import { Live } from '../landing/Live';
@@ -21,6 +22,7 @@ export default function Home() {
       </Head>
       <main className={s.page}>
         <Hero />
+        <Extend />
         <Live />
         <Manifest />
         <Links />

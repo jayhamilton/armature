@@ -175,6 +175,14 @@
 :global([data-theme='dark']) .units[data-kind='portals'] i, :global([data-theme='dark']) .legend [data-kind='portals']::before { background: #565d7e; }
 .fine { font-size: 0.9375rem; }
 
+.ways { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin: 2rem 0 1.5rem; }
+.way { display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 1.6rem 1.75rem; box-shadow: 0 10px 30px rgb(20 28 90 / 0.08); }
+.page .kicker { margin: 0 0 0.35rem; font-size: 0.8125rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brand); }
+.page .way h3 { font-size: 1.5rem; line-height: 1.25; letter-spacing: -0.015em; margin-bottom: 0.6rem; }
+.page .way pre { margin: auto 0 1rem; background: #161a36; color: #dfe3fb; border-radius: 12px; padding: 1rem 1.25rem; font-size: 0.8125rem; line-height: 1.6; overflow-x: auto; }
+.way ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.way a { font-weight: 500; color: var(--brand); }
+.fine code { font-size: 0.9em; }
 .start { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(2rem, 6vw, 5rem); align-items: start; }
 .page .shell { background: #161a36; color: #dfe3fb; border-radius: 12px; padding: 1.1rem 1.25rem; font-size: 0.875rem; margin-bottom: 1rem; }
 .guides li + li { border-top: 1px solid var(--line); }
@@ -185,7 +193,7 @@
 .guides span { color: var(--soft); }
 
 @media (max-width: 899px) {
-  .lead, .scene, .split, .manifest, .start, .clients { grid-template-columns: minmax(0, 1fr); }
+  .lead, .scene, .split, .manifest, .start, .clients, .ways { grid-template-columns: minmax(0, 1fr); }
   .code { position: static; }
   .assistant { order: -1; }
   .flipped > :first-child { order: 1; }

@@ -25,6 +25,13 @@ The assistant has your permissions and no more. It changes only boards you may c
 board's layout, is nothing until you apply it. What it writes in one gadget takes effect at once, and you can undo it.
 A gadget it added or changed lights up around its edge for a moment, so you can see what is different. Its answers use only the data you may read.
 
+## What services teach it
+
+A service that plugs into Armature as a capability can bring a **skill**: the steps its own team would take for a kind
+of request, such as finding out why the site is slow. When your request calls for one, the assistant is given those
+steps, and a line under the reply says whose they were. A skill never adds to what the assistant may do. See
+[Skills for the assistant](assistant-skills.md).
+
 ## What it needs
 
 The assistant needs a language model. A default installation uses a local model; an administrator can add others
@@ -34,4 +41,5 @@ as fallbacks. When no model is reachable, the assistant says so and the rest of 
 
 - [Ask the assistant](../tasks/ask-the-assistant.md)
 - [Pin an answer to a board](../tasks/pin-an-answer.md)
+- [Skills for the assistant](assistant-skills.md)
 - [Capabilities](capabilities.md)

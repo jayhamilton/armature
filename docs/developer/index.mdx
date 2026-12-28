@@ -11,6 +11,41 @@ Armature is a runtime for interfaces that are described rather than built. The s
 links), behavior arrives as new classes or manifests found by type, and every client, a person's browser or another
 agent, follows the same rules.
 
+## Ways to extend Armature
+
+Two ways to extend Armature change none of its code, and both are registered while it runs:
+
+<div className="extend-cards">
+<div className="extend-card">
+<p className="extend-card__kicker">Capabilities</p>
+
+### Plugins for your services
+
+One JSON manifest adds a service's data views, gadget types, commands, settings, help, and MCP Apps to every host. An
+MCP server needs only its address, and an A2A agent its card.
+
+[Write a capability](extend/write-a-capability.md)
+
+</div>
+<div className="extend-card">
+<p className="extend-card__kicker">Skills</p>
+
+### Know how for the assistant
+
+A trusted capability can bring a `SKILL.md` in the open Agent Skills format: the steps for a kind of request. It is given
+only when a request calls for it, and adds no tool and no permission.
+
+[Teach the assistant a skill](extend/teach-the-assistant-a-skill.md)
+
+</div>
+</div>
+
+[Ways to extend Armature](extend/ways-to-extend.md) compares them with the ways that need code (a gadget element, a
+data source strategy, a REST resource). The repository's Claude Code skills, such as `armature-create-capability`, walk a
+coding assistant (or you) through each one.
+
+## Changing Armature itself
+
 This guide is deliberately short. Read it in order the first time:
 
 1. [Run Armature locally](get-started/run-armature-locally.mdx): the backend, a web host, and the demo.

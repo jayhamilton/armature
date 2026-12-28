@@ -13,6 +13,16 @@ Start here: who uses Armature, what the server does, and what it reaches. The vi
 
 Source: [`overview.puml`](overview.puml).
 
+## Ways to extend
+
+The two ways to extend Armature without changing its code: a capability (its plugin) and the skills a trusted capability
+gives the assistant. The [developer guide](https://jayhamilton.github.io/armature/developer/extend/ways-to-extend) says
+when to use each.
+
+[![Ways to extend Armature: a capability manifest adds data views, gadget types, commands, help pages, and skills](extension.svg)](extension.svg)
+
+Source: [`extension.puml`](extension.puml).
+
 ## AI options
 
 Where Copilot, Codex, and the model providers fit: solid lines work today, dashed ones are not built. The

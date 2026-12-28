@@ -5,6 +5,7 @@ import s from './landing.module.css';
 const GUIDES = [
   ['/tasks/explore-the-demo', 'Explore the demo', 'Sign in as Alice and ask why the bill went up.'],
   ['/concepts/armature-at-a-glance', 'User guide', 'Boards, sharing, the assistant, and every gadget.'],
+  ['/developer/extend/ways-to-extend', 'Extend Armature', 'Capabilities for your services, skills for the assistant.'],
   ['/developer', 'Developer guide', 'The architecture, and how to extend it.'],
   ['/developer/api/reference', 'API reference', 'Every endpoint, generated from the code.'],
 ];
