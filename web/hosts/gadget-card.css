@@ -261,7 +261,10 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   pointer-events: none;
   padding: 4px 10px;
   border-radius: 6px;
-  background: var(--app-brand-tint-strong);
+  /* The theme's tint is see-through, so it is laid over the card's surface: over the body, the chart under it
+     showed through the label. */
+  background: linear-gradient(var(--app-brand-tint-strong), var(--app-brand-tint-strong)), var(--app-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
   color: var(--app-brand-ink);
   font-size: 13px;
   font-weight: 500;

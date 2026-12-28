@@ -198,3 +198,25 @@ Found during the review and left alone, each for the reason given. A later pass 
   so this one checks the dialog against the backend's own `/user` and `/roleAssignment`, its CSRF check, and the
   hosts' proxies.
 - **Why not by hand:** this environment has no browser, so the dialog could not be clicked through here.
+
+### 14. The Configuration dialog keeps one size while its tabs change
+
+- **Asked for by the owner (2026-12-28):** some actions change the size of parts of the app with a jumpy transition,
+  most of all switching tabs in the configuration dialog.
+- **Found:** measured frame by frame in CI at 1400 x 900, the dialog took the height of the open tab, 420 to 527 px in
+  React and 416 to 566 px in Angular. Being centered, it moved at the top and the bottom at once, by up to 75 px.
+- **Changed (PR 130):** the dialog has one height in both hosts, `min(720px, 100vh - 64px)`. The tab names stay put, a
+  long tab scrolls inside, and room is kept for a scroll bar so the width holds too.
+- **Checked:** `steady-sizes.spec.ts` records the dialog's box in every frame across all five tabs. It failed in both
+  hosts before the fix and passes after.
+
+### 15. Configuring a gadget changes no sizes but the board's width
+
+- **Found:** pressing Configure made the card 36 px taller for its "Configuration Mode" label, and in the panel Save
+  sat under the open tab's fields, so it moved by 144 px (React) and 165 px (Angular) between the Bar Chart's two tabs.
+- **Changed (PR 131):** the label shows over the top of the card's body, on a solid background (added with the pictures, as the chart showed through the see-through tint); in both hosts the panel's form fills the
+  panel with Save pinned to its bottom; "Saved!" shows beside Save instead of under the form.
+- **Checked:** `steady-gadget-configuration.spec.ts` records the card's height and Save's box in every frame.
+- **Looked at and left alone:** the board's width as a panel opens, a new gadget arriving, and the Board width choice
+  all animate smoothly already. The Appearance dialog grows by 18 px on one theme because that theme's type is larger.
+- **Pictures:** taken again on `pictures/steady-sizes`, since the guide and README pictures show the dialog.
