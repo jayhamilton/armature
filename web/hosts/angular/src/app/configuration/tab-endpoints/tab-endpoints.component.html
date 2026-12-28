@@ -50,8 +50,8 @@
 
     <div class="form-actions">
       <button mat-flat-button color="primary" (click)="create()" [disabled]="!form.valid || !form.dirty">
-        @if (!editMode) { <mat-icon>add</mat-icon> Add }
-        @if (editMode) { <mat-icon>check</mat-icon> Update }
+        <mat-icon>{{ editMode ? 'check' : 'add' }}</mat-icon>
+        {{ editMode ? 'Update' : 'Add' }}
       </button>
       <button mat-stroked-button color="primary" type="button" (click)="runTest()" [disabled]="!address.value?.trim() || test?.running">
         Test
