@@ -17,7 +17,7 @@ export class LineChartElement extends ChartElement {
 
   protected override chartConfiguration() {
     const series = seriesOf(source(this.data, this.config, "chartData"), text(this.config, "title", "Value"));
-    return lineChart(this.config, series.length > 0 ? series : SAMPLE_SERIES, this.area);
+    return lineChart(this.config, series.length > 0 ? series : SAMPLE_SERIES, this.area, this.look());
   }
 }
 

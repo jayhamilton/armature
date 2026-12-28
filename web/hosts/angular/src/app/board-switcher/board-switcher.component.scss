@@ -84,3 +84,10 @@
     transition: none;
   }
 }
+
+/* On a phone the name matters more than its icon. */
+@media (max-width: 480px) {
+  .board-switch-icon {
+    display: none;
+  }
+}

@@ -15,7 +15,7 @@ export class PieChartElement extends ChartElement {
 
   protected override chartConfiguration() {
     const data = points(source(this.data, this.config, "chartData"));
-    return pieChart(this.config, data.length > 0 ? data : SAMPLE);
+    return pieChart(this.config, data.length > 0 ? data : SAMPLE, this.look());
   }
 }
 

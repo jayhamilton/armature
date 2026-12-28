@@ -1,46 +1,129 @@
 import type { ChartConfiguration } from "chart.js";
 import { bool, number, points, seriesOf, text, type GadgetConfig, type Point, type Series } from "./values.js";
 
-/** The colors the built in charts have always used, in order. */
-export const PALETTE = ["#5AA454", "#E44D25", "#CFC0BB", "#7aa3e5", "#a8385d", "#aae3f5"] as const;
+/** The colors of the hosts' light theme (`--app-subject-1` on), used where a page has no Armature look. */
+export const PALETTE = ["#1a73e8", "#e2631a", "#9345c4", "#0f9a6c", "#efa80f"] as const;
 
-function color(index: number): string {
-  return PALETTE[index % PALETTE.length] ?? PALETTE[0];
+/** What a chart is drawn with: a canvas cannot read the page's CSS, so `ChartElement` reads it and hands it over. */
+export interface ChartLook {
+  /** The gadget's own color, for a chart of one thing. */
+  readonly subject: string;
+  /** The colors that tell several things apart, in their fixed order. */
+  readonly palette: readonly string[];
+  readonly text: string;
+  readonly quiet: string;
+  readonly line: string;
+  readonly surface: string;
+  readonly font: string;
+}
+
+export const LIGHT: ChartLook = {
+  subject: PALETTE[0],
+  palette: PALETTE,
+  text: "#17191a",
+  quiet: "#62686b",
+  line: "#e3e4e3",
+  surface: "#ffffff",
+  font: "system-ui, sans-serif",
+};
+
+/** Labels the library fills in for a new chart. They say nothing about its data, so they are not drawn. */
+const FILLERS = new Set(["Legend", "Category", "Value", "Time", "X", "Y"]);
+
+/** A label a person wrote; empty for one that came with the gadget. */
+function written(config: GadgetConfig, key: string): string {
+  const label = text(config, key);
+  return FILLERS.has(label) ? "" : label;
+}
+
+/** A color with this much of it showing; colors are `#rrggbb`, or `#rrggbbaa` when already faded. */
+function faded(color: string, opacity: number): string {
+  const [, solid, alpha] = /^(#[0-9a-f]{6})([0-9a-f]{2})?$/i.exec(color) ?? [];
+  if (!solid) return color;
+  return `${solid}${Math.round(opacity * (alpha ? parseInt(alpha, 16) : 255)).toString(16).padStart(2, "0")}`;
+}
+
+/** The nth color; past the last one they start again, fainter, so that no two things look the same. */
+function color(look: ChartLook, index: number): string {
+  const { palette } = look;
+  return faded(palette[index % palette.length] ?? look.subject, index < palette.length ? 1 : index < palette.length * 2 ? 0.55 : 0.3);
+}
+
+const compact = new Intl.NumberFormat(undefined, { notation: "compact", maximumFractionDigits: 1 });
+
+/** An axis number: in full under 10,000, then short, such as 20K. */
+function tick(value: string | number): string {
+  const amount = Number(value);
+  return Math.abs(amount) < 10_000 ? amount.toLocaleString() : compact.format(amount);
 }
 
 /** Legend, axes, and animation, read the same way for every chart from the shared chart properties. */
-function common(config: GadgetConfig, cartesian: boolean): NonNullable<ChartConfiguration["options"]> {
-  const legendTitle = text(config, "chartLegendTitle");
+function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbers" | "none", several: boolean): NonNullable<ChartConfiguration["options"]> {
+  const legendTitle = written(config, "chartLegendTitle");
+  const font = { family: look.font, size: 12.5 };
   const options: NonNullable<ChartConfiguration["options"]> = {
     responsive: true,
     maintainAspectRatio: false,
-    animation: bool(config, "chartAnimations", true) ? {} : false,
+    color: look.quiet,
+    font,
+    animation: bool(config, "chartAnimations", true) ? { duration: 500 } : false,
     plugins: {
+      // One thing needs no legend: the gadget's title says what it is.
       legend: {
-        display: bool(config, "chartLegend"),
-        title: { display: legendTitle !== "", text: legendTitle },
+        display: several && bool(config, "chartLegend"),
+        position: kind === "none" ? "right" : "top",
+        align: kind === "none" ? "center" : "end",
+        title: { display: legendTitle !== "", text: legendTitle, color: look.quiet, font },
+        labels: { color: look.text, font, usePointStyle: true, pointStyle: "rectRounded", boxWidth: 9, boxHeight: 9, padding: 14 },
+      },
+      tooltip: {
+        backgroundColor: look.surface,
+        titleColor: look.quiet,
+        bodyColor: look.text,
+        borderColor: look.line,
+        borderWidth: 1,
+        cornerRadius: 8,
+        padding: 10,
+        titleFont: { ...font, weight: "normal" },
+        bodyFont: { ...font, weight: "bold" },
+        usePointStyle: true,
+        boxPadding: 5,
       },
     },
   };
-  if (cartesian) {
+  if (kind !== "none") {
+    const title = (show: string, key: string) => {
+      const label = written(config, key);
+      return { display: bool(config, show) && label !== "", text: label, color: look.quiet, font };
+    };
     options.scales = {
       x: {
         display: bool(config, "chartShowXAxis", true),
-        title: { display: bool(config, "chartShowXAxisLabel"), text: text(config, "chartXAxisLabel") },
+        title: title("chartShowXAxisLabel", "chartXAxisLabel"),
+        grid: { display: false },
+        border: { display: false },
+        ticks: { color: look.quiet, font, maxRotation: 0, autoSkipPadding: 14, ...(kind === "numbers" ? { callback: tick } : {}) },
       },
       y: {
         display: bool(config, "chartShowYAxis", true),
-        title: { display: bool(config, "chartShowYAxisLabel"), text: text(config, "chartYAxisLabel") },
+        title: title("chartShowYAxisLabel", "chartYAxisLabel"),
         beginAtZero: true,
+        grid: { color: look.line, drawTicks: false },
+        border: { display: false },
+        ticks: { color: look.quiet, font, padding: 8, maxTicksLimit: 5, callback: tick },
       },
     };
   }
   return options;
 }
 
-/** A vertical bar chart, tallest first, one color per bar. */
-export function barChart(config: GadgetConfig, data: readonly Point[]): ChartConfiguration<"bar"> {
+/** A vertical bar chart, tallest first, in the gadget's color: the names under the bars tell them apart. */
+export function barChart(config: GadgetConfig, data: readonly Point[], look: ChartLook = LIGHT): ChartConfiguration<"bar"> {
   const sorted = [...data].sort((a, b) => b.value - a.value);
+  const options = common(config, look, "category", false) as NonNullable<ChartConfiguration<"bar">["options"]>;
+  // Only its name says which bar is which, so names turn rather than some being left out, as days under a line are.
+  const names = options.scales?.["x"]?.ticks;
+  if (names) Object.assign(names, { maxRotation: 50, autoSkip: sorted.length > 12 });
   return {
     type: "bar",
     data: {
@@ -49,48 +132,87 @@ export function barChart(config: GadgetConfig, data: readonly Point[]): ChartCon
         {
           label: text(config, "title", "Value"),
           data: sorted.map((point) => point.value),
-          backgroundColor: sorted.map((_, index) => color(index)),
-          borderRadius: bool(config, "chartRoundEdges", true) ? 4 : 0,
+          backgroundColor: look.subject,
+          hoverBackgroundColor: faded(look.subject, 0.8),
+          borderRadius: bool(config, "chartRoundEdges") ? 12 : 4,
+          maxBarThickness: 44,
+          categoryPercentage: 0.75,
         },
       ],
     },
-    options: common(config, true) as ChartConfiguration<"bar">["options"],
+    options,
   };
 }
 
-/** A line chart, or an area chart with `area`, one line per series over the union of their categories. */
-export function lineChart(config: GadgetConfig, series: readonly Series[], area = false): ChartConfiguration<"line"> {
+/** A color from the top of the chart down to almost nothing at its foot. */
+function wash(hue: string, strength: number) {
+  return ({ chart }: { chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } } }) => {
+    if (!chart.chartArea) return faded(hue, strength / 2);
+    const gradient = chart.ctx.createLinearGradient(0, chart.chartArea.top, 0, chart.chartArea.bottom);
+    gradient.addColorStop(0, faded(hue, strength));
+    gradient.addColorStop(1, faded(hue, 0.03));
+    return gradient;
+  };
+}
+
+/**
+ * A line chart, or an area chart with `area`, one line per series over the union of their categories. A single line is
+ * filled under it as well; several are only when they are areas, and more faintly, since they lie over each other.
+ */
+export function lineChart(config: GadgetConfig, series: readonly Series[], area = false, look: ChartLook = LIGHT): ChartConfiguration<"line"> {
   const labels = [...new Set(series.flatMap((line) => line.series.map((point) => point.name)))];
+  const several = series.length > 1;
+  const options = common(config, look, "category", several) as NonNullable<ChartConfiguration<"line">["options"]>;
   return {
     type: "line",
     data: {
       labels,
       datasets: series.map((line, index) => {
         const byName = new Map(line.series.map((point) => [point.name, point.value]));
+        const hue = several ? color(look, index) : look.subject;
         return {
           label: line.name,
           data: labels.map((label) => byName.get(label) ?? null),
-          borderColor: color(index),
-          backgroundColor: area ? `${color(index)}55` : color(index),
-          fill: area,
-          tension: 0.25,
+          borderColor: hue,
+          backgroundColor: wash(hue, several ? 0.2 : 0.38),
+          fill: area || !several,
+          borderWidth: 2.25,
+          borderJoinStyle: "round" as const,
+          borderCapStyle: "round" as const,
+          // A line of one point would show nothing.
+          pointRadius: labels.length === 1 ? 4.5 : 0,
+          pointHitRadius: 12,
+          pointHoverRadius: 4.5,
+          pointBackgroundColor: hue,
+          pointHoverBackgroundColor: hue,
+          pointHoverBorderColor: look.surface,
+          pointHoverBorderWidth: 2,
           spanGaps: true,
         };
       }),
     },
-    options: common(config, true) as ChartConfiguration<"line">["options"],
+    options: { ...options, interaction: { mode: "index", intersect: false } },
   };
 }
 
 /** A pie chart, or a doughnut with `chartDoughnut`. */
-export function pieChart(config: GadgetConfig, data: readonly Point[]): ChartConfiguration<"pie" | "doughnut"> {
+export function pieChart(config: GadgetConfig, data: readonly Point[], look: ChartLook = LIGHT): ChartConfiguration<"pie" | "doughnut"> {
+  const doughnut = bool(config, "chartDoughnut");
   return {
-    type: bool(config, "chartDoughnut") ? "doughnut" : "pie",
+    type: doughnut ? "doughnut" : "pie",
     data: {
       labels: data.map((point) => point.name),
-      datasets: [{ data: data.map((point) => point.value), backgroundColor: data.map((_, index) => color(index)) }],
+      datasets: [
+        {
+          data: data.map((point) => point.value),
+          backgroundColor: data.map((_, index) => color(look, index)),
+          borderColor: look.surface,
+          borderWidth: 2,
+          ...(doughnut ? { cutout: "66%" } : {}),
+        },
+      ],
     },
-    options: common(config, false) as ChartConfiguration<"pie">["options"],
+    options: common(config, look, "none", true) as ChartConfiguration<"pie">["options"],
   };
 }
 
@@ -115,7 +237,7 @@ export function bubbles(value: unknown): BubbleSeries[] {
 }
 
 /** A bubble chart; radii are scaled between `chartMinRadius` and `chartMaxRadius`. */
-export function bubbleChart(config: GadgetConfig, data: readonly BubbleSeries[]): ChartConfiguration<"bubble"> {
+export function bubbleChart(config: GadgetConfig, data: readonly BubbleSeries[], look: ChartLook = LIGHT): ChartConfiguration<"bubble"> {
   const radii = data.flatMap((group) => group.series.map((point) => point.r));
   const smallest = Math.min(...radii);
   const largest = Math.max(...radii);
@@ -128,11 +250,11 @@ export function bubbleChart(config: GadgetConfig, data: readonly BubbleSeries[])
       datasets: data.map((group, index) => ({
         label: group.name,
         data: group.series.map((point) => ({ x: point.x, y: point.y, r: scale(point.r) })),
-        backgroundColor: `${color(index)}aa`,
-        borderColor: color(index),
+        backgroundColor: faded(color(look, index), 0.6),
+        borderColor: color(look, index),
       })),
     },
-    options: common(config, true) as ChartConfiguration<"bubble">["options"],
+    options: common(config, look, "numbers", data.length > 1) as ChartConfiguration<"bubble">["options"],
   };
 }
 

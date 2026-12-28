@@ -23,9 +23,6 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
 /** The properties every gadget element takes (ADR-0015). */
 type GadgetElementNode = HTMLElement & { config: Record<string, unknown>; data: unknown };
 
-/** Shorter cards for gadgets that show one value. */
-const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
-
 /**
  * A built in gadget drawn by its custom element from `@armature/elements` (INC-04e): the card and its
  * header are this host's, the body is the element every host shares. Its data is read through `arm:data`
@@ -34,7 +31,7 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
 @Component({
   selector: 'app-element-gadget',
   template: `
-    <mat-card cdkDrag>
+    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [style.--app-subject]="look.subject">
       <app-gadget-header
         [title]="title"
         [subtitle]="subtitle"
@@ -49,11 +46,11 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
         [commands]="commands"
         (toggleConfigModeEvent)="toggleConfigMode()">
       </app-gadget-header>
-      <mat-card-content class="element-content" [style.height.px]="contentHeight">
+      <mat-card-content class="gadget-body" [style.height.px]="look.height">
         <div class="gadget-data">
           <div class="gadget-data-body" [hidden]="!drawn" #body></div>
           @if (state.status === 'loading') {
-            <p class="gadget-data-notice">Reading the data source…</p>
+            <p class="gadget-data-notice gadget-data-loading">Reading the data source…</p>
           }
           @if (state.status === 'failed') {
             <div class="gadget-data-notice" [class.gadget-data-stale]="drawn" role="status">
@@ -65,47 +62,6 @@ const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
       </mat-card-content>
     </mat-card>
   `,
-  styles: `
-    mat-card-content.element-content {
-      width: 100%;
-      overflow: hidden;
-      box-sizing: border-box;
-    }
-    .gadget-data {
-      display: flex;
-      flex-direction: column;
-      width: 100%;
-      height: 100%;
-    }
-
-    .gadget-data-body {
-      flex: 1;
-      min-height: 0;
-    }
-
-    .gadget-data-notice {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      height: 100%;
-      margin: 0;
-      color: var(--app-text-secondary);
-      font-size: 0.9rem;
-      text-align: center;
-    }
-
-    .gadget-data-stale {
-      flex-direction: row;
-      justify-content: space-between;
-      height: auto;
-      padding-top: 4px;
-      border-top: 1px solid var(--app-border);
-      font-size: 0.8rem;
-      text-align: left;
-    }
-  `,
   changeDetection: ChangeDetectionStrategy.Eager,
   imports: [MatButton, MatCard, CdkDrag, GadgetDragDirective, GadgetHeaderComponent, MatCardContent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -116,7 +72,6 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
   helpTopic = '';
   /** The commands the gadget offers with its data now (INC-06d). */
   commands: readonly CommandLink[] = [];
-  contentHeight = 380;
   private element: GadgetElementNode | undefined;
   /** What is known of its data source's value (INC-14a): the card says so when it is missing or old. */
   state: GadgetDataState = { status: 'none' };
@@ -141,7 +96,6 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
       .replace(/Component$/, '')
       .replace(/([a-z])([A-Z])/g, '$1-$2')
       .toLowerCase();
-    this.contentHeight = CONTENT_HEIGHT[gadgetData.componentType] ?? 380;
     void this.mount();
     this.follow(gadgetData.dataLink);
   }
@@ -197,13 +151,7 @@ export class ElementGadgetComponent extends GadgetBase implements OnDestroy {
 
   private render(): void {
     if (!this.element) return;
-    const config: Record<string, unknown> = { title: this.title };
-    for (const page of this.propertyPages ?? []) {
-      for (const property of page.properties ?? []) {
-        config[property.key] = property.value;
-      }
-    }
-    this.element.config = config;
+    this.element.config = this.config();
     this.element.data = this.state.resource?.value;
   }
 }

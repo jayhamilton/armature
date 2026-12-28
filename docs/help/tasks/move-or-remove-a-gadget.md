@@ -25,8 +25,9 @@ To cancel, press Escape before you let go.
 
 ## Remove a gadget
 
-1. Select **Remove** in the gadget's header.
-2. Confirm with **Remove**.
+1. Point at the gadget, or move to it with the Tab key: its buttons appear. On a touch screen they are always there.
+2. Select **Remove** in the gadget's header.
+3. Confirm with **Remove**.
 
 Both need a board you may change that is not locked or archived, with editing not paused on your screen.
 

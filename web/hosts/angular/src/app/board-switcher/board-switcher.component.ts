@@ -58,7 +58,7 @@ export class BoardSwitcherComponent {
       for (const tab of strip.querySelectorAll('.board-switch')) observer?.observe(tab);
       this.measure();
       const current = strip.querySelector<HTMLElement>('[aria-current]');
-      if (current) strip.scrollTo({ left: current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2 });
+      if (current) strip.scrollTo({ left: current.offsetLeft - Math.max(0, strip.clientWidth - current.offsetWidth) / 2 });
     });
     inject(DestroyRef).onDestroy(() => observer?.disconnect());
   }

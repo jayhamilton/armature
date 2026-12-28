@@ -3,13 +3,11 @@ import { appLinkOf, commandsOf, followGadgetData, type CommandLink, type Followe
 import { defineGadgetElement } from '@armature/elements';
 import { syncController } from '../../board/sync-controller';
 import { GadgetCard } from '../common/gadget-common/GadgetCard';
+import { configOf } from '../common/gadget-common/gadget-base/gadget.helpers';
 import { useGadgetConfigMode } from '../common/gadget-common/gadget-base/useGadgetConfigMode';
 import { GadgetDataNotice } from './GadgetDataNotice';
 import type { GadgetComponentProps } from '../common/gadget-common/gadget-base/gadget-component.types';
 import type { IGadget } from '../common/gadget-common/gadget-base/gadget.model';
-
-/** Shorter cards for gadgets that show one value. */
-const CONTENT_HEIGHT: Record<string, number> = { StatisticComponent: 160 };
 
 /**
  * The gadget's help page: a contributed type's own topic on the server (INC-06d), else
@@ -21,17 +19,6 @@ function helpTopicOf(gadget: IGadget): string {
     .replace(/Component$/, '')
     .replace(/([a-z])([A-Z])/g, '$1-$2')
     .toLowerCase();
-}
-
-/** The gadget's property values by key, as the elements take them (ADR-0015). */
-function configOf(gadget: IGadget): Record<string, unknown> {
-  const config: Record<string, unknown> = { title: gadget.title };
-  for (const page of gadget.propertyPages ?? []) {
-    for (const property of page.properties ?? []) {
-      config[property.key] = property.value;
-    }
-  }
-  return config;
 }
 
 export interface GadgetDataRead {
@@ -92,7 +79,6 @@ export function ElementGadget({ gadget, onRemove, onPropertyChange }: GadgetComp
       onToggleConfigMode={toggleConfigMode}
       helpTopic={helpTopicOf(gadget)}
       commands={commands}
-      contentHeight={CONTENT_HEIGHT[gadget.componentType]}
     >
       <GadgetDataNotice state={state} onRetry={retry}>
         {tag ? createElement(tag, { config, data, 'data-testid': 'gadget-element' }) : null}

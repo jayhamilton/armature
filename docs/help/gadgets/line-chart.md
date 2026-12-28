@@ -7,11 +7,11 @@ Visualizes trends across multiple series as smooth connected lines — good for 
 - **Title / Subtitle** — shown in the card header.
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
-- **Show Legend** and **Legend Title** — toggle the series legend and its heading.
+- **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
 - **Show Timeline** — adds a mini range-selector strip below the chart for zooming into a time range.
 - **Animations** — enables draw-in/transition animations.
 
-> **Note:** unlike Area/Bar charts, this chart has no Gradient Fill option — a line has no filled shape for a gradient to paint, so the chart offers it only for areas.
+> **Note:** a single line is filled faintly under it. Several lines are not, because the fills would lie over each other: use an Area Chart for that.
 
 ### Chart Data
 

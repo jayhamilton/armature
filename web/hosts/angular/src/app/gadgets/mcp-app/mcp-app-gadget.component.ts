@@ -34,7 +34,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
 @Component({
   selector: 'app-mcp-app-gadget',
   template: `
-    <mat-card cdkDrag>
+    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [style.--app-subject]="look.subject">
       <app-gadget-header
         [title]="title"
         [subtitle]="subtitle"
@@ -49,7 +49,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
         [commands]="commands"
         (toggleConfigModeEvent)="toggleConfigMode()">
       </app-gadget-header>
-      <mat-card-content>
+      <mat-card-content class="gadget-body">
         <div class="mcp-app-gadget" data-testid="mcp-app-gadget" [attr.data-trust]="trust" [attr.data-ready]="ready">
           @if (message) {
             <p class="mcp-app-gadget__message" data-testid="mcp-app-message">{{ message }}</p>

@@ -7,7 +7,7 @@ Plots three dimensions of data at once: X position, Y position, and bubble size 
 - **Title / Subtitle** — shown in the card header.
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
-- **Show Legend** and **Legend Title** — toggle the series legend and its heading.
+- **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
 - **Min/Max Bubble Radius** — the smallest and largest a bubble can render, regardless of its underlying size value.
 
 ### Chart Data

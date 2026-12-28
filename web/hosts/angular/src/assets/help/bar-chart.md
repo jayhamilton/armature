@@ -7,9 +7,9 @@ Visualizes categorical data as vertical bars, one series per group.
 - **Title / Subtitle** — shown in the card header.
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
-- **Show Legend** and **Legend Title** — toggle the series legend and its heading.
+- **Show Legend** and **Legend Title** — have no effect here: the names under the bars say what each one is, and all have the gadget's color.
 - **Gradient Fill** — paints each bar with a gradient instead of a flat fill color.
-- **Round Edges** — rounds the top corners of each bar.
+- **Round Edges** — rounds the top corners of each bar more.
 - **Show Data Labels** — prints each bar's value above it.
 
 ### Chart Data

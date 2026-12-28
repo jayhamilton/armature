@@ -69,6 +69,7 @@ export function McpAppGadget({ gadget, onRemove, onPropertyChange }: GadgetCompo
       onToggleConfigMode={toggleConfigMode}
       helpTopic={gadget.helpTopic ?? 'mcp-app'}
       commands={commands}
+      growing
     >
       <div className="mcp-app-gadget" data-testid="mcp-app-gadget" data-trust={app?.trust} data-ready={ready ? 'true' : 'false'}>
         {message && (

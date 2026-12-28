@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 @use 'theme-colors';
 @use '../../look';
+@use '../../gadget-card';
 
 @include mat.core();
 

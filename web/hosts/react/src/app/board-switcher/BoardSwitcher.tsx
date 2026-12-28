@@ -56,7 +56,7 @@ export function BoardSwitcher() {
     measure();
     const strip = tabs.current;
     const current = strip?.querySelector<HTMLElement>('[aria-current]');
-    if (strip && current) strip.scrollTo({ left: current.offsetLeft - (strip.clientWidth - current.offsetWidth) / 2 });
+    if (strip && current) strip.scrollTo({ left: current.offsetLeft - Math.max(0, strip.clientWidth - current.offsetWidth) / 2 });
   }, [boards, selected, overflowing, measure]);
 
   // The tabs change width with the window, with the bar's other buttons, and once the font has loaded.

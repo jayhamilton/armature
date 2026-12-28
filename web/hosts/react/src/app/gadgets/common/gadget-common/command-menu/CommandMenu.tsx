@@ -32,12 +32,10 @@ export function CommandMenu({ commands, onOutcome }: { commands: readonly Comman
     <>
       <Tooltip title="Commands">
         <IconButton
-          className="command-button"
           aria-label="Commands"
           aria-haspopup="menu"
           disabled={running}
           onClick={(event) => setAnchor(event.currentTarget)}
-          size="small"
         >
           <MatIcon>more_vert</MatIcon>
         </IconButton>

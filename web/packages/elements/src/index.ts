@@ -12,6 +12,8 @@ export { barChart, lineChart, pieChart, bubbleChart, bubbles, PALETTE } from "./
 
 export { describeAnswer, gadgetsForShape, gadgetsThatDraw, misfit, showsShape, type DataShape } from "./fit.js";
 
+export { gadgetLook, type GadgetLook } from "./gadget-look.js";
+
 export { stillGadget } from "./gadget-still.js";
 
 /** A gadget element: its tag, and the module that defines it. */
