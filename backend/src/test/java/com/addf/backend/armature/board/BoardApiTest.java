@@ -187,7 +187,12 @@ class BoardApiTest extends ApiTest {
         expectProblem(client.get().uri("/board?limit=500").exchange(), ProblemType.INVALID_QUERY)
                 .jsonPath("$.errors[0].pointer").isEqualTo("/query/limit");
         expectProblem(client.get().uri("/board?sort=titel").exchange(), ProblemType.INVALID_QUERY)
-                .jsonPath("$.errors[0].pointer").isEqualTo("/query/titel");
+                .jsonPath("$.errors[0].pointer").isEqualTo("/query/sort")
+                .jsonPath("$.detail").value(detail -> assertThat((String) detail).contains("'titel'"));
+        expectProblem(client.get().uri("/board?fields=title,colour").exchange(), ProblemType.INVALID_QUERY)
+                .jsonPath("$.errors[0].pointer").isEqualTo("/query/fields");
+        expectProblem(client.get().uri("/board?colour=red").exchange(), ProblemType.INVALID_QUERY)
+                .jsonPath("$.errors[0].pointer").isEqualTo("/query/colour");
         expectProblem(client.get().uri("/board?offset=first").exchange(), ProblemType.INVALID_QUERY);
         expectProblem(client.get().uri("/board?version.gt=1,2").exchange(), ProblemType.INVALID_QUERY);
     }
