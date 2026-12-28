@@ -164,7 +164,8 @@ test('the illustration and text gadgets', async () => {
   await insert.click();
   await picture(alice, 'insert-illustration');
   await alice.keyboard.press('Escape');
-  await close(alice, 'Close configuration panel');
+  const panel = alice.getByRole('button', { name: 'Close configuration panel', exact: true });
+  if (await panel.isVisible()) await panel.click(); // Escape may close the panel with the menu
   await openBoard(OVERVIEW);
 });
 

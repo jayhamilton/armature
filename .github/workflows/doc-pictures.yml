@@ -2,14 +2,18 @@ name: Doc pictures
 
 # Takes the pictures of the app that the documentation shows, in dark mode, from the running hosts and the demo
 # backend (web/conformance/guide/README.md): the user guide's (docs/help/images) and the React and Angular READMEs'
-# (web/hosts/*/documentation). It commits nothing: the pictures are kept as an artifact of the run, for a person to
-# look at before committing them. Run it from the Actions tab, or push a branch named pictures/<anything>.
+# (web/hosts/*/documentation). The pictures are kept as an artifact of the run, for a person to look at before
+# committing them. Run it from the Actions tab, or push a branch named pictures/<anything>: then the pictures are
+# also committed to that branch, to look at and take from there into a pull request.
 
 on:
   workflow_dispatch:
   push:
     branches:
       - "pictures/**"
+
+permissions:
+  contents: write
 
 jobs:
   pictures:
@@ -120,6 +124,22 @@ jobs:
           path: |
             docs/help/images
             web/hosts/${{ matrix.host }}/documentation
+
+      # Three jobs commit to the one branch, so each takes the others' commits first.
+      - name: Commit the pictures to the pictures/ branch
+        if: startsWith(github.ref, 'refs/heads/pictures/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          if [ "${{ matrix.name }}" = user-guide ]; then dir=docs/help/images; else dir=web/hosts/${{ matrix.host }}/documentation; fi
+          git add "$dir"
+          if git diff --cached --quiet; then echo "No picture changed"; exit 0; fi
+          git commit -q -m "Take the ${{ matrix.name }} pictures again (Doc pictures run ${{ github.run_number }})"
+          for attempt in 1 2 3 4 5; do
+            if git pull -q --rebase origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
 
       - name: Keep the report and the logs on failure
         if: failure()
