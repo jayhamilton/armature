@@ -25,16 +25,14 @@
   box-shadow: var(--app-card-shadow-hover) !important;
 }
 
+/* The logo the documentation shows (docs/site/static/img/logo.svg), in its own color. */
 .login-brand {
   width: 56px;
   height: 56px;
-  border-radius: 12px;
-  background: var(--app-brand);
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
-  color: var(--app-brand-contrast);
 }
 
 .login-title {
