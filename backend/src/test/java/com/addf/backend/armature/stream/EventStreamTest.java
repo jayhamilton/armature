@@ -64,6 +64,9 @@ class EventStreamTest {
     @Autowired
     private DemoScenario scenario;
 
+    @Autowired
+    private EventStreamController controller;
+
     private SignedInClients signedIn;
     private RestTestClient alice;
     private String token;
@@ -153,6 +156,24 @@ class EventStreamTest {
         expectProblem(signedIn.as(SignedInClients.CAROL).get().uri("/eventStream?board={id}", board).exchange(),
                 ProblemType.RESOURCE_NOT_FOUND);
         signedIn.anonymous().get().uri("/eventStream?board={id}", board).exchange().expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void shuttingDownEndsOpenStreamsSoTheServerDoesNotWaitForThem() throws Exception {
+        String board = body(alice.get().uri("/board?title=Customer services").exchange()).get(0).get("id").asString();
+        BlockingQueue<Frame> frames = open(board, "999999999");
+        assertThat(take(frames, 1).getFirst().event()).isEqualTo("reset");
+        Thread reader = readers.getLast();
+        assertThat(controller.openStreams()).isPositive();
+
+        controller.endOpenStreams();
+
+        assertThat(reader.join(Duration.ofSeconds(5))).as("the stream ended").isTrue();
+        long deadline = System.nanoTime() + Duration.ofSeconds(5).toNanos();
+        while (controller.openStreams() > 0 && System.nanoTime() < deadline) {
+            Thread.sleep(50);
+        }
+        assertThat(controller.openStreams()).isZero();
     }
 
     /** Opens the stream on a real connection and collects its frames on a thread of its own. */

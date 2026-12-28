@@ -8,6 +8,7 @@
 |* `c.a.b.a.b.BoardService` (in Board)
 * `c.a.b.a.d.GadgetWatch` (in Data source)
 |Events listened to
-|* `c.a.b.a.b.BoardLifecycleEvent` 
+|* `org.springframework.context.event.ContextClosedEvent` 
+* `c.a.b.a.b.BoardLifecycleEvent` 
 * `c.a.b.a.d.GadgetDataChanged` 
 |===

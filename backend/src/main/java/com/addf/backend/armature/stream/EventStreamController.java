@@ -5,6 +5,8 @@ import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -21,6 +23,8 @@ import org.jmolecules.architecture.hexagonal.PrimaryAdapter;
 import org.springframework.beans.factory.DisposableBean;
 import org.springframework.http.MediaType;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.event.ContextClosedEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -31,6 +35,10 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  * {@code GET /eventStream?board={id}}: a board's events as Server Sent Events, one stream per client
  * (ADR-0009). Opening it needs read access to the board; while it is open, the board's gadgets are
  * watched for data changes ({@link GadgetWatch}).
+ *
+ * <p>When the application shuts down, every open stream is ended first, so the web server's graceful
+ * shutdown does not wait for streams that would otherwise stay open for up to {@link #STREAM_LIFETIME}.
+ * Browsers reconnect with {@code Last-Event-ID} on their own.
  */
 @PrimaryAdapter
 @RestController
@@ -50,6 +58,9 @@ class EventStreamController implements DisposableBean {
             .name("stream-keep-alive").daemon().factory());
 
     private final ApplicationEventPublisher events;
+
+    /** The streams open now, ended together when the application shuts down. */
+    private final Set<SseEmitter> open = ConcurrentHashMap.newKeySet();
 
     EventStreamController(BoardService boards, GadgetWatch watch, EventLog log, ApplicationEventPublisher events) {
         this.events = events;
@@ -87,7 +98,9 @@ class EventStreamController implements DisposableBean {
         });
         ScheduledFuture<?> beat = keepAlive.scheduleAtFixedRate(() -> sender.submit(() -> comment(emitter)),
                 KEEP_ALIVE.toMillis(), KEEP_ALIVE.toMillis(), TimeUnit.MILLISECONDS);
+        open.add(emitter);
         Runnable close = () -> {
+            open.remove(emitter);
             beat.cancel(false);
             log.unsubscribe(subscriber);
             watch.unwatch(watchId);
@@ -125,6 +138,20 @@ class EventStreamController implements DisposableBean {
         } catch (NumberFormatException e) {
             return -1L;
         }
+    }
+
+    /**
+     * Ends every open stream. Runs on {@link ContextClosedEvent}, which Spring publishes before the web
+     * server's graceful shutdown starts waiting for active requests.
+     */
+    @EventListener(ContextClosedEvent.class)
+    void endOpenStreams() {
+        List.copyOf(open).forEach(SseEmitter::complete);
+    }
+
+    /** How many streams are open now. */
+    int openStreams() {
+        return open.size();
     }
 
     @Override
