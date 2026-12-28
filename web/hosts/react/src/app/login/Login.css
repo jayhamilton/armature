@@ -25,7 +25,7 @@
   box-shadow: var(--app-card-shadow-hover) !important;
 }
 
-/* The logo the documentation shows (docs/site/static/img/logo.svg), in its own color. */
+/* The documentation's logo (docs/site/static/img): indigo on the light card, white on the dark one. */
 .login-brand {
   width: 56px;
   height: 56px;
@@ -33,6 +33,15 @@
   align-items: center;
   justify-content: center;
   margin-bottom: 16px;
+}
+
+.login-brand .logo-on-dark,
+.dark-theme .login-brand .logo-on-light {
+  display: none;
+}
+
+.dark-theme .login-brand .logo-on-dark {
+  display: block;
 }
 
 .login-title {
