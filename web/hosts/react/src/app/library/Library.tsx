@@ -13,14 +13,6 @@ import { syncController, type SyncView } from '../board/sync-controller';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './Library.css';
 
-const COLORS = [
-  '#FF5733', '#33FF57', '#3357FF', '#F1C40F', '#8E44AD', '#E74C3C',
-  '#3498DB', '#2ECC71', '#1ABC9C', '#9B59B6', '#34495E', '#16A085',
-  '#F39C12', '#D35400', '#C0392B', '#7F8C8D', '#BDC3C7', '#95A5A6',
-  '#2980B9', '#27AE60', '#8E44AD', '#2C3E50', '#F4D03F', '#E67E22',
-  '#D35400', '#1ABC9C', '#2ECC71', '#E74C3C', '#9B59B6', '#34495E',
-];
-
 /**
  * Ported from armature-ui's LibraryComponent. CdkVirtualScrollViewport's
  * measure-inside-an-animating-drawer workaround doesn't carry over — the
@@ -98,26 +90,25 @@ export function Library({ open = false }: { open?: boolean }) {
       <div className="library-panel-body">
         {collapsed ? (
           <div className="library-icon-rail">
-            {library.map((gadget, index) => (
+            {library.map((gadget) => (
               <Tooltip key={libraryKeyOf(gadget)} title={gadget.title} placement="left">
                 <IconButton
                   className="library-icon-button"
                   onClick={() => addGadget(gadget)}
                   aria-label={`Add ${gadget.title}`}
                 >
-                  <MatIcon style={{ color: COLORS[index % COLORS.length] }}>{gadget.icon}</MatIcon>
+                  <MatIcon className="library-rail-icon">{gadget.icon}</MatIcon>
                 </IconButton>
               </Tooltip>
             ))}
           </div>
         ) : (
           <div className="library-viewport">
-            {library.map((gadget, index) => (
+            {library.map((gadget) => (
               <Card
                 key={libraryKeyOf(gadget)}
                 className="library-card"
                 data-capability={gadget.capability}
-                style={{ borderTopColor: COLORS[index % COLORS.length] }}
               >
                 <Tooltip title={`Add ${gadget.title}`}>
                   <IconButton

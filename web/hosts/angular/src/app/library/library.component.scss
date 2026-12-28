@@ -18,8 +18,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 12px 16px;
-  background-color: var(--app-panel-header);
-  color: var(--app-brand-contrast);
+  background-color: var(--app-surface);
+  border-bottom: 1px solid var(--app-border);
+  color: var(--app-text);
   flex-shrink: 0;
   gap: 4px;
 
@@ -52,7 +53,7 @@
 }
 
 .library-panel-header-btn {
-  color: var(--app-brand-contrast);
+  color: var(--app-text-secondary);
   flex-shrink: 0;
 }
 
@@ -80,8 +81,7 @@
   margin-bottom: 16px;
   background: var(--app-surface);
   border: none;
-  border-top: 4px solid;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: var(--app-card-shadow);
   transition: transform 150ms ease, box-shadow 150ms ease;
 
@@ -112,10 +112,14 @@
   mat-card-title {
     font-size: 0.95rem;
     margin-bottom: 2px;
+    font-weight: 500;
+    color: var(--app-text);
   }
 
   mat-card-subtitle {
     font-size: 0.8rem;
+    font-weight: 400;
+    color: var(--app-text-secondary);
   }
 
   mat-card-content {
@@ -143,7 +147,7 @@
 .tag-pill {
   display: inline-block;
   background-color: var(--app-brand-tint);
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
   border-radius: 10px;
   padding: 2px 8px;
   font-size: 0.7rem;
@@ -160,7 +164,7 @@
   background-color: var(--app-surface);
   box-shadow: inset 0 0 0 1px var(--app-border);
   border-radius: 50%;
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 .library-viewport {
@@ -180,6 +184,7 @@
   height: 48px;
 
   mat-icon {
+    color: var(--app-brand-ink);
     font-size: 24px;
     width: 24px;
     height: 24px;
@@ -190,7 +195,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
   font-size: 22px;
   height: 32px;
   width: 32px;

@@ -10,7 +10,7 @@
 ::ng-deep .cdk-drop-list mat-card {
   background: var(--app-surface);
   border: none;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: var(--app-card-shadow);
 }
 
@@ -24,32 +24,25 @@
 }
 
 /* Multi-tab strip styling */
-::ng-deep mat-tab-group:not(.single-tab) .mat-mdc-tab-header {
+:host ::ng-deep mat-tab-group:not(.single-tab) > .mat-mdc-tab-header {
   background-color: var(--app-background);
-  border-bottom: 2px solid var(--app-border);
-  padding: 0 32px;
+  border-bottom: 1px solid var(--app-border);
+  padding: 0 28px;
 }
 
 ::ng-deep mat-tab-group:not(.single-tab) .mat-mdc-tab .mdc-tab__text-label {
   color: var(--app-text-secondary);
   font-weight: 500;
   font-size: 0.85rem;
-  letter-spacing: 0.5px;
-  text-transform: uppercase;
 }
 
 ::ng-deep mat-tab-group:not(.single-tab) .mat-mdc-tab.mdc-tab--active .mdc-tab__text-label {
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 ::ng-deep mat-tab-group:not(.single-tab) .mdc-tab-indicator__content--underline {
   border-color: var(--app-brand);
   border-top-width: 3px;
-}
-p {
-  font-style: "Roboto";
-  size: 10px;
-  color: var(--app-brand);
 }
 
 /* One grid for the whole board (INC-12c): every row has the same twelve columns and gaps, and each of its columns spans
@@ -58,27 +51,48 @@ p {
 .board-grid {
   display: flex;
   flex-direction: column;
-  gap: 25px;
-  padding: 42px var(--board-inset);
+  gap: 14px;
+  padding: 20px var(--board-inset) 40px;
 }
 
 .board-row {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: min(25px, 5%);
+  column-gap: min(14px, 3%);
 }
 
 /* The board's width: how far in from the sides the grid starts. */
 .board-width-full {
-  --board-inset: 10px;
+  --board-inset: 28px;
 }
 
 .board-width-normal {
-  --board-inset: calc(42px + 6%);
+  --board-inset: calc(28px + 6%);
 }
 
 .board-width-narrow {
-  --board-inset: calc(42px + 20%);
+  --board-inset: calc(28px + 20%);
+}
+
+/* On a small screen the columns stack, in reading order. */
+@media (max-width: 820px) {
+  .board-width-full,
+  .board-width-normal,
+  .board-width-narrow {
+    --board-inset: 14px;
+  }
+
+  .board-row {
+    row-gap: 14px;
+  }
+
+  .board-row > * {
+    grid-column: 1 / -1 !important;
+  }
+
+  .board-row .empty-column-placeholder {
+    min-height: 96px !important;
+  }
 }
 
 // A full 50vh empty column per row is overwhelming once
@@ -95,14 +109,15 @@ p {
 .cdk-drop-list {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .empty-column-placeholder {
-  border-color: var(--app-brand);
-  border-width: 2px;
+  border-color: var(--app-border-strong);
+  border-width: 1px;
   border-style: dashed;
-  background-color: var(--app-border);
+  border-radius: 10px;
+  background-color: transparent;
   min-height: 50vh;
 }
 
@@ -115,7 +130,7 @@ p {
 
   h2 {
     margin: 16px 0 4px;
-    color: var(--app-brand);
+    color: var(--app-text);
     font-weight: 500;
   }
 
@@ -129,7 +144,7 @@ p {
   font-size: 48px;
   width: 48px;
   height: 48px;
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 .tour {
@@ -156,10 +171,10 @@ p {
   position: relative;
   width: clamp(420px, 44vw, 680px);
   aspect-ratio: 340 / 190;
-  border-radius: 12px;
+  border-radius: 10px;
   border: 1px solid var(--app-border);
   background: var(--app-surface);
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+
   overflow: hidden;
 }
 
@@ -289,7 +304,7 @@ p {
   animation-fill-mode: both;
 
   strong {
-    color: var(--app-brand);
+    color: var(--app-brand-ink);
   }
 
   &:nth-child(1) { animation-delay: 0s; }

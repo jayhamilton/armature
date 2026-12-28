@@ -110,21 +110,18 @@ function BoardBar({ boardTitle }: { boardTitle: string }) {
 export function BoardBanner() {
   const [boardTitle, setBoardTitle] = useState('');
   const [boardDescription, setBoardDescription] = useState('');
-  const [boardIcon, setBoardIcon] = useState('');
   const currentBoardId = useRef<number | undefined>(undefined);
 
   function applyBoard(board: IBoard) {
     currentBoardId.current = board.id;
     setBoardTitle(board.title);
     setBoardDescription(board.description || '');
-    setBoardIcon(board.icon || 'dashboard');
   }
 
   function clearBoard() {
     currentBoardId.current = undefined;
     setBoardTitle('');
     setBoardDescription('');
-    setBoardIcon('');
   }
 
   useEffect(() => {
@@ -150,7 +147,6 @@ export function BoardBanner() {
     if (event.data['id'] === currentBoardId.current) {
       setBoardTitle(event.data['title']);
       setBoardDescription(event.data['description'] || '');
-      setBoardIcon(event.data['icon'] || 'dashboard');
     }
   });
 
@@ -171,14 +167,10 @@ export function BoardBanner() {
 
   return (
     <div className="board-banner">
-      <MatIcon className="banner-icon">{boardIcon || 'dashboard'}</MatIcon>
-      <span className="banner-title">{boardTitle}</span>
-      {boardDescription && (
-        <>
-          <span className="banner-separator" />
-          <span className="banner-description">{boardDescription}</span>
-        </>
-      )}
+      <div className="banner-text">
+        <span className="banner-title">{boardTitle}</span>
+        {boardDescription && <span className="banner-description">{boardDescription}</span>}
+      </div>
       <BoardBar boardTitle={boardTitle} />
     </div>
   );

@@ -8,8 +8,7 @@ import { ConfigurationComponent } from '../configuration/configuration.component
 import { EventService } from '../eventservice/event.service';
 import { ThemeService } from '../theme/theme.service';
 import { AppConfigService } from '../app-config/app-config.service';
-import { BoardService } from '../board/board.service';
-import { BoardType, IBoard } from '../board/board.model';
+import { BoardSwitcherComponent } from '../board-switcher/board-switcher.component';
 import { MatToolbar } from '@angular/material/toolbar';
 import { RbacDirective } from '../_authorization/rbac.directive';
 import { MatAnchor, MatButton, MatIconButton } from '@angular/material/button';
@@ -21,7 +20,7 @@ import { SyncController } from '../board/sync-controller.service';
 import { BoardEditingService, type HostEditingView } from '../board/board-editing.service';
 
 /**
- * The app bar: what concerns the whole app, whichever board is open (INC-11c). What concerns the board on
+ * The app bar: the boards, and what concerns the whole app, whichever board is open (INC-11c, INC-16a). What concerns the board on
  * screen is beside its title, in BoardBannerComponent.
  */
 @Component({
@@ -29,13 +28,11 @@ import { BoardEditingService, type HostEditingView } from '../board/board-editin
     templateUrl: './menu.component.html',
     styleUrls: ['./menu.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [MatToolbar, RbacDirective, MatAnchor, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatIcon, AsyncPipe, MatTooltip, SyncStatusComponent]
+    imports: [MatToolbar, RbacDirective, MatAnchor, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatIcon, AsyncPipe, MatTooltip, SyncStatusComponent, BoardSwitcherComponent]
 })
 export class MenuComponent {
   visible = true;
 
-  // Without a board there is no board menu to open.
-  boardExists = false;
   agentPanelOpen = false;
   editing$: Observable<HostEditingView>;
   readonly helpUrl = environment.helpUrl;
@@ -46,31 +43,12 @@ export class MenuComponent {
     private router: Router,
     public themeService: ThemeService,
     public appConfigService: AppConfigService,
-    private boardService: BoardService,
     private syncController: SyncController,
     private boardEditing: BoardEditingService
   ) {
     this.editing$ = this.boardEditing.view$;
-    this.refreshBoardExists();
-
-    this.eventService.listenForBoardCreatedCompleteEvent().subscribe(() => {
-      this.refreshBoardExists();
-    });
-
-    this.eventService.listenForBoardDeletedCompleteEvent().subscribe(() => {
-      this.refreshBoardExists();
-    });
-
-    this.eventService.listenForBoardsChangedElsewhereEvent().subscribe(() => this.refreshBoardExists());
-
     this.eventService.listenForCloseAgentPanelEvent().subscribe(() => {
       this.agentPanelOpen = false;
-    });
-  }
-
-  private refreshBoardExists() {
-    this.boardService.getLastSelectedBoard().subscribe((board: IBoard) => {
-      this.boardExists = board?.id !== BoardType.EMPTYBOARDCOLLECTION;
     });
   }
 
@@ -82,10 +60,6 @@ export class MenuComponent {
       // it explicitly, capped to the viewport for narrow windows.
       maxWidth: '95vw',
     });
-  }
-
-  toggleMenu() {
-    this.eventService.emitBoardMenuSideNavClickEvent();
   }
 
   toggleAgentPanel() {

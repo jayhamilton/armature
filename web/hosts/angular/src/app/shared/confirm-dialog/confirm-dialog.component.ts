@@ -44,11 +44,11 @@ export interface ConfirmDialogData {
       font-size: 1.1rem;
       font-weight: 500;
       padding: 8px 24px 16px;
-      border-bottom: 1px solid #e0e0e0;
+      border-bottom: 1px solid var(--app-border);
       margin: 0;
     }
     .warn-icon {
-      color: #f44336;
+      color: var(--app-error);
       font-size: 24px;
       height: 24px;
       width: 24px;
@@ -65,7 +65,7 @@ export interface ConfirmDialogData {
     mat-dialog-actions {
       gap: 10px;
       padding: 12px 24px 16px !important;
-      border-top: 1px solid #e0e0e0;
+      border-top: 1px solid var(--app-border);
     }
   `]
 })

@@ -27,7 +27,7 @@
 }
 
 .capability-state.state-active {
-  color: var(--app-brand);
+  color: var(--app-brand-ink);
 }
 
 .capability-state.state-failed {

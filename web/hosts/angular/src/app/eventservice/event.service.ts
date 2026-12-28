@@ -19,7 +19,6 @@ export class EventService {
   private boardDeleteRequestSubject: Subject<IEvent> = new Subject<IEvent>();
   private boardDeletedCompleteRequestSubject: Subject<IEvent> =
     new Subject<IEvent>();
-  private sideNavClickEvent: Subject<IEvent> = new Subject<IEvent>();
   private sideLayoutSubject: Subject<IEvent> = new Subject<IEvent>();
   private addGadgetSubect: Subject<IEvent> = new Subject<IEvent>();
   private libraryMenuSubject: Subject<IEvent> = new Subject<IEvent>();
@@ -89,14 +88,6 @@ export class EventService {
   }
   listenForCloseLibraryPanelEvent(): Observable<IEvent> {
     return this.closeLibraryPanelSubject.asObservable();
-  }
-
-  emitBoardMenuSideNavClickEvent() {
-    this.sideNavClickEvent.next({ data: {} });
-    this.redraw.redraw();
-  }
-  listenForBoardMenuSideNavClickEvent(): Observable<IEvent> {
-    return this.sideNavClickEvent.asObservable();
   }
 
   emitBoardSelectedEvent(event: IEvent) {
@@ -292,7 +283,7 @@ export class EventService {
   }
 
   // Fired once the config panel drawer has actually finished closing,
-  // regardless of why (close button, backdrop click, escape key, or being
+  // regardless of why (close button, escape key, or being
   // closed programmatically e.g. by opening another side panel) — the
   // single reliable signal for "this gadget instance is no longer being
   // configured", unlike emitCloseConfigPanelEvent which is only a request.

@@ -39,10 +39,10 @@ export function ConfirmDialog({
           gap: '10px',
           fontSize: '1.1rem',
           fontWeight: 500,
-          borderBottom: '1px solid #e0e0e0',
+          borderBottom: '1px solid var(--app-border)',
         }}
       >
-        <MatIcon style={{ color: '#f44336' }}>warning</MatIcon>
+        <MatIcon style={{ color: 'var(--app-error)' }}>warning</MatIcon>
         {data.title}
       </DialogTitle>
       <DialogContent sx={{ padding: '20px 24px 16px !important' }}>
@@ -50,7 +50,7 @@ export function ConfirmDialog({
           {data.message}
         </p>
       </DialogContent>
-      <DialogActions sx={{ gap: '10px', padding: '12px 24px 16px', borderTop: '1px solid #e0e0e0' }}>
+      <DialogActions sx={{ gap: '10px', padding: '12px 24px 16px', borderTop: '1px solid var(--app-border)' }}>
         <Button variant="outlined" onClick={onCancel}>
           {data.cancelLabel || 'Cancel'}
         </Button>

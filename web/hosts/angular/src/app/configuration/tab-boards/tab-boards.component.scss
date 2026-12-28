@@ -1,9 +1,7 @@
 .section-label {
   font-size: 0.85rem;
   font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.6px;
-  color: var(--app-brand);
+  color: var(--app-text);
   margin: 16px 0 8px;
 }
 
@@ -53,12 +51,10 @@
   overflow: hidden;
 
   th.mat-mdc-header-cell {
-    background-color: var(--app-brand);
-    color: var(--app-brand-contrast);
-    font-weight: 600;
+    background-color: var(--app-surface-quiet);
+    color: var(--app-text-secondary);
+    font-weight: 500;
     font-size: 0.8rem;
-    letter-spacing: 0.4px;
-    text-transform: uppercase;
     padding: 10px 16px;
   }
 

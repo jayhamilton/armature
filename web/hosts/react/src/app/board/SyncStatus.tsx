@@ -50,7 +50,7 @@ export function SyncStatus() {
   const content = (
     <>
       <MatIcon style={{ fontSize: 20 }}>{look.icon}</MatIcon>
-      <span style={{ marginLeft: 6 }}>{look.label}</span>
+      <span className="sync-label" style={{ marginLeft: 6 }}>{look.label}</span>
     </>
   );
 

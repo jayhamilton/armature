@@ -69,7 +69,7 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     }
 
     // The panel can close for reasons other than this gadget's own menu
-    // (its close button, backdrop click, escape key, or opening another
+    // (its close button, escape key, or opening another
     // side panel) — this is the single place that keeps inConfig in sync
     // with the panel actually being closed. Guarded by inConfig so this
     // doesn't double-toggle when the gadget itself just triggered the close.

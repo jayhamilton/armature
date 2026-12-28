@@ -317,12 +317,12 @@ interface ChatMessage {
     // (including around the header, which is why it never looked like the
     // other panels' flush bars).
     `.agent-panel { display: flex; flex-direction: column; height: 100%; }`,
-    `.agent-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background-color: var(--app-panel-header); color: var(--app-brand-contrast); flex-shrink: 0; gap: 8px; }`,
+    `.agent-panel__header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background-color: var(--app-surface); border-bottom: 1px solid var(--app-border); color: var(--app-text); flex-shrink: 0; gap: 8px; }`,
     `.agent-panel__header-text { display: flex; flex-direction: column; min-width: 0; }`,
     `.agent-panel__header-title { font-size: 1rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }`,
     `.agent-panel__header-subtitle { font-size: 0.75rem; opacity: 0.8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }`,
     `.agent-panel__header-actions { display: flex; align-items: center; flex-shrink: 0; }`,
-    `.agent-panel__header-btn { color: var(--app-brand-contrast); flex-shrink: 0; }`,
+    `.agent-panel__header-btn { color: var(--app-text-secondary); flex-shrink: 0; }`,
     // A color swap for the active state (the original treatment) would be low
     // contrast now that the header itself is brand-colored - a background
     // highlight reads clearly regardless of the exact brand hue.
@@ -331,14 +331,14 @@ interface ChatMessage {
     `.agent-panel__conversation { flex: 1; display: flex; flex-direction: column; gap: 12px; overflow: auto; padding-right: 4px; }`,
     `.agent-panel__composer { display: flex; flex-direction: column; gap: 8px; }`,
     `.agent-panel__input { width: 100%; }`,
-    `.agent-panel__empty-state, .agent-panel__message { border: 1px solid var(--app-border); border-radius: 12px; padding: 12px; background: var(--app-surface); }`,
+    `.agent-panel__empty-state, .agent-panel__message { border: 1px solid var(--app-border); border-radius: 10px; padding: 12px; background: var(--app-surface); }`,
     `.agent-panel__message--assistant { background: var(--app-brand-tint); border-color: var(--app-brand-tint-strong); }`,
     `.agent-panel__message-role { font-weight: 600; margin-bottom: 6px; }`,
     `.agent-panel__message-content p { margin: 0; white-space: pre-wrap; }`,
     `.agent-panel__response-title { font-weight: 600; margin-bottom: 6px; }`,
     `.agent-panel__tools { margin-top: 8px; }`,
     `.agent-panel__component-card, .agent-panel__iframe-card { margin-top: 8px; border: 1px solid var(--app-border); border-radius: 8px; padding: 10px; background: var(--app-background); }`,
-    `.agent-panel__component-label { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--app-text-secondary); margin-bottom: 6px; }`,
+    `.agent-panel__component-label { font-size: 0.8rem; font-weight: 600; color: var(--app-text-secondary); margin-bottom: 6px; }`,
     `.agent-panel__gadget-preview { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }`,
     `.agent-panel__gadget-title { font-weight: 600; }`,
     `.agent-panel__gadget-subtitle { color: var(--app-text-secondary); font-size: 0.85rem; }`,
@@ -356,10 +356,10 @@ interface ChatMessage {
     `.agent-panel__jump-latest { align-self: center; font-size: 0.85rem; }`,
     `.agent-panel__composer-actions { display: flex; gap: 8px; align-self: flex-end; }`,
     `.agent-panel__send { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; background: var(--app-brand); color: var(--app-brand-contrast); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2); display: inline-flex; align-items: center; justify-content: center; line-height: 1; }`,
-    `.agent-panel__send:hover { background: var(--app-brand-tint-strong); color: var(--app-brand); }`,
+    `.agent-panel__send:hover { background: var(--app-brand-tint-strong); color: var(--app-brand-ink); }`,
     `.agent-panel__send mat-icon { display: flex; align-items: center; justify-content: center; font-size: 20px; width: 20px; height: 20px; }`,
     `.agent-panel__mic { width: 44px; height: 44px; min-width: 44px; min-height: 44px; padding: 0; border-radius: 50%; border: 1px solid var(--app-border); display: inline-flex; align-items: center; justify-content: center; line-height: 1; color: var(--app-text-secondary); }`,
-    `.agent-panel__mic--active { color: #d32f2f; border-color: #d32f2f; animation: agent-panel-mic-pulse 1.2s infinite ease-in-out; }`,
+    `.agent-panel__mic--active { color: var(--app-error); border-color: var(--app-error); animation: agent-panel-mic-pulse 1.2s infinite ease-in-out; }`,
     `@keyframes agent-panel-mic-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.35); } 50% { box-shadow: 0 0 0 6px rgba(211, 47, 47, 0); } }`
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -1,19 +1,14 @@
 <mat-toolbar color="primary">
-  <span *checkPermissions>
-    @if (boardExists) {
-      <button mat-icon-button class="example-icon" matTooltip="Open board menu" aria-label="Open board menu" (click)="toggleMenu()">
-        <mat-icon>menu</mat-icon>
-      </button>
-    }
+  <span class="app-title">
+    <mat-icon class="app-logo">space_dashboard</mat-icon><span class="app-name">{{ appConfigService.appTitle$ | async }}</span>
   </span>
-
-  <span class="app-title">{{ appConfigService.appTitle$ | async }}</span>
+  <app-board-switcher />
   <span class="example-spacer"></span>
 
   <app-sync-status />
 
   <span *checkPermissions [matTooltip]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
-    <button mat-button (click)="toggleAgentPanel()" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
+    <button mat-flat-button class="assistant-button" (click)="toggleAgentPanel()" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
       <mat-icon>auto_awesome</mat-icon><span class="bar-label">Assistant</span>
     </button>
   </span>

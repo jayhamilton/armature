@@ -1,0 +1,81 @@
+/* Armature's look (INC-16): the colors, type, and lines every host draws with. Each host imports this file and gives its
+   own component library (MUI, Angular Material) the same values; components use these names, never colors of their own.
+   The backend's sign in form (backend/src/main/resources/sign-in) repeats the light ones. */
+:root {
+  /* What a person can act on. Text in this color uses -ink: the fill is a little too light to read on a tint. */
+  --app-brand: #1a6fe0;
+  --app-brand-contrast: #fff;
+  --app-brand-ink: #155fc4;
+  --app-brand-tint: rgba(26, 111, 224, 0.08);
+  --app-brand-tint-strong: rgba(26, 111, 224, 0.14);
+
+  /* The top bar, the same deep blue on every board. */
+  --app-bar: #0f4170;
+  --app-bar-text: #fff;
+  --app-bar-text-quiet: #c3d3df;
+  --app-bar-hover: rgba(255, 255, 255, 0.12);
+  --app-bar-mark: #ffa35c;
+
+  --app-background: #f6f6f5;
+  --app-surface: #fff;
+  --app-surface-quiet: #eff0ef;
+  --app-text: #17191a;
+  --app-text-secondary: #62686b;
+  --app-border: #e3e4e3;
+  --app-border-strong: #c3c8ca;
+  --app-input-border: #7c8386;
+  --app-error: #b3261e;
+  --app-error-bg: #fde7e4;
+  --app-success: #0b7a55;
+
+  /* Cards lie flat with a thin line. Only what floats above the page (a menu, a dialog, a card being moved) has a shadow. */
+  --app-card-shadow: 0 0 0 1px var(--app-border);
+  --app-card-shadow-hover: 0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.08);
+
+  --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+.dark-theme {
+  --app-brand: #6db1ff;
+  --app-brand-contrast: #0f1c28;
+  --app-brand-ink: #6db1ff;
+  --app-brand-tint: rgba(109, 177, 255, 0.1);
+  --app-brand-tint-strong: rgba(109, 177, 255, 0.18);
+
+  --app-bar: #103253;
+
+  --app-background: #111314;
+  --app-surface: #191c1d;
+  --app-surface-quiet: #222627;
+  --app-text: #eceeee;
+  --app-text-secondary: #9aa1a4;
+  --app-border: #2a2e30;
+  --app-border-strong: #4b5255;
+  --app-input-border: #788084;
+  --app-error: #ffb4ab;
+  --app-error-bg: #4a1613;
+  --app-success: #4fd6a4;
+
+  /* Written out again: a variable is filled in where it is declared, which was the light theme's root. */
+  --app-card-shadow: 0 0 0 1px var(--app-border);
+  --app-card-shadow-hover: 0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.4);
+  color-scheme: dark;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: var(--app-font);
+  font-size: 15px;
+  line-height: 1.5;
+  letter-spacing: normal;
+  /* Digits of one width, so numbers line up and do not jump when they change. */
+  font-variant-numeric: tabular-nums;
+  color: var(--app-text);
+  background: var(--app-background) !important;
+}

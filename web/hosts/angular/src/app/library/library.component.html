@@ -23,16 +23,15 @@
             [matTooltip]="gadget.title" matTooltipPosition="left"
             [attr.aria-label]="'Add ' + gadget.title"
             (click)="addGadget(gadget)">
-            <mat-icon [ngStyle]="{color: colors[$index]}">{{ gadget.icon }}</mat-icon>
+            <mat-icon>{{ gadget.icon }}</mat-icon>
           </button>
         }
       </div>
     } @else {
       <cdk-virtual-scroll-viewport itemSize="160" class="library-viewport">
         <mat-card class="library-card"
-          *cdkVirtualFor="let gadget of library; let idx = index; trackBy: trackByKey"
-          [attr.data-capability]="gadget.capability"
-          [ngStyle]="{'border-top-color': colors[idx]}">
+          *cdkVirtualFor="let gadget of library; trackBy: trackByKey"
+          [attr.data-capability]="gadget.capability">
           <button mat-icon-button class="library-card-add-btn" (click)="addGadget(gadget)"
             [matTooltip]="'Add ' + gadget.title" [attr.aria-label]="'Add ' + gadget.title">
             <mat-icon>{{ gadget.actions[0]?.name ?? 'add' }}</mat-icon>

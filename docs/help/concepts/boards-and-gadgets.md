@@ -10,10 +10,13 @@ A **board** is a page you build for one purpose, such as a customer's services o
 an optional description and icon, a width, and one or more **rows**. Each row has a layout (one, two, or three
 columns, or a masonry flow) and, if you like, a width of its own, and each column holds gadgets from top to bottom.
 
+Your boards are tabs at the top of the screen, with a line under the open one. When they do not all fit, **All boards**
+(the arrow after them) lists every one.
+
 What you can do with the board on screen is beside its title: add a gadget, change the layout, and publish, lock, or
 archive it. What concerns the whole app, such as the assistant, settings, and your account, is at the top of the screen.
 
-[![A board: its title and state at the top with Add gadget, Layout, and Publish, the board menu on the left, and gadgets in two rows of two columns](../images/board.png)](../images/board.png)
+[![A board: its title and state at the top with Add gadget, Layout, and Publish, the boards as tabs along the top, and gadgets in two rows of two columns](../images/board.png)](../images/board.png)
 
 A **gadget** is one card on the board. Its header shows its title and, when you may change the board, buttons to
 configure it, open its help, run its commands, and remove it. What the gadget draws comes from its configuration and,
