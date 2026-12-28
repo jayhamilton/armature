@@ -4,8 +4,9 @@ import { LIGHT, type ChartLook } from "./chart-config.js";
 import { SUBJECTS } from "./gadget-look.js";
 import { GadgetElement } from "./gadget-element.js";
 import { follow, mark, readAll, readingLine, type Reading } from "./reading.js";
+import { valueLabels } from "./value-labels.js";
 
-Chart.register(...registerables, readingLine);
+Chart.register(...registerables, readingLine, valueLabels);
 
 /**
  * A gadget drawn with Chart.js on one canvas. Subclasses say what to draw with `chartConfiguration()`;
