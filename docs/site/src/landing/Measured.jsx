@@ -23,10 +23,10 @@ export function Measured() {
   return (
     <section className={s.section} ref={root}>
       <div className={s.wrap}>
-        <h2>The same question, counted both ways</h2>
+        <h2>One question, counted both ways</h2>
         <p className={s.intro}>
-          We ran the bill question through four separate portals and through Armature, on the same demo data, and
-          counted every step.
+          We ran a question like this one, about a higher bill, through four separate portals and through Armature, on the
+          demo’s data, and counted every step.
         </p>
         <p className={s.legend}><span data-kind="portals">Four portals</span><span data-kind="armature">Armature</span></p>
         <dl className={s.measures}>

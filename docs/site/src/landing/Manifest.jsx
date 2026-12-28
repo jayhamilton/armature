@@ -3,35 +3,35 @@ import Link from '@docusaurus/Link';
 import { gsap, ScrollTrigger, useMotion } from './motion';
 import s from './landing.module.css';
 
-/** Shortened from capabilities/fiber/manifest.json. Each line belongs to one part of what the service gains. */
+/** An example in the shape of a real manifest (see the capabilities folder). Each line belongs to one part of what the service gains. */
 const LINES = [
   [null, '{'],
-  [null, '  "id": "fiber",'],
+  [null, '  "id": "hosting",'],
   [null, '  "contributes": {'],
-  ['data', '    "endpoints": [{ "address": "/demo/fiber" }],'],
-  ['data', '    "events": [{ "type": "connection.degraded" }],'],
-  ['data', '    "dataSources": [{ "id": "fiber-connection" }],'],
+  ['data', '    "endpoints": [{ "address": "https://hosting.example.com" }],'],
+  ['data', '    "events": [{ "type": "site.slowed" }],'],
+  ['data', '    "dataSources": [{ "id": "site-speed" }],'],
   ['gadget', '    "gadgets": [{'],
-  ['gadget', '      "title": "Connection health",'],
-  ['gadget', '      "dataSource": "fiber-connection"'],
+  ['gadget', '      "title": "Site health",'],
+  ['gadget', '      "dataSource": "site-speed"'],
   ['gadget', '    }],'],
   ['command', '    "commands": [{'],
-  ['command', '      "command": "fiber.openTicket",'],
-  ['command', '      "title": "Open a repair ticket"'],
+  ['command', '      "command": "hosting.openTicket",'],
+  ['command', '      "title": "Open a support ticket"'],
   ['command', '    }],'],
   ['command', '    "menus": { "gadget/header": [{'],
-  ['command', '      "command": "fiber.openTicket",'],
-  ['command', '      "when": "data.value == Down"'],
+  ['command', '      "command": "hosting.openTicket",'],
+  ['command', '      "when": "data.value == Slow"'],
   ['command', '    }] },'],
-  ['help', '    "help": [{ "slug": "connection-health" }]'],
+  ['help', '    "help": [{ "slug": "site-health" }]'],
   [null, '  }'],
   [null, '}'],
 ];
 
 const PARTS = [
-  ['data', 'Data the assistant can answer from', 'Where the service answers, and the event that says something changed. Ask about the fiber line and the assistant reads it here.'],
-  ['gadget', 'A gadget in everyone’s library', 'Connection health appears next to the built in charts and tables, in the React app and the Angular app alike.'],
-  ['command', 'An action that shows up when it helps', 'Open a repair ticket appears on the gadget while the line is down, and is gone once it is back.'],
+  ['data', 'Data the assistant can answer from', 'Where the service answers, and the event that says something changed. Ask how the site is doing and the assistant reads it here.'],
+  ['gadget', 'A gadget in everyone’s library', 'Site health appears next to the built in charts and tables, in the React app and the Angular app alike.'],
+  ['command', 'An action that shows up when it helps', 'Open a support ticket appears on the gadget while the site is slow, and is gone once it recovers.'],
   ['help', 'Help in the same place', 'The service’s own page opens in the help panel, and the assistant can quote it.'],
 ];
 
@@ -64,7 +64,7 @@ export function Manifest() {
           <figure className={s.code}>
             <pre><code>{LINES.map(([part, text], at) => <span key={at} data-part={part ?? 'frame'}>{text}{'\n'}</span>)}</code></pre>
             <figcaption>
-              Shortened from the demo’s <Link href="https://github.com/jayhamilton/armature/blob/main/capabilities/fiber/manifest.json">Fiber manifest</Link>
+              An example for a hosting service, shortened. <Link href="https://github.com/jayhamilton/armature/tree/main/capabilities">Working manifests</Link> come with the demo.
             </figcaption>
           </figure>
           <div data-steps>
