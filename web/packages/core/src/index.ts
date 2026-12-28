@@ -211,3 +211,8 @@ export * from "./boards/gadget-move.js";
 export * from "./boards/what-changed.js";
 export * from "./boards/row-layouts.js";
 export { helpPanelLinks } from "./help/help-panel-links.js";
+
+export { DEFAULT_THEME_ID, THEME_TOKENS, type ThemeDefinition, type ThemeMode, type ThemeToken } from "./theme/theme.js";
+export { BUILT_IN_THEMES } from "./theme/theme-catalog.js";
+export { ThemeRegistry, themes, themeStyle } from "./theme/theme-registry.js";
+export { colorDifference, contrastRatio, NEIGHBOR_DIFFERENCE, readabilityProblems, TEXT_CONTRAST } from "./theme/readability.js";

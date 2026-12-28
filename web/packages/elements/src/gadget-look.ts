@@ -3,12 +3,15 @@ import { text, type GadgetConfig } from "./values.js";
 /** How many subject colors a host's look has: `--app-subject-1` to `--app-subject-5`. */
 export const SUBJECTS = 5;
 
-/** The colors a person can choose for a Statistic; `brand`, the default, leaves it to the title. */
+/**
+ * The colors a person can choose for a Statistic; `brand`, the default, leaves it to the title. Success, Warning, Danger,
+ * and Info are status colors, the same in every theme (SPEC-INC-17); purple and teal follow the theme's colors.
+ */
 const THEMES: Readonly<Record<string, string>> = {
-  success: "var(--app-subject-4)",
-  warning: "var(--app-subject-2)",
-  danger: "var(--app-error)",
-  info: "var(--app-subject-1)",
+  success: "var(--app-status-good)",
+  warning: "var(--app-status-warning)",
+  danger: "var(--app-status-bad)",
+  info: "var(--app-status-info)",
   purple: "var(--app-subject-3)",
   teal: "var(--app-subject-4)",
   neutral: "var(--app-text-secondary)",

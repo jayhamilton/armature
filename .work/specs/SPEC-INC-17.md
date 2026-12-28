@@ -35,17 +35,19 @@ chooses nothing sees exactly what they see today.
 {
   "id": "cosmic",
   "displayName": "Cosmic",
+  "description": "Deep indigo with violet",
   "mode": "dark",
   "tokens": {
-    "brand": "#a16eff", "brand-ink": "#c4a3ff", "brand-tint": "rgba(161,110,255,0.14)",
-    "bar": "#252547", "bar-text": "#ffffff", "bar-text-quiet": "#b4b4db", "bar-mark": "#a16eff", "logo": "#a16eff",
-    "background": "#1b1b38", "surface": "#252547", "surface-quiet": "#1f1f40",
-    "text": "#ffffff", "text-secondary": "#b4b4db", "border": "#323259", "border-strong": "#4a4a7a",
-    "subject": ["#a16eff", "#ffd36b", "#42aaff", "#ff9a52", "#00d68f"],
-    "radius": "14px", "card-shadow": "0 0 0 1px #323259"
+    "brand": "#a16eff", "brand-ink": "#c4a3ff", "brand-tint": "rgba(161, 110, 255, 0.14)",
+    "bar": "#252547", "bar-text": "#ffffff", "bar-text-quiet": "#b4b4db", "bar-mark": "#a16eff", "logo": "#c4a3ff",
+    "background": "#1b1b38", "surface": "#252547", "text": "#ffffff", "text-secondary": "#b4b4db",
+    "subject-1": "#a16eff", "subject-2": "#ffd36b", "subject-3": "#42aaff", "subject-4": "#ff9a52", "subject-5": "#00d68f",
+    "card-radius": "14px", "card-shadow": "0 0 0 1px var(--app-border), 0 8px 24px rgba(10, 10, 40, 0.35)"
   }
 }
 ```
+
+(Shortened: a theme gives every token that `THEME_TOKENS` in core lists; `contracts/themes/themes.json` has them all.)
 
 - **One theme, one mode.** A theme is light or dark. Armature itself comes as two themes, *Armature dark* and *Armature
   light*, which are today's two looks. Dark mode as a switch goes away; picking a theme picks its mode.
