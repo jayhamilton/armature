@@ -1,4 +1,4 @@
-<mat-card-header class="move-cursor" [class.has-commands]="commands.length > 0 && !locked">
+<mat-card-header [class.move-cursor]="!locked" [class.has-commands]="commands.length > 0 && !locked">
   @if (!locked) {
     <!-- Drags like the rest of the card; from the keyboard, or a screen reader, it picks the gadget up. -->
     <button

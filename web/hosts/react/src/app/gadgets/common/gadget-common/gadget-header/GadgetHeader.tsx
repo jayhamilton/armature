@@ -147,7 +147,7 @@ export function GadgetHeader({
       <CardHeader
         ref={setHeaderRef}
         {...dragHandle?.listeners}
-        className={['gadget-header move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
+        className={['gadget-header', !locked && 'move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
         avatar={
           !locked && gadgetMove ? (
             // Drags like the rest of the header; from the keyboard, or a screen reader, it picks the gadget up.

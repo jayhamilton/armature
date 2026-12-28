@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { browserOn, FakeBoardServer, syncStatus, titlesOn } from '../support/board-server-stub';
-import { createBoard } from '../support/host';
+import { addGadget, createBoard } from '../support/host';
 
 /**
  * INC-02c2: a host shows a board's lifecycle actions only when the board's links offer them, and
@@ -28,6 +28,10 @@ test('@links a board is published and locked from its links, and a locked board 
   await expect.poll(() => titlesOn(server)).toContain('Quarterly review');
   await expect(syncStatus(page)).toContainText('Synced');
 
+  await addGadget(page, 'Statistic');
+  const gadgetTitle = page.locator('.board-row').getByText('Statistic', { exact: true });
+  await expect(gadgetTitle).toHaveCSS('cursor', 'move');
+
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Draft');
   const draftMenu = await moreActions(page);
   await expect(draftMenu.getByRole('menuitem')).toHaveText([/Pause editing/, /Discard draft/]);
@@ -44,12 +48,15 @@ test('@links a board is published and locked from its links, and a locked board 
   await expect(page.getByRole('button', { name: 'Unlock board' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Layout', exact: true })).toHaveCount(0);
+  // Its gadgets stay where they are, and the pointer does not say otherwise.
+  await expect(gadgetTitle).not.toHaveCSS('cursor', 'move');
   // Nothing is left for the menu: a locked board has nothing to pause.
   await expect(page.getByRole('button', { name: 'More board actions' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Unlock board' }).click();
   await expect(page.getByRole('status', { name: 'Board state' })).toHaveText('Published');
   await expect(page.getByRole('button', { name: 'Add gadget', exact: true })).toBeVisible();
+  await expect(gadgetTitle).toHaveCSS('cursor', 'move');
 });
 
 test('@links a board whose server offers no arm:lock shows no lock control', async ({ browser }) => {
