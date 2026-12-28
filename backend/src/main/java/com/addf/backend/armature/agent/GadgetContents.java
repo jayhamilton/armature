@@ -62,8 +62,10 @@ class GadgetContents {
     private Map<String, Object> of(Actor actor, GadgetInstance gadget, boolean timeLeft) {
         Map<String, Object> contents = new LinkedHashMap<>();
         Map<String, Object> words = new LinkedHashMap<>();
+        // The library's own labels, such as "Legend" or "Value", say nothing about this board. A Text gadget's do: they are on screen.
+        Map<String, Object> placeholders = gadget.type().startsWith("Text") ? Map.of() : library.editable(gadget.type(), Map.of());
         library.editable(gadget.type(), gadget.properties()).forEach((key, value) -> {
-            if (value instanceof String text && !text.isBlank() && !key.equals("title")) {
+            if (value instanceof String text && !text.isBlank() && !key.equals("title") && !value.equals(placeholders.get(key))) {
                 words.put(key, shortened(text, MAX_WORDS));
             }
         });
