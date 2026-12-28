@@ -59,7 +59,7 @@ export function Menu() {
       <AppBar position="static" className="app-toolbar">
         <Toolbar>
           <span className="app-title">
-            <img className="app-logo" src="/assets/images/logo.svg" alt="" width={24} height={24} />
+            <img className="app-logo" src="/assets/images/logo-light.svg" alt="" width={24} height={24} />
             <span className="app-name">{appTitle}</span>
           </span>
           <BoardSwitcher />
