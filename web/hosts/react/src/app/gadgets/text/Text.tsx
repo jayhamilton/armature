@@ -5,7 +5,6 @@ import { getString } from '../common/gadget-common/gadget-base/gadget.helpers';
 import { renderMarkdown } from '../../shared/markdown-prose/renderMarkdown';
 import '../../shared/markdown-prose/markdown-prose.css';
 import type { GadgetComponentProps } from '../common/gadget-common/gadget-base/gadget-component.types';
-import './Text.css';
 
 /**
  * Ported from armature-ui's TextComponent. The Angular original relied on
@@ -27,8 +26,13 @@ export function Text({ gadget, onRemove, onPropertyChange }: GadgetComponentProp
       inConfig={inConfig}
       onToggleConfigMode={toggleConfigMode}
       helpTopic="text"
+      growing
     >
-      <div className="markdown-prose text-gadget-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      {content.trim() ? (
+        <div className="markdown-prose gadget-text text-gadget-content" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+      ) : (
+        <p className="gadget-empty">Nothing written yet. Configure this gadget, or ask the assistant to write here.</p>
+      )}
     </GadgetCard>
   );
 }

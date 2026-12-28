@@ -1,0 +1,50 @@
+import { text, type GadgetConfig } from "./values.js";
+
+/** How many subject colors a host's look has: `--app-subject-1` to `--app-subject-5`. */
+export const SUBJECTS = 5;
+
+/** The colors a person can choose for a Statistic; `brand`, the default, leaves it to the title. */
+const THEMES: Readonly<Record<string, string>> = {
+  success: "var(--app-subject-4)",
+  warning: "var(--app-subject-2)",
+  danger: "var(--app-error)",
+  info: "var(--app-subject-1)",
+  purple: "var(--app-subject-3)",
+  teal: "var(--app-subject-4)",
+  neutral: "var(--app-text-secondary)",
+};
+
+/** Heights of a gadget's body in pixels; the others are {@link HEIGHT}. */
+const HEIGHTS: Readonly<Record<string, number>> = { StatisticComponent: 120, VideoComponent: 380, IllustrationComponent: 380 };
+const HEIGHT = 280;
+
+/** What a host's card needs to know of the gadget in it. */
+export interface GadgetLook {
+  /** The gadget's color, for the card's `--app-subject`. */
+  readonly subject: string;
+  /** Whether the whole card has a tint of it, as single figures and notes do. */
+  readonly tinted: boolean;
+  /** The height of the body in pixels. */
+  readonly height: number;
+}
+
+/**
+ * How a gadget's card looks (INC-16b), the same in every host. A subject keeps its color wherever it is: the color comes
+ * from the gadget's title, not from its place on the board, so moving or removing gadgets repaints none of them.
+ */
+export function gadgetLook(componentType: string, config: GadgetConfig): GadgetLook {
+  const isText = componentType === "TextComponent";
+  const isStatistic = componentType === "StatisticComponent";
+  const chosen = isStatistic ? THEMES[text(config, "statTheme")] : undefined;
+  return {
+    subject: isText ? "var(--app-subject-5)" : (chosen ?? `var(--app-subject-${subjectOf(text(config, "title"))})`),
+    tinted: isText || isStatistic,
+    height: HEIGHTS[componentType] ?? HEIGHT,
+  };
+}
+
+function subjectOf(title: string): number {
+  let hash = 0;
+  for (const character of title.trim().toLowerCase()) hash = (hash * 31 + character.codePointAt(0)!) >>> 0;
+  return (hash % SUBJECTS) + 1;
+}

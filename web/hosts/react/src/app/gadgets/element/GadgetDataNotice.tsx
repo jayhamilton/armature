@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import Button from '@mui/material/Button';
 import type { GadgetDataState } from '@armature/core';
-import './GadgetDataNotice.css';
 
 /**
  * The gadget, or what is said about its data source when there is nothing to draw (INC-14a). When the last read
@@ -12,7 +11,7 @@ export function GadgetDataNotice({ state, onRetry, children }: { state: GadgetDa
   return (
     <div className="gadget-data">
       {drawn && <div className="gadget-data-body">{children}</div>}
-      {state.status === 'loading' && <p className="gadget-data-notice">Reading the data source…</p>}
+      {state.status === 'loading' && <p className="gadget-data-notice gadget-data-loading">Reading the data source…</p>}
       {state.status === 'failed' && (
         <div className={drawn ? 'gadget-data-notice gadget-data-stale' : 'gadget-data-notice'} role="status">
           <span>

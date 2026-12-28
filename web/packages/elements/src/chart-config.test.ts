@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { barChart, bubbleChart, bubbles, lineChart, pieChart, PALETTE } from "./chart-config.js";
 
-test("a bar chart sorts tallest first and reads axis and legend properties", () => {
+test("a bar chart sorts tallest first, in one color without a legend, and reads axis properties", () => {
   const chart = barChart(
     { title: "Charges", chartLegend: "true", chartShowXAxis: false, chartShowYAxisLabel: true, chartYAxisLabel: "USD" },
     [
@@ -12,8 +12,8 @@ test("a bar chart sorts tallest first and reads axis and legend properties", () 
   );
   assert.deepEqual(chart.data.labels, ["Hosting", "Traffic"]);
   assert.deepEqual(chart.data.datasets[0]?.data, [120, 35]);
-  assert.deepEqual(chart.data.datasets[0]?.backgroundColor, [PALETTE[0], PALETTE[1]]);
-  assert.equal(chart.options?.plugins?.legend?.display, true);
+  assert.deepEqual(chart.data.datasets[0]?.backgroundColor, PALETTE[0]);
+  assert.equal(chart.options?.plugins?.legend?.display, false);
   const scales = chart.options?.scales as Record<string, { display?: boolean; title?: { text?: string } }>;
   assert.equal(scales["x"]?.display, false);
   assert.equal(scales["y"]?.title?.text, "USD");
@@ -29,6 +29,21 @@ test("lines share one set of categories and leave gaps where a series has none",
   assert.equal(chart.data.datasets[0]?.fill, true);
 });
 
+test("labels that came with the gadget are not drawn, and several lines have a legend", () => {
+  const lines = [{ name: "A", series: [{ name: "Mon", value: 1 }] }, { name: "B", series: [{ name: "Mon", value: 2 }] }];
+  const chart = lineChart({ chartLegend: true, chartLegendTitle: "Legend", chartShowYAxisLabel: true, chartYAxisLabel: "Value" }, lines);
+  assert.equal(chart.options?.plugins?.legend?.display, true);
+  assert.equal(chart.options?.plugins?.legend?.title?.display, false);
+  assert.equal((chart.options?.scales as Record<string, { title?: { display?: boolean } }>)["y"]?.title?.display, false);
+  assert.equal(chart.data.datasets[0]?.fill, false);
+  assert.equal(lineChart({}, lines.slice(0, 1)).data.datasets[0]?.fill, true);
+});
+
+test("no two slices look the same past the last color", () => {
+  const slices = Array.from({ length: 15 }, (_, index) => ({ name: String(index), value: 1 }));
+  assert.equal(new Set(pieChart({}, slices).data.datasets[0]?.backgroundColor as string[]).size, 15);
+});
+
 test("a pie becomes a doughnut when asked", () => {
   assert.equal(pieChart({ chartDoughnut: "true" }, [{ name: "a", value: 1 }]).type, "doughnut");
   assert.equal(pieChart({}, []).type, "pie");
@@ -39,4 +54,5 @@ test("bubble radii are scaled between the minimum and maximum radius", () => {
   const chart = bubbleChart({ chartMinRadius: 2, chartMaxRadius: 12 }, data);
   const radii = (chart.data.datasets[0]?.data as { r: number }[]).map((point) => point.r);
   assert.deepEqual(radii, [2, 12]);
+  assert.equal(chart.data.datasets[0]?.backgroundColor, `${PALETTE[0]}99`);
 });

@@ -5,7 +5,7 @@ A compact KPI tile for highlighting a single important number.
 ### Configuration
 
 - **Title / Subtitle** — shown in the card header.
-- **Card Color / Band Color / Text Color** — hex color values (e.g. `#3f51b5`) controlling the tile's background, accent band, and text color.
+- **Card Color / Band Color / Text Color** — hex color values (e.g. `#3f51b5`) controlling the tile's background, accent band, and text color. Left empty, each tile has a tint of its own.
 
 ### Chart Data
 

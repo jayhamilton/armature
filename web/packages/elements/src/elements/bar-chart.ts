@@ -16,7 +16,7 @@ export class BarChartElement extends ChartElement {
 
   protected override chartConfiguration() {
     const data = points(source(this.data, this.config, "chartData"));
-    return barChart(this.config, data.length > 0 ? data : SAMPLE);
+    return barChart(this.config, data.length > 0 ? data : SAMPLE, this.look());
   }
 }
 

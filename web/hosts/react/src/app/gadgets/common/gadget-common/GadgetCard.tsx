@@ -1,18 +1,15 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { CommandLink } from '@armature/core';
+import { gadgetLook } from '@armature/elements';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
+import { configOf } from './gadget-base/gadget.helpers';
 import { GadgetHeader } from './gadget-header/GadgetHeader';
 import type { GadgetComponentProps } from './gadget-base/gadget-component.types';
 
 /**
- * Every armature-ui gadget component's .html was the same boilerplate:
- * `<mat-card cdkDrag><app-gadget-header .../><mat-card-content
- * class="chart-content"><ngx-charts-XXX .../></mat-card-content></mat-card>`.
- * This wraps that shared shell once instead of repeating it in all eleven
- * gadget components — each gadget only supplies its chart/content and
- * helpTopic. `cdkDrag` itself (drag handle for cross-column reordering) is
- * wired up by BoardColumn via @dnd-kit, not here — see board/Board.tsx.
+ * The card every gadget has: its header and its body, in the gadget's color (web/hosts/gadget-card.css). Dragging it is
+ * BoardColumn's, through @dnd-kit.
  */
 export function GadgetCard({
   gadget,
@@ -22,7 +19,7 @@ export function GadgetCard({
   onToggleConfigMode,
   helpTopic,
   commands,
-  contentHeight = 380,
+  growing = false,
   children,
 }: GadgetComponentProps & {
   inConfig: boolean;
@@ -30,21 +27,16 @@ export function GadgetCard({
   helpTopic: string;
   /** The commands the gadget offers now, from its data's links (INC-06d). */
   commands?: readonly CommandLink[];
-  /** Most gadgets are 380px tall; a few (e.g. Statistic) are shorter. */
-  contentHeight?: number;
+  /** As tall as what is in it, for a note or an MCP App; the others have a height by type. */
+  growing?: boolean;
   children: ReactNode;
 }) {
+  const look = gadgetLook(gadget.componentType, configOf(gadget));
   return (
-    // position: relative — Angular Material's mat-card gets this from
-    // Material's own base styles, which is what let GadgetHeader's
-    // absolutely-positioned help/configure/remove buttons (top/right offsets)
-    // anchor to the card itself. MUI's Card doesn't set position by default,
-    // so without this those buttons anchor to the nearest positioned
-    // ancestor instead — which is .sidenav-root (it needs position:relative
-    // of its own, for the nav-collapse edge buttons), putting every gadget's
-    // buttons in one stack in the top-right corner of the whole app instead
-    // of on their own card.
-    <Card sx={{ position: 'relative' }}>
+    <Card
+      className={look.tinted ? 'gadget-card gadget-card--tinted' : 'gadget-card'}
+      style={{ '--app-subject': look.subject } as CSSProperties}
+    >
       <GadgetHeader
         title={gadget.title}
         subtitle={gadget.subtitle}
@@ -59,10 +51,7 @@ export function GadgetCard({
         commands={commands}
         onRemove={onRemove}
       />
-      <CardContent
-        className="chart-content"
-        sx={{ height: contentHeight, width: '100%', overflow: 'hidden', boxSizing: 'border-box' }}
-      >
+      <CardContent className="gadget-body" style={growing ? undefined : { height: look.height }}>
         {children}
       </CardContent>
     </Card>

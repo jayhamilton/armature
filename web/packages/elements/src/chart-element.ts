@@ -1,5 +1,7 @@
 import { css, html, type CSSResultGroup, type PropertyValues } from "lit";
 import { Chart, registerables, type ChartConfiguration } from "chart.js";
+import { LIGHT, type ChartLook } from "./chart-config.js";
+import { SUBJECTS } from "./gadget-look.js";
 import { GadgetElement } from "./gadget-element.js";
 
 Chart.register(...registerables);
@@ -22,6 +24,7 @@ export abstract class ChartElement extends GadgetElement {
     `,
   ];
 
+  private readonly themes = new MutationObserver(() => this.requestUpdate());
   private chart: Chart | undefined;
   private chartType: string | undefined;
 
@@ -31,6 +34,26 @@ export abstract class ChartElement extends GadgetElement {
    */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   protected abstract chartConfiguration(): ChartConfiguration<any>;
+
+  /** The page's colors and font where this chart is, which light and dark change. */
+  protected look(): ChartLook {
+    const style = getComputedStyle(this);
+    const read = (name: string, fallback: string): string => style.getPropertyValue(name).trim() || fallback;
+    return {
+      subject: read("--app-subject", LIGHT.subject),
+      palette: Array.from({ length: SUBJECTS }, (_, index) => read(`--app-subject-${index + 1}`, LIGHT.palette[index]!)),
+      text: read("--app-text", LIGHT.text),
+      quiet: read("--app-text-secondary", LIGHT.quiet),
+      line: read("--app-border", LIGHT.line),
+      surface: read("--app-surface", LIGHT.surface),
+      font: style.fontFamily || LIGHT.font,
+    };
+  }
+
+  override connectedCallback(): void {
+    super.connectedCallback();
+    this.themes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+  }
 
   override render() {
     return this.misfit() ?? html`<div class="canvas"><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>`;
@@ -46,6 +69,7 @@ export abstract class ChartElement extends GadgetElement {
       return;
     }
     const configuration = this.chartConfiguration();
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) configuration.options = { ...configuration.options, animation: false };
     if (this.chart && this.chartType === configuration.type) {
       this.chart.data = configuration.data;
       this.chart.options = configuration.options ?? {};
@@ -58,6 +82,7 @@ export abstract class ChartElement extends GadgetElement {
   }
 
   override disconnectedCallback(): void {
+    this.themes.disconnect();
     this.chart?.destroy();
     this.chart = undefined;
     super.disconnectedCallback();

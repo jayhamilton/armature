@@ -31,8 +31,8 @@ export class GadgetElement extends LitElement {
       align-items: center;
       justify-content: center;
       height: 100%;
-      color: var(--app-text-secondary, #666);
-      font-size: 0.9rem;
+      color: var(--app-text-secondary, #62686b);
+      font-size: 14px;
       text-align: center;
     }
   `;

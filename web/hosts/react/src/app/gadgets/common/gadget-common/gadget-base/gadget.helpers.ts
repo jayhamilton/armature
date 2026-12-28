@@ -108,3 +108,14 @@ export function mergePropertyValues(gadget: IGadget, values: Record<string, unkn
   };
   return next;
 }
+
+/** The gadget's property values by key, as the elements take them (ADR-0015). */
+export function configOf(gadget: IGadget): Record<string, unknown> {
+  const config: Record<string, unknown> = { title: gadget.title };
+  for (const page of gadget.propertyPages ?? []) {
+    for (const property of page.properties ?? []) {
+      config[property.key] = property.value;
+    }
+  }
+  return config;
+}

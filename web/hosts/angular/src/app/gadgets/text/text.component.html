@@ -1,4 +1,4 @@
-<mat-card cdkDrag>
+<mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [style.--app-subject]="look.subject">
   <app-gadget-header
     [title]="title"
     [subtitle]="subtitle"
@@ -13,11 +13,11 @@
     (toggleConfigModeEvent)="toggleConfigMode()">
   </app-gadget-header>
 
-  <mat-card-content class="text-content">
+  <mat-card-content class="gadget-body">
     @if (renderedHtml) {
-      <div class="text-body" [innerHTML]="renderedHtml"></div>
+      <div class="text-body gadget-text" [innerHTML]="renderedHtml"></div>
     } @else {
-      <p class="text-placeholder">Configure this gadget to add text.</p>
+      <p class="gadget-empty">Nothing written yet. Configure this gadget, or ask the assistant to write here.</p>
     }
   </mat-card-content>
 </mat-card>

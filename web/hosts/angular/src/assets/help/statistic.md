@@ -10,7 +10,7 @@ Displays a single metric with an optional icon, trend indicator, and caption —
 - **Change** — a signed value like `+2.4%` or `-3`; its sign drives the up/down trend arrow and color automatically. Non-numeric text (e.g. "n/a") shows as-is with no arrow. With live data, the change comes from the data, and is left out when the data has none.
 - **Caption** — smaller supporting text below everything else.
 - **Icon** — pick an icon shown alongside the value.
-- **Theme** — the tile's color theme (brand, success, warning, info, purple, teal, or neutral gray).
+- **Theme** — the color of the whole gadget. *By its title*, the default, gives each title its own color, the same wherever the gadget is.
 - **Show Icon** — toggle whether the icon renders at all.
 
 ### Data Source

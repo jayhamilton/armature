@@ -14,7 +14,7 @@ export class BubbleChartElement extends ChartElement {
 
   protected override chartConfiguration() {
     const data = bubbles(source(this.data, this.config, "chartData"));
-    return bubbleChart(this.config, data.length > 0 ? data : SAMPLE);
+    return bubbleChart(this.config, data.length > 0 ? data : SAMPLE, this.look());
   }
 }
 

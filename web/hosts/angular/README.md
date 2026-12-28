@@ -133,7 +133,7 @@ The Illustration gadget places a decorative [unDraw](https://undraw.co) illustra
 
 ### Gadget Configuration
 
-Each gadget's header carries three icons — **Help**, **Configure**, and **Remove** — instead of a dropdown menu. Selecting **Configure** opens a side panel whose form is generated from that gadget's property definitions; the card shows a configuration-mode indicator while the panel is open, and edits are applied live.
+Each gadget's header carries three icons — **Help**, **Configure**, and **Remove** — which appear when the gadget is pointed at or reached with the keyboard, and stay on a touch screen. Selecting **Configure** opens a side panel whose form is generated from that gadget's property definitions; the card shows a configuration-mode indicator while the panel is open, and edits are applied live.
 
 ![Gadget configuration](documentation/gadget-configuration.jpg)
 

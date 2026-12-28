@@ -157,7 +157,8 @@ test('layouts changed one after another leave every gadget in view (INC-11g)', a
   await addGadget(page, 'Text');
   await page.waitForTimeout(1100); // a second add within a second is ignored
   await addGadget(page, 'Text');
-  const gadgets = page.getByRole('button', { name: 'Configure', exact: true });
+  // The button that is always seen; the others appear when a gadget is pointed at.
+  const gadgets = page.getByRole('button', { name: 'Move Text', exact: true });
   await expect(gadgets).toHaveCount(2);
 
   await page.getByRole('button', { name: 'Layout', exact: true }).click();

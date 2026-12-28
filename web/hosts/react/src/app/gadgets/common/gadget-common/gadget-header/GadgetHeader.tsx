@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from 'react';
-import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
 import { animationService } from 'src/app/animation/animation.service';
@@ -15,7 +14,6 @@ import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
 import type { CommandLink } from '@armature/core';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage } from '../gadget-base/gadget.model';
-import './GadgetHeader.css';
 
 export interface GadgetHeaderProps {
   title: string;
@@ -144,62 +142,51 @@ export function GadgetHeader({
 
   return (
     <>
-      <CardHeader
+      <div
         ref={setHeaderRef}
         {...dragHandle?.listeners}
         className={['gadget-header', !locked && 'move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
-        avatar={
-          !locked && gadgetMove ? (
-            // Drags like the rest of the header; from the keyboard, or a screen reader, it picks the gadget up.
-            <button
-              type="button"
-              className="gadget-handle"
-              aria-label={`Move ${title}`}
-              aria-pressed={isMoving}
-              aria-describedby={gadgetMove.instructionsId}
-              onClick={(event) => event.detail === 0 && gadgetMove.toggle(gadgetInstanceId, title)}
-              onKeyDown={gadgetMove.onKeyDown}
-              onBlur={() => isMoving && gadgetMove.cancel()}
-            >
-              <MatIcon className="gadget-icon">{displayIcon}</MatIcon>
-            </button>
-          ) : undefined
-        }
-        title={title}
-        subheader={subtitle}
-        action={
-          !locked && (
-            <>
-              <CommandMenu commands={commands} onOutcome={setCommandOutcome} />
-              <Tooltip title="Help">
-                <IconButton className="help-button" aria-label="Help" onClick={openHelp} size="small">
-                  <MatIcon>chat_bubble_outline</MatIcon>
-                </IconButton>
-              </Tooltip>
-              <Tooltip title={menuLabel}>
-                <IconButton
-                  className="configure-button"
-                  aria-label={menuLabel}
-                  onClick={toggleConfigMode}
-                  size="small"
-                >
-                  <TuneTwoRailIcon />
-                </IconButton>
-              </Tooltip>
-              <Tooltip title="Remove">
-                <IconButton
-                  className="remove-button"
-                  aria-label="Remove"
-                  onClick={requestRemove}
-                  size="small"
-                >
-                  <MatIcon>close</MatIcon>
-                </IconButton>
-              </Tooltip>
-            </>
-          )
-        }
-      />
+      >
+        {!locked && gadgetMove && (
+          // Drags like the rest of the header; from the keyboard, or a screen reader, it picks the gadget up.
+          <button
+            type="button"
+            className="gadget-handle"
+            aria-label={`Move ${title}`}
+            aria-pressed={isMoving}
+            aria-describedby={gadgetMove.instructionsId}
+            onClick={(event) => event.detail === 0 && gadgetMove.toggle(gadgetInstanceId, title)}
+            onKeyDown={gadgetMove.onKeyDown}
+            onBlur={() => isMoving && gadgetMove.cancel()}
+          >
+            <MatIcon className="gadget-icon">{displayIcon}</MatIcon>
+          </button>
+        )}
+        <div className="gadget-titles">
+          <h2 className="gadget-title">{title}</h2>
+          {subtitle && <p className="gadget-subtitle">{subtitle}</p>}
+        </div>
+        {!locked && (
+          <div className={inConfig ? 'gadget-actions in-use' : 'gadget-actions'}>
+            <CommandMenu commands={commands} onOutcome={setCommandOutcome} />
+            <Tooltip title="Help">
+              <IconButton aria-label="Help" onClick={openHelp}>
+                <MatIcon>help_outline</MatIcon>
+              </IconButton>
+            </Tooltip>
+            <Tooltip title={menuLabel}>
+              <IconButton aria-label={menuLabel} onClick={toggleConfigMode}>
+                <TuneTwoRailIcon />
+              </IconButton>
+            </Tooltip>
+            <Tooltip title="Remove">
+              <IconButton className="remove-button" aria-label="Remove" onClick={requestRemove}>
+                <MatIcon>close</MatIcon>
+              </IconButton>
+            </Tooltip>
+          </div>
+        )}
+      </div>
       {inConfig && <div className="config-mode-indicator">Configuration Mode</div>}
       {commandOutcome && (
         <div className="command-outcome" role="status" data-testid="command-outcome">

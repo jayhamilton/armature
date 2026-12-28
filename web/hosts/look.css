@@ -28,6 +28,14 @@
   --app-error-bg: #fde7e4;
   --app-success: #0b7a55;
 
+  /* What a gadget is about: one color for each subject, in this order, told apart by people who see colors differently too.
+     A gadget's own is --app-subject, which the host sets on its card (gadgetLook in @armature/elements). */
+  --app-subject-1: #1a73e8;
+  --app-subject-2: #e2631a;
+  --app-subject-3: #9345c4;
+  --app-subject-4: #0f9a6c;
+  --app-subject-5: #efa80f;
+
   /* Cards lie flat with a thin line. Only what floats above the page (a menu, a dialog, a card being moved) has a shadow. */
   --app-card-shadow: 0 0 0 1px var(--app-border);
   --app-card-shadow-hover: 0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.08);
@@ -56,6 +64,12 @@
   --app-error: #ffb4ab;
   --app-error-bg: #4a1613;
   --app-success: #4fd6a4;
+
+  --app-subject-1: #6db1ff;
+  --app-subject-2: #ff9f61;
+  --app-subject-3: #d29bf7;
+  --app-subject-4: #4fd6a4;
+  --app-subject-5: #fcc94f;
 
   /* Written out again: a variable is filled in where it is declared, which was the light theme's root. */
   --app-card-shadow: 0 0 0 1px var(--app-border);

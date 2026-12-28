@@ -1,0 +1,255 @@
+/* A gadget's card and header (INC-16b), the same in both hosts. The host sets --app-subject, the gadget's color
+   (gadgetLook in @armature/elements), on the card; the component libraries draw the card, buttons, and tooltips. */
+.gadget-card {
+  position: relative;
+}
+
+/* Single figures and notes have a tint of their color. Not when the board's cards are transparent, or in a drop slot. */
+body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-placeholder) {
+  background: color-mix(in oklab, var(--app-subject) 13%, var(--app-surface));
+}
+
+.gadget-card .gadget-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  /* The same with and without a subtitle, so gadgets side by side end at the same height. */
+  min-height: 48px;
+  padding: 9px 18px 0 12px;
+}
+
+.gadget-header.move-cursor {
+  cursor: move;
+}
+
+.gadget-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.gadget-title,
+.gadget-subtitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: inherit;
+  letter-spacing: normal;
+}
+
+.gadget-title {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--app-text);
+}
+
+.gadget-subtitle {
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--app-text-secondary);
+}
+
+/* The gadget's icon, and the button that moves it with the keyboard (INC-12b). */
+.gadget-handle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  /* A little darker than the color itself: a yellow icon alone is hard to see on a light card. */
+  color: color-mix(in oklab, var(--app-subject) 80%, var(--app-text));
+  cursor: move;
+}
+
+.gadget-handle .gadget-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px !important;
+  line-height: 1;
+}
+
+.gadget-handle:focus-visible,
+.gadget-handle[aria-pressed='true'] {
+  outline: 2px solid var(--app-brand);
+}
+
+/* The buttons appear when the gadget is pointed at or reached with the keyboard, over the end of a long title. */
+.gadget-actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  display: flex;
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--app-subject) 0%, var(--app-surface));
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.gadget-card--tinted .gadget-actions {
+  background: color-mix(in oklab, var(--app-subject) 13%, var(--app-surface));
+}
+
+.gadget-card:hover .gadget-actions,
+.gadget-card:focus-within .gadget-actions,
+.gadget-actions.in-use {
+  opacity: 1;
+}
+
+.gadget-card .gadget-actions button {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 8px;
+  color: var(--app-text-secondary);
+}
+
+.gadget-card .gadget-actions button:hover,
+.gadget-card .gadget-actions button:focus-visible {
+  color: var(--app-text);
+}
+
+.gadget-card .gadget-actions .remove-button:hover,
+.gadget-card .gadget-actions .remove-button:focus-visible {
+  color: var(--app-error);
+}
+
+.gadget-actions .material-icons,
+.gadget-actions mat-icon,
+.gadget-actions svg {
+  width: 19px;
+  height: 19px;
+  /* Over the size React's MatIcon sets on itself. */
+  font-size: 19px !important;
+  line-height: 1;
+}
+
+/* Where nothing can be pointed at without touching it, the buttons stay, and the title ends before them. */
+@media (hover: none), (max-width: 820px) {
+  .gadget-actions {
+    opacity: 1;
+  }
+
+  .gadget-card .gadget-header.move-cursor {
+    padding-right: 116px;
+  }
+
+  .gadget-card .gadget-header.has-commands {
+    padding-right: 150px;
+  }
+}
+
+.gadget-card > .gadget-body.gadget-body {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px 18px 16px;
+  overflow: hidden;
+}
+
+/* A note is as tall as its words, up to a point. */
+.gadget-text {
+  max-height: 380px;
+  overflow-y: auto;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.gadget-text > :first-child {
+  margin-top: 0;
+}
+
+.gadget-text > :last-child {
+  margin-bottom: 0;
+}
+
+.gadget-empty {
+  margin: 0;
+  color: var(--app-text-secondary);
+}
+
+.config-mode-indicator {
+  margin: 8px 18px 0;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--app-brand-tint-strong);
+  color: var(--app-brand-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* How the last command the person ran from the header went (INC-06d). */
+.command-outcome {
+  padding: 4px 18px 0;
+  font-size: 13px;
+  color: var(--app-text-secondary);
+}
+
+/* What is said about a gadget's data source (INC-14a). */
+.gadget-data {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+}
+
+.gadget-data-body {
+  flex: 1;
+  min-height: 0;
+}
+
+.gadget-data-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 100%;
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: 14px;
+  text-align: center;
+}
+
+.gadget-data-loading::before {
+  content: '';
+  width: min(50%, 180px);
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--app-surface-quiet) 30%, var(--app-subject) 50%, var(--app-surface-quiet) 70%) 100% 0 / 300% 100%;
+  animation: gadget-loading 1.4s linear infinite;
+}
+
+@keyframes gadget-loading {
+  to {
+    background-position: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gadget-data-loading::before {
+    animation: none;
+  }
+
+  .gadget-actions {
+    transition: none;
+  }
+}
+
+.gadget-data-stale {
+  flex-direction: row;
+  justify-content: space-between;
+  height: auto;
+  padding-top: 4px;
+  border-top: 1px solid var(--app-border);
+  font-size: 13px;
+  text-align: left;
+}

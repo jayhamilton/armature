@@ -1,6 +1,7 @@
 import { css, html, type CSSResultGroup } from "lit";
 import { GadgetElement, define } from "../gadget-element.js";
 import { PALETTE } from "../chart-config.js";
+import { SUBJECTS } from "../gadget-look.js";
 import { points, source, text } from "../values.js";
 
 const SAMPLE = [
@@ -17,29 +18,28 @@ export class NumberCardElement extends GadgetElement {
     css`
       .grid {
         display: grid;
-        gap: 12px;
+        gap: 10px;
         height: 100%;
       }
       .tile {
         display: flex;
         flex-direction: column;
         justify-content: center;
-        align-items: center;
-        border-radius: 6px;
-        padding: 12px;
+        border-radius: 8px;
+        padding: 10px 16px;
         min-height: 0;
-        border-bottom: 4px solid;
+        min-width: 0;
       }
       .value {
-        font-size: 1.9rem;
-        font-weight: 600;
-        line-height: 1.1;
+        font-size: 27px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.25;
+        overflow-wrap: anywhere;
       }
       .name {
-        font-size: 0.85rem;
-        opacity: 0.75;
-        margin-top: 4px;
-        text-align: center;
+        font-size: 14px;
+        color: var(--app-text-secondary, #62686b);
       }
     `,
   ];
@@ -51,18 +51,23 @@ export class NumberCardElement extends GadgetElement {
     if (misfit) return misfit;
     const data = points(source(this.data, this.config, "chartData"));
     const tiles = data.length > 0 ? data : SAMPLE;
-    const card = text(this.config, "chartCardColor", "var(--app-brand-tint, #eef3fb)");
+    const card = text(this.config, "chartCardColor");
     const band = text(this.config, "chartBandColor");
-    const ink = text(this.config, "chartTextColor", "inherit");
-    return html`<div class="grid" style="grid-template-columns: repeat(${Math.min(tiles.length || 1, 2)}, 1fr)">
+    const ink = text(this.config, "chartTextColor");
+    // Colors a person chose win; otherwise each figure has a tint of its own.
+    const look = (index: number): string => {
+      const subject = `var(--app-subject-${(index % SUBJECTS) + 1}, ${PALETTE[index % SUBJECTS]})`;
+      return [
+        `background: ${card || `color-mix(in oklab, ${subject} 13%, transparent)`}`,
+        band ? `border-bottom: 4px solid ${band}` : "",
+        ink ? `color: ${ink}; --app-text-secondary: ${ink}` : "",
+      ].join("; ");
+    };
+    return html`<div class="grid" style="grid-template-columns: repeat(${Math.min(tiles.length || 1, 2)}, minmax(0, 1fr))">
       ${tiles.map(
-        (tile, index) => html`<div
-          class="tile"
-          part="tile"
-          style="background: ${card}; border-bottom-color: ${band || PALETTE[index % PALETTE.length]}; color: ${ink}"
-        >
-          <div class="value">${tile.value.toLocaleString()}</div>
+        (tile, index) => html`<div class="tile" part="tile" style=${look(index)}>
           <div class="name">${tile.name}</div>
+          <div class="value">${tile.value.toLocaleString()}</div>
         </div>`,
       )}
     </div>`;

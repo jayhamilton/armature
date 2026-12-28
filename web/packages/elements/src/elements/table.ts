@@ -20,16 +20,25 @@ export class TableElement extends GadgetElement {
       table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 0.875rem;
+        font-size: 14px;
+        font-variant-numeric: tabular-nums;
       }
       th,
       td {
         text-align: left;
         padding: 10px 12px;
-        border-bottom: 1px solid var(--app-border, #e0e0e0);
+        border-bottom: 1px solid var(--app-border, #e3e4e3);
+      }
+      tbody tr:last-child td {
+        border-bottom: 0;
+      }
+      /* Numbers line up on the right, under their heading. */
+      .number {
+        text-align: right;
       }
       th {
-        font-weight: 600;
+        font-weight: 500;
+        color: var(--app-text-secondary, #62686b);
         position: sticky;
         top: 0;
         background: var(--app-surface, #fff);
@@ -39,7 +48,7 @@ export class TableElement extends GadgetElement {
         padding: 4px 8px;
       }
       .striped tbody tr:nth-child(even) {
-        background: var(--app-brand-tint, #f5f7fb);
+        background: color-mix(in srgb, var(--app-surface-quiet, #eff0ef) 55%, transparent);
       }
     `,
   ];
@@ -51,19 +60,21 @@ export class TableElement extends GadgetElement {
     if (misfit) return misfit;
     const value = source(this.data, this.config, "tableData");
     const { columns, rows } = table(this.config, Array.isArray(value) ? value : SAMPLE);
+    const numbers = new Set(columns.filter((column) => rows.some((row) => typeof row[column] === "number") && rows.every((row) => row[column] == null || typeof row[column] === "number")));
+    const align = (column: string): string => (numbers.has(column) ? "number" : "");
     const numbered = bool(this.config, "showRowNumbers");
     const classes = [bool(this.config, "showStriped", true) ? "striped" : "", bool(this.config, "showDense") ? "dense" : ""].join(" ");
     return html`<div class="scroll">
       <table class=${classes} part="table">
         <thead>
           <tr>
-            ${numbered ? html`<th>#</th>` : null}${columns.map((column) => html`<th>${column}</th>`)}
+            ${numbered ? html`<th>#</th>` : null}${columns.map((column) => html`<th class=${align(column)}>${column}</th>`)}
           </tr>
         </thead>
         <tbody>
           ${rows.map(
             (row, index) => html`<tr>
-              ${numbered ? html`<td>${index + 1}</td>` : null}${columns.map((column) => html`<td>${cell(row[column])}</td>`)}
+              ${numbered ? html`<td>${index + 1}</td>` : null}${columns.map((column) => html`<td class=${align(column)}>${cell(row[column])}</td>`)}
             </tr>`,
           )}
         </tbody>

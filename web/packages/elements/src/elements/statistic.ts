@@ -13,68 +13,61 @@ export class StatisticElement extends GadgetElement {
     GadgetElement.styles,
     css`
       .statistic {
-        --stat-accent: var(--app-brand, #1565c0);
         display: flex;
         align-items: center;
-        gap: 20px;
+        gap: 16px;
         height: 100%;
-        padding: 0 8px;
         box-sizing: border-box;
       }
-      .statistic[data-theme="success"] { --stat-accent: #2e7d32; }
-      .statistic[data-theme="warning"] { --stat-accent: #ed6c02; }
-      .statistic[data-theme="danger"] { --stat-accent: #c62828; }
-      .statistic[data-theme="info"] { --stat-accent: #0277bd; }
-      .statistic[data-theme="purple"] { --stat-accent: #6a1b9a; }
-      .statistic[data-theme="teal"] { --stat-accent: #00796b; }
-      .statistic[data-theme="neutral"] { --stat-accent: var(--app-text-secondary, #666); }
       .icon {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 72px;
-        height: 72px;
+        display: grid;
+        place-items: center;
+        width: 48px;
+        height: 48px;
         flex-shrink: 0;
-        border-radius: 50%;
-        background-color: color-mix(in srgb, var(--stat-accent) 14%, transparent);
-        color: var(--stat-accent);
+        border-radius: 10px;
+        background: color-mix(in oklab, var(--app-subject, #1a73e8) 16%, transparent);
+        color: var(--app-subject, #1a73e8);
       }
       .material-icons {
         font-family: "Material Icons";
-        font-size: 38px;
+        font-size: 26px;
         line-height: 1;
         font-feature-settings: "liga";
         -webkit-font-smoothing: antialiased;
       }
       .value {
-        font-size: 2.6rem;
-        font-weight: 600;
-        line-height: 1.1;
-        color: var(--stat-accent);
+        font-size: 29px;
+        font-weight: 500;
+        letter-spacing: -0.025em;
+        line-height: 1.2;
         overflow-wrap: anywhere;
       }
-      .label {
-        font-size: 0.95rem;
-        font-weight: 500;
-        margin-top: 4px;
+      .label,
+      .caption {
+        color: var(--app-text-secondary, #62686b);
+        font-size: 14px;
+        line-height: 1.4;
+      }
+      .foot {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 2px 8px;
+        margin-top: 2px;
+        font-size: 13px;
       }
       .change {
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        margin-top: 6px;
-        font-size: 0.85rem;
         font-weight: 500;
       }
-      .change .material-icons { font-size: 18px; }
-      .change[data-trend="up"] { color: #2e7d32; }
-      .change[data-trend="down"] { color: #c62828; }
-      .change[data-trend="flat"] { color: var(--app-text-secondary, #666); }
-      .caption {
-        font-size: 0.8rem;
-        color: var(--app-text-secondary, #666);
-        margin-top: 4px;
-      }
+      .change .material-icons { font-size: 17px; }
+      .change[data-trend="up"] { color: var(--app-success, #0b7a55); }
+      .change[data-trend="down"] { color: var(--app-error, #b3261e); }
+      .change[data-trend="flat"] { color: var(--app-text-secondary, #62686b); }
+      .caption { font-size: 13px; }
     `,
   ];
 
@@ -85,19 +78,23 @@ export class StatisticElement extends GadgetElement {
     if (misfit) return misfit;
     const stat = statistic(this.config, this.data);
     const direction = trend(stat.change);
-    return html`<div class="statistic" data-theme=${text(this.config, "statTheme", "brand")} part="statistic">
+    return html`<div class="statistic" part="statistic">
       ${bool(this.config, "showIcon", true)
         ? html`<div class="icon"><span class="material-icons" aria-hidden="true">${text(this.config, "statIcon", "insights")}</span></div>`
         : null}
       <div>
-        <div class="value">${stat.value}</div>
         ${stat.label ? html`<div class="label">${stat.label}</div>` : null}
-        ${stat.change
-          ? html`<div class="change" data-trend=${direction}>
-              <span class="material-icons" aria-hidden="true">${TREND_ICONS[direction]}</span><span>${stat.change}</span>
+        <div class="value">${stat.value}</div>
+        ${stat.change || stat.caption
+          ? html`<div class="foot">
+              ${stat.change
+                ? html`<span class="change" data-trend=${direction}>
+                    <span class="material-icons" aria-hidden="true">${TREND_ICONS[direction]}</span><span>${stat.change}</span>
+                  </span>`
+                : null}
+              ${stat.caption ? html`<span class="caption">${stat.caption}</span>` : null}
             </div>`
           : null}
-        ${stat.caption ? html`<div class="caption">${stat.caption}</div>` : null}
       </div>
     </div>`;
   }

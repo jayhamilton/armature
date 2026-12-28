@@ -1,3 +1,4 @@
+import { gadgetLook, type GadgetLook } from '@armature/elements';
 import { IAction, IGadget, IProperty, IPropertyPage, ITag } from './gadget.model';
 
 export abstract class GadgetBase implements IGadget {
@@ -37,6 +38,7 @@ export abstract class GadgetBase implements IGadget {
   }
 
   initializeConfiguration(gadgetData: IGadget) {
+    this.componentType = gadgetData.componentType;
     this.title = gadgetData.title;
     this.subtitle = gadgetData.subtitle;
     this.instanceId = gadgetData.instanceId;
@@ -76,6 +78,22 @@ export abstract class GadgetBase implements IGadget {
 
   public toggleConfigMode() {
     this.inConfig = !this.inConfig;
+  }
+
+  /** The property values by key, as the elements take them (ADR-0015). */
+  protected config(): Record<string, unknown> {
+    const config: Record<string, unknown> = { title: this.title };
+    for (const page of this.propertyPages ?? []) {
+      for (const property of page.properties ?? []) {
+        config[property.key] = property.value;
+      }
+    }
+    return config;
+  }
+
+  /** The gadget's color and height, for its card (web/hosts/gadget-card.css). */
+  get look(): GadgetLook {
+    return gadgetLook(this.componentType, this.config());
   }
 
   protected findProperty(key: string): IProperty | undefined {
