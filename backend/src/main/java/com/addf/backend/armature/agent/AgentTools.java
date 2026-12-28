@@ -53,6 +53,8 @@ public class AgentTools {
     public static final String OPEN_BOARD_KEY = "openBoard";
     /** Set in a chat turn, where a person sees each change with its Undo. */
     public static final String CHAT_KEY = "chat";
+    /** Set when the request only adds, moves, or removes gadgets: a board is then read without what its gadgets say and show. */
+    public static final String SHAPE_ONLY_KEY = "shapeOnly";
 
     private static final Pattern BOARD = Pattern.compile("^/board/([^/?#]+)$");
     private static final Pattern COMPOSITION = Pattern.compile("^/boardComposition/([^/?#]+)$");
@@ -87,8 +89,7 @@ public class AgentTools {
 
     @Tool(name = "navigate_boards", description = "Read Armature by following links. With no href: the "
             + "boards the person can see, each with its href. With a board's href (/board/{id}): its title, "
-            + "state, rows, gadgets with their ids, what each says and the data it shows, and the links for what the "
-            + "person may do with it now. "
+            + "state, rows, gadgets with their ids, and the links for what the person may do with it now. "
             + "With a composition's href (/boardComposition/{id}): a proposal and its changes. Never changes "
             + "anything. Use it to find a board, see what is on it, or check what is allowed.")
     public String navigateBoards(
@@ -100,10 +101,11 @@ public class AgentTools {
             return NOT_SIGNED_IN;
         }
         recorder(context).record(new ToolCall("navigate_boards", text(Map.of("href", href == null ? "" : href))), null);
-        return ActingAs.actor(actor, () -> navigate(actor, href));
+        boolean contents = !Boolean.TRUE.equals(context.getContext().get(SHAPE_ONLY_KEY));
+        return ActingAs.actor(actor, () -> navigate(actor, href, contents));
     }
 
-    private String navigate(Actor actor, String href) {
+    private String navigate(Actor actor, String href, boolean contents) {
         try {
             String address = href == null ? "" : href.trim();
             Matcher board = BOARD.matcher(address);
@@ -112,7 +114,7 @@ public class AgentTools {
                 return text(boardList(actor));
             }
             if (board.matches()) {
-                return text(boardView(actor, boards.board(actor, board.group(1))));
+                return text(boardView(actor, boards.board(actor, board.group(1)), contents));
             }
             if (composition.matches()) {
                 return text(compositionView(actor, compositions.composition(actor, composition.group(1))));
@@ -305,14 +307,14 @@ public class AgentTools {
                 + "board with compose_board and no boardId.", "gadgetTypes", library.catalog().split("\n"));
     }
 
-    private Map<String, Object> boardView(Actor actor, Board board) {
+    private Map<String, Object> boardView(Actor actor, Board board, boolean withContents) {
         Map<String, Object> view = new LinkedHashMap<>();
         view.put("id", board.id());
         view.put("href", BoardRepresentations.boardHref(board.id()));
         view.put("title", board.details().title());
         view.put("description", board.details().description());
         view.put("state", board.state().name());
-        Map<String, Map<String, Object>> contents = gadgets.of(actor, board);
+        Map<String, Map<String, Object>> contents = withContents ? gadgets.of(actor, board) : Map.of();
         List<Map<String, Object>> rows = new ArrayList<>();
         for (BoardRow row : board.rows()) {
             List<Map<String, Object>> placed = new ArrayList<>();
