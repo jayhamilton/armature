@@ -21,7 +21,8 @@ GSAP, in `docs/site` only. The web hosts and packages do not use it.
 
 - Each part of the page is written as the finished picture. The script sets the starting scene, so the page says the same
   without scripts, and stays still for people who ask their system for less motion.
-- Names and numbers come from the demo's own data, manifests, and measurements, never invented for the page.
+- Claims come from the demo and its measurements, never invented for the page. The story does not: since December 27,
+  2026 it is an online store, an example no industry owns, and the manifest shown is labelled as an example.
 
 ## Consequences
 

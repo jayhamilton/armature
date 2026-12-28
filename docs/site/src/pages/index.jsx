@@ -11,7 +11,7 @@ import { Offline } from '../landing/Offline';
 import { Start } from '../landing/Start';
 import s from '../landing/landing.module.css';
 
-/** What Armature is, for someone who has never seen it. Every figure and name comes from the demo in this repository. */
+/** What Armature is, for someone who has never seen it. The online store is an example; the counts in Measured come from the demo. */
 export default function Home() {
   return (
     <Layout title="Ask a question, get a live interface" description="Armature composes one live board from the services that can answer your question, for people and for AI agents.">

@@ -3,17 +3,23 @@ import Link from '@docusaurus/Link';
 import { gsap, SplitText, useMotion } from './motion';
 import s from './landing.module.css';
 
-/** The demo's own data (web/conformance/fixtures/demo): 5G data in GB, Dec 1 to 10. */
-const USAGE = [0.3, 0.2, 0.4, 0.3, 0.5, 0.2, 0.3, 18.4, 21.7, 0.4];
-const CHARGES = [['Fiber', '120.00'], ['5G', '35.00'], ['Device Management', '15.00'], ['5G data overage', '84.50']];
-const outage = (index) => index === 7 || index === 8;
+/**
+ * An example any business knows: an online store whose site slowed down in a sale, and whose bill went up. It is the
+ * story of the article linked below, not the demo's data. Visitors are in thousands, Dec 1 to 10.
+ */
+const VISITORS = [2.1, 1.9, 2.4, 2.2, 2.6, 2.0, 2.3, 18.4, 21.7, 2.5];
+const CHARGES = [['Website hosting', '120.00'], ['Content delivery', '35.00'], ['Backups', '15.00'], ['Extra servers', '84.50']];
+const sale = (index) => index === 7 || index === 8;
+
+/** The vision, told with the same example. */
+const ARTICLE = 'https://jaystevenhamilton.medium.com/answers-not-portals-the-vision-behind-armature-4183d7e52f89';
 
 /** Each service: the portal it has today, and the gadget it becomes. Offsets scatter the portals over the stage. */
 const TILES = [
-  { portal: 'MyBill', field: 'User ID', hue: '#0f6b4f', from: { x: -14, y: 20, rotation: -5 }, title: 'Charges this month', body: Charges },
-  { portal: 'FiberNet Customer Center', field: 'Email', hue: '#b4540a', from: { x: 120, y: -26, rotation: 4 }, title: 'Fiber outages', body: Outage },
-  { portal: '5G Business Hub', field: 'Username', hue: '#8e2a6b', from: { x: 64, y: 34, rotation: 3 }, title: '5G data by day', body: Usage },
-  { portal: 'DeviceCare', field: 'Account email', hue: '#2a6f97', from: { x: 250, y: 6, rotation: -4 }, title: 'Router failover', body: Routers },
+  { portal: 'Billing Center', field: 'User ID', hue: '#0f6b4f', from: { x: -14, y: 20, rotation: -5 }, title: 'Charges this month', body: Charges },
+  { portal: 'Hosting Status', field: 'Email', hue: '#b4540a', from: { x: 120, y: -26, rotation: 4 }, title: 'Site slowdown', body: Slowdown },
+  { portal: 'Traffic Insights', field: 'Username', hue: '#8e2a6b', from: { x: 64, y: 34, rotation: 3 }, title: 'Visitors by day, thousands', body: Visitors },
+  { portal: 'Server Manager', field: 'Account email', hue: '#2a6f97', from: { x: 250, y: 6, rotation: -4 }, title: 'Automatic scaling', body: Servers },
 ];
 
 function Charges() {
@@ -26,9 +32,9 @@ function Charges() {
   );
 }
 
-function Outage() {
+function Slowdown() {
   return (
-    <div className={s.outage}>
+    <div className={s.slowdown}>
       <strong>31 h 28 min</strong>
       <div className={s.track}><i data-span /></div>
       <p><span data-mark>Dec 8, 09:12</span><span data-mark>Dec 9, 16:40</span></p>
@@ -36,12 +42,12 @@ function Outage() {
   );
 }
 
-function Usage() {
+function Visitors() {
   return (
-    <div className={s.usage} role="img" aria-label="5G data by day: under 1 GB on most days, 18.4 GB on Dec 8 and 21.7 GB on Dec 9">
-      {USAGE.map((gb, at) => (
-        <span key={at} data-hot={outage(at) || undefined}>
-          <i data-bar style={{ '--share': Math.max(0.03, gb / 21.7) }} />
+    <div className={s.visitors} role="img" aria-label="Visitors by day: about 2,000 on most days, 18,400 on Dec 8 and 21,700 on Dec 9">
+      {VISITORS.map((count, at) => (
+        <span key={at} data-hot={sale(at) || undefined}>
+          <i data-bar style={{ '--share': Math.max(0.03, count / 21.7) }} />
           <b>{at + 1}</b>
         </span>
       ))}
@@ -49,11 +55,11 @@ function Usage() {
   );
 }
 
-function Routers() {
+function Servers() {
   return (
-    <ul className={s.routers}>
-      {['Main office router', 'Warehouse router'].map((name) => (
-        <li key={name}><span>{name}</span><em data-mark>On 5G, Dec 8 to 9</em></li>
+    <ul className={s.servers}>
+      {['Web server 3', 'Web server 4'].map((name) => (
+        <li key={name}><span>{name}</span><em data-mark>Added Dec 8 to 9</em></li>
       ))}
     </ul>
   );
@@ -132,7 +138,7 @@ export function Hero() {
         <div className={s.lead}>
           <p>
             Every service you use has its own portal. Armature puts their answers on one board, composed for the
-            question in front of you, and keeps it current.
+            question in front of you, and keeps it current. <Link href={ARTICLE}>Read why I am building it</Link>
           </p>
           <div className={s.actions}>
             <Link className={s.primary} to="/developer/get-started/run-armature-locally">Run it on your machine</Link>
@@ -145,7 +151,7 @@ export function Hero() {
           <div className={s.board}>
             {[0, 1, 2, 3].map((at) => <i key={at} className={s.corner} data-corner data-at={at} />)}
             <p className={s.boardTitle}>
-              <strong data-title data-after>December bill and the outage</strong>
+              <strong data-title data-after>December bill and the slowdown</strong>
               <span data-before className={s.before} aria-hidden="true">Four services, four portals, four sign ins</span>
             </p>
             <div className={s.tiles}>
@@ -158,10 +164,10 @@ export function Hero() {
             </div>
           </div>
           <aside className={s.assistant} data-assistant aria-label="The assistant">
-            <p className={s.question} data-question>Why was my bill higher this month, and is it related to last week’s fiber outage?</p>
+            <p className={s.question} data-question>Why was my bill higher this month, and is it related to last week’s slowdown?</p>
             <p className={s.answer} data-answer>
-              Yes. Your fiber was down from Dec 8 to Dec 9, so the routers moved to 5G. The extra 5G data added
-              USD 84.50 to the bill.
+              Yes. Your sale brought about 20,000 visitors a day on Dec 8 and 9, and the site slowed down. Scaling added
+              two servers to keep up, and they added USD 84.50 to the bill.
             </p>
             <div className={s.proposal} data-proposal>
               <span>A board with 4 gadgets</span>
