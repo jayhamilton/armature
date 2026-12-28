@@ -198,6 +198,25 @@ export function lineChart(config: GadgetConfig, series: readonly Series[], area 
   };
 }
 
+/** The categories of some series, in the order a line chart lays them out. */
+export function categoriesOf(series: readonly Series[]): string[] {
+  return [...new Set(series.flatMap((line) => line.series.map((point) => point.name)))];
+}
+
+/** Fewer categories than this need no timeline: they all fit. */
+export const TIMELINE_MIN_CATEGORIES = 8;
+
+/** Whether a line or area chart shows its timeline: Show Timeline (`chartTimeline`, on unless turned off), with enough to choose from. */
+export function showsTimeline(config: GadgetConfig, series: readonly Series[]): boolean {
+  return bool(config, "chartTimeline", true) && categoriesOf(series).length >= TIMELINE_MIN_CATEGORIES;
+}
+
+/** The series cut to the categories from `from` to `to` (indexes into `categoriesOf`, both kept), for the timeline. */
+export function timelineWindow(series: readonly Series[], from: number, to: number): Series[] {
+  const kept = new Set(categoriesOf(series).slice(Math.max(0, from), Math.max(from, to) + 1));
+  return series.map((line) => ({ ...line, series: line.series.filter((point) => kept.has(point.name)) }));
+}
+
 /** A pie chart, or a doughnut with `chartDoughnut`. */
 export function pieChart(config: GadgetConfig, data: readonly Point[], look: ChartLook = LIGHT): ChartConfiguration<"pie" | "doughnut"> {
   const doughnut = bool(config, "chartDoughnut");
