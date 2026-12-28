@@ -5,8 +5,11 @@ import { FakeBoardServer } from '../../packages/core/dist/boards/fake-board-serv
 
 export { FakeBoardServer };
 
-/** The board resources a host reaches on its own address, through its dev server's proxy (INC-01d3). */
-const BOARD_PATHS = /^\/(board|gadgetInstance)(\/|$)/;
+/**
+ * The board resources a host reaches on its own address, through its dev server's proxy (INC-01d3), and the
+ * members and role assignments the Share dialog reads (SPEC-SHARE-01).
+ */
+const BOARD_PATHS = /^\/(board|gadgetInstance|user|roleAssignment)(\/|$)/;
 
 /**
  * Answers a browser context's board resource requests from `server`, so a scenario can run two

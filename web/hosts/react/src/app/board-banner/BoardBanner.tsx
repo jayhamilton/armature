@@ -13,6 +13,7 @@ import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { useObservableValue } from 'src/lib/useObservable';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
+import { ShareDialog } from './ShareDialog';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { IBoard } from '../board/board.model';
 import './BoardBanner.css';
@@ -27,6 +28,8 @@ function BoardBar({ boardTitle }: { boardTitle: string }) {
   // Kept after closing, so the dialog does not go blank while it fades out.
   const [asked, setAsked] = useState<{ command: BoardCommand; boardId?: number; data: CommandConfirmation }>();
   const [asking, setAsking] = useState(false);
+  // The board the Share dialog is for; kept while the dialog fades out.
+  const [sharing, setSharing] = useState<{ open: boolean; boardId?: number }>({ open: false });
   const { main, more } = boardCommands(editing);
 
   function choose(command: BoardCommand) {
@@ -46,7 +49,8 @@ function BoardBar({ boardTitle }: { boardTitle: string }) {
   }
 
   function run({ name }: BoardCommand) {
-    if (name === 'pause' || name === 'resume') boardService.togglePaused();
+    if (name === 'share') setSharing({ open: true, boardId: boardOnScreen.current()?.id });
+    else if (name === 'pause' || name === 'resume') boardService.togglePaused();
     // A refused transition shows in the sync status; the board keeps the links it had.
     else boardEditing.fire(name).catch(() => undefined);
   }
@@ -102,6 +106,12 @@ function BoardBar({ boardTitle }: { boardTitle: string }) {
       )}
 
       {asked && <ConfirmDialog open={asking} data={asked.data} onConfirm={confirmed} onCancel={() => setAsking(false)} />}
+      <ShareDialog
+        open={sharing.open}
+        boardId={sharing.boardId}
+        boardTitle={boardTitle}
+        onClose={() => setSharing((last) => ({ ...last, open: false }))}
+      />
     </div>
   );
 }

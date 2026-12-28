@@ -1,0 +1,59 @@
+<h2 mat-dialog-title class="share-dialog-title">
+  <mat-icon>share</mat-icon>
+  Share board
+</h2>
+<mat-dialog-content class="share-dialog-content">
+  <p class="share-dialog-board">{{ data.boardTitle }}</p>
+
+  @if (view(); as shown) {
+    @if (shown.rows.length === 0) {
+      <p class="share-dialog-quiet">Not shared with anyone yet.</p>
+    } @else {
+      <ul class="share-list" aria-label="People with a role">
+        @for (row of shown.rows; track row.assignment.id) {
+          <li class="share-row">
+            <span class="share-who">
+              <span class="share-name">{{ row.name }}</span>
+              @if (row.email) {
+                <span class="share-email">{{ row.email }}</span>
+              }
+            </span>
+            <span class="share-role">{{ row.roleName }}</span>
+            <button mat-button type="button" [disabled]="busy()" [attr.aria-label]="'Remove ' + row.name" (click)="remove(row)">Remove</button>
+          </li>
+        }
+      </ul>
+    }
+
+    <div class="share-form">
+      <mat-form-field class="share-person" subscriptSizing="dynamic">
+        <mat-label>Person</mat-label>
+        <select matNativeControl [(ngModel)]="person" [disabled]="busy() || shown.offered.length === 0">
+          <option value="">{{ shown.offered.length === 0 ? 'Everyone already has a role' : 'Choose a person' }}</option>
+          @for (member of shown.offered; track member.id) {
+            <option [value]="member.id">{{ label(member) }}</option>
+          }
+        </select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Role</mat-label>
+        <select matNativeControl [(ngModel)]="role" [disabled]="busy()">
+          @for (option of roles; track option.id) {
+            <option [value]="option.id">{{ option.name }}</option>
+          }
+        </select>
+      </mat-form-field>
+      <button mat-flat-button color="primary" type="button" [disabled]="busy() || !person" (click)="share()">Share</button>
+    </div>
+    <p class="share-dialog-quiet">To change someone's role, remove them and share again.</p>
+  } @else if (!error()) {
+    <p class="share-dialog-quiet">Loading who has a role...</p>
+  }
+
+  @if (error()) {
+    <p class="share-dialog-error" role="alert">{{ error() }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-stroked-button type="button" mat-dialog-close>Done</button>
+</mat-dialog-actions>

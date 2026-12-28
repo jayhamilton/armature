@@ -7,6 +7,7 @@ import { EndpointClient } from "../data/endpoints.js";
 import { GadgetDataClient } from "../data/gadget-data.js";
 import { ProblemError, type Problem } from "../problem/problem.js";
 import { BoardApi } from "./board-api.js";
+import { SharingClient } from "./sharing.js";
 import { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./backend-session.js";
 import type { HostBoardRepository } from "./host-board-repository.js";
 
@@ -147,6 +148,11 @@ export class HostSync {
   gadgetData(): GadgetDataClient {
     this.dataClient ??= new GadgetDataClient({ baseUrl: this.baseUrl, headers: (method) => this.headers(method), ...this.fetchOption });
     return this.dataClient;
+  }
+
+  /** Lists a board's shares, shares it, and takes shares back, with this session (SPEC-SHARE-01). */
+  sharing(): SharingClient {
+    return new SharingClient(this.session());
   }
 
   /** Lists, makes, changes, and previews the organization's datasets, with this session (INC-14b). */

@@ -1,0 +1,89 @@
+// The Share board dialog (SPEC-SHARE-01), as the React host draws it.
+.share-dialog-title {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--app-border);
+  font-size: 1.1rem;
+  font-weight: 500;
+}
+
+.share-dialog-content {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px 24px;
+}
+
+.share-dialog-board {
+  margin: 0;
+  color: var(--app-text);
+  font-weight: 600;
+}
+
+.share-dialog-quiet {
+  margin: 0;
+  color: var(--app-text-secondary);
+  font-size: 0.9rem;
+}
+
+.share-dialog-error {
+  margin: 0;
+  color: var(--app-error);
+  font-size: 0.9rem;
+}
+
+.share-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--app-border);
+  border-radius: 8px;
+}
+
+.share-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+}
+
+.share-row + .share-row {
+  border-top: 1px solid var(--app-border);
+}
+
+.share-who {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.share-name {
+  color: var(--app-text);
+}
+
+.share-email {
+  overflow: hidden;
+  color: var(--app-text-secondary);
+  font-size: 0.85rem;
+  text-overflow: ellipsis;
+}
+
+.share-role {
+  color: var(--app-text-secondary);
+  font-size: 0.9rem;
+}
+
+.share-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.share-person {
+  flex: 1;
+  min-width: 220px;
+}

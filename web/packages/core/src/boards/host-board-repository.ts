@@ -1,5 +1,6 @@
 import type { JsonValue } from "../json-patch/json-patch.js";
 import type { BoardApi } from "./board-api.js";
+import type { SharingTarget } from "./sharing.js";
 import { boardActions, type BoardAction, type Transition } from "./board-actions.js";
 import { BoardSync } from "./board-sync.js";
 import type { BoardCopy, BoardStore } from "./board-store.js";
@@ -130,6 +131,20 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
   /** The board's id on the server (its UUID), for a link that names a board, such as pinning an answer to it. */
   serverIdOf(boardId: number): Promise<string | undefined> {
     return this.run(async () => (await this.copyOf(boardId))?.board.id);
+  }
+
+  /**
+   * What the Share dialog needs for a board (SPEC-SHARE-01): its server id, where its `arm:share` link points, and
+   * its owner; undefined when the board offers no `arm:share`, as a board kept only in this browser never does.
+   */
+  sharingOf(boardId: number): Promise<SharingTarget | undefined> {
+    return this.run(async () => {
+      const board = (await this.copyOf(boardId))?.board;
+      const link = board?._links?.["arm:share"];
+      const href = link && !Array.isArray(link) ? (link as { href?: string }).href : undefined;
+      if (!board || !href) return undefined;
+      return { boardId: board.id, shareHref: href, ...(board.owner ? { ownerId: board.owner.id } : {}) };
+    });
   }
 
   getBoards(): Promise<HostBoard<G>[]> {
