@@ -196,3 +196,4 @@ export {
 export * from "./boards/gadget-move.js";
 export * from "./boards/what-changed.js";
 export * from "./boards/row-layouts.js";
+export { helpPanelLinks } from "./help/help-panel-links.js";
