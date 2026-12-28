@@ -93,7 +93,8 @@ export interface Statistic {
 
 /**
  * The statistic to show: the data source's `{ value, label?, change?, caption? }` (or a bare value) wins
- * over the properties `statValue`, `statLabel`, `statChange`, `statCaption`.
+ * over the properties `statValue`, `statLabel`, `statChange`, `statCaption`. A typed in change is shown only
+ * beside a typed in value: beside a live one it would claim something the source never said.
  */
 export function statistic(config: GadgetConfig, data: unknown): Statistic {
   const fromData = data !== null && typeof data === "object" && !Array.isArray(data) ? (data as Record<string, unknown>) : {};
@@ -103,7 +104,7 @@ export function statistic(config: GadgetConfig, data: unknown): Statistic {
   return {
     value: bare ?? pick("value", "statValue", "0"),
     label: pick("label", "statLabel", ""),
-    change: pick("change", "statChange", ""),
+    change: data === null || data === undefined ? text(config, "statChange", "") : String(fromData["change"] ?? ""),
     caption: pick("caption", "statCaption", ""),
   };
 }

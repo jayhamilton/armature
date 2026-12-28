@@ -91,7 +91,7 @@ function gadget(type: string, title: string, column: number, capability: string,
     for (const property of page.properties) {
       const set = { ...source.values, ...values, title }[property.key as string];
       if (set !== undefined) property.value = set;
-      if (property.key === 'subtitle' || property.key === 'statChange') property.value = '';
+      if (property.key === 'subtitle') property.value = '';
     }
   }
   return { '@type': type, title, column, properties: { gadget: { ...entry, title, subtitle: '' }, dataSource: source.source } };
@@ -175,7 +175,6 @@ test('create a board', async () => {
   await picture(alice, 'create-a-board', { ring: [dialog.getByRole('button', { name: 'Add', exact: true })] });
   await close(alice, 'Close');
   await createBoard(alice, 'Main office');
-  await openBoard('Main office');
 });
 
 test('define an endpoint, make a dataset, and choose it for a gadget', async ({ browser }) => {

@@ -30,6 +30,12 @@ test("a statistic takes the data source's value, then the properties", () => {
     caption: "Since 9:12",
   });
   assert.equal(statistic({}, 42).value, "42");
+  // A typed in change says nothing about a live value: only the source's own is shown beside one.
+  const typed = { statValue: "94.2%", statChange: "+2.4%" };
+  assert.equal(statistic(typed, undefined).change, "+2.4%");
+  assert.equal(statistic(typed, { value: "Down" }).change, "");
+  assert.equal(statistic(typed, 42).change, "");
+  assert.equal(statistic(typed, { value: 42, change: "-3" }).change, "-3");
   assert.equal(trend("+12%"), "up");
   assert.equal(trend("-3"), "down");
   assert.equal(trend("n/a"), "flat");

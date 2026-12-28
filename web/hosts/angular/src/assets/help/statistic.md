@@ -7,7 +7,7 @@ Displays a single metric with an optional icon, trend indicator, and caption —
 - **Title / Subtitle** — shown in the card header.
 - **Value** — the headline number or text (e.g. `1,204`, `98%`).
 - **Label** — a short description under the value (e.g. "Active Users").
-- **Change** — a signed value like `+2.4%` or `-3`; its sign drives the up/down trend arrow and color automatically. Non-numeric text (e.g. "n/a") shows as-is with no arrow.
+- **Change** — a signed value like `+2.4%` or `-3`; its sign drives the up/down trend arrow and color automatically. Non-numeric text (e.g. "n/a") shows as-is with no arrow. With live data, the change comes from the data, and is left out when the data has none.
 - **Caption** — smaller supporting text below everything else.
 - **Icon** — pick an icon shown alongside the value.
 - **Theme** — the tile's color theme (brand, success, warning, info, purple, teal, or neutral gray).
