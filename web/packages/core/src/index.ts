@@ -15,7 +15,7 @@ export {
 } from "./agent/ag-ui.js";
 export { SseFrameParser } from "./agent/sse-frame-parser.js";
 export { AgentChatError, streamChat, type StreamChatOptions } from "./agent/agent-client.js";
-export { buildAgentRequest, gadgetsOn } from "./agent/build-agent-request.js";
+export { buildAgentRequest, gadgetsOn, type ConversationMessage } from "./agent/build-agent-request.js";
 export {
   applyPropertyValues,
   findGadgetByTitle,
@@ -38,9 +38,11 @@ export {
   compositionActions,
   CompositionClient,
   describeChange,
+  describeFields,
   type BoardChange,
   type BoardCompositionResource,
   type CompositionAction,
+  type FieldChange,
   type CompositionClientOptions,
 } from "./agent/board-composition.js";
 export {

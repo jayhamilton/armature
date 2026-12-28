@@ -24,6 +24,7 @@ Select **Close assistant** to hide the panel; the conversation stays.
 
 - An Answer card: [pin it to a board](pin-an-answer.md).
 - A Proposed board card: [apply it](apply-a-proposed-board.md).
+- To get text onto the board: [have the assistant write in a gadget](write-with-the-assistant.md).
 
 ## If it does not answer
 

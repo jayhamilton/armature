@@ -12,6 +12,8 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
   which you can pin to a board (see [Pinned answers](pinned-answers.md));
 - **propose a board**: a new board, or changes to the one on screen, shown as a *Proposed board* card that you
   apply, reject, or later undo (see [Apply a proposed board](../tasks/apply-a-proposed-board.md));
+- **write in a gadget**: say what a Text gadget should say, or ask it to put a description of the board there; the board
+  changes at once, and the card has **Undo** (see [Have the assistant write in a gadget](../tasks/write-with-the-assistant.md));
 - **explain**: what a gadget shows, what an error means, or how to do something, from the same help pages you are
   reading now.
 
@@ -19,8 +21,8 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
 
 ## It acts as you
 
-The assistant has your permissions and no more. It proposes changes only to boards you may change, and a proposal is
-nothing until you apply it. Its answers use only the data you may read.
+The assistant has your permissions and no more. It changes only boards you may change. A new board, or a change to a
+board's layout, is nothing until you apply it. What it writes in one gadget takes effect at once, and you can undo it. Its answers use only the data you may read.
 
 ## What it needs
 

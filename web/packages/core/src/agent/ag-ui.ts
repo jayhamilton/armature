@@ -47,6 +47,8 @@ export interface AgentGadget {
 export interface AgentBoard<G extends AgentGadget = AgentGadget> {
   id?: number;
   title?: string;
+  /** Where the board is on the server (`/board/{id}`), once it is there: how the assistant reads and changes it. */
+  href?: string;
   rows?: { columns: { gadgets: G[] }[] }[];
 }
 
@@ -64,6 +66,12 @@ export interface AgentBoardGadgetEntry {
   componentType: string;
 }
 
+/** An earlier message of the conversation. */
+export interface AgentMessage {
+  role: "user" | "assistant";
+  text: string;
+}
+
 /** The JSON body POSTed to `/api/agent/chat`. */
 export interface AgentRequest {
   message: string;
@@ -71,9 +79,11 @@ export interface AgentRequest {
     boardId?: number;
     boardTitle?: string;
     activeTab?: string;
+    boardHref?: string;
   };
   gadgetLibrary?: AgentGadgetLibraryEntry[];
   boardGadgets?: AgentBoardGadgetEntry[];
+  history?: AgentMessage[];
 }
 
 /** The value of a `CUSTOM` event named `ui-part`: something for the panel to show or do. */

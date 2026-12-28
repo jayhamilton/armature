@@ -6,7 +6,7 @@ numbers are made and holds them.
 
 ## The prompt set
 
-[`prompts.json`](../../backend/src/test/resources/agent/tool-selection/prompts.json) holds 44 requests a person might
+[`prompts.json`](../../backend/src/test/resources/agent/tool-selection/prompts.json) holds 50 requests a person might
 type in the assistant panel, against one fixed board ("Sales": Revenue, Monthly trend, Top accounts, Notes), while the
 demo's online store is slow:
 
@@ -19,6 +19,7 @@ demo's online store is slow:
 | none | 4 | Greetings, thanks, a joke: no tool at all |
 | service data | 8 | One fact from one service (since INC-13b) |
 | slowdown | 6 | Why the site is slow and when someone can help, which takes two readings (since INC-13b) |
+| write in a gadget | 6 | Put, change, or shorten the words of the board's Text gadget (since INC-15a) |
 
 The service data and slowdown requests were written before the assistant had any skill, so that a skill could be measured
 against them.
@@ -29,7 +30,7 @@ against them.
 the model asks to call, with the data view it names. `ToolSelectionScore` then says:
 
 - **Right tools.** For the first five groups, the set of tools called is one of the sets the request lists (`[]` means no
-  tool; SPEC-INC-03, decision 10). For the last two, every step was taken: the right data view or an accepted
+  tool; SPEC-INC-03, decision 10). For the last three, every step was taken: the right data view or an accepted
   alternative was read. In both, a call nobody asked for is a miss, even when the answer is right.
 - **Right tools and complete reply.** The reply also has the facts the request lists, such as the free engineer's time. Only
   the service data and slowdown requests list any. A complete reply can still say something else that is wrong.
@@ -138,6 +139,37 @@ not a comparison with the tables above.
 
 There were 9 repeated calls. Three of the four misses never looked for an engineer; two of those are the request that has
 none of the skill's words ("pages take ages to load"). The fourth made an extra call without naming a data view.
+
+### Writing in a gadget (INC-15a, 2026-12-27)
+
+The six requests that ask for words in the board's Text gadget, with `update_gadget`:
+
+| Requests | Right tools |
+| --- | --- |
+| write in a gadget | 18/18 (100%) |
+
+- **There is no measurement from before.** Without the tool none of these could be right. Three requests like them, tried once
+  each in the React host, all left the gadget's text as it was.
+- **Right tools does not mean good words.** The score says that the gadget was written to, not that what it says is true.
+- There were 3 repeated calls. Each run writes on the same board, so later runs read what earlier ones wrote.
+- **These requests were written together with the tool,** and one instruction was reworded after trying three of them, so this
+  is not an independent test.
+
+The other board changes, asked again of the code from before `update_gadget` and of the version that was merged, on the same
+day with the same model:
+
+| Requests | Before | Merged |
+| --- | --- | --- |
+| one change | 26/33 (79%) | 31/33 (94%) |
+| several changes | 13/18 (72%) | 14/18 (78%) |
+| **both** | 39/51 (76%) | 45/51 (88%) |
+
+- **The comparison was made to see that nothing got worse,** and it did not. With three runs a request, a difference of a few
+  runs can be chance, so it does not show that these requests got better.
+- **Versions in between did worse on some requests.** With the tool offered in every turn, or with every gadget's words and
+  data in the board that is read, the model wrote in a gadget or answered a question where it should have added one. The rules
+  that came of it (`WritingRequest`) were tried on these same requests, so this too is not an independent test.
+- The groups that change no board were not asked again.
 
 ### Not measured
 

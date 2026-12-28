@@ -11,6 +11,9 @@
   height: 100%;
   min-width: 0;
   overflow-y: auto;
+  /* Holds what is placed absolutely on the board, which else makes .sidenav-root taller than the screen: the page
+     then moved up when a message was sent, with no way to scroll it back. */
+  position: relative;
   background-color: var(--app-background);
 }
 

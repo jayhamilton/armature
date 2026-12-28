@@ -28,6 +28,7 @@ _Others_
 * `c.a.b.a.b.BoardLinks` (in Board)
 * `c.a.b.a.b.BoardCompositionLinks` (in Board)
 * `c.a.b.a.h.HelpSearch` (in Help)
+* `c.a.b.a.d.GadgetDataService` (in Data source)
 * `c.a.b.a.t.QueryEngine` (in TMF 630)
 |Value types
 |* `c.a.b.a.a.AssistantSkill`

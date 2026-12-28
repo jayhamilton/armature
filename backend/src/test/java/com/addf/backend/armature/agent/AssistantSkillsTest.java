@@ -45,7 +45,7 @@ class AssistantSkillsTest extends ApiTest {
     }
 
     private String prompt(String message, Actor actor) {
-        return agent.systemPrompt(new AgentRequest(message, null, null, null), actor, List.of(),
+        return agent.systemPrompt(new AgentRequest(message, null, null, null, null), actor, List.of(),
                 agent.skill(message, actor));
     }
 }

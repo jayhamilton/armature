@@ -30,6 +30,8 @@ export interface ResolvedPart<G extends AgentGadget = AgentGadget> extends Agent
   a2uiResolution?: A2uiResolution;
   /** For a `board-composition`: the proposal's href, which the host's card reads and acts on (INC-03d). */
   compositionHref?: string;
+  /** For a `board-composition`: it is on the board already (`update_gadget`, INC-15a), so the screen must catch up. */
+  compositionApplied?: boolean;
   /** For an `answer`: the answer's href, which the host's card reads and pins from (INC-05c). */
   answerHref?: string;
 }
@@ -238,6 +240,7 @@ export async function resolveRowLayout<G extends AgentGadget>(
 /**
  * `board-composition`: the assistant proposed a whole board (`compose_board`, INC-03b). Nothing changes
  * here: the host's card shows the proposal's diff and the person applies or rejects it from its links.
+ * A change to one gadget (`update_gadget`, INC-15a) is applied when it arrives, and the card offers Undo.
  *
  * @pattern Strategy with registry
  * @role ConcreteStrategy
@@ -247,8 +250,10 @@ export async function resolveBoardComposition<G extends AgentGadget>(
   part: AgentUiPart,
   _actions: AgentActions<G>,
 ): Promise<ResolvedPart<G>> {
-  const payload = parsePayload(part) as { href?: string } | undefined;
-  return payload?.href ? { ...part, compositionHref: payload.href } : { ...part };
+  const payload = parsePayload(part) as { href?: string; applied?: boolean } | undefined;
+  return payload?.href
+    ? { ...part, compositionHref: payload.href, ...(payload.applied ? { compositionApplied: true } : {}) }
+    : { ...part };
 }
 
 /**

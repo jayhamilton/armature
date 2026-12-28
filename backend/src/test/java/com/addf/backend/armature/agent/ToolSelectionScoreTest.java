@@ -24,7 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
 class ToolSelectionScoreTest extends ApiTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
-    private static final Set<String> TOOLS = Set.of("navigate_boards", "compose_board", "search_help",
+    private static final Set<String> TOOLS = Set.of("navigate_boards", "compose_board", "search_help", "update_gadget",
             "answer_with_gadget", "status_map_list_incidents", "status_map_show_status_map");
 
     @Autowired

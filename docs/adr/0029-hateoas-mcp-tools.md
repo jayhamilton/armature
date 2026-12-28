@@ -2,7 +2,8 @@
 
 ## Status
 
-Accepted (SPEC-INC-03, 03b, taken under ADR-0025). Builds on ADR-0004 and ADR-0028.
+Accepted (SPEC-INC-03, 03b, taken under ADR-0025). Builds on ADR-0004 and ADR-0028. Amended by ADR-0038: one gadget's
+settings change at once.
 
 ## Context and Problem Statement
 

@@ -68,8 +68,9 @@ Armature's MCP server is at `/sse`. It needs a token from Armature's own sign in
 
 5. Ask Copilot something like "Which boards do I have in Armature?"
 
-Copilot then has the tools `navigate_boards`, `compose_board`, `answer_with_gadget`, `search_help`,
-`present_board_summary`, and `present_chart`. It can do what the person may do, and no more.
+Copilot then has the tools `navigate_boards`, `compose_board`, `update_gadget`, `answer_with_gadget`,
+`search_help`, `present_board_summary`, and `present_chart`. It can do what the person may do, and no more. Its changes to a
+board, `update_gadget`'s too, are proposals that wait for the person.
 
 **A token lasts five minutes** and cannot be renewed, so a longer session needs a new one. That makes this good for
 trying out, not yet for daily work.

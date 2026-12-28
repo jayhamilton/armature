@@ -64,7 +64,7 @@ describe("buildAgentRequest", () => {
 
     assert.deepEqual(request, {
       message: "move sales right",
-      boardContext: { boardId: 1, boardTitle: "Plant", activeTab: undefined },
+      boardContext: { boardId: 1, boardTitle: "Plant", activeTab: undefined, boardHref: undefined },
       gadgetLibrary: [
         {
           componentType: "TextComponent",
@@ -75,6 +75,7 @@ describe("buildAgentRequest", () => {
         },
       ],
       boardGadgets: [{ instanceId: 7, title: "Sales", componentType: "A" }],
+      history: [],
     });
   });
 

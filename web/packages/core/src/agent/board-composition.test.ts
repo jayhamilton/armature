@@ -6,6 +6,7 @@ import {
   compositionActions,
   CompositionClient,
   describeChange,
+  describeFields,
   type BoardCompositionResource,
 } from "./board-composition.js";
 import { resolveUiPart } from "./ui-part-resolvers.js";
@@ -71,4 +72,36 @@ describe("board compositions in the panel", () => {
     assert.equal(resolved.compositionHref, "/boardComposition/c1");
     assert.deepEqual(actions.calls, []);
   });
+});
+
+describe("describeFields", () => {
+  const contents = (title: string, content: string) => ({
+    title,
+    properties: { gadget: { propertyPages: [{ properties: [
+      { key: "title", label: "Title", value: title },
+      { key: "content", label: "Content", value: content },
+      { key: "rows", value: [1] },
+    ] }] } },
+  });
+
+  it("shows the words a change writes, before and after, and nothing that stayed", () => {
+    const change = { op: "changeGadget", title: "Notes", from: contents("Notes", "Old"), to: contents("Notes", "New") };
+    assert.deepEqual(describeFields(change), [{ label: "Content", from: "Old", to: "New" }]);
+    assert.equal(describeChange(change), 'Changes "Notes"');
+  });
+
+  it("names a renamed gadget by the title the person knows", () => {
+    const change = { op: "changeGadget", title: "Summary", from: contents("Notes", "Old"), to: contents("Summary", "Old") };
+    assert.equal(describeChange(change), 'Changes "Notes"');
+    assert.deepEqual(describeFields(change), [{ label: "Title", from: "Notes", to: "Summary" }]);
+  });
+
+  it("has nothing for other lines", () => {
+    assert.deepEqual(describeFields({ op: "addGadget", title: "Notes", to: { row: "r1" } }), []);
+  });
+});
+
+it("an applied change says so, for the screen to catch up", async () => {
+  const part = { id: 1, type: "component" as const, componentType: "board-composition", payload: { href: "/boardComposition/c1", applied: true } };
+  assert.equal((await resolveUiPart(part, new FakeAgentActions())).compositionApplied, true);
 });
