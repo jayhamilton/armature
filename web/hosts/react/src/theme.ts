@@ -1,19 +1,23 @@
 import { createTheme, type Theme } from '@mui/material/styles';
+import type { ThemeDefinition } from '@armature/core';
 
 /**
- * MUI's side of Armature's look (INC-16a). The values are the ones in web/hosts/look.css, written out because MUI
- * computes its hover and disabled shades from them and cannot do that with a CSS variable: change them together.
+ * MUI's side of the theme on screen (INC-16a, SPEC-INC-17). MUI computes its hover and disabled shades from these
+ * values and cannot do that with a CSS variable, so they are read from the theme itself. Errors keep one color per
+ * mode, as in web/hosts/look.css: no theme changes what an error looks like.
  */
-export function getTheme(isDark: boolean): Theme {
+export function getTheme(theme: ThemeDefinition): Theme {
+  const t = theme.tokens;
+  const isDark = theme.mode === 'dark';
   return createTheme({
     palette: {
-      mode: isDark ? 'dark' : 'light',
-      primary: isDark ? { main: '#6db1ff', contrastText: '#0f1c28' } : { main: '#1a6fe0', contrastText: '#fff' },
-      secondary: { main: isDark ? '#d29bf7' : '#9345c4' },
+      mode: theme.mode,
+      primary: { main: t['brand'], contrastText: t['brand-contrast'] },
+      secondary: { main: t['subject-3'] },
       error: isDark ? { main: '#ffb4ab', contrastText: '#4a1613' } : { main: '#b3261e', contrastText: '#fff' },
-      background: isDark ? { default: '#111314', paper: '#191c1d' } : { default: '#f6f6f5', paper: '#fff' },
-      text: isDark ? { primary: '#eceeee', secondary: '#9aa1a4' } : { primary: '#17191a', secondary: '#62686b' },
-      divider: isDark ? '#2a2e30' : '#e3e4e3',
+      background: { default: t['background'], paper: t['surface'] },
+      text: { primary: t['text'], secondary: t['text-secondary'] },
+      divider: t['border'],
     },
     shape: { borderRadius: 7 },
     typography: {

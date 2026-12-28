@@ -1,0 +1,95 @@
+/* The Appearance dialog (SPEC-INC-17), the same in both hosts: one choice per theme, each with a small picture of it. */
+.appearance-intro {
+  margin: 0 0 14px;
+  color: var(--app-text-secondary);
+  font-size: 0.875rem;
+}
+
+.appearance-themes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.appearance-theme {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  box-sizing: border-box;
+  padding: 8px 12px 8px 8px;
+  border: 0;
+  border-radius: 10px;
+  font: inherit;
+  text-align: left;
+  color: var(--app-text);
+  background: var(--app-surface-quiet);
+  box-shadow: 0 0 0 1px var(--app-border);
+  cursor: pointer;
+}
+
+.appearance-theme:hover {
+  box-shadow: 0 0 0 1px var(--app-border-strong);
+}
+
+.appearance-theme:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}
+
+.appearance-theme[aria-checked='true'] {
+  background: var(--app-brand-tint);
+  box-shadow: 0 0 0 2px var(--app-brand-ink);
+}
+
+/* A small picture of the theme: its page, top bar, and first chart colors, drawn in its own values. */
+.appearance-preview {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: 72px;
+  height: 46px;
+  overflow: hidden;
+  border-radius: 6px;
+  box-shadow: 0 0 0 1px var(--app-border);
+}
+
+.appearance-preview-bar {
+  height: 11px;
+}
+
+.appearance-preview-colors {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.appearance-preview-colors span {
+  width: 12px;
+  height: 18px;
+  border-radius: 3px;
+}
+
+.appearance-words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.appearance-name {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.appearance-description {
+  color: var(--app-text-secondary);
+  font-size: 0.8125rem;
+}
+
+.appearance-check {
+  color: var(--app-brand-ink);
+}

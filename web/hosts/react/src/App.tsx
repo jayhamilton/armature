@@ -9,10 +9,10 @@ import { getTheme } from './theme';
 
 /** Ported from armature-ui's AppComponent + app.routes.ts. */
 export function App() {
-  const isDark = useObservableValue(themeService.isDark$, () => themeService.isDark);
+  const theme = useObservableValue(themeService.theme$, () => themeService.theme);
 
   return (
-    <ThemeProvider theme={getTheme(isDark)}>
+    <ThemeProvider theme={getTheme(theme)}>
       <CssBaseline />
       <Routes>
         <Route path="/home" element={<Home />} />

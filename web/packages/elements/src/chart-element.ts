@@ -32,6 +32,7 @@ export abstract class ChartElement extends GadgetElement {
     `,
   ];
 
+  /** Draws the chart again when dark mode or the theme changes (`<body>`'s class or `data-theme`, SPEC-INC-17). */
   private readonly themes = new MutationObserver(() => this.requestUpdate());
   private chart: Chart | undefined;
   private chartType: string | undefined;
@@ -65,7 +66,7 @@ export abstract class ChartElement extends GadgetElement {
   override connectedCallback(): void {
     super.connectedCallback();
     this.unfollow = follow(this);
-    this.themes.observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    this.themes.observe(document.body, { attributes: true, attributeFilter: ["class", "data-theme"] });
   }
 
   /** One chart on the page is pointed at (INC-16c): this one marks the same name, and tells its card the value. */

@@ -2,6 +2,7 @@
 @use 'theme-colors';
 @use '../../look';
 @use '../../gadget-card';
+@use '../../appearance';
 
 @include mat.core();
 
@@ -35,6 +36,93 @@ html {
 
 .dark-theme {
   @include mat.all-component-colors($dark-theme);
+}
+
+// The theme on screen (SPEC-INC-17): Material compiles its colors into its light and dark themes above, so the
+// tokens that carry the primary color, and the color on top of it, are pointed at the theme's own variables. These
+// lists are the tokens whose compiled value is the primary (#1a6fe0, #6db1ff) or the color on it (#0f1c28).
+$brand-tokens: (
+    button-filled-container-color,
+    button-outlined-label-text-color,
+    button-outlined-state-layer-color,
+    button-protected-label-text-color,
+    button-protected-state-layer-color,
+    button-text-state-layer-color,
+    checkbox-selected-focus-icon-color,
+    checkbox-selected-focus-state-layer-color,
+    checkbox-selected-hover-icon-color,
+    checkbox-selected-hover-state-layer-color,
+    checkbox-selected-icon-color,
+    checkbox-selected-pressed-icon-color,
+    checkbox-unselected-pressed-state-layer-color,
+    datepicker-calendar-date-preview-state-outline-color,
+    datepicker-calendar-date-selected-state-background-color,
+    datepicker-calendar-date-today-outline-color,
+    datepicker-calendar-date-today-selected-state-outline-color,
+    datepicker-toggle-active-state-icon-color,
+    form-field-filled-caret-color,
+    form-field-filled-focus-active-indicator-color,
+    form-field-filled-focus-label-text-color,
+    form-field-focus-select-arrow-color,
+    form-field-outlined-caret-color,
+    form-field-outlined-focus-label-text-color,
+    form-field-outlined-focus-outline-color,
+    list-list-item-selected-trailing-icon-color,
+    progress-bar-active-indicator-color,
+    progress-spinner-active-indicator-color,
+    pseudo-checkbox-full-selected-icon-color,
+    pseudo-checkbox-minimal-selected-checkmark-color,
+    radio-checked-ripple-color,
+    radio-selected-focus-icon-color,
+    radio-selected-hover-icon-color,
+    radio-selected-icon-color,
+    radio-selected-pressed-icon-color,
+    select-focused-arrow-color,
+    slide-toggle-selected-focus-state-layer-color,
+    slide-toggle-selected-focus-track-color,
+    slide-toggle-selected-hover-state-layer-color,
+    slide-toggle-selected-hover-track-color,
+    slide-toggle-selected-pressed-state-layer-color,
+    slide-toggle-selected-pressed-track-color,
+    slide-toggle-selected-track-color,
+    slider-active-track-color,
+    slider-focus-handle-color,
+    slider-handle-color,
+    slider-hover-handle-color,
+    slider-label-container-color,
+    slider-ripple-color,
+    snack-bar-button-color,
+    stepper-header-done-state-icon-background-color,
+    stepper-header-edit-state-icon-background-color,
+    stepper-header-selected-state-icon-background-color,
+    tab-active-focus-indicator-color,
+    tab-active-hover-indicator-color,
+    tab-active-indicator-color,
+);
+$brand-contrast-tokens: (
+    button-filled-label-text-color,
+    button-filled-progress-active-indicator-color,
+    button-filled-state-layer-color,
+    checkbox-selected-checkmark-color,
+    datepicker-calendar-date-selected-state-text-color,
+    pseudo-checkbox-full-selected-checkmark-color,
+    slide-toggle-selected-handle-color,
+    slider-label-label-text-color,
+    slider-with-overlap-handle-outline-color,
+    slider-with-tick-marks-active-container-color,
+    stepper-header-done-state-icon-foreground-color,
+    stepper-header-edit-state-icon-foreground-color,
+    stepper-header-selected-state-icon-foreground-color,
+);
+
+html,
+.dark-theme {
+    @each $token in $brand-tokens {
+        --mat-#{$token}: var(--app-brand);
+    }
+    @each $token in $brand-contrast-tokens {
+        --mat-#{$token}: var(--app-brand-contrast);
+    }
 }
 
 // Material's shapes and surfaces, in Armature's look (web/hosts/look.css).

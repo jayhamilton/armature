@@ -45,10 +45,12 @@
   font-weight: 600;
 }
 
-/* The documentation's logo in white (docs/site/static/img/logo-light.svg): the bar is dark in both themes. */
+/* The documentation's logo (docs/site/static/img/logo-light.svg), drawn in the theme's logo color (SPEC-INC-17): white on
+   a dark top bar, the theme's own color on a light one. */
 .app-logo {
   display: block;
   flex: none;
+  color: var(--app-logo);
 }
 
 .app-toolbar .sync-status {

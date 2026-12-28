@@ -1,5 +1,6 @@
 @import '../../look.css';
 @import '../../gadget-card.css';
+@import '../../appearance.css';
 
 #root {
   height: 100%;
