@@ -1,6 +1,6 @@
 /* Armature's look (INC-16): the colors, type, and lines every host draws with. Each host imports this file and gives its
    own component library (MUI, Angular Material) the same values; components use these names, never colors of their own.
-   The backend's sign in form (backend/src/main/resources/sign-in) repeats the light ones. */
+   The backend's sign in form (backend/src/main/resources/sign-in) repeats the light and dark ones. */
 :root {
   /* What a person can act on. Text in this color uses -ink: the fill is a little too light to read on a tint. */
   --app-brand: #1a6fe0;

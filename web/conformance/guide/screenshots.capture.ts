@@ -1,18 +1,14 @@
 import { mkdirSync, readFileSync } from 'node:fs';
-import { dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { expect, test, type Browser, type Locator, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addGadget, createBoard, openSettings } from '../support/host';
 import { callTool } from '../support/mcp';
+import { BACKEND, REPO, csrf, gadget, pictureAt, reply, scenario, signedIn, type Entry } from './support';
 
 /**
- * The user guide's pictures, taken from the running app: the demo's people, boards, and services (see README.md
+ * The user guide's pictures, taken from the running app in dark mode: the demo's people, boards, and services (see README.md
  * here). Only the assistant's words are scripted (decision 10: nothing here needs a model); the board it proposes
  * and the answer it gives are made by the backend, through the same tools a model calls.
  */
-const BACKEND = process.env.ARMATURE_E2E_BACKEND ?? 'http://localhost:8080';
-const HERE = dirname(fileURLToPath(import.meta.url));
-const REPO = `${HERE}/../../..`;
 const IMAGES = `${REPO}/docs/help/images`;
 const QUESTION = "Why was my bill higher this month, and is it related to last week's slowdown?";
 const BOARD = 'December bill';
@@ -27,76 +23,8 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(() => scenario('billed'));
 
-const scenario = (step: string) => fetch(`${BACKEND}/demo/scenario/${step}`, { method: 'POST' });
+const picture = (page: Page, name: string, options?: { ring?: Locator[] }) => pictureAt(page, `${IMAGES}/${name}.png`, options);
 
-/** Saves a picture, with a ring around the control the page's text is about. */
-async function picture(page: Page, name: string, { ring = [] }: { ring?: Locator[] } = {}): Promise<void> {
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.mouse.move(2, 890);
-  await page.waitForTimeout(1800); // panels and chart bars have finished moving: a bar still growing shows a wrong value
-  for (const control of ring) {
-    const box = (await control.boundingBox())!;
-    await page.evaluate(({ x, y, width, height }) => {
-      const mark = document.createElement('div');
-      mark.className = 'guide-ring';
-      mark.style.cssText = `position:fixed;left:${x - 5}px;top:${y - 5}px;width:${width + 10}px;height:${height + 10}px;`
-        + 'border:3px solid #f57c00;border-radius:10px;z-index:99999;pointer-events:none;box-sizing:border-box';
-      document.body.append(mark);
-    }, box);
-  }
-  await page.screenshot({ path: `${IMAGES}/${name}.png`, animations: 'disabled' });
-  await page.evaluate(() => document.querySelectorAll('.guide-ring').forEach((mark) => mark.remove()));
-}
-
-async function signedIn(browser: Browser, email: string, on?: (page: Page) => Promise<void>): Promise<Page> {
-  const page = await (await browser.newContext({ ...test.info().project.use })).newPage();
-  await page.goto('/');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await page.getByLabel('Username').fill(email);
-  await page.getByLabel('Password').fill('armature-demo');
-  await on?.(page);
-  await page.getByRole('button', { name: 'Sign in' }).click();
-  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
-  return page;
-}
-
-/** The assistant answers the next question with these words and this card. */
-async function reply(page: Page, words: string, componentType: string, resource: { id: string; href: string }): Promise<void> {
-  const events = [
-    { type: 'RUN_STARTED', threadId: 't', runId: 'r' },
-    { type: 'TEXT_MESSAGE_START', messageId: 'm' },
-    { type: 'TEXT_MESSAGE_CONTENT', messageId: 'm', delta: words },
-    { type: 'TEXT_MESSAGE_END', messageId: 'm' },
-    { type: 'CUSTOM', name: 'ui-part', value: { id: 1, text: null, type: 'component', componentType, payload: JSON.stringify(resource) } },
-    { type: 'RUN_FINISHED', threadId: 't', runId: 'r' },
-  ];
-  await page.unroute('**/api/agent/chat');
-  await page.route('**/api/agent/chat', (route) => route.fulfill({
-    status: 200, contentType: 'text/event-stream', body: events.map((event) => `data:${JSON.stringify(event)}\n\n`).join(''),
-  }));
-}
-
-async function csrf(page: Page): Promise<Record<string, string>> {
-  const token = (await page.context().cookies()).find((cookie) => cookie.name === 'XSRF-TOKEN')?.value;
-  return token ? { 'X-XSRF-TOKEN': token } : {};
-}
-
-/** A gadget as the library makes it, reading one of the demo capabilities' data views. */
-function gadget(type: string, title: string, column: number, capability: string, view: number, values: Record<string, unknown> = {}) {
-  const library = JSON.parse(readFileSync(`${REPO}/web/hosts/react/public/assets/api/library.json`, 'utf8')) as Entry[];
-  const entry = structuredClone(library.find((one) => one.componentType === type)!);
-  const manifest = JSON.parse(readFileSync(`${REPO}/capabilities/${capability}/manifest.json`, 'utf8'));
-  const source = manifest.contributes.dataSources[view];
-  for (const page of entry.propertyPages) {
-    for (const property of page.properties) {
-      const set = { ...source.values, ...values, title }[property.key as string];
-      if (set !== undefined) property.value = set;
-      if (property.key === 'subtitle') property.value = '';
-    }
-  }
-  return { '@type': type, title, column, properties: { gadget: { ...entry, title, subtitle: '' }, dataSource: source.source } };
-}
-interface Entry { componentType: string; propertyPages: { properties: { key: string; value: unknown }[] }[] }
 
 const openBoard = (title: string) => alice.getByRole('navigation').getByText(title).first().click();
 const ask = (page: Page) => page.getByRole('textbox', { name: 'Ask the dashboard' });
