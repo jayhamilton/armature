@@ -164,8 +164,9 @@ test('the illustration and text gadgets', async () => {
   await insert.click();
   await picture(alice, 'insert-illustration');
   await alice.keyboard.press('Escape');
-  const panel = alice.getByRole('button', { name: 'Close configuration panel', exact: true });
-  if (await panel.isVisible()) await panel.click(); // Escape may close the panel with the menu
+  // Nothing was changed; if the panel will not close with its button, a reload leaves it.
+  await alice.getByRole('button', { name: 'Close configuration panel', exact: true }).click({ timeout: 3000 })
+    .catch(() => alice.reload());
   await openBoard(OVERVIEW);
 });
 
