@@ -8,7 +8,7 @@ Visualizes trends over time as a filled, curved line per series — good for sho
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
 - **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
-- **Gradient Fill** — fades each series' fill toward the foot of the chart; without it the fill is one flat tint. A new area chart has it on.
+- **Gradient Fill** — fades each series' fill from solid to transparent.
 - **Show Timeline** — adds a mini range-selector strip below the chart for zooming into a time range.
 - **Animations** — enables draw-in/transition animations.
 
