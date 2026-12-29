@@ -9,6 +9,7 @@ page from a search or a link, not from the page before it.
 | --- | --- | --- |
 | [`problems/`](problems/) | One page per RFC 9457 problem type the API can return ([ADR-0019](../adr/0019-rfc9457-problem-details.md)) | The backend at `/help/problems/<slug>` (each problem's `_links.help`); the user guide site ([`docs/site`](../site), INC-01d5) |
 | [`gadgets/`](gadgets/) | One page per built in gadget | Each host's help panel (copied into the host's assets by `npm run help:copy`, which runs on install and build); the backend at `/help/gadgets/<slug>` |
+| [`settings/`](settings/) | One page per tab of the Settings dialog, short enough to read beside the tab | Each host's Settings dialog, in its help side panel (copied by `npm run help:copy` with the gadget pages); the user guide; the backend at `/help/settings/<slug>` |
 | [`concepts/`](concepts/) | Concept topics: what a part of Armature is and why it works as it does | The user guide; the backend at `/help/concepts/<slug>`; the assistant as `help://concepts/<slug>` |
 | [`tasks/`](tasks/) | Task topics: how to do one thing, in numbered steps | The user guide; the backend at `/help/tasks/<slug>`; the assistant as `help://tasks/<slug>` |
 | [`relations/`](relations/) | One reference page per link relation (`arm:publish`), where the `arm` CURIE points | The user guide; the backend; the assistant |
@@ -50,8 +51,8 @@ Show the screen a step is about, under that step, with a description that says w
 `[![The gadget library open beside a board](../images/gadget-library.png)](../images/gadget-library.png)`. The link
 opens it at full size. The pictures are taken from the running
 app by one command ([`web/conformance/guide`](../../web/conformance/guide)); take them again when a screen changes
-rather than editing one by hand. Gadget and problem pages have none, because the app shows gadget pages in its help
-panel, where the pictures are not served.
+rather than editing one by hand. Gadget, Settings tab, and problem pages have none, because the app shows gadget and
+Settings tab pages in its help panels, where the pictures are not served.
 
 ## Problem pages
 

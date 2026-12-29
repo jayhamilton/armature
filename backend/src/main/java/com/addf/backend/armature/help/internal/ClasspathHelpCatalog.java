@@ -27,7 +27,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class ClasspathHelpCatalog implements HelpCatalog {
 
-    static final Set<String> SECTIONS = Set.of("problems", "gadgets", "tasks", "concepts", "relations");
+    static final Set<String> SECTIONS = Set.of("problems", "gadgets", "settings", "tasks", "concepts", "relations");
     private static final Pattern SLUG = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     @Override
