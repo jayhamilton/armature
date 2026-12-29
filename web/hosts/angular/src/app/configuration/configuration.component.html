@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>Configuration</h2>
 <mat-dialog-content>
   <mat-tab-group mat-align-tabs="start" mat-stretch-tabs="false" [class.beside-help]="helpOpen"
-                 (selectedIndexChange)="tabIndex = $event">
+                 (selectedIndexChange)="selectTab($event)">
     <mat-tab label="Application">
       <ng-template matTabContent>
         <app-tab-application></app-tab-application>

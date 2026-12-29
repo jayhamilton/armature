@@ -31,7 +31,12 @@ export class SettingsHelpComponent implements OnChanges, OnDestroy {
   private readonly changeDetectorRef = inject(ChangeDetectorRef);
   private loading?: Subscription;
 
+  private shownTopic?: string;
+
   ngOnChanges(): void {
+    // Loads only when the page changes, not each time a new topic object with the same page arrives.
+    if (this.topic.helpTopic === this.shownTopic) return;
+    this.shownTopic = this.topic.helpTopic;
     // A slow page for the tab before must not replace this one's.
     this.loading?.unsubscribe();
     this.html = undefined;

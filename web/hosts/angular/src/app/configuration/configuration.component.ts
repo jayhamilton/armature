@@ -32,8 +32,12 @@ export class ConfigurationComponent {
    */
   helpOpen = false;
 
-  get help(): HelpTopic {
-    return settingsTabHelp(this.tabs[this.tabIndex]);
+  /** The open tab's help, kept as one object until the tab changes. */
+  help: HelpTopic = settingsTabHelp(this.tabs[0]);
+
+  selectTab(index: number) {
+    this.tabIndex = index;
+    this.help = settingsTabHelp(this.tabs[index]);
   }
 
   toggleHelp() {
