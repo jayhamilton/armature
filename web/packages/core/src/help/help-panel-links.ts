@@ -25,3 +25,27 @@ function helpPanelHref(href: string, page: URL): string | undefined {
   resolved.pathname = resolved.pathname.replace(/\.md$/, "");
   return resolved.href.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
 }
+
+/**
+ * Where a help topic's page lives on the guides site, for {@link helpPanelLinks}: a Settings tab's page
+ * (`settings/endpoints`) under `settings/`, a gadget's page (`table`) under `gadgets/`.
+ */
+export function helpPagePath(helpTopic: string): string {
+  const slash = helpTopic.lastIndexOf("/");
+  return slash < 0 ? "gadgets/" : `${helpTopic.slice(0, slash + 1)}`;
+}
+
+/** What the help panel needs to show one topic: its title and where its page is. */
+export interface HelpTopic {
+  title: string;
+  helpTopic: string;
+}
+
+/**
+ * The help on one tab of the Settings dialog, by the tab's label (`Endpoints`): the page `docs/help/settings/endpoints.md`,
+ * which each host copies to `assets/help/settings/endpoints.md`. Both hosts name their tabs the same, so both open the same
+ * page for the same tab.
+ */
+export function settingsTabHelp(tabLabel: string): HelpTopic {
+  return { title: `${tabLabel} tab`, helpTopic: `settings/${tabLabel.trim().toLowerCase().replace(/\s+/g, "-")}` };
+}

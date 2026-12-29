@@ -168,6 +168,10 @@ Application-wide settings, independent of any single board:
 
 ![Application configuration](documentation/application-configuration.jpg)
 
+Every tab of the dialog has a help link at the end of the tab names, such as **Help with Application**. It opens that tab's help in a side panel inside the dialog, beside the tab, and follows when another tab is opened. The pages are in [`docs/help/settings`](../../../docs/help/settings), shared with the React host and the user guide.
+
+![The Application tab with its help open beside it](documentation/settings-help.jpg)
+
 ### Themes
 
 **Appearance**, in the **Account** menu, picks one of five themes for the entire app (the top bar, Material components, side panels, cards, and charts): Armature dark, the default, Armature light, Light, Corporate, or Cosmic. Once signed in, the choice is saved with the person and follows them to every device ([SPEC-INC-17](../../../.work/specs/SPEC-INC-17.md)).

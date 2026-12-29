@@ -128,6 +128,11 @@ test('define an endpoint, make a dataset, and choose it for a gadget', async ({ 
   await picture(erin, 'define-an-endpoint', { ring: [endpoints.getByRole('button', { name: 'Test', exact: true })] });
   await endpoints.getByRole('button', { name: 'Add', exact: true }).click();
   await expect(endpoints.getByRole('row', { name: /Monthly charges/ })).toBeVisible();
+  const help = endpoints.getByRole('button', { name: 'Help with Endpoints', exact: true });
+  await help.click();
+  await expect(endpoints.getByRole('heading', { name: 'Endpoints tab' })).toBeVisible();
+  await picture(erin, 'settings-help', { ring: [help] });
+  await help.click();
   await endpoints.getByRole('tab', { name: 'Capabilities' }).click();
   await expect(endpoints.getByRole('row', { name: /Hosting/ }).first()).toBeVisible();
   await picture(erin, 'capabilities');

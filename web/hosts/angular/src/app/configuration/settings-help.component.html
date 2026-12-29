@@ -1,0 +1,13 @@
+<div class="help-panel-header">
+  <span class="help-panel-title">Help: {{ topic.title }}</span>
+  <button mat-icon-button class="help-panel-close" (click)="closed.emit()" aria-label="Close help">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+<div class="help-panel-body">
+  @if (html !== undefined) {
+    <div class="help-body" [innerHTML]="html"></div>
+  } @else {
+    <p class="help-loading">{{ failed ? 'No help content is available for this tab yet.' : 'Loading…' }}</p>
+  }
+</div>

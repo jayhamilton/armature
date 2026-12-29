@@ -15,12 +15,46 @@
   overflow: hidden !important;
 }
 
-.configuration-content > .MuiTabs-root {
+.configuration-tab-row {
   flex: none;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.configuration-tab-row > .MuiTabs-root {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The help link reads as a link: no fill, the accent color, the same size whatever the tab's name. */
+.configuration-help-link {
+  flex: none;
+  text-transform: none !important;
+  white-space: nowrap;
+}
+
+/* The open tab and, when it is open, the help side panel beside it. The dialog keeps its size; the tab makes room. */
+.configuration-panes {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  gap: 16px;
+}
+
+.configuration-panes > .settings-help {
+  flex: none;
+  width: 360px;
+  height: auto;
+  margin-top: 8px;
+  border: 1px solid var(--app-border);
+  border-radius: 4px;
+  overflow: hidden;
 }
 
 .configuration-tab-body {
   flex: 1 1 auto;
+  min-width: 0;
   min-height: 0;
   padding-top: 8px;
   overflow-y: auto;
