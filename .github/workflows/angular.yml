@@ -8,6 +8,7 @@ on:
       - "web/packages/elements/**"
       - "web/hosts/copy-gadget-help.mjs"
       - "docs/help/gadgets/**"
+      - "docs/help/settings/**"
       - ".github/workflows/angular.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
       - "web/packages/elements/**"
       - "web/hosts/copy-gadget-help.mjs"
       - "docs/help/gadgets/**"
+      - "docs/help/settings/**"
       - ".github/workflows/angular.yml"
 
 defaults:

@@ -1,0 +1,20 @@
+## Application tab
+
+Settings for the whole app, as you see it in this browser.
+
+### Settings
+
+- **Application title**: the name in the toolbar across the top of the screen. Type a new one and select **Save**, or
+  select **Reset to default** to go back to the title the app came with.
+- **Transparent card backgrounds**: takes the card fill away from every gadget, so gadgets sit straight on the page
+  background. Turn it off to bring the cards back.
+
+### Good to know
+
+- Both settings are kept in this browser. Another browser, or another person, keeps its own.
+- The colors of the whole app are a theme, chosen under **Appearance** in your account menu. See
+  [Choose a theme](../tasks/choose-a-theme.md).
+
+### Related topics
+
+- [Armature at a glance](../concepts/armature-at-a-glance.md)

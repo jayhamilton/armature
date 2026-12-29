@@ -39,6 +39,13 @@ class HelpApiTest extends ApiTest {
     }
 
     @Test
+    void theHelpOnEachSettingsTabIsServedToo() {
+        for (String tab : new String[] { "application", "boards", "endpoints", "datasets", "capabilities" }) {
+            client.get().uri("/help/settings/" + tab).exchange().expectStatus().isOk();
+        }
+    }
+
+    @Test
     void anUnknownSlugIsResourceNotFound() {
         expectProblem(client.get().uri("/help/problems/no-such-problem").exchange(), ProblemType.RESOURCE_NOT_FOUND);
         expectProblem(client.get().uri("/help/secrets/bar-chart").exchange(), ProblemType.RESOURCE_NOT_FOUND);
