@@ -42,6 +42,15 @@ describe('ConfigurationComponent', () => {
     return fixture.nativeElement.querySelector('.configuration-help-link');
   }
 
+  /** Selects a tab the way a person does; the tab group reports the change a moment later. */
+  async function selectTab(label: string): Promise<void> {
+    const tabs = Array.from(fixture.nativeElement.querySelectorAll('[role="tab"]')) as HTMLElement[];
+    tabs.find((tab) => tab.textContent?.trim() === label)!.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
   function helpPanel(): HTMLElement | null {
     return fixture.nativeElement.querySelector('app-settings-help');
   }
@@ -50,17 +59,16 @@ describe('ConfigurationComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('names the open tab in its help link, and keeps the help closed until it is selected', () => {
+  it('names the open tab in its help link, and keeps the help closed until it is selected', async () => {
     expect(helpLink().textContent).toContain('Help with Application');
     expect(helpLink().getAttribute('aria-expanded')).toBe('false');
     expect(helpPanel()).toBeNull();
 
-    component.tabIndex = 2;
-    fixture.detectChanges();
+    await selectTab('Endpoints');
     expect(helpLink().textContent).toContain('Help with Endpoints');
   });
 
-  it("opens the help side panel on the open tab's page, and follows the tab", () => {
+  it("opens the help side panel on the open tab's page, and follows the tab", async () => {
     helpLink().click();
     fixture.detectChanges();
     http.expectOne('assets/help/settings/application.md').flush('## Application tab\n\nSettings for the whole app.');
@@ -70,8 +78,7 @@ describe('ConfigurationComponent', () => {
     expect(helpPanel()?.getAttribute('aria-label')).toBe('Help: Application tab');
     expect(helpPanel()?.textContent).toContain('Settings for the whole app.');
 
-    component.tabIndex = 3;
-    fixture.detectChanges();
+    await selectTab('Datasets');
     http.expectOne('assets/help/settings/datasets.md').flush('## Datasets tab\n\nA dataset is a question.');
     fixture.detectChanges();
     expect(helpPanel()?.getAttribute('aria-label')).toBe('Help: Datasets tab');
