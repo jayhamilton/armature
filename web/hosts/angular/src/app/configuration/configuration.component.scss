@@ -9,6 +9,7 @@
 
 // The dialog has a fixed height (menu.component.ts): the tab names stay put and the open tab's own body scrolls.
 mat-dialog-content {
+  position: relative;
   padding-top: 16px !important;
   min-width: 700px;
   max-height: none;
@@ -21,6 +22,36 @@ mat-dialog-content {
 mat-tab-group {
   flex: 1 1 auto;
   min-height: 0;
+}
+
+// The help link at the end of the tab names, the same in the React host. It sits over the tab header's right end, which
+// the header leaves free.
+$help-link-room: 220px;
+$help-width: 360px;
+
+.configuration-help-link {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 1;
+  white-space: nowrap;
+}
+
+:host ::ng-deep .mat-mdc-tab-header {
+  margin-right: $help-link-room;
+}
+
+// The help side panel, beside the open tab and under the tab names. The dialog keeps its size; the tab makes room.
+app-settings-help {
+  position: absolute;
+  top: calc(16px + 48px + 8px);
+  right: 24px;
+  bottom: 0;
+  width: $help-width;
+}
+
+:host ::ng-deep mat-tab-group.beside-help .mat-mdc-tab-body-wrapper {
+  margin-right: $help-width + 16px;
 }
 
 :host ::ng-deep .mat-mdc-tab-body-wrapper {

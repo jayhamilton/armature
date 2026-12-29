@@ -174,6 +174,11 @@ test('application settings, and the theme', async () => {
   angularOnly();
   const dialog = await openSettings(alice, 'Application');
   await picture(alice, 'application-configuration');
+  const help = dialog.getByRole('button', { name: 'Help with Application', exact: true });
+  await help.click();
+  await expect(dialog.getByRole('heading', { name: 'Application tab' })).toBeVisible();
+  await picture(alice, 'settings-help', { ring: [help] });
+  await help.click();
   await close(alice, 'Close');
   await expect(dialog).toBeHidden();
   await alice.getByRole('button', { name: 'Account' }).click();

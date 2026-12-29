@@ -28,6 +28,12 @@ also ask it "what does this error mean?".
 
 [![The help page for a line chart, open beside the board](../images/gadget-help.png)](../images/gadget-help.png)
 
+In the **Configuration** dialog that **Settings** opens, each tab has a help link at the end of the tab names, such as
+**Help with Endpoints**. It opens the help on that tab in a side panel beside it, and the panel follows when you open
+another tab. Select the link again, or the panel's close button, to put it away.
+
+[![The Endpoints tab with its help open beside it, and Help with Endpoints marked](../images/settings-help.png)](../images/settings-help.png)
+
 ## Related topics
 
 - [Resolve a sync conflict](../tasks/resolve-a-sync-conflict.md)

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { helpPanelLinks } from "./help-panel-links.js";
+import { helpPagePath, helpPanelLinks, settingsTabHelp } from "./help-panel-links.js";
 
 const SITE = "https://jayhamilton.github.io/armature/";
 
@@ -31,5 +31,26 @@ describe("links in a gadget's help page, as the help panel shows it", () => {
     for (const html of ['<a href="#settings">Settings</a>', '<a href="/boards">Boards</a>', '<a href="mailto:a@example.com">Mail</a>']) {
       assert.equal(helpPanelLinks(html, SITE), html);
     }
+  });
+});
+
+describe("where a help topic's page lives", () => {
+  it("puts a gadget's page under gadgets/ and a Settings tab's under settings/", () => {
+    assert.equal(helpPagePath("table"), "gadgets/");
+    assert.equal(helpPagePath("settings/endpoints"), "settings/");
+  });
+
+  it("points a Settings tab page's links at the guides site", () => {
+    assert.match(
+      helpPanelLinks('<a href="../tasks/define-an-endpoint.md">Define an endpoint</a>', SITE, helpPagePath("settings/endpoints")),
+      /href="https:\/\/jayhamilton\.github\.io\/armature\/tasks\/define-an-endpoint"/
+    );
+  });
+});
+
+describe("the help on a tab of the Settings dialog", () => {
+  it("names the tab and points at its page", () => {
+    assert.deepEqual(settingsTabHelp("Endpoints"), { title: "Endpoints tab", helpTopic: "settings/endpoints" });
+    assert.deepEqual(settingsTabHelp("Capabilities"), { title: "Capabilities tab", helpTopic: "settings/capabilities" });
   });
 });

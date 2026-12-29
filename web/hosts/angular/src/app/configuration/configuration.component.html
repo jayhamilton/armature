@@ -1,6 +1,7 @@
 <h2 mat-dialog-title>Configuration</h2>
 <mat-dialog-content>
-  <mat-tab-group mat-align-tabs="start" mat-stretch-tabs="false">
+  <mat-tab-group mat-align-tabs="start" mat-stretch-tabs="false" [class.beside-help]="helpOpen"
+                 [(selectedIndex)]="tabIndex">
     <mat-tab label="Application">
       <ng-template matTabContent>
         <app-tab-application></app-tab-application>
@@ -32,7 +33,17 @@
     </mat-tab>
 
   </mat-tab-group>
+
+  <button mat-button class="configuration-help-link" type="button" (click)="toggleHelp()"
+          [attr.aria-expanded]="helpOpen" aria-controls="configuration-help">
+    <mat-icon>help_outline</mat-icon>
+    Help with {{ tabs[tabIndex] }}
+  </button>
+
+  @if (helpOpen) {
+    <app-settings-help id="configuration-help" [topic]="help" (closed)="helpOpen = false"></app-settings-help>
+  }
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button color="primary" mat-button mat-dialog-close>Close</button>
+  <button color="primary" mat-button (click)="closeDialog()">Close</button>
 </mat-dialog-actions>

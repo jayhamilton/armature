@@ -1,17 +1,10 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { from, Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { marked } from 'marked';
-import { helpPanelLinks } from '@armature/core';
-import { environment } from 'src/environments/environment';
 import { EventService } from '../eventservice/event.service';
-import { SyncController } from '../board/sync-controller.service';
+import { HelpContentService } from './help-content.service';
 import { MatIcon } from '@angular/material/icon';
 import { MatIconButton } from '@angular/material/button';
-
-/** Where a contributed gadget type's help lives: on the server, under `capabilities/` (INC-06d). */
-const CONTRIBUTED = 'capabilities/';
 
 export interface IHelpPanelData {
   title: string;
@@ -37,9 +30,8 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
 
   constructor(
     private eventService: EventService,
-    private http: HttpClient,
     private changeDetectorRef: ChangeDetectorRef,
-    private syncController: SyncController
+    private helpContent: HelpContentService
   ) {}
 
   ngOnInit(): void {
@@ -69,14 +61,12 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
     this.renderedHtml = '';
     this.changeDetectorRef.detectChanges();
 
-    this.markdownOf(helpTopic)
+    this.helpContent.html(helpTopic)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (markdown) => {
+        next: (html) => {
           if (thisRequestId !== this.requestId) return;
-          const html = marked.parse(markdown, { async: false }) as string;
-          // A built in page links to the guides site; any link opens in a new tab, never in place of the app.
-          this.renderedHtml = helpTopic.startsWith(CONTRIBUTED) ? html : helpPanelLinks(html, environment.helpUrl);
+          this.renderedHtml = html;
           this.loading = false;
           this.changeDetectorRef.detectChanges();
         },
@@ -87,20 +77,6 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
           this.changeDetectorRef.detectChanges();
         }
       });
-  }
-
-  /** A built in gadget's page from the host's own assets, or a contributed type's page from the server. */
-  private markdownOf(helpTopic: string): Observable<string> {
-    if (!helpTopic.startsWith(CONTRIBUTED)) {
-      return this.http.get(`assets/help/${helpTopic}.md`, { responseType: 'text' });
-    }
-    return from(
-      (async () => {
-        const markdown = this.syncController.sync.signedIn ? await this.syncController.sync.capabilities().help(helpTopic) : undefined;
-        if (markdown === undefined) throw new Error('not found');
-        return markdown;
-      })()
-    );
   }
 
   private clearPanel(): void {
