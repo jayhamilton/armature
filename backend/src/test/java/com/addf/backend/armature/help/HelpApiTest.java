@@ -45,6 +45,15 @@ class HelpApiTest extends ApiTest {
         }
     }
 
+    /** SPEC-INC-18, 18a: the developer guide is in the catalog too, its MDX read as markdown. */
+    @Test
+    void theDeveloperGuideIsServedToo() {
+        String markdown = client.get().uri("/help/developer/run-armature-locally").exchange()
+                .expectStatus().isOk()
+                .expectBody(String.class).returnResult().getResponseBody();
+        assertThat(markdown).contains("path: developer/get-started/run-armature-locally").doesNotContain("import ");
+    }
+
     @Test
     void anUnknownSlugIsResourceNotFound() {
         expectProblem(client.get().uri("/help/problems/no-such-problem").exchange(), ProblemType.RESOURCE_NOT_FOUND);

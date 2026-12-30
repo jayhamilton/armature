@@ -284,3 +284,19 @@ than English.
    capabilities' pages are put in the system prompt.
 10. **Should help answers be allowed to run longer than two or three sentences?** Recommended: yes, up to five short
     numbered steps for a how to.
+
+## Decisions taken while building
+
+Recorded as each part is built; the owner can revisit any of them.
+
+1. **18a: titles are read, not added.** The 12 gadget pages and 5 Settings tab pages open with a `##` heading and no front
+   matter. Adding a `title` would show a second heading on the guides site and raw front matter in the hosts' help
+   panels, so the search takes a page's first heading as its title when it has no `title`, and `HelpCatalogShapeTest`
+   checks that every page has one.
+2. **18a: the link relation pages count half,** like the developer guide. They are a reference for clients that follow
+   links (`arm:publish`), and without this "What is a capability?" found `arm:capability` before the page that explains
+   capabilities.
+3. **18a: the questions live with the tests,** in `backend/src/test/resources/help/retrieval/questions.json`, as the
+   tool selection prompts do; `docs/agent/help-retrieval.md` links to them and keeps the numbers.
+4. **18a: the rule for a strong match moves to 18c.** The uncovered questions' best keyword scores (up to 5.0) overlap
+   the lowest answered ones (5.6), so a keyword score alone cannot decide; 18c sets the rule with both searches.
