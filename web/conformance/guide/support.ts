@@ -71,6 +71,22 @@ export async function reply(page: Page, words: string, componentType: string, re
   }));
 }
 
+/** Has the assistant's next reply say these words and list these sections of the guides on a Sources card. */
+export async function helpReply(page: Page, words: string, sources: { cited: unknown[]; read: unknown[]; invalidLinks: string[] }): Promise<void> {
+  const events = [
+    { type: 'RUN_STARTED', threadId: 't', runId: 'r' },
+    { type: 'TEXT_MESSAGE_START', messageId: 'm' },
+    { type: 'TEXT_MESSAGE_CONTENT', messageId: 'm', delta: words },
+    { type: 'TEXT_MESSAGE_END', messageId: 'm' },
+    { type: 'CUSTOM', name: 'ui-part', value: { id: 1, text: null, type: 'component', componentType: 'help-sources', payload: JSON.stringify(sources) } },
+    { type: 'RUN_FINISHED', threadId: 't', runId: 'r' },
+  ];
+  await page.unroute('**/api/agent/chat');
+  await page.route('**/api/agent/chat', (route) => route.fulfill({
+    status: 200, contentType: 'text/event-stream', body: events.map((event) => `data:${JSON.stringify(event)}\n\n`).join(''),
+  }));
+}
+
 export async function csrf(page: Page): Promise<Record<string, string>> {
   const token = (await page.context().cookies()).find((cookie) => cookie.name === 'XSRF-TOKEN')?.value;
   return token ? { 'X-XSRF-TOKEN': token } : {};

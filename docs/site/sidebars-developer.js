@@ -20,7 +20,7 @@ module.exports = {
       type: 'category', label: 'Architecture', collapsed: false,
       items: [
         'architecture/overview', 'architecture/backend-modules', 'architecture/resources-links-and-problems',
-        'architecture/identity-and-access', 'architecture/web-hosts-and-sync',
+        'architecture/identity-and-access', 'architecture/web-hosts-and-sync', 'architecture/the-assistant-and-the-guides',
       ],
     },
     {

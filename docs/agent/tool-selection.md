@@ -21,6 +21,9 @@ demo's online store is slow:
 | slowdown | 6 | Why the site is slow and when someone can help, which takes two readings (since INC-13b) |
 | write in a gadget | 6 | Put, change, or shorten the words of the board's Text gadget (since INC-15a) |
 
+Since INC-18c the assistant is given the guide's best sections with a help question, so a help request is right with
+`search_help` or with no tool at all: the answer may already be in the sections it was given.
+
 The service data and slowdown requests were written before the assistant had any skill, so that a skill could be measured
 against them.
 
