@@ -8,10 +8,13 @@ import { SyncController } from '../board/sync-controller.service';
 
 /** Where a contributed gadget type's help lives: on the server, under `capabilities/` (INC-06d). */
 const CONTRIBUTED = 'capabilities/';
+/** The help pages the host carries in its own assets: gadgets' pages and the Settings tabs' pages. */
+const IN_ASSETS = /^(settings\/)?[a-z0-9-]+$/;
 
 /**
  * Help topics as HTML, for the help panels: a built in gadget's page (`table`) or a Settings tab's page
- * (`settings/endpoints`) from the host's own assets, or a contributed type's page from the server. A built in page
+ * (`settings/endpoints`) from the host's own assets, a contributed type's page from the server, or any other page of the
+ * guides from the server. A built in page
  * links to the guides site, and any link opens in a new tab, never in place of the app. Errors when there is no page.
  */
 @Injectable({ providedIn: 'root' })
@@ -28,6 +31,17 @@ export class HelpContentService {
           const markdown = sync.signedIn ? await sync.capabilities().help(helpTopic) : undefined;
           if (markdown === undefined) throw new Error('not found');
           return marked.parse(markdown, { async: false }) as string;
+        })()
+      );
+    }
+    if (!IN_ASSETS.test(helpTopic)) {
+      // Any other page of the guides, such as a section the assistant cited (SPEC-INC-18, 18d), from the server.
+      return from(
+        (async () => {
+          const markdown = await this.injector.get(SyncController).sync.capabilities().help(helpTopic);
+          if (markdown === undefined) throw new Error('not found');
+          const body = markdown.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '');
+          return helpPanelLinks(marked.parse(body, { async: false }) as string, environment.helpUrl, helpPagePath(helpTopic));
         })()
       );
     }

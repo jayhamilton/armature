@@ -335,3 +335,25 @@
   margin: 4px 0;
   font-size: 0.85rem;
 }
+
+/* An assistant reply drawn as markdown (SPEC-INC-18, 18d): no extra space above its first line. */
+.agent-panel-reply > :first-child {
+  margin-top: 0;
+}
+
+.agent-panel-reply > :last-child {
+  margin-bottom: 0;
+}
+
+.agent-panel-help-sources {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.agent-panel-help-sources .MuiButton-root {
+  gap: 6px;
+  justify-content: flex-start;
+  text-align: left;
+  text-transform: none;
+}

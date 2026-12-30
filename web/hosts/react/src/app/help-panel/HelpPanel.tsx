@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { findHeading } from '@armature/core';
 import IconButton from '@mui/material/IconButton';
 import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
@@ -10,6 +11,8 @@ import './HelpPanel.css';
 interface IHelpPanelData {
   title: string;
   helpTopic: string;
+  /** A section to scroll to, by the id the guides site gives its heading (SPEC-INC-18, 18d). */
+  anchor?: string;
 }
 
 /** Ported from armature-ui's HelpPanelComponent. */
@@ -21,9 +24,18 @@ export function HelpPanel() {
   // Guards against a slow-loading fetch for a previous gadget's help topic
   // resolving after the user has already switched to another gadget.
   const requestId = useRef(0);
+  const [anchor, setAnchor] = useState('');
+  const bodyRef = useRef<HTMLDivElement>(null);
+
+  // A cited section: once its page is drawn, its heading is brought into view.
+  useEffect(() => {
+    if (!renderedHtml || !anchor || !bodyRef.current) return;
+    findHeading(bodyRef.current, anchor)?.scrollIntoView({ block: 'start' });
+  }, [renderedHtml, anchor]);
 
   useEventEffect(eventService.listenForOpenHelpPanelEvent(), (event) => {
     const data = event.data as IHelpPanelData;
+    setAnchor(data.anchor ?? '');
     loadHelp(data.title, data.helpTopic);
   });
 
@@ -73,7 +85,7 @@ export function HelpPanel() {
           {loading ? (
             <p className="help-loading">Loading…</p>
           ) : renderedHtml ? (
-            <div className="help-body markdown-prose" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
+            <div ref={bodyRef} className="help-body markdown-prose" dangerouslySetInnerHTML={{ __html: renderedHtml }} />
           ) : (
             <p className="help-loading">No help content is available for this gadget yet.</p>
           )}

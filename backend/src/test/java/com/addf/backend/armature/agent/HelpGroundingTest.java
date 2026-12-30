@@ -89,6 +89,9 @@ class HelpGroundingTest extends ApiTest {
         JsonNode sources = events.sources().orElseThrow();
         assertThat(sources.at("/cited/0/href").asString()).isEqualTo("/help/tasks/share-a-board#steps");
         assertThat(sources.at("/cited/0/heading").asString()).isEqualTo("Share a board > Steps");
+        assertThat(sources.at("/cited/0/topic").asString()).isEqualTo("tasks/share-a-board");
+        assertThat(sources.at("/cited/0/anchor").asString()).isEqualTo("steps");
+        assertThat(sources.at("/cited/0/site").asString()).isEqualTo("tasks/share-a-board#steps");
         assertThat(sources.findValuesAsString("href")).noneMatch(href -> href.contains("no-such-page"));
         assertThat(sources.at("/invalidLinks/0").asString()).isEqualTo("/help/tasks/no-such-page");
     }

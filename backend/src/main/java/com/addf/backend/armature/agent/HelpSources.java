@@ -52,13 +52,17 @@ final class HelpSources {
             return Optional.empty();
         }
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("cited", entries(cited.values()));
-        payload.put("read", entries(read));
+        payload.put("cited", entries(cited.values(), search));
+        payload.put("read", entries(read, search));
         payload.put("invalidLinks", List.copyOf(invalid));
         return Optional.of(new AgentUiPart(id, "component", null, COMPONENT, json.writeValueAsString(payload)));
     }
 
-    private static List<Map<String, String>> entries(Iterable<HelpPassage> passages) {
+    /**
+     * Each entry: its title and place, its link on this deployment ({@code href}), the help panel's topic and anchor,
+     * its guide, and where the guides site publishes it ({@code site}, absent for a capability's page).
+     */
+    private static List<Map<String, String>> entries(Iterable<HelpPassage> passages, HelpSearch search) {
         List<Map<String, String>> entries = new ArrayList<>();
         for (HelpPassage passage : passages) {
             Map<String, String> entry = new LinkedHashMap<>();
@@ -66,6 +70,9 @@ final class HelpSources {
             entry.put("heading", passage.heading());
             entry.put("href", passage.href());
             entry.put("guide", passage.guide());
+            entry.put("topic", passage.page());
+            entry.put("anchor", passage.anchor());
+            search.sitePath(passage).ifPresent(site -> entry.put("site", site));
             entries.add(entry);
         }
         return entries;
