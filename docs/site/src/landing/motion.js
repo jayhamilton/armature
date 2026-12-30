@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
+import { Flip } from 'gsap/Flip';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
 
-if (typeof window !== 'undefined') gsap.registerPlugin(ScrollTrigger, SplitText);
+if (typeof window !== 'undefined') gsap.registerPlugin(Flip, ScrollTrigger, SplitText);
 
 /** Someone who asked their system for less motion sees every graphic finished, and still. */
 export const wantsMotion = () => window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
@@ -23,4 +24,4 @@ export function useMotion(build) {
   return ref;
 }
 
-export { gsap, ScrollTrigger, SplitText };
+export { Flip, gsap, ScrollTrigger, SplitText };
