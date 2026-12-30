@@ -26,7 +26,7 @@ test('configuring a second gadget takes the first out of configuration mode and 
   await first.getByRole('button', { name: 'Configure', exact: true }).click();
   await expect(tag(first)).toBeVisible();
   // Typed just before moving on, so the change may still be waiting to be sent when the panel switches.
-  await panel.getByRole('textbox', { name: 'Title' }).fill('Line A');
+  await panel.getByRole('textbox', { name: 'Title', exact: true }).fill('Line A');
 
   await second.getByRole('button', { name: 'Configure', exact: true }).click();
   await expect(tag(second)).toBeVisible();
@@ -37,7 +37,7 @@ test('configuring a second gadget takes the first out of configuration mode and 
   await expect(second.getByRole('button', { name: 'Exit Configuration', exact: true })).toBeVisible();
 
   // The panel now shows the second gadget, and the first kept the title typed for it.
-  await expect(panel.getByRole('textbox', { name: 'Title' })).toHaveValue('Bar Chart');
+  await expect(panel.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Bar Chart');
   await expect(first.getByRole('heading', { name: 'Line A' })).toBeVisible();
   await expect(second.getByRole('heading', { name: 'Bar Chart' })).toBeVisible();
 
@@ -48,5 +48,5 @@ test('configuring a second gadget takes the first out of configuration mode and 
   // And the first gadget can be configured again from its own button.
   await first.getByRole('button', { name: 'Configure', exact: true }).click();
   await expect(tag(first)).toBeVisible();
-  await expect(panel.getByRole('textbox', { name: 'Title' })).toHaveValue('Line A');
+  await expect(panel.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Line A');
 });
