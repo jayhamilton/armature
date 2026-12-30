@@ -29,7 +29,7 @@ The picture leaves out the foundations nearly every module uses: `identity`, `tm
 | `audit` | Who did what, and whether it was allowed |
 | `a2a`, `a2aclient`, `mcpclient`, `mcpapp` | The agent protocols, both directions |
 | `model` | Model providers and the fallback chain |
-| `tmf`, `problem`, `lifecycle`, `help` | Shared rules: TMF 630 queries and patches, RFC 9457 problems, the lifecycle engine, the help catalog |
+| `tmf`, `problem`, `lifecycle`, `help` | Shared rules: TMF 630 queries and patches, RFC 9457 problems, the lifecycle engine, the help catalog and its search (see [The assistant and the guides](the-assistant-and-the-guides.md)) |
 | `patterns` | Annotations that tie code to the pattern catalog |
 | `config`, `demo` | Web configuration and OpenAPI; the demo services |
 

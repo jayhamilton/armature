@@ -38,6 +38,24 @@ cd backend && ./mvnw test -Dgroups=help-semantic -DexcludedGroups= -Dtest=Hybrid
 
 ## Results
 
+### After the guides gained their pages on the assistant, 2026-12-30, INC-18e
+
+INC-18e added a user guide page and a developer guide page about asking the assistant, 11 passages in all, and the
+question set was run again:
+
+| Group | Keywords | Meaning | Both, merged |
+| --- | --- | --- | --- |
+| plain | 47 of 50 (94%) | 46 of 50 (92%) | 47 of 50 (94%) |
+| paraphrase | 11 of 20 (55%) | 15 of 20 (75%) | 14 of 20 (70%) |
+
+| | Strong and right | Strong and wrong | Strong, guide does not answer |
+| --- | --- | --- | --- |
+| Keywords alone | 45 | 12 | 0 |
+| Keywords and meaning | 45 | 8 | 0 |
+
+Keywords alone lost one paraphrase, "the assistant ignores what I ask", which now finds the start of *Ask the assistant*
+before its *If it does not answer* section. The merged search, the one the app uses, is unchanged.
+
 ### Hybrid search, 2026-12-30, INC-18b
 
 | Group | Keywords | Meaning | Both, merged |

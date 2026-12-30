@@ -15,7 +15,8 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
 - **write in a gadget**: say what a Text gadget should say, or ask it to put a description of the board there; the board
   changes at once, and the card has **Undo** (see [Have the assistant write in a gadget](../tasks/write-with-the-assistant.md));
 - **explain**: what a gadget shows, what an error means, or how to do something, from the same help pages you are
-  reading now.
+  reading now, with a **Sources** card that opens the sections it used (see
+  [Ask the assistant about Armature](../tasks/ask-about-armature.md)).
 
 [![The assistant beside a board: it explains why the bill was higher and proposes a new board, with Apply and Reject](../images/proposed-board.png)](../images/proposed-board.png)
 
@@ -35,11 +36,13 @@ steps, and a line under the reply says whose they were. A skill never adds to wh
 ## What it needs
 
 The assistant needs a language model. A default installation uses a local model; an administrator can add others
-as fallbacks. When no model is reachable, the assistant says so and the rest of Armature keeps working.
+as fallbacks. When no model is reachable, the assistant says so and the rest of Armature keeps working; a question
+about Armature itself still gets the guide's best section.
 
 ## Related topics
 
 - [Ask the assistant](../tasks/ask-the-assistant.md)
+- [Ask the assistant about Armature](../tasks/ask-about-armature.md)
 - [Pin an answer to a board](../tasks/pin-an-answer.md)
 - [Assistant skills](assistant-skills.md)
 - [Capabilities](capabilities.md)

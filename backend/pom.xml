@@ -297,6 +297,10 @@
                     <include>**/*.md</include>
                     <include>**/*.mdx</include>
                 </includes>
+                <!-- Made by the docs site's build from the OpenAPI document, and kept out of git: not guide pages. -->
+                <excludes>
+                    <exclude>api/reference/**</exclude>
+                </excludes>
             </resource>
         </resources>
         <plugins>

@@ -324,3 +324,9 @@ Recorded as each part is built; the owner can revisit any of them.
 12. **18c: invented links are named, not removed, in a streamed reply.** A streamed reply cannot be taken back, so the
     Sources card lists links to sections that do not exist as `invalidLinks` and the hosts show them as plain words (18d).
     A whole reply (`AgentService.run`, used by A2A peers) has them turned back into words on the server.
+13. **18e: the developer guide on the classpath leaves out the API reference.** The guides site's build writes
+    `docs/developer/api/reference` from the OpenAPI document; it is kept out of git, but on a machine that had built the
+    site the backend copied it too and refused to start its help search over two pages named `index.mdx`. Those pages
+    are made from the API, not written as guide pages, so the copy leaves them out.
+14. **18e: help requests in the tool selection check may call no tool.** The assistant is now given the guide's best
+    sections before it answers, so `search_help` or no tool are both right for the three help requests.

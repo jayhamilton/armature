@@ -2,7 +2,7 @@ import { mkdirSync, readFileSync } from 'node:fs';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { addGadget, createBoard, openSettings } from '../support/host';
 import { callTool } from '../support/mcp';
-import { BACKEND, REPO, csrf, gadget, pictureAt, reply, scenario, signedIn, type Entry } from './support';
+import { BACKEND, REPO, csrf, gadget, helpReply, pictureAt, reply, scenario, signedIn, type Entry } from './support';
 
 /**
  * The user guide's pictures, taken from the running app in dark mode: the demo's people, boards, and services (see README.md
@@ -70,6 +70,24 @@ test('ask, and apply the proposed board', async () => {
   await alice.getByRole('button', { name: 'Full', exact: true }).click();
   await close(alice, 'Close board layouts panel');
   await picture(alice, 'board');
+});
+
+test('ask about Armature, and read where the answer came from', async () => {
+  const share = { title: 'Share a board', heading: 'Share a board > Steps', href: '/help/tasks/share-a-board#steps', guide: 'user',
+    topic: 'tasks/share-a-board', anchor: 'steps', site: 'tasks/share-a-board#steps' };
+  const roles = { title: 'Roles and permissions', heading: 'Roles and permissions', href: '/help/concepts/roles-and-permissions', guide: 'user',
+    topic: 'concepts/roles-and-permissions', anchor: '', site: 'concepts/roles-and-permissions' };
+  await helpReply(alice, 'Open the board, choose **More board actions**, then **Share board**. Pick a person and a role, Viewer, Editor, '
+    + 'or Owner, and select **Share**. See [Share a board](/help/tasks/share-a-board#steps).', { cited: [share, roles], read: [], invalidLinks: [] });
+  const open = alice.getByRole('button', { name: 'Open assistant' });
+  if (await open.isVisible()) await open.click();
+  await ask(alice).fill('How do I share a board?');
+  await close(alice, 'Send message');
+  const sources = alice.getByRole('button', { name: /Share a board > Steps/ });
+  await expect(sources).toBeVisible();
+  await sources.scrollIntoViewIfNeeded();
+  await picture(alice, 'ask-about-armature', { ring: [sources] });
+  await close(alice, 'Close assistant');
 });
 
 test('add a gadget, and get help on one', async () => {
