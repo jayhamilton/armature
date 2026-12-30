@@ -92,7 +92,8 @@ class DemoServicesTest {
     void everyItemNamesItselfAndItsHrefReadsIt() {
         anybody.post().uri("/demo/scenario/credited").exchange().expectStatus().isOk();
         for (String collection : List.of("/demo/hosting/site", "/demo/hosting/incident", "/demo/traffic/site", "/demo/traffic/day",
-                "/demo/servers/server", "/demo/billing/bill", "/demo/billing/charge")) {
+                "/demo/servers/server", "/demo/billing/bill", "/demo/billing/charge", "/demo/volunteers/drive",
+                "/demo/volunteers/shift", "/demo/volunteers/driver")) {
             JsonNode items = body(anybody.get().uri(collection).exchange());
             assertThat(items.size()).as(collection).isPositive();
             for (JsonNode item : items) {

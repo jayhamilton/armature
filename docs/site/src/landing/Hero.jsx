@@ -9,8 +9,9 @@ import s from './landing.module.css';
 const ARTICLE = 'https://jaystevenhamilton.medium.com/answers-not-portals-the-vision-behind-armature-4183d7e52f89';
 
 /**
- * One board, and the people who ask it something. The store is the demo's own story and data; the others show that
- * nothing about the board is made for a store, and the page says they are examples. Each scene has its own layout
+ * One board, and the people who ask it something. The store and the food drive are the demo's own stories and
+ * data (capabilities/); the developer's is an example, and the page says so. Together they show that nothing about the board
+ * is made for a store. Each scene has its own layout
  * (`.tiles[data-layout]`), with two to four gadgets. To add one, add it here and give it a layout.
  */
 const SCENES = [
@@ -29,7 +30,7 @@ const SCENES = [
     gadgets: [['Checks by system', Checks], ['Why two checks fail', Mismatch]],
   },
   {
-    id: 'volunteers', who: 'Volunteer coordinator', source: 'An illustration, with made up data.',
+    id: 'volunteers', who: 'Volunteer coordinator', source: 'This one is in the demo you can run.',
     question: 'Are we covered for Saturday’s food drive?',
     answer: 'Almost. 22 of 24 places are filled. The 1 pm delivery still needs two drivers, and three people who have driven before are free then.',
     title: 'Saturday’s food drive',

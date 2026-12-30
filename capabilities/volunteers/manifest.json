@@ -1,0 +1,170 @@
+{
+  "@type": "CapabilityManifest",
+  "id": "volunteers",
+  "publisher": "armature-demo",
+  "version": "1.0.0",
+  "displayName": "Volunteers",
+  "description": "Shifts, places, and drivers for a community food drive (demo).",
+  "engines": {
+    "armature": "^1.0.0"
+  },
+  "activationEvents": [
+    "onAsk:volunteers",
+    "onAsk:shifts",
+    "onAsk:drive"
+  ],
+  "contributes": {
+    "endpoints": [
+      {
+        "id": "demo-volunteers",
+        "name": "Volunteers (demo)",
+        "address": "/demo/volunteers",
+        "description": "The food drive's shifts and volunteers"
+      }
+    ],
+    "dataSources": [
+      {
+        "id": "drive-places",
+        "title": "Places filled",
+        "description": "how many volunteer places are filled for Saturday's food drive, out of how many, and who is still needed (Volunteers service)",
+        "gadgetType": "StatisticComponent",
+        "values": {
+          "statLabel": "Saturday food drive",
+          "statCaption": "From the volunteers service",
+          "statIcon": "groups"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-volunteers"
+          },
+          "path": "/drive",
+          "select": "/0",
+          "map": {
+            "value": "/placesFilled",
+            "label": "/name",
+            "caption": "/stillNeeded"
+          },
+          "updateMode": "poll",
+          "pollSeconds": 60
+        }
+      },
+      {
+        "id": "volunteer-shifts",
+        "title": "Shifts on Saturday",
+        "description": "each volunteer shift of Saturday's food drive with its time, places filled, and places needed (Volunteers service)",
+        "gadgetType": "TableComponent",
+        "values": {
+          "tableColumns": "time,shift,filled,needed"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-volunteers"
+          },
+          "path": "/shift",
+          "map": {
+            "time": "/time",
+            "shift": "/name",
+            "filled": "/filled",
+            "needed": "/needed"
+          },
+          "updateMode": "poll",
+          "pollSeconds": 60
+        }
+      },
+      {
+        "id": "drivers-to-ask",
+        "title": "Drivers to ask",
+        "description": "volunteers who have driven before and are free for a delivery shift that still needs drivers, and when they last drove (Volunteers service)",
+        "gadgetType": "TableComponent",
+        "values": {
+          "tableColumns": "name,freeAt,lastDrove"
+        },
+        "source": {
+          "@type": "RestSource",
+          "endpoint": {
+            "id": "demo-volunteers"
+          },
+          "path": "/driver",
+          "map": {
+            "name": "/name",
+            "freeAt": "/freeAt",
+            "lastDrove": "/lastDrove"
+          },
+          "updateMode": "poll",
+          "pollSeconds": 60
+        }
+      }
+    ],
+    "gadgets": [
+      {
+        "@type": "PlacesFilledGadget",
+        "@baseType": "StatisticComponent",
+        "title": "Places filled",
+        "subtitle": "Is Saturday covered?",
+        "description": "Shows how many volunteer places are filled for the food drive, and who is still needed.",
+        "semanticTypes": [
+          "kpi"
+        ],
+        "dataSource": "drive-places",
+        "values": {
+          "statLabel": "Saturday food drive",
+          "statCaption": "From the volunteers service",
+          "statIcon": "groups"
+        },
+        "help": "places-filled",
+        "icon": "groups"
+      },
+      {
+        "@type": "VolunteerShiftsGadget",
+        "@baseType": "TableComponent",
+        "title": "Shifts on Saturday",
+        "subtitle": "Filled and needed",
+        "description": "Lists each shift of the food drive with the places filled and needed.",
+        "semanticTypes": [
+          "detail"
+        ],
+        "dataSource": "volunteer-shifts",
+        "values": {
+          "tableColumns": "time,shift,filled,needed"
+        },
+        "help": "volunteer-shifts",
+        "icon": "event_available"
+      },
+      {
+        "@type": "DriversToAskGadget",
+        "@baseType": "TableComponent",
+        "title": "Drivers to ask",
+        "subtitle": "Free when a driver is needed",
+        "description": "Lists volunteers who have driven before and are free for a delivery shift that still needs drivers.",
+        "semanticTypes": [
+          "detail"
+        ],
+        "dataSource": "drivers-to-ask",
+        "values": {
+          "tableColumns": "name,freeAt,lastDrove"
+        },
+        "help": "drivers-to-ask",
+        "icon": "local_shipping"
+      }
+    ],
+    "help": [
+      {
+        "slug": "places-filled",
+        "title": "Places filled",
+        "path": "help/places-filled.md"
+      },
+      {
+        "slug": "volunteer-shifts",
+        "title": "Shifts on Saturday",
+        "path": "help/volunteer-shifts.md"
+      },
+      {
+        "slug": "drivers-to-ask",
+        "title": "Drivers to ask",
+        "path": "help/drivers-to-ask.md"
+      }
+    ]
+  }
+}

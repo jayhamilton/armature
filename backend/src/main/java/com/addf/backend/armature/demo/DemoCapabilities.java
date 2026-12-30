@@ -21,7 +21,7 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * Registers the demo's four services as capabilities (SPEC-INC-06, 06b): each folder in
+ * Registers the demo's services as capabilities (SPEC-INC-06, 06b): each folder in
  * {@code capabilities/} (copied to {@code classpath:capabilities/} by the build) holds a manifest and its help
  * pages. They are registered as the platform when the application has started, before the demo users are
  * made, so the <em>Customer services</em> board is built from their data views. A capability already
