@@ -212,6 +212,17 @@ export * from "./boards/what-changed.js";
 export * from "./boards/row-layouts.js";
 export { helpPagePath, helpPanelLinks, settingsTabHelp } from "./help/help-panel-links.js";
 export type { HelpTopic } from "./help/help-panel-links.js";
+export {
+  assistantReplyLinks,
+  findHeading,
+  headingAnchor,
+  helpLinkTarget,
+  helpPanelTarget,
+  helpSourcesOf,
+  HELP_PANEL,
+  HELP_SOURCES,
+} from "./help/help-sources.js";
+export type { HelpSource, HelpSources } from "./help/help-sources.js";
 
 export { DEFAULT_THEME_ID, THEME_TOKENS, type ThemeDefinition, type ThemeMode, type ThemeToken } from "./theme/theme.js";
 export { BUILT_IN_THEMES } from "./theme/theme-catalog.js";

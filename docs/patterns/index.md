@@ -143,6 +143,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetMove`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetRemove`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveGadgetSuggestion`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
+| Strategy with registry | ConcreteStrategy | [`resolveHelpSources`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveRowAdd`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | ConcreteStrategy | [`resolveRowLayout`](../../web/packages/core/src/agent/ui-part-resolvers.ts) | Open/Closed: one part type, registered by its componentType. |
 | Strategy with registry | Registry | [`CHANGE_KINDS`](../../web/packages/core/src/boards/board-changes.ts) | Open/Closed: a new change is a new entry, the engine is unchanged |

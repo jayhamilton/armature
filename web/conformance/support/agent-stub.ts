@@ -15,7 +15,8 @@ export type AgUiFixture =
   | 'run-error'
   | 'compose-board'
   | 'answer-with-gadget'
-  | 'update-gadget';
+  | 'update-gadget'
+  | 'help-answer';
 
 /** What a host sent to `/api/agent/chat`. */
 export interface AgentChatRequest {

@@ -1,9 +1,10 @@
 import Button from '@mui/material/Button';
 import type { ReactNode } from 'react';
-import { parsePayload, type A2uiNode } from '@armature/core';
+import { parsePayload, type A2uiNode, type HelpSource } from '@armature/core';
 import type { IGadget } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import { A2uiRenderer } from './A2uiRenderer';
+import { openHelpSource } from './help-links';
 import { McpAppViewer } from './McpAppViewer';
 import type { PartCardProps } from './partCardRegistry';
 
@@ -159,4 +160,26 @@ export function IframeCard({ part }: PartCardProps) {
 export function McpAppCard({ part }: PartCardProps) {
   const toolName = parsePayload(part)?.['toolName'];
   return typeof toolName === 'string' ? <McpAppViewer toolName={toolName} /> : null;
+}
+
+/**
+ * `help-sources`: the guide's sections the reply drew on (SPEC-INC-18, 18d). Each opens where it lives: a user guide
+ * section in the help panel, a developer guide section on the guides site.
+ */
+export function HelpSourcesCard({ part }: PartCardProps) {
+  const sources = part.helpSources;
+  if (!sources || (sources.cited.length === 0 && sources.read.length === 0)) return null;
+  const row = (source: HelpSource) => (
+    <li key={source.href}>
+      <Button size="small" onClick={() => openHelpSource(source)}>
+        <MatIcon>{source.guide === 'developer' && source.site ? 'open_in_new' : 'menu_book'}</MatIcon>
+        {source.heading}
+      </Button>
+    </li>
+  );
+  return (
+    <ComponentCard label={sources.cited.length ? 'Sources' : 'Help read'}>
+      <ul className="agent-panel-help-sources">{(sources.cited.length ? sources.cited : sources.read).map(row)}</ul>
+    </ComponentCard>
+  );
 }

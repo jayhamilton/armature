@@ -30,6 +30,7 @@ describe("ui part resolvers", () => {
       "gadget-move",
       "gadget-remove",
       "gadget-suggestion",
+      "help-sources",
       "row-add",
       "row-layout",
     ]);

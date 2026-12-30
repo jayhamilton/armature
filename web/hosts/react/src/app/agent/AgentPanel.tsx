@@ -21,6 +21,7 @@ import { libraryService } from '../library/library.service';
 import { useEventEffect } from '../../lib/useEventEffect';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { ChatPart } from './partCardRegistry';
+import { AssistantReply } from './AssistantReply';
 import { PartView } from './PartView';
 import { reactAgentActions } from './reactAgentActions';
 import { useSpeech } from './useSpeech';
@@ -278,7 +279,15 @@ export function AgentPanel() {
             >
               <div className="agent-panel-message-role">{message.role === 'assistant' ? 'Assistant' : 'You'}</div>
               <div className="agent-panel-message-content">
-                {message.content && <p>{message.content}</p>}
+                {message.content &&
+                  (message.role === 'assistant' ? (
+                    <AssistantReply
+                      content={message.content}
+                      sources={message.parts?.find((part) => part.helpSources)?.helpSources}
+                    />
+                  ) : (
+                    <p>{message.content}</p>
+                  ))}
                 {message.parts?.map((part) => (
                   <PartView
                     key={part.id}

@@ -16,6 +16,8 @@ import { A2uiRendererComponent } from './a2ui/a2ui-renderer.component';
 import { McpAppViewerComponent } from './mcp-app-viewer.component';
 import { AnswerCardComponent } from './answer-card.component';
 import { BoardCompositionCardComponent } from './board-composition-card.component';
+import { AssistantReplyComponent } from './assistant-reply.component';
+import { HelpSourcesCardComponent } from './help-sources-card.component';
 
 type ChatPart = ResolvedPart<IGadget>;
 
@@ -41,6 +43,8 @@ interface ChatMessage {
     McpAppViewerComponent,
     BoardCompositionCardComponent,
     AnswerCardComponent,
+    AssistantReplyComponent,
+    HelpSourcesCardComponent,
   ],
   template: `
     <div class="agent-panel">
@@ -81,7 +85,11 @@ interface ChatMessage {
             <div class="agent-panel__message-role">{{ message.role === 'assistant' ? 'Assistant' : 'You' }}</div>
             <div class="agent-panel__message-content">
               @if (message.content) {
-                <p>{{ message.content }}</p>
+                @if (message.role === 'assistant') {
+                  <app-assistant-reply [content]="message.content" [sources]="sourcesOf(message)"></app-assistant-reply>
+                } @else {
+                  <p>{{ message.content }}</p>
+                }
               }
 
               @if (message.parts?.length) {
@@ -113,6 +121,9 @@ interface ChatMessage {
                   }
                   @if (part.type === 'component' && part.componentType === 'answer') {
                     <app-answer-card [href]="part.answerHref"></app-answer-card>
+                  }
+                  @if (part.type === 'component' && part.componentType === 'help-sources') {
+                    <app-help-sources-card [sources]="part.helpSources"></app-help-sources-card>
                   }
 
                   @if (part.type === 'component' && part.componentType === 'gadget-move') {
@@ -628,6 +639,11 @@ export class AgentPanelComponent implements OnDestroy {
     setTimeout(() => {
       el.scrollTop = el.scrollHeight;
     });
+  }
+
+  /** The guide's sections a reply drew on, which its links open (SPEC-INC-18, 18d). */
+  sourcesOf(message: ChatMessage) {
+    return message.parts?.find((part) => part.helpSources)?.helpSources;
   }
 
   switchBoard(boardId: number) {

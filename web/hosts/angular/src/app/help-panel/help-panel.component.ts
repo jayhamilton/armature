@@ -1,4 +1,5 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ElementRef, inject } from '@angular/core';
+import { findHeading } from '@armature/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventService } from '../eventservice/event.service';
@@ -9,6 +10,8 @@ import { MatIconButton } from '@angular/material/button';
 export interface IHelpPanelData {
   title: string;
   helpTopic: string;
+  /** A section to scroll to, by the id the guides site gives its heading (SPEC-INC-18, 18d). */
+  anchor?: string;
 }
 
 @Component({
@@ -27,6 +30,8 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
   // Guards against a slow-loading fetch for a previous gadget's help topic
   // resolving after the user has already switched to another gadget.
   private requestId = 0;
+  private anchor = '';
+  private readonly element = inject(ElementRef<HTMLElement>);
 
   constructor(
     private eventService: EventService,
@@ -39,6 +44,7 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((event) => {
         const data: IHelpPanelData = event.data;
+        this.anchor = data.anchor ?? '';
         this.loadHelp(data.title, data.helpTopic);
       });
 
@@ -69,6 +75,9 @@ export class HelpPanelComponent implements OnInit, OnDestroy {
           this.renderedHtml = html;
           this.loading = false;
           this.changeDetectorRef.detectChanges();
+          // A cited section: once its page is drawn, its heading is brought into view.
+          const body = this.element.nativeElement.querySelector('.help-body');
+          if (body && this.anchor) findHeading(body, this.anchor)?.scrollIntoView({ block: 'start' });
         },
         error: () => {
           if (thisRequestId !== this.requestId) return;

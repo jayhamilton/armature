@@ -7,6 +7,7 @@ import {
   GadgetMoveCard,
   GadgetRemoveCard,
   GadgetSuggestionCard,
+  HelpSourcesCard,
   IframeCard,
   McpAppCard,
   RowAddCard,
@@ -52,4 +53,5 @@ export const partCards = new TypeRegistry<PartCard>('agent part card')
   .register('gadget-suggestion', GadgetSuggestionCard)
   .register('a2ui-card', A2uiCard)
   .register('iframe', IframeCard)
-  .register('mcp-app', McpAppCard);
+  .register('mcp-app', McpAppCard)
+  .register('help-sources', HelpSourcesCard);

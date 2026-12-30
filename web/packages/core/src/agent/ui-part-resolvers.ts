@@ -1,4 +1,5 @@
 import { TypeRegistry } from "../type-registry.js";
+import { helpSourcesOf, type HelpSources } from "../help/help-sources.js";
 import { parsePayload, type AgentGadget, type AgentUiPart } from "./ag-ui.js";
 import {
   applyPropertyValues,
@@ -34,6 +35,8 @@ export interface ResolvedPart<G extends AgentGadget = AgentGadget> extends Agent
   compositionApplied?: boolean;
   /** For an `answer`: the answer's href, which the host's card reads and pins from (INC-05c). */
   answerHref?: string;
+  /** For `help-sources`: the guide's sections the reply drew on (SPEC-INC-18, 18d). */
+  helpSources?: HelpSources;
 }
 
 /** The outcome of a confirm or cancel on an `a2ui-card`. */
@@ -272,6 +275,22 @@ export async function resolveAnswer<G extends AgentGadget>(
   return payload?.href ? { ...part, answerHref: payload.href } : { ...part };
 }
 
+/**
+ * `help-sources`: the guide's sections an assistant reply drew on (SPEC-INC-18, 18d). Nothing changes here: the
+ * host's Sources card lists them and its reply turns their links into help panel links.
+ *
+ * @pattern Strategy with registry
+ * @role ConcreteStrategy
+ * @principle Open/Closed: one part type, registered by its componentType.
+ */
+export async function resolveHelpSources<G extends AgentGadget>(
+  part: AgentUiPart,
+  _actions: AgentActions<G>,
+): Promise<ResolvedPart<G>> {
+  const helpSources = helpSourcesOf(part);
+  return helpSources ? { ...part, helpSources } : { ...part };
+}
+
 export function createUiPartResolvers(): TypeRegistry<UiPartResolver> {
   return new TypeRegistry<UiPartResolver>("ui part resolver")
     .register("gadget-suggestion", resolveGadgetSuggestion)
@@ -282,7 +301,8 @@ export function createUiPartResolvers(): TypeRegistry<UiPartResolver> {
     .register("row-add", resolveRowAdd)
     .register("row-layout", resolveRowLayout)
     .register("board-composition", resolveBoardComposition)
-    .register("answer", resolveAnswer);
+    .register("answer", resolveAnswer)
+    .register("help-sources", resolveHelpSources);
 }
 
 const defaultResolvers = createUiPartResolvers();

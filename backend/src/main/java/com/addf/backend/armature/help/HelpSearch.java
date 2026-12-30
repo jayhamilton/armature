@@ -58,6 +58,20 @@ public class HelpSearch {
         return catalog.page(section, slug).map(HelpPassages::of).orElse(List.of());
     }
 
+    /**
+     * Where the guides site publishes a passage, relative to the site, such as {@code tasks/share-a-board#steps} or
+     * {@code developer/extend/write-a-capability}; empty for a capability's page, which only this deployment serves.
+     */
+    public Optional<String> sitePath(HelpPassage passage) {
+        if (HelpPageProvider.SECTION.equals(passage.section())) {
+            return Optional.empty();
+        }
+        String path = HelpPassage.DEVELOPER_GUIDE.equals(passage.guide())
+                ? catalog.page(passage.section(), passage.slug()).map(page -> page.frontMatter().get("path")).orElse(null)
+                : passage.page();
+        return Optional.ofNullable(path).map(page -> passage.anchor().isEmpty() ? page : page + "#" + passage.anchor());
+    }
+
     /** The passage a help link names, if the catalog has it; a link with no anchor names the page's opening. */
     public Optional<HelpPassage> passage(String href) {
         Matcher link = LINK.matcher(href == null ? "" : href);
