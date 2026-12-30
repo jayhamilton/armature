@@ -1,5 +1,9 @@
 # Armature: React host
 
+[![Read the guides](https://img.shields.io/badge/Read_the_guides-jayhamilton.github.io%2Farmature-1f6feb?style=for-the-badge&logo=readthedocs&logoColor=white)](https://jayhamilton.github.io/armature/)
+
+**[User guide](https://jayhamilton.github.io/armature/)** &nbsp;&middot;&nbsp; **[Developer guide](https://jayhamilton.github.io/armature/developer/)** &nbsp;&middot;&nbsp; **[API reference](https://jayhamilton.github.io/armature/developer/api/reference)**
+
 Armature's reference web host, built with React, MUI, and Vite. It is a thin app shell: the behavior is in
 [`@armature/core`](../../packages/core/README.md) and the gadgets are in
 [`@armature/elements`](../../packages/elements/README.md), both shared with the [Angular host](../angular/README.md).
