@@ -76,6 +76,39 @@ armature/
   .work/specs/      per-increment specs
 ```
 
+## Running everything
+
+One script builds and starts the backend and the React host. You need a Java 25 JDK and Node 24, and ports 8080 and 4200
+free. Start in the `armature` folder.
+
+**Mac** (and Linux), in Terminal:
+
+```bash
+./start.sh
+```
+
+**Windows**, in Command Prompt or PowerShell:
+
+```bat
+.\start.cmd
+```
+
+The first run takes longer, because it downloads what the build needs. When you see `Armature is running`, open
+`http://localhost:4200`. To sync boards, select **Sign in to sync** and use `alice@example.com` with the password
+`armature-demo`.
+
+**To stop both,** press Ctrl+C in the same window. If Windows then asks `Terminate batch job (Y/N)?`, both have already
+stopped: answer `Y`.
+
+| If you see | Do this |
+| --- | --- |
+| `no JDK 25 or later found` | Install a Java 25 JDK. If it is in an unusual folder, set `JAVA_HOME` to that folder. |
+| `port 8080 is already in use` (or 4200) | Stop the program that uses it. The message gives the command that finds it. |
+| `Ollama is not running` | Nothing, unless you want the assistant: everything else works. For the assistant, start Ollama and run the script again. |
+| `stopped while starting` | Read the logs in `.cache/logs/` (on Windows, errors are in the `.err.log` files). |
+
+The backend keeps boards in memory, so its copy is empty after a restart. To run one part by itself, see below.
+
 ## Running each stack
 
 ### Backend (`backend/`)
