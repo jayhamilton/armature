@@ -6,6 +6,9 @@ import { addGadget, createBoard, login } from '../support/host';
  * Configuring a gadget changes nothing's size but the board's width, which follows the panel as it opens and closes.
  * The card kept its width animation but jumped 36 px taller for its "Configuration Mode" label, and Save moved up and
  * down by about 150 px with each tab of the panel.
+ *
+ * The label then sat over the top of the chart (review entry 16). Now the card shows it is being configured with a ring,
+ * a tinted header, and a "Configuring" tag in the header, so nothing is laid over the gadget's body.
  */
 
 /** Starts recording, in every frame, what `measure` gives for the first element `selector` finds. Returns a reader of the values seen. */
@@ -42,10 +45,10 @@ test('a gadget keeps its height while it is being configured', async ({ page }) 
   await boardWithBarChart(page);
   const heights = await watch(page, '.gadget-card', 'height');
   await page.getByRole('button', { name: 'Configure', exact: true }).click();
-  await expect(page.getByText('Configuration Mode')).toBeVisible();
+  await expect(page.getByText('Configuring', { exact: true })).toBeVisible();
   await page.waitForTimeout(900);
   await page.getByRole('button', { name: 'Close configuration panel' }).click();
-  await expect(page.getByText('Configuration Mode')).toBeHidden();
+  await expect(page.getByText('Configuring', { exact: true })).toBeHidden();
   await page.waitForTimeout(900);
   expect(await heights()).toHaveLength(1);
 });
@@ -64,4 +67,19 @@ test('Save stays in its place while the tabs of a gadget configuration change', 
     await page.waitForTimeout(700); // past Angular's slide
   }
   expect(await boxes()).toHaveLength(1);
+});
+
+test('the gadget being configured says so in its header, over none of its body', async ({ page }) => {
+  await boardWithBarChart(page);
+  await page.getByRole('button', { name: 'Configure', exact: true }).click();
+  const tag = page.getByText('Configuring', { exact: true });
+  await expect(tag).toBeVisible();
+  await page.waitForTimeout(900); // the panel opening and the board narrowing
+  const tagBox = await tag.boundingBox();
+  const bodyBox = await page.locator('.gadget-card .gadget-body').first().boundingBox();
+  const buttonBox = await page.getByRole('button', { name: 'Exit Configuration', exact: true }).boundingBox();
+  expect(tagBox && bodyBox && buttonBox).toBeTruthy();
+  // Above the body, and ending before the header's buttons.
+  expect(tagBox!.y + tagBox!.height).toBeLessThanOrEqual(bodyBox!.y + 1);
+  expect(tagBox!.x + tagBox!.width).toBeLessThanOrEqual(buttonBox!.x);
 });

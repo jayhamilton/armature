@@ -220,3 +220,20 @@ Found during the review and left alone, each for the reason given. A later pass 
 - **Looked at and left alone:** the board's width as a panel opens, a new gadget arriving, and the Board width choice
   all animate smoothly already. The Appearance dialog grows by 18 px on one theme because that theme's type is larger.
 - **Pictures:** taken again on `pictures/steady-sizes`, since the guide and README pictures show the dialog.
+
+### 16. A gadget shows it is being configured without covering its body
+
+- **Asked for by the owner (2026-12-30):** the configuration mode label overlaps part of the gadget; find a better way
+  to show that a gadget is in configuration mode.
+- **Found:** since entry 15 the "Configuration Mode" label floated over the top left of the gadget's body, so it hid
+  the top of a chart or a note.
+- **Changed:** in both hosts a gadget being configured has a 2 px ring in the theme's brand color around its card, a
+  brand tint across its header, and a small "Configuring" tag right after its title. The header keeps its height, so
+  the card keeps its size (entry 15 still holds), and while the header's buttons are shown the title ends before them,
+  so the tag is never under them. The ring and tint come from the theme's own colors, so the look holds in every
+  theme, light and dark, and on a transparent gadget. Opened full size, the gadget shows no ring.
+- **Decisions taken:** a ring and header tint rather than a tinted body, so charts keep their colors; the brand color
+  rather than the gadget's own color, so it does not look like the edge that lights up when a gadget changes (INC-16d);
+  "Configuring" rather than "Configuration Mode", to fit a narrow header.
+- **Checked:** `steady-gadget-configuration.spec.ts` now finds the tag and checks that it sits above the body and before
+  the header's buttons, and still that the card keeps one height. Both hosts build. Pictures taken again in CI.
