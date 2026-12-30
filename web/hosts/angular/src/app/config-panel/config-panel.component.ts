@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { EventService } from '../eventservice/event.service';
@@ -29,6 +29,7 @@ export class ConfigPanelComponent implements OnInit, OnDestroy {
   gadgetType = '';
   hasData: boolean = false;
   private propertyChangeCallback: ((propertiesJSON: string) => void) | null = null;
+  @ViewChild(DynamicFormComponent) private form?: DynamicFormComponent;
   private destroy$ = new Subject<void>();
 
   constructor(
@@ -41,6 +42,12 @@ export class ConfigPanelComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe((event) => {
         const data: IConfigPanelData = event.data;
+        // Another gadget takes the panel (one is configured at a time): a change to this one still waiting to be
+        // sent goes to this one, before the form is rebuilt for the next.
+        if (this.hasData && data.instanceId !== this.instanceId) {
+          const pending = this.form?.takePendingChange();
+          if (pending) this.propertyChangeCallback?.(pending);
+        }
         this.gadgetTitle = data.title;
         this.instanceId = data.instanceId;
         this.propertyPages = data.propertyPages;

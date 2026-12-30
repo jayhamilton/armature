@@ -148,6 +148,19 @@ export class DynamicFormComponent implements OnInit, OnChanges, AfterViewInit, O
     });
   }
 
+  /**
+   * A change made but not yet sent (it is still waiting out the debounce), or nothing. Taken by the config panel
+   * when it switches to another gadget, so the change is saved to the gadget it was made for: rebuilding the form
+   * for the next gadget drops the waiting emission.
+   */
+  takePendingChange(): string | null {
+    if (!this.form.dirty) return null;
+    const value = JSON.stringify(this.form.value);
+    if (value === this.payLoad) return null;
+    this.payLoad = value;
+    return value;
+  }
+
   saveForm() {
     this.payLoad = JSON.stringify(this.form.value);
     this.updatePropertiesEvent.emit(this.payLoad);

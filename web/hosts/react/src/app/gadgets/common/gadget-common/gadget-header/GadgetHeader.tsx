@@ -79,6 +79,16 @@ export function GadgetHeader({
     }
   });
 
+  // One gadget is configured at a time, since the panel shows one gadget's settings. When another gadget opens the
+  // panel, this one leaves configuration mode, its ring, tint and tag going with it. The panel stays open for the
+  // other gadget, so this asks for no close. What was typed here is kept: the panel saves each change as it is made.
+  useEventEffect(eventService.listenForOpenConfigPanelEvent(), (event) => {
+    if (inConfig && event.data.instanceId !== gadgetInstanceId) {
+      setMenuLabel('Configure');
+      onToggleConfigMode();
+    }
+  });
+
   // Locking mid-edit shouldn't leave a gadget stuck in configuration mode
   // with no menu item left to exit it — force it closed the moment the
   // board locks.
