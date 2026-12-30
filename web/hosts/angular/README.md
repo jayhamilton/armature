@@ -1,6 +1,6 @@
 <img src="documentation/logo.png" alt="Armature logo" width="96">
 
-# Armature
+# Armature: A dynamic genai dashboard framework
 
 **A runtime for interfaces that are described rather than built.**
 

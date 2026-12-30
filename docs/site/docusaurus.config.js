@@ -16,7 +16,8 @@ const { themes } = require('prism-react-renderer');
 /** @type {import('@docusaurus/types').Config} */
 module.exports = {
   title: 'Armature',
-  tagline: 'A runtime for interfaces that are described rather than built',
+  // The app's subtitle (environment.applicationSubtitle in each host); the navbar shows it beside the title too.
+  tagline: 'A dynamic genai dashboard framework',
   favicon: 'img/logo.svg',
   url: 'https://jayhamilton.github.io',
   baseUrl: '/armature/',
@@ -78,6 +79,8 @@ module.exports = {
         title: 'Armature',
         logo: { alt: '', src: 'img/logo.svg' },
         items: [
+          // Hidden on narrow screens by custom.css, like the app's top bar does.
+          { type: 'html', position: 'left', className: 'navbar-subtitle', value: 'A dynamic genai dashboard framework' },
           { type: 'docSidebar', sidebarId: 'user', position: 'left', label: 'User guide' },
           { type: 'docSidebar', sidebarId: 'developer', docsPluginId: 'developer', position: 'left', label: 'Developer guide' },
           { to: '/developer/api/reference', position: 'left', label: 'API reference' },
