@@ -11,7 +11,7 @@ would take for a certain kind of request, written down once by the service's tea
 
 A skill is always part of a [capability](capabilities.md), and it is optional. The capability adds what you see, such as
 data, gadgets, commands, and help, and the assistant can already answer from all of it. A skill only adds how the
-assistant should use them, such as what to read first and what to say. Of the demo's six capabilities, only
+assistant should use them, such as what to read first and what to say. Of the demo's seven capabilities, only
 Hosting has one.
 
 Skills are written in the open Agent Skills format, a `SKILL.md` file, so a skill written for another agent can often

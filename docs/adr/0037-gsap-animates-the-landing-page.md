@@ -27,8 +27,8 @@ GSAP, in `docs/site` only. The web hosts and packages do not use it.
   page tell the same story, an online store: an example no industry owns. The manifest shown is the demo's, shortened.
 - Since December 30, 2026 the hero answers three people's questions on one board: the demo's store owner, a developer, and a
   volunteer coordinator. Four portals becoming four gadgets suggested that Armature only combines portals; that scene now
-  opens the measured comparison, which is about portals. The developer's and the coordinator's data are made up, and the
-  hero says so while they show. Numbers about Armature itself still come only from the measurements.
+  opens the measured comparison, which is about portals. The coordinator's question is in the demo too, through the
+  Volunteers capability (SPEC-INC-19). The developer's is not, and the hero says so while it shows. Numbers about Armature itself still come only from the measurements.
 
 ## Consequences
 

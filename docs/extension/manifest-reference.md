@@ -4,7 +4,7 @@ A capability is one JSON document, the manifest, that tells Armature what a serv
 reach the service, the data it offers, the gadgets that show that data, the commands it carries out, its
 settings, and its help ([ADR-0012](../adr/0012-capability-manifests.md), SPEC-INC-06). The schema is
 [`contracts/capabilities/capability-manifest.v1.schema.json`](../../contracts/capabilities/capability-manifest.v1.schema.json);
-[`examples/weather.json`](../../contracts/capabilities/examples/weather.json) is a small complete one, and the four
+[`examples/weather.json`](../../contracts/capabilities/examples/weather.json) is a small complete one, and the
 demo capabilities under [`capabilities/`](../../capabilities) are larger.
 
 `POST /capability` checks the whole manifest and refuses it with every problem at once

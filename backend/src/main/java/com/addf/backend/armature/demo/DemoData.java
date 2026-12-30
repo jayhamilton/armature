@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The four demo services' data at each step of the scenario: an online store's site and its incidents (Hosting), its
+ * The online store's four demo services' data at each step of the scenario: an online store's site and its incidents (Hosting), its
  * visitors by day (Traffic), its servers and their automatic scaling (Servers), and its bill (Billing). Plain REST
  * resources; every item has {@code id}, {@code href}, and {@code @type}.
  */
@@ -152,7 +152,7 @@ final class DemoData {
     }
 
     /** An item with {@code id}, {@code href}, {@code @type}, then the given members in order. */
-    private static Map<String, Object> item(String collection, String id, String type, Object... members) {
+    static Map<String, Object> item(String collection, String id, String type, Object... members) {
         Map<String, Object> item = new LinkedHashMap<>();
         item.put("id", id);
         item.put("href", collection + "/" + id);

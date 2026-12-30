@@ -21,13 +21,20 @@ offers what it contributes while it is working: gadget types, data sources, endp
 | [`servers/`](servers/manifest.json) | Endpoint `demo-servers`, data source `servers`, gadget type `ServerStatusGadget`, help *Server status* | `onAsk:servers`, `onAsk:scaling` |
 | [`billing/`](billing/manifest.json) | Endpoint `demo-billing`, data source `billing-charges`, gadget type `ChargesGadget`, help *Charges by service* | `onAsk:bill`, `onAsk:billing`, `onAsk:charges` |
 
+## A capability for another kind of person (INC-19a)
+
+[`volunteers/`](volunteers/manifest.json) has nothing to do with the online store: a volunteer coordinator asks *Are we
+covered for Saturday's food drive?* It adds the endpoint `demo-volunteers`, the data sources `drive-places`,
+`volunteer-shifts`, and `drivers-to-ask`, a gadget type and a help page for each, and activates on `onAsk:volunteers`,
+`onAsk:shifts`, and `onAsk:drive`. The guides site's landing page tells the same story with the same data.
+
 ## A service that sends events (INC-09a)
 
 The Hosting service has a TMF hub at `/demo/hosting/hub`. Its manifest declares three events, each with a schema, the
 endpoint whose data it changes, and that hub, so Armature subscribes there when it starts, with its listener as the
 callback and a signing secret. When the demo scenario moves, the service sends `site.slowed` (the store's pages
 became slow), `site.recovered` (fast again), or `site.changed` (anything else), signed; Armature checks the
-signature and the schema, and the gadgets and pinned answers over the hosting data are refreshed. The other three
+signature and the schema, and the gadgets and pinned answers over the hosting data are refreshed. The store's other three
 services have no hub, so the scenario still tells Armature about them from inside the process.
 
 ## A skill for the assistant (INC-13c)

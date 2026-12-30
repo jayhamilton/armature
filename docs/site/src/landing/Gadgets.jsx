@@ -79,7 +79,7 @@ export function Mismatch() {
   );
 }
 
-/** An example: volunteers signed up, and needed, for each shift. */
+/** The demo's food drive (VolunteerData.java): volunteers signed up, and needed, for each shift. */
 const SHIFTS = [['8 am', 'Set up', 6, 6], ['10 am', 'Sorting', 8, 8], ['12 pm', 'Handing out', 6, 6], ['1 pm', 'Delivery', 2, 4]];
 
 export function Shifts() {
