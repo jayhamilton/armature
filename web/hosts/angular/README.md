@@ -2,6 +2,10 @@
 
 # Armature: A dynamic genai dashboard framework
 
+[![Read the guides](https://img.shields.io/badge/Read_the_guides-jayhamilton.github.io%2Farmature-1f6feb?style=for-the-badge&logo=readthedocs&logoColor=white)](https://jayhamilton.github.io/armature/)
+
+**[User guide](https://jayhamilton.github.io/armature/)** &nbsp;&middot;&nbsp; **[Developer guide](https://jayhamilton.github.io/armature/developer/)** &nbsp;&middot;&nbsp; **[API reference](https://jayhamilton.github.io/armature/developer/api/reference)**
+
 **A runtime for interfaces that are described rather than built.**
 
 Gadgets, their configuration forms, and board layouts are all defined as data and composed at runtime, so adding a new gadget means adding a component and a JSON entry rather than rewriting the dashboard.
