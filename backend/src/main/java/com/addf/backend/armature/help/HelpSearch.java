@@ -1,64 +1,46 @@
 package com.addf.backend.armature.help;
 
-import java.util.Arrays;
-import java.util.Comparator;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 /**
- * Finds help pages by the words in a question (SPEC-INC-03, 03b: the assistant's {@code search_help}).
- * A page scores by how many of the question's words appear in it, its title and slug counting three times
- * as much as its body; a problem's code or status number in the question finds its page directly.
+ * Finds the help that answers a question (SPEC-INC-03, 03b: the assistant's {@code search_help}; SPEC-INC-18: by
+ * passage). It asks a {@link HelpRetriever}: today keyword ranking (BM25); from 18b also ranking by meaning, merged.
  *
- * <p>Deliberately simple and exact: the catalog is small, every page is written by hand, and an answer
- * that cites the wrong page is worse than none. Ranking by meaning is a later choice, if the catalog grows.
+ * <p>Exact on purpose where it can be: a problem's type URI or code, a Settings tab, or a gadget type named in the
+ * question finds its page first, because an answer that cites the wrong page is worse than none.
  */
 @Service
 public class HelpSearch {
 
-    private static final Set<String> IGNORED = Set.of("a", "an", "the", "is", "it", "i", "my", "me", "do", "does",
-            "what", "why", "how", "can", "cant", "can't", "to", "of", "on", "in", "this", "that", "and", "or", "with",
-            "for", "mean", "means", "error", "says", "say", "you", "your", "be", "are", "not");
-
+    private final HelpRetriever retriever;
     private final HelpCatalog catalog;
 
-    public HelpSearch(HelpCatalog catalog) {
+    public HelpSearch(HelpRetriever retriever, HelpCatalog catalog) {
+        this.retriever = retriever;
         this.catalog = catalog;
     }
 
-    /** The best matching pages, best first; empty when nothing matches. */
+    /** The passages that best answer the question, best first; empty when nothing matches. */
+    public List<HelpRetriever.Ranked> passages(String question, int limit) {
+        return retriever.retrieve(question == null ? "" : question, limit);
+    }
+
+    /** The pages of the best matching passages, best first, each once; empty when nothing matches. */
     public List<HelpPage> search(String question, int limit) {
-        Set<String> words = Arrays.stream(question.toLowerCase(Locale.ROOT).split("[^a-z0-9:-]+"))
-                .filter(word -> word.length() > 1 && !IGNORED.contains(word))
-                .collect(Collectors.toSet());
-        if (words.isEmpty()) {
-            return List.of();
+        Map<String, HelpPassage> pages = new LinkedHashMap<>();
+        for (HelpRetriever.Ranked ranked : passages(question, limit * 4)) {
+            pages.putIfAbsent(ranked.passage().page(), ranked.passage());
+            if (pages.size() == limit) {
+                break;
+            }
         }
-        return catalog.pages().stream()
-                .map(page -> new Scored(page, score(page, words)))
-                .filter(scored -> scored.score() > 0)
-                .sorted(Comparator.comparingInt(Scored::score).reversed())
-                .limit(limit)
-                .map(Scored::page)
-                .toList();
-    }
-
-    private static int score(HelpPage page, Set<String> words) {
-        String heading = (page.slug().replace('-', ' ') + " " + page.frontMatter().getOrDefault("title", "") + " "
-                + page.frontMatter().getOrDefault("status", "") + " " + page.frontMatter().getOrDefault("code", ""))
-                .toLowerCase(Locale.ROOT);
-        String body = page.body().toLowerCase(Locale.ROOT);
-        int score = 0;
-        for (String word : words) {
-            score += (heading.contains(word) ? 3 : 0) + (body.contains(word) ? 1 : 0);
-        }
-        return score;
-    }
-
-    private record Scored(HelpPage page, int score) {
+        List<HelpPage> found = new ArrayList<>();
+        pages.values().forEach(passage -> catalog.page(passage.section(), passage.slug()).ifPresent(found::add));
+        return found;
     }
 }

@@ -267,6 +267,17 @@
                 <targetPath>help</targetPath>
                 <includes>
                     <include>*/*.md</include>
+                    <include>synonyms.json</include>
+                </includes>
+            </resource>
+            <!-- The developer guide (docs/developer) on the classpath too (SPEC-INC-18, 18a): the assistant searches it and
+                 serves it at /help/developer/<slug>, its MDX turned into plain markdown as it is read. -->
+            <resource>
+                <directory>../docs/developer</directory>
+                <targetPath>help-developer</targetPath>
+                <includes>
+                    <include>**/*.md</include>
+                    <include>**/*.mdx</include>
                 </includes>
             </resource>
         </resources>

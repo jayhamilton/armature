@@ -1,0 +1,16 @@
+{
+  "description": "Words people use for the same thing, for the assistant's help search (SPEC-INC-18). The first word of each group is the guide's own; a question with any word of a group finds pages with any other. Single words only.",
+  "groups": [
+    ["board", "dashboard"],
+    ["gadget", "widget", "tile"],
+    ["capability", "plugin", "extension", "integration"],
+    ["remove", "delete"],
+    ["change", "edit", "modify"],
+    ["chart", "graph", "plot"],
+    ["color", "colour"],
+    ["sync", "synchronize", "synchronise"],
+    ["offline", "disconnected"],
+    ["assistant", "chatbot", "copilot", "ai"],
+    ["permission", "access"]
+  ]
+}

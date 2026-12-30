@@ -5,17 +5,23 @@
 |Spring components
 |_Secondary adapters_
 
+* `c.a.b.a.i.AppearanceRepository` (via `c.a.b.a.i.internal.InMemoryAppearanceRepository`)
+* `c.a.b.a.i.AppearanceRepository` (via `c.a.b.a.i.internal.JdbcAppearanceRepository`)
 * `c.a.b.a.i.ActorResolver` (via `c.a.b.a.i.internal.LocalActorResolver`)
 
 _Services_
 
 * `c.a.b.a.i.AccessPolicy`
+* `c.a.b.a.i.Appearances`
 
 _Others_
 
+* `c.a.b.a.i.ThemeCatalog`
 * `c.a.b.a.i.CurrentActor` (via `c.a.b.a.i.internal.SecurityContextCurrentActor`)
 |Bean references
 |* `c.a.b.a.t.QueryEngine` (in TMF 630)
+|Aggregate roots
+|* `c.a.b.a.i.Appearance`
 |Value types
 |* `c.a.b.a.i.Actor`
 * `c.a.b.a.i.PeerAgent`

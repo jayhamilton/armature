@@ -16,8 +16,9 @@ import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
 /**
- * The help catalog as everyone reads it (SPEC-INC-06, 06b): the repository's own pages, and the pages
- * capabilities contribute in the section {@code capabilities}.
+ * The help catalog as everyone reads it (SPEC-INC-06, 06b): the repository's own pages, the developer guide in the
+ * section {@code developer} (SPEC-INC-18, 18a), and the pages capabilities contribute in the section
+ * {@code capabilities}.
  *
  * <h2>Pattern</h2>
  * Composite: it answers {@link HelpCatalog}'s questions by asking its parts, so the help controller, the
@@ -43,15 +44,21 @@ import org.springframework.stereotype.Component;
 public class CompositeHelpCatalog implements HelpCatalog {
 
     private final ClasspathHelpCatalog repository;
+    private final DeveloperGuideCatalog developerGuide;
     private final List<HelpPageProvider> providers;
 
-    public CompositeHelpCatalog(ClasspathHelpCatalog repository, List<HelpPageProvider> providers) {
+    public CompositeHelpCatalog(ClasspathHelpCatalog repository, DeveloperGuideCatalog developerGuide,
+            List<HelpPageProvider> providers) {
         this.repository = repository;
+        this.developerGuide = developerGuide;
         this.providers = providers;
     }
 
     @Override
     public Optional<HelpPage> page(String section, String slug) {
+        if (DeveloperGuideCatalog.SECTION.equals(section)) {
+            return developerGuide.page(slug);
+        }
         if (!HelpPageProvider.SECTION.equals(section)) {
             return repository.page(section, slug);
         }
@@ -61,6 +68,7 @@ public class CompositeHelpCatalog implements HelpCatalog {
     @Override
     public List<HelpPage> pages() {
         List<HelpPage> pages = new ArrayList<>(repository.pages());
+        pages.addAll(developerGuide.pagesInOrder());
         pages.addAll(contributed());
         pages.sort(Comparator.comparing(HelpPage::section).thenComparing(HelpPage::slug));
         return pages;

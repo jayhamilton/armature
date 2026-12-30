@@ -46,8 +46,20 @@ public class ClasspathHelpCatalog implements HelpCatalog {
         }
     }
 
+    /** Read once: the classpath does not change while Armature runs. */
+    private volatile List<HelpPage> pages;
+
     @Override
     public List<HelpPage> pages() {
+        List<HelpPage> read = pages;
+        if (read == null) {
+            read = List.copyOf(read());
+            pages = read;
+        }
+        return read;
+    }
+
+    private List<HelpPage> read() {
         List<HelpPage> pages = new ArrayList<>();
         try {
             for (Resource resource : new PathMatchingResourcePatternResolver().getResources("classpath*:help/*/*.md")) {

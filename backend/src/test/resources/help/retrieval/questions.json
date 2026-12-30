@@ -1,0 +1,657 @@
+{
+  "description": "Questions a person might ask the assistant about Armature, each with the help passages that answer it (SPEC-INC-18). An expected entry with a # names one section; without one, any section of that page. plain: worded like the guide; paraphrase: worded unlike it on purpose; uncovered: the guide does not answer it.",
+  "questions": [
+    {
+      "id": "plain-01",
+      "group": "plain",
+      "question": "How do I share a board with someone?",
+      "expect": [
+        "tasks/share-a-board"
+      ]
+    },
+    {
+      "id": "plain-02",
+      "group": "plain",
+      "question": "How do I add a gadget to my board?",
+      "expect": [
+        "tasks/add-a-gadget"
+      ]
+    },
+    {
+      "id": "plain-03",
+      "group": "plain",
+      "question": "How do I create a new board?",
+      "expect": [
+        "tasks/create-a-board",
+        "settings/boards#define-a-new-board"
+      ]
+    },
+    {
+      "id": "plain-04",
+      "group": "plain",
+      "question": "How do I delete a board?",
+      "expect": [
+        "tasks/create-a-board#change-or-delete-a-board",
+        "settings/boards"
+      ]
+    },
+    {
+      "id": "plain-05",
+      "group": "plain",
+      "question": "What does locking a board do?",
+      "expect": [
+        "concepts/board-states",
+        "tasks/publish-lock-or-archive-a-board"
+      ]
+    },
+    {
+      "id": "plain-06",
+      "group": "plain",
+      "question": "How do I publish a board?",
+      "expect": [
+        "tasks/publish-lock-or-archive-a-board"
+      ]
+    },
+    {
+      "id": "plain-07",
+      "group": "plain",
+      "question": "How do I archive a board?",
+      "expect": [
+        "tasks/publish-lock-or-archive-a-board",
+        "concepts/board-states"
+      ]
+    },
+    {
+      "id": "plain-08",
+      "group": "plain",
+      "question": "How do I move a gadget?",
+      "expect": [
+        "tasks/move-or-remove-a-gadget"
+      ]
+    },
+    {
+      "id": "plain-09",
+      "group": "plain",
+      "question": "Can I move a gadget with the keyboard?",
+      "expect": [
+        "tasks/move-or-remove-a-gadget#move-a-gadget-with-the-keyboard"
+      ]
+    },
+    {
+      "id": "plain-10",
+      "group": "plain",
+      "question": "How do I remove a gadget?",
+      "expect": [
+        "tasks/move-or-remove-a-gadget#remove-a-gadget"
+      ]
+    },
+    {
+      "id": "plain-11",
+      "group": "plain",
+      "question": "How do I change the rows and columns of a board?",
+      "expect": [
+        "tasks/change-a-board-layout"
+      ]
+    },
+    {
+      "id": "plain-12",
+      "group": "plain",
+      "question": "How do I put a gadget across several columns?",
+      "expect": [
+        "tasks/change-a-board-layout#put-a-gadget-across-several-columns"
+      ]
+    },
+    {
+      "id": "plain-13",
+      "group": "plain",
+      "question": "How do I choose a theme?",
+      "expect": [
+        "tasks/choose-a-theme"
+      ]
+    },
+    {
+      "id": "plain-14",
+      "group": "plain",
+      "question": "How do I configure a gadget?",
+      "expect": [
+        "tasks/configure-a-gadget"
+      ]
+    },
+    {
+      "id": "plain-15",
+      "group": "plain",
+      "question": "How do I connect a gadget to data?",
+      "expect": [
+        "tasks/connect-a-gadget-to-data"
+      ]
+    },
+    {
+      "id": "plain-16",
+      "group": "plain",
+      "question": "How do I define an endpoint?",
+      "expect": [
+        "tasks/define-an-endpoint",
+        "settings/endpoints"
+      ]
+    },
+    {
+      "id": "plain-17",
+      "group": "plain",
+      "question": "How do I make a dataset?",
+      "expect": [
+        "tasks/make-a-dataset",
+        "settings/datasets"
+      ]
+    },
+    {
+      "id": "plain-18",
+      "group": "plain",
+      "question": "How do I register a capability?",
+      "expect": [
+        "tasks/register-a-capability",
+        "settings/capabilities#register-a-capability"
+      ]
+    },
+    {
+      "id": "plain-19",
+      "group": "plain",
+      "question": "How do I pin an answer to a board?",
+      "expect": [
+        "tasks/pin-an-answer",
+        "concepts/pinned-answers"
+      ]
+    },
+    {
+      "id": "plain-20",
+      "group": "plain",
+      "question": "How do I resolve a sync conflict?",
+      "expect": [
+        "tasks/resolve-a-sync-conflict",
+        "concepts/working-offline-and-sync#conflicts"
+      ]
+    },
+    {
+      "id": "plain-21",
+      "group": "plain",
+      "question": "How do I schedule a board digest?",
+      "expect": [
+        "tasks/schedule-a-board-digest"
+      ]
+    },
+    {
+      "id": "plain-22",
+      "group": "plain",
+      "question": "How do I set my notification preferences?",
+      "expect": [
+        "tasks/set-notification-preferences"
+      ]
+    },
+    {
+      "id": "plain-23",
+      "group": "plain",
+      "question": "How do I sign out?",
+      "expect": [
+        "tasks/sign-in-and-out"
+      ]
+    },
+    {
+      "id": "plain-24",
+      "group": "plain",
+      "question": "How do I run a command on a gadget?",
+      "expect": [
+        "tasks/run-a-command"
+      ]
+    },
+    {
+      "id": "plain-25",
+      "group": "plain",
+      "question": "Can the assistant write in a Text gadget?",
+      "expect": [
+        "tasks/write-with-the-assistant",
+        "gadgets/text#written-by-the-assistant"
+      ]
+    },
+    {
+      "id": "plain-26",
+      "group": "plain",
+      "question": "What is a capability?",
+      "expect": [
+        "concepts/capabilities",
+        "settings/capabilities"
+      ]
+    },
+    {
+      "id": "plain-27",
+      "group": "plain",
+      "question": "What are assistant skills?",
+      "expect": [
+        "concepts/assistant-skills"
+      ]
+    },
+    {
+      "id": "plain-28",
+      "group": "plain",
+      "question": "What roles and permissions are there?",
+      "expect": [
+        "concepts/roles-and-permissions"
+      ]
+    },
+    {
+      "id": "plain-29",
+      "group": "plain",
+      "question": "What is a pinned answer?",
+      "expect": [
+        "concepts/pinned-answers"
+      ]
+    },
+    {
+      "id": "plain-30",
+      "group": "plain",
+      "question": "Does Armature work offline?",
+      "expect": [
+        "concepts/working-offline-and-sync",
+        "concepts/armature-at-a-glance#working-offline"
+      ]
+    },
+    {
+      "id": "plain-31",
+      "group": "plain",
+      "question": "What is the difference between an endpoint and a dataset?",
+      "expect": [
+        "concepts/data-sources-and-endpoints",
+        "settings/datasets",
+        "settings/endpoints"
+      ]
+    },
+    {
+      "id": "plain-32",
+      "group": "plain",
+      "question": "What does Gradient Fill do on a bar chart?",
+      "expect": [
+        "gadgets/bar-chart#configuration"
+      ]
+    },
+    {
+      "id": "plain-33",
+      "group": "plain",
+      "question": "What does the Statistic gadget show?",
+      "expect": [
+        "gadgets/statistic"
+      ]
+    },
+    {
+      "id": "plain-34",
+      "group": "plain",
+      "question": "What is the Endpoints tab for?",
+      "expect": [
+        "settings/endpoints"
+      ]
+    },
+    {
+      "id": "plain-35",
+      "group": "plain",
+      "question": "What are approved hosts?",
+      "expect": [
+        "settings/endpoints#approved-hosts"
+      ]
+    },
+    {
+      "id": "plain-36",
+      "group": "plain",
+      "question": "What does Pause editing do?",
+      "expect": [
+        "concepts/board-states#pause-editing-is-not-locking"
+      ]
+    },
+    {
+      "id": "plain-37",
+      "group": "plain",
+      "question": "What does ARM-SHARE-409-ALREADY-SHARED mean?",
+      "expect": [
+        "problems/already-shared"
+      ]
+    },
+    {
+      "id": "plain-38",
+      "group": "plain",
+      "question": "I got https://jayhamilton.github.io/armature/problems/board-read-only, what now?",
+      "expect": [
+        "problems/board-read-only"
+      ]
+    },
+    {
+      "id": "plain-39",
+      "group": "plain",
+      "question": "Why was my request refused as not permitted?",
+      "expect": [
+        "problems/not-permitted"
+      ]
+    },
+    {
+      "id": "plain-40",
+      "group": "plain",
+      "question": "What does a board version conflict mean?",
+      "expect": [
+        "problems/board-version-conflict",
+        "tasks/resolve-a-sync-conflict"
+      ]
+    },
+    {
+      "id": "plain-41",
+      "group": "plain",
+      "question": "Why is the gadget's data source unavailable?",
+      "expect": [
+        "problems/data-source-unavailable",
+        "concepts/data-sources-and-endpoints#when-data-does-not-come"
+      ]
+    },
+    {
+      "id": "plain-42",
+      "group": "plain",
+      "question": "What does the assistant need to work?",
+      "expect": [
+        "concepts/the-assistant#what-it-needs"
+      ]
+    },
+    {
+      "id": "plain-43",
+      "group": "plain",
+      "question": "What are notifications and channels?",
+      "expect": [
+        "concepts/notifications-and-channels"
+      ]
+    },
+    {
+      "id": "plain-44",
+      "group": "plain",
+      "question": "How do I explore the demo?",
+      "expect": [
+        "tasks/explore-the-demo"
+      ]
+    },
+    {
+      "id": "plain-45",
+      "group": "plain",
+      "question": "What does the composition out of date problem mean?",
+      "expect": [
+        "problems/composition-out-of-date"
+      ]
+    },
+    {
+      "id": "plain-46",
+      "group": "plain",
+      "question": "How do I write a capability?",
+      "expect": [
+        "developer/write-a-capability"
+      ]
+    },
+    {
+      "id": "plain-47",
+      "group": "plain",
+      "question": "How do I add a data source strategy?",
+      "expect": [
+        "developer/add-a-data-source-strategy"
+      ]
+    },
+    {
+      "id": "plain-48",
+      "group": "plain",
+      "question": "How do I run Armature locally?",
+      "expect": [
+        "developer/run-armature-locally"
+      ]
+    },
+    {
+      "id": "plain-49",
+      "group": "plain",
+      "question": "How do I add a new theme to Armature's code?",
+      "expect": [
+        "developer/add-a-theme"
+      ]
+    },
+    {
+      "id": "plain-50",
+      "group": "plain",
+      "question": "How do I add a REST resource?",
+      "expect": [
+        "developer/add-a-rest-resource"
+      ]
+    },
+    {
+      "id": "paraphrase-01",
+      "group": "paraphrase",
+      "question": "make my chart look smoother",
+      "expect": [
+        "gadgets/line-chart",
+        "gadgets/area-chart"
+      ]
+    },
+    {
+      "id": "paraphrase-02",
+      "group": "paraphrase",
+      "question": "stop people from changing my board",
+      "expect": [
+        "concepts/board-states",
+        "tasks/publish-lock-or-archive-a-board"
+      ]
+    },
+    {
+      "id": "paraphrase-03",
+      "group": "paraphrase",
+      "question": "give my coworker access to my dashboard",
+      "expect": [
+        "tasks/share-a-board"
+      ]
+    },
+    {
+      "id": "paraphrase-04",
+      "group": "paraphrase",
+      "question": "get rid of a widget",
+      "expect": [
+        "tasks/move-or-remove-a-gadget#remove-a-gadget"
+      ]
+    },
+    {
+      "id": "paraphrase-05",
+      "group": "paraphrase",
+      "question": "switch to dark mode",
+      "expect": [
+        "tasks/choose-a-theme"
+      ]
+    },
+    {
+      "id": "paraphrase-06",
+      "group": "paraphrase",
+      "question": "connect my company's API",
+      "expect": [
+        "tasks/define-an-endpoint",
+        "settings/endpoints",
+        "concepts/data-sources-and-endpoints"
+      ]
+    },
+    {
+      "id": "paraphrase-07",
+      "group": "paraphrase",
+      "question": "save a question about a service so others can reuse it",
+      "expect": [
+        "tasks/make-a-dataset",
+        "settings/datasets"
+      ]
+    },
+    {
+      "id": "paraphrase-08",
+      "group": "paraphrase",
+      "question": "keep an answer from the assistant on my board",
+      "expect": [
+        "tasks/pin-an-answer",
+        "concepts/pinned-answers"
+      ]
+    },
+    {
+      "id": "paraphrase-09",
+      "group": "paraphrase",
+      "question": "my changes clashed with someone else's",
+      "expect": [
+        "tasks/resolve-a-sync-conflict",
+        "problems/board-version-conflict",
+        "concepts/working-offline-and-sync#conflicts"
+      ]
+    },
+    {
+      "id": "paraphrase-10",
+      "group": "paraphrase",
+      "question": "send me a summary of a board every week",
+      "expect": [
+        "tasks/schedule-a-board-digest"
+      ]
+    },
+    {
+      "id": "paraphrase-11",
+      "group": "paraphrase",
+      "question": "who is allowed to change things",
+      "expect": [
+        "concepts/roles-and-permissions"
+      ]
+    },
+    {
+      "id": "paraphrase-12",
+      "group": "paraphrase",
+      "question": "what happens when I lose my internet connection",
+      "expect": [
+        "concepts/working-offline-and-sync",
+        "concepts/armature-at-a-glance#working-offline"
+      ]
+    },
+    {
+      "id": "paraphrase-13",
+      "group": "paraphrase",
+      "question": "make a gadget wider",
+      "expect": [
+        "tasks/change-a-board-layout#put-a-gadget-across-several-columns",
+        "tasks/change-a-board-layout"
+      ]
+    },
+    {
+      "id": "paraphrase-14",
+      "group": "paraphrase",
+      "question": "log out",
+      "expect": [
+        "tasks/sign-in-and-out"
+      ]
+    },
+    {
+      "id": "paraphrase-15",
+      "group": "paraphrase",
+      "question": "install a plugin",
+      "expect": [
+        "tasks/register-a-capability",
+        "settings/capabilities",
+        "concepts/capabilities"
+      ]
+    },
+    {
+      "id": "paraphrase-16",
+      "group": "paraphrase",
+      "question": "show one number with an arrow for up or down",
+      "expect": [
+        "gadgets/statistic",
+        "gadgets/number-card"
+      ]
+    },
+    {
+      "id": "paraphrase-17",
+      "group": "paraphrase",
+      "question": "I'm not allowed to do this",
+      "expect": [
+        "problems/not-permitted",
+        "concepts/roles-and-permissions"
+      ]
+    },
+    {
+      "id": "paraphrase-18",
+      "group": "paraphrase",
+      "question": "the assistant ignores what I ask",
+      "expect": [
+        "tasks/ask-the-assistant#if-it-does-not-answer",
+        "concepts/the-assistant"
+      ]
+    },
+    {
+      "id": "paraphrase-19",
+      "group": "paraphrase",
+      "question": "teach Armature to read from a new kind of service",
+      "expect": [
+        "developer/add-a-data-source-strategy",
+        "developer/write-a-capability"
+      ]
+    },
+    {
+      "id": "paraphrase-20",
+      "group": "paraphrase",
+      "question": "embed a youtube clip",
+      "expect": [
+        "gadgets/video"
+      ]
+    },
+    {
+      "id": "uncovered-01",
+      "group": "uncovered",
+      "question": "What is the weather in Paris?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-02",
+      "group": "uncovered",
+      "question": "How much does Armature cost?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-03",
+      "group": "uncovered",
+      "question": "Does Armature scale with Kubernetes autoscaling?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-04",
+      "group": "uncovered",
+      "question": "Write me a poem about spring",
+      "expect": []
+    },
+    {
+      "id": "uncovered-05",
+      "group": "uncovered",
+      "question": "Who won the World Cup?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-06",
+      "group": "uncovered",
+      "question": "How do I translate the app into French?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-07",
+      "group": "uncovered",
+      "question": "How do I book a flight?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-08",
+      "group": "uncovered",
+      "question": "What is my bank balance?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-09",
+      "group": "uncovered",
+      "question": "Can I play music while I work?",
+      "expect": []
+    },
+    {
+      "id": "uncovered-10",
+      "group": "uncovered",
+      "question": "How do I bake bread?",
+      "expect": []
+    }
+  ]
+}
