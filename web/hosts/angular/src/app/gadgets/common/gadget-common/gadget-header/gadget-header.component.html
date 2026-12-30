@@ -1,4 +1,4 @@
-<div class="gadget-header" [class.move-cursor]="!locked" [class.has-commands]="commands.length > 0 && !locked">
+<div class="gadget-header" [class.move-cursor]="!locked" [class.has-commands]="commands.length > 0 && !locked" [class.in-config]="inConfig">
   @if (!locked) {
     <!-- Drags like the rest of the card; from the keyboard, or a screen reader, it picks the gadget up. -->
     <button
@@ -15,7 +15,12 @@
     </button>
   }
   <div class="gadget-titles">
-    <h2 class="gadget-title">{{ title }}</h2>
+    <div class="gadget-title-line">
+      <h2 class="gadget-title">{{ title }}</h2>
+      @if (inConfig) {
+        <span class="config-mode-indicator">Configuring</span>
+      }
+    </div>
     @if (subtitle) {
       <p class="gadget-subtitle">{{ subtitle }}</p>
     }
@@ -55,9 +60,6 @@
     }
   </div>
 </div>
-@if (inConfig) {
-  <div class="config-mode-indicator">Configuration Mode</div>
-}
 @if (commandOutcome) {
   <div class="command-outcome" role="status" data-testid="command-outcome">{{ commandOutcome }}</div>
 }

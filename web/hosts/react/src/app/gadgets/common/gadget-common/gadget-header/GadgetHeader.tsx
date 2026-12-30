@@ -154,7 +154,9 @@ export function GadgetHeader({
       <div
         ref={setHeaderRef}
         {...dragHandle?.listeners}
-        className={['gadget-header', !locked && 'move-cursor', commands.length > 0 && !locked ? 'has-commands' : ''].filter(Boolean).join(' ')}
+        className={['gadget-header', !locked && 'move-cursor', commands.length > 0 && !locked ? 'has-commands' : '', inConfig && 'in-config']
+          .filter(Boolean)
+          .join(' ')}
       >
         {!locked && gadgetMove && (
           // Drags like the rest of the header; from the keyboard, or a screen reader, it picks the gadget up.
@@ -172,7 +174,10 @@ export function GadgetHeader({
           </button>
         )}
         <div className="gadget-titles">
-          <h2 className="gadget-title">{title}</h2>
+          <div className="gadget-title-line">
+            <h2 className="gadget-title">{title}</h2>
+            {inConfig && <span className="config-mode-indicator">Configuring</span>}
+          </div>
           {subtitle && <p className="gadget-subtitle">{subtitle}</p>}
         </div>
         <span className="gadget-reading" aria-hidden="true" />
@@ -209,7 +214,6 @@ export function GadgetHeader({
           )}
         </div>
       </div>
-      {inConfig && <div className="config-mode-indicator">Configuration Mode</div>}
       {commandOutcome && (
         <div className="command-outcome" role="status" data-testid="command-outcome">
           {commandOutcome}

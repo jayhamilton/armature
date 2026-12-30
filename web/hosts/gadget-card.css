@@ -265,23 +265,62 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   color: var(--app-text-secondary);
 }
 
-/* Over the top of the body rather than under the header, so the card keeps its height while it is configured: as a
-   line of its own it made the card 36 px taller the moment Configure was pressed, and shorter again on closing. */
-.config-mode-indicator {
+/* A gadget being configured (review entry 16). Nothing is laid over its body: a ring in the app's brand color around
+   the card, a tint across the header, and a "Configuring" tag after the title. The header keeps its height, so the card
+   keeps its size, and while the buttons stay shown the title ends before them, so the tag is never under them. The
+   brand color and its tint come from the theme (look.css), so this reads in every theme, light and dark, and on a
+   transparent card, where the ring and the see-through tint sit on the page. */
+.gadget-card:has(.gadget-header.in-config)::after {
+  content: '';
   position: absolute;
-  top: 52px;
-  left: 18px;
+  inset: 0;
   z-index: 2;
+  border: 2px solid var(--app-brand);
+  border-radius: inherit;
   pointer-events: none;
-  padding: 4px 10px;
-  border-radius: 6px;
-  /* The theme's tint is see-through, so it is laid over the card's surface: over the body, the chart under it
-     showed through the label. */
-  background: linear-gradient(var(--app-brand-tint-strong), var(--app-brand-tint-strong)), var(--app-surface);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Opened full size, the popover is the gadget on its own, so it needs no ring. */
+.gadget-card:popover-open::after {
+  display: none;
+}
+
+.gadget-card .gadget-header.in-config {
+  background: var(--app-brand-tint-strong);
+  padding-right: 150px;
+}
+
+.gadget-card .gadget-header.in-config.has-commands {
+  padding-right: 184px;
+}
+
+/* The buttons sit on the tint rather than on a block of the card's color. */
+.gadget-header.in-config .gadget-actions {
+  background: transparent;
+}
+
+.gadget-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.gadget-title-line .gadget-title {
+  min-width: 0;
+}
+
+.config-mode-indicator {
+  flex: none;
+  padding: 1px 8px;
+  border: 1px solid var(--app-brand);
+  border-radius: 999px;
+  background: var(--app-surface);
   color: var(--app-brand-ink);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 /* How the last command the person ran from the header went (INC-06d). */
