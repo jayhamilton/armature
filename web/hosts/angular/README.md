@@ -164,6 +164,7 @@ Selecting **Help** opens a side panel with that gadget's own documentation — i
 Application-wide settings, independent of any single board:
 
 - **Application title** — shown in the top bar, kept in this browser, with a reset back to the built-in default.
+- **Application subtitle** — shown beside the title on wide screens, under it on the sign in page, and in the browser tab; can be cleared, and reset to the built-in "A dynamic genai dashboard framework".
 - **Transparent card backgrounds** — a toggle that drops the card fill and shadow from every gadget on the board, so gadgets sit directly on the page background instead of inside their own card.
 
 ![Application configuration](documentation/application-configuration.jpg)
@@ -180,7 +181,7 @@ Every tab of the dialog has a help link at the end of the tab names, such as **H
 
 ### Persistence
 
-Boards, their rows, and their gadgets are kept in IndexedDB, so they survive a reload with no backend, and sync to the backend once you sign in. Preferences such as the theme and the application title stay in `localStorage`, in this browser only.
+Boards, their rows, and their gadgets are kept in IndexedDB, so they survive a reload with no backend, and sync to the backend once you sign in. Preferences such as the theme and the application title and subtitle stay in `localStorage`, in this browser only.
 
 ---
 

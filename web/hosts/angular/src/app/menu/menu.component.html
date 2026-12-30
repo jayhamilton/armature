@@ -1,6 +1,9 @@
 <mat-toolbar color="primary">
   <span class="app-title">
     <svg class="app-logo" viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30"/></svg><span class="app-name">{{ appConfigService.appTitle$ | async }}</span>
+    @if (appConfigService.appSubtitle$ | async; as subtitle) {
+      <span class="app-subtitle">{{ subtitle }}</span>
+    }
   </span>
   <app-board-switcher />
   <span class="example-spacer"></span>

@@ -46,6 +46,25 @@ mat-toolbar > .example-spacer {
   color: var(--app-logo);
 }
 
+/* The subtitle beside the title: quieter and lighter, after a thin line. It gives way first when the bar gets narrow, so
+   the buttons keep their labels a little longer. */
+.app-subtitle {
+  flex: none;
+  padding-left: 9px;
+  border-left: 1px solid color-mix(in srgb, var(--app-bar-text-quiet) 45%, transparent);
+  color: var(--app-bar-text-quiet);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) {
+  .app-subtitle {
+    display: none;
+  }
+}
+
 app-sync-status {
   color: var(--app-bar-text-quiet);
 }

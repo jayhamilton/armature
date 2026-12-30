@@ -3,25 +3,32 @@ import { BehaviorSubject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
 /**
- * Holds application-level (not board-level) configuration. Currently just
- * the application title shown in the toolbar.
+ * Holds application-level (not board-level) configuration: the application
+ * title and subtitle shown in the toolbar, on the sign in page and in the
+ * browser tab, and a few look settings.
  *
  * Follows the same conventions as ThemeService: a BehaviorSubject so
  * subscribers get the current value on subscribe, persisted to
- * localStorage under a plain string key. environment.applicationTitle
- * is the default when nothing has been saved yet, so it stays the
- * build-time default rather than a hardcoded constant here.
+ * localStorage under a plain string key. environment.applicationTitle and
+ * environment.applicationSubtitle are the defaults when nothing has been
+ * saved yet, so they stay build-time defaults rather than hardcoded
+ * constants here.
  */
 @Injectable({
   providedIn: 'root',
 })
 export class AppConfigService {
   APP_TITLE_KEY: string = 'applicationTitle';
+  APP_SUBTITLE_KEY: string = 'applicationSubtitle';
   CARD_TRANSPARENT_KEY: string = 'cardBackgroundTransparent';
   LIBRARY_COLLAPSED_KEY: string = 'libraryPanelCollapsed';
 
   private appTitleSubject = new BehaviorSubject<string>(this.getStoredTitle());
   appTitle$ = this.appTitleSubject.asObservable();
+
+  // An empty subtitle is kept as empty: clearing it hides it. Only Reset to default brings the built-in one back.
+  private appSubtitleSubject = new BehaviorSubject<string>(this.getStoredSubtitle());
+  appSubtitle$ = this.appSubtitleSubject.asObservable();
 
   private cardBackgroundTransparentSubject = new BehaviorSubject<boolean>(
     this.getStoredCardBackgroundTransparent()
@@ -35,6 +42,7 @@ export class AppConfigService {
 
   constructor() {
     this.applyCardBackgroundTransparent(this.cardBackgroundTransparentSubject.value);
+    this.applyDocumentTitle();
   }
 
   get appTitle(): string {
@@ -45,11 +53,30 @@ export class AppConfigService {
     const next = (title || '').trim() || environment.applicationTitle;
     localStorage.setItem(this.APP_TITLE_KEY, next);
     this.appTitleSubject.next(next);
+    this.applyDocumentTitle();
   }
 
   resetAppTitle() {
     localStorage.removeItem(this.APP_TITLE_KEY);
     this.appTitleSubject.next(environment.applicationTitle);
+    this.applyDocumentTitle();
+  }
+
+  get appSubtitle(): string {
+    return this.appSubtitleSubject.value;
+  }
+
+  setAppSubtitle(subtitle: string) {
+    const next = (subtitle || '').trim();
+    localStorage.setItem(this.APP_SUBTITLE_KEY, next);
+    this.appSubtitleSubject.next(next);
+    this.applyDocumentTitle();
+  }
+
+  resetAppSubtitle() {
+    localStorage.removeItem(this.APP_SUBTITLE_KEY);
+    this.appSubtitleSubject.next(environment.applicationSubtitle);
+    this.applyDocumentTitle();
   }
 
   get cardBackgroundTransparent(): boolean {
@@ -82,6 +109,11 @@ export class AppConfigService {
       : environment.applicationTitle;
   }
 
+  private getStoredSubtitle(): string {
+    const stored = localStorage.getItem(this.APP_SUBTITLE_KEY);
+    return stored != null ? stored : environment.applicationSubtitle;
+  }
+
   private getStoredCardBackgroundTransparent(): boolean {
     const stored = localStorage.getItem(this.CARD_TRANSPARENT_KEY);
     return stored != null ? JSON.parse(stored) : false;
@@ -90,6 +122,12 @@ export class AppConfigService {
   private getStoredLibraryPanelCollapsed(): boolean {
     const stored = localStorage.getItem(this.LIBRARY_COLLAPSED_KEY);
     return stored != null ? JSON.parse(stored) : false;
+  }
+
+  // The browser tab reads "Title · Subtitle", or the title alone when the subtitle is cleared.
+  private applyDocumentTitle() {
+    const subtitle = this.appSubtitleSubject.value;
+    document.title = subtitle ? `${this.appTitleSubject.value} · ${subtitle}` : this.appTitleSubject.value;
   }
 
   // Toggled on <body>, same pattern as ThemeService's dark-theme class, so
