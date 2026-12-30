@@ -9,6 +9,11 @@ the second line. The backend needs Java 25 and runs at http://localhost:8080.
 The backend starts with the demo users and the demo services on, an in memory store, and a local Ollama model for
 the assistant. Boards, sharing, capabilities, and the API all work without the model.
 
+Once it is up, the backend downloads a small model for searching help by meaning (about 90 MB, once, kept in your
+temporary folder) and runs it itself; it needs no Ollama. Until it is ready, or if the download is blocked, help is
+searched by keywords only and nothing else changes. To skip it, set `ARMATURE_HELP_EMBEDDING` to `none`, in the same
+way as the setting below.
+
 **No model on your machine?** At startup the backend tries to download the Ollama model, and it stops if it can't
 reach Ollama. To start without a model, tell it not to download one: set `SPRING_AI_OLLAMA_INIT_PULL_MODEL_STRATEGY`
 to `never` in the same terminal, then start the backend. Everything works except the assistant, which gives an error

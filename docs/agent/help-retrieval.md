@@ -26,7 +26,37 @@ of a page, split at its `##` and `###` headings.
 than 80 percent of the plain questions are answered. It writes its numbers, the misses, and the best score of each
 uncovered question to `backend/target/help-retrieval/keyword.md`.
 
+`HybridHelpRetrievalTest` (tag `help-semantic`) runs the same questions through the search by meaning alone and through
+the whole search, keywords and meaning merged, with the real embedding model (`all-MiniLM-L6-v2`, run inside the JVM). It
+fails when the whole search answers fewer than 90 percent of the plain questions, or no more paraphrased ones than
+keywords alone. The *Help search* job of the backend workflow runs it on every change, keeping the model between runs,
+and attaches `keyword.md`, `semantic.md`, and `hybrid.md`. Nobody needs to run it on their own machine; to do so:
+
+```bash
+cd backend && ./mvnw test -Dgroups=help-semantic -DexcludedGroups= -Dtest=HybridHelpRetrievalTest
+```
+
 ## Results
+
+### Hybrid search, 2026-12-30, INC-18b
+
+| Group | Keywords | Meaning | Both, merged |
+| --- | --- | --- | --- |
+| plain | 47 of 50 (94%) | 46 of 50 (92%) | 47 of 50 (94%) |
+| paraphrase | 12 of 20 (60%) | 15 of 20 (75%) | 14 of 20 (70%) |
+
+Meaning finds what words miss ("make my chart look smoother", "connect my company's API", "get rid of a widget") and
+words find what meaning blurs: the problem code `ARM-SHARE-409-ALREADY-SHARED`, which meaning alone misses. Merged, the
+search keeps every plain answer and gains two paraphrases. Meaning alone answers one more paraphrase than the merge, and
+the merge was kept anyway: it is the only one of the three that answers both exact names and most paraphrases.
+
+Questions still missed by both: "What is a pinned answer?" and "Why was my request refused as not permitted?" (the
+problem pages that use those words outrank the pages that explain them), "install a plugin", "who is allowed to change
+things", and "I'm not allowed to do this".
+
+Uncovered questions: meaning finds nothing above its floor (a cosine similarity of 0.25) for five of the ten, and the
+other five score 0.30 to 0.45, where answered questions start at 0.34. As with keywords, one score cannot tell them apart;
+18c sets the rule for a strong match from both.
 
 ### Keyword search (BM25), 2026-12-30, INC-18a
 

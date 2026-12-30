@@ -11,6 +11,7 @@ _Secondary adapters_
 
 * `c.a.b.a.h.HelpCatalog` (via `c.a.b.a.h.internal.ClasspathHelpCatalog`)
 * `c.a.b.a.h.HelpRetriever` (via `c.a.b.a.h.internal.KeywordRetriever`)
+* `c.a.b.a.h.HelpRetriever` (via `c.a.b.a.h.internal.SemanticRetriever`)
 
 _Services_
 
@@ -19,6 +20,9 @@ _Services_
 _Others_
 
 * `c.a.b.a.h.HelpCatalog` (via `c.a.b.a.h.internal.CompositeHelpCatalog`)
+* `c.a.b.a.h.HelpRetriever` (via `c.a.b.a.h.internal.HybridHelpRetriever`)
 |Value types
 |* `c.a.b.a.h.HelpPassage`
+|Events listened to
+|* `org.springframework.boot.context.event.ApplicationReadyEvent` 
 |===

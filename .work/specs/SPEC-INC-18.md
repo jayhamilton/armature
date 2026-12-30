@@ -300,3 +300,13 @@ Recorded as each part is built; the owner can revisit any of them.
    tool selection prompts do; `docs/agent/help-retrieval.md` links to them and keeps the numbers.
 4. **18a: the rule for a strong match moves to 18c.** The uncovered questions' best keyword scores (up to 5.0) overlap
    the lowest answered ones (5.6), so a keyword score alone cannot decide; 18c sets the rule with both searches.
+5. **18b: ONNX Runtime directly, not Spring AI's Transformers module.** The module runs its mean pooling on DJL's PyTorch
+   engine, which downloads PyTorch (hundreds of MB) at run time, from a host a company network may block. Armature calls
+   ONNX Runtime and DJL's tokenizer itself (`OnnxEmbeddingSource`, about 60 lines of pooling and setup), both with their
+   native libraries in the jar. The setting is `onnx`, not `transformers`.
+6. **18b: the model's files are pinned and checked.** The model and its tokenizer are fetched from the Spring AI
+   repository at the `v2.0.0` tag, not `main`, and each must match its SHA-256; a `file:` path serves blocked networks.
+7. **18b: Spring AI's own Ollama embedding model is switched off** (`spring.ai.model.embedding=none`). Nothing used it,
+   and the help search builds its own when `ollama` is chosen.
+8. **18b: standard rank fusion (k = 60), not tuned.** Search by meaning alone answers one more paraphrase than the merge;
+   tuning the merge to the 70 questions would fit them rather than people's questions.
