@@ -1,6 +1,7 @@
 import React from 'react';
 import Link from '@docusaurus/Link';
 import { gsap, useMotion } from './motion';
+import { Portals } from './Portals';
 import s from './landing.module.css';
 
 /** docs/demo/measurements.json, December 27, 2026. */
@@ -25,9 +26,10 @@ export function Measured() {
       <div className={s.wrap}>
         <h2>One question, counted both ways</h2>
         <p className={s.intro}>
-          We ran this question through four separate portals and through Armature, on the demo’s data, and counted every
-          step.
+          When every service has its own portal, one question can take all of them. We ran the store owner’s question
+          through four separate portals and through Armature, on the demo’s data, and counted every step.
         </p>
+        <Portals />
         <p className={s.legend}><span data-kind="portals">Four portals</span><span data-kind="armature">Armature</span></p>
         <dl className={s.measures}>
           {ROWS.map(([name, portals, armature]) => (

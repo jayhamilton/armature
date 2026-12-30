@@ -3,7 +3,8 @@
 ## Status
 
 Accepted. The owner asked for the page, and suggested GSAP, on 2026-12-27. Amended by ADR-0039: the hosts use GSAP too, and
-already did when this was written.
+already did when this was written. Amended on 2026-12-30: the hero may show
+examples that are not in the demo, when it says so.
 
 ## Context and Problem Statement
 
@@ -24,6 +25,10 @@ GSAP, in `docs/site` only. The web hosts and packages do not use it.
   without scripts, and stays still for people who ask their system for less motion.
 - Claims come from the demo and its measurements, never invented for the page. Since December 27, 2026 the demo and the
   page tell the same story, an online store: an example no industry owns. The manifest shown is the demo's, shortened.
+- Since December 30, 2026 the hero answers three people's questions on one board: the demo's store owner, a developer, and a
+  volunteer coordinator. Four portals becoming four gadgets suggested that Armature only combines portals; that scene now
+  opens the measured comparison, which is about portals. The developer's and the coordinator's data are made up, and the
+  hero says so while they show. Numbers about Armature itself still come only from the measurements.
 
 ## Consequences
 
