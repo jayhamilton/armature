@@ -18,7 +18,10 @@ import com.addf.backend.armature.agent.agui.TextMessageContent;
 import com.addf.backend.armature.agent.agui.TextMessageEnd;
 import com.addf.backend.armature.agent.agui.TextMessageStart;
 import com.addf.backend.armature.datasource.DataViewCatalog;
+import com.addf.backend.armature.help.HelpPassage;
+import com.addf.backend.armature.help.HelpSearch;
 import com.addf.backend.armature.identity.Actor;
+import tools.jackson.databind.json.JsonMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.ai.chat.client.ChatClient;
@@ -66,10 +69,12 @@ public class AgentService {
     private final ApplicationEventPublisher events;
     private final List<ContributedToolProvider> contributedTools;
     private final AssistantSkills skills;
+    private final HelpSearch help;
+    private final JsonMapper json;
 
     public AgentService(ChatClient.Builder chatClientBuilder, AgentTools tools, GadgetLibrary library,
             DataViewCatalog views, ApplicationEventPublisher events, List<ContributedToolProvider> contributedTools,
-            AssistantSkills skills) {
+            AssistantSkills skills, HelpSearch help, JsonMapper json) {
         this.chatClient = chatClientBuilder.build();
         this.tools = List.of(MethodToolCallbackProvider.builder().toolObjects(tools).build().getToolCallbacks());
         this.library = library;
@@ -77,6 +82,8 @@ public class AgentService {
         this.events = events;
         this.contributedTools = List.copyOf(contributedTools);
         this.skills = skills;
+        this.help = help;
+        this.json = json;
     }
 
     /** Streams one turn over {@code emitter}; {@code actor} is null when nobody is signed in. */
@@ -105,8 +112,11 @@ public class AgentService {
         AtomicBoolean textStarted = new AtomicBoolean(false);
         List<ToolCallback> contributed = contributedTools(actor);
         Optional<AssistantSkill> skill = skill(request.message(), actor);
+        List<HelpPassage> given = HelpQuestion.help(request, help, skill.isPresent());
+        recorder.offerHelp(given);
+        StringBuilder reply = new StringBuilder();
         chatClient.prompt()
-                .system(systemPrompt(request, actor, contributed, skill))
+                .system(systemPrompt(request, actor, contributed, skill, given))
                 .messages(earlier(request.history()))
                 .user(request.message())
                 .toolCallbacks(offered(request, contributed))
@@ -118,9 +128,23 @@ public class AgentService {
                             if (textStarted.compareAndSet(false, true)) {
                                 send(emitter, new TextMessageStart(messageId));
                             }
+                            reply.append(delta);
                             send(emitter, new TextMessageContent(messageId, delta));
                         },
                         error -> {
+                            if (!textStarted.get() && !given.isEmpty()) {
+                                // No model could answer, but the guide can (SPEC-INC-18, 18c).
+                                log.warn("Chat stream failed; answering from the guide", error);
+                                String guide = HelpSources.guideOnly(given.getFirst());
+                                send(emitter, new TextMessageStart(messageId));
+                                send(emitter, new TextMessageContent(messageId, guide));
+                                send(emitter, new TextMessageEnd(messageId));
+                                HelpSources.part(recorder.nextPartId(), guide, given, help, json)
+                                        .ifPresent(part -> send(emitter, new CustomEvent("ui-part", part)));
+                                send(emitter, new RunFinished(threadId, runId));
+                                emitter.complete();
+                                return;
+                            }
                             log.warn("Chat stream failed", error);
                             send(emitter, new RunError(
                                     error.getMessage() != null ? error.getMessage() : "The assistant hit an error."));
@@ -134,6 +158,8 @@ public class AgentService {
                             // Someone else's words steered this reply, so the person is told whose (ADR-0035).
                             skill.map(AssistantSkills::notice).ifPresent(notice -> send(emitter, new CustomEvent("ui-part",
                                     new AgentUiPart(recorder.nextPartId(), "text", notice, null, null))));
+                            HelpSources.part(recorder.nextPartId(), reply.toString(), recorder.offeredHelp(), help, json)
+                                    .ifPresent(part -> send(emitter, new CustomEvent("ui-part", part)));
                             recorder.parts().forEach(part -> send(emitter, new CustomEvent("ui-part", part)));
                             send(emitter, new RunFinished(threadId, runId));
                             emitter.complete();
@@ -173,17 +199,32 @@ public class AgentService {
         List<ToolCallback> contributed = contributedTools(actor);
         AgentRequest request = new AgentRequest(message, null, null, null, null);
         context.put(AgentTools.SHAPE_ONLY_KEY, WritingRequest.onlyReshapes(request));
-        String system = systemPrompt(request, actor, contributed,
-                skill(message, actor))
+        Optional<AssistantSkill> skill = skill(message, actor);
+        List<HelpPassage> given = HelpQuestion.help(request, help, skill.isPresent());
+        recorder.offerHelp(given);
+        String system = systemPrompt(request, actor, contributed, skill, given)
                 + (hint == null || hint.isBlank() ? "" : "\n\n" + hint.strip());
-        String reply = chatClient.prompt()
-                .system(system)
-                .user(message)
-                .toolCallbacks(offered(request, contributed))
-                .toolContext(context)
-                .call()
-                .content();
-        return new AssistantTurn(reply == null ? "" : reply, recorder.parts());
+        String reply;
+        try {
+            reply = chatClient.prompt()
+                    .system(system)
+                    .user(message)
+                    .toolCallbacks(offered(request, contributed))
+                    .toolContext(context)
+                    .call()
+                    .content();
+        } catch (RuntimeException failed) {
+            if (given.isEmpty()) {
+                throw failed;
+            }
+            log.warn("The model could not answer; answering from the guide", failed);
+            reply = HelpSources.guideOnly(given.getFirst());
+        }
+        // A whole reply can still be corrected: a link to a section the guides do not have becomes plain words.
+        String checked = HelpSources.withoutInvalidLinks(reply == null ? "" : reply, help);
+        List<AgentUiPart> parts = new ArrayList<>(recorder.parts());
+        HelpSources.part(recorder.nextPartId(), checked, recorder.offeredHelp(), help, json).ifPresent(parts::add);
+        return new AssistantTurn(checked, parts);
     }
 
     /** What one turn came to: the assistant's reply, and the parts its tools recorded (a proposal, an answer). */
@@ -219,9 +260,15 @@ public class AgentService {
         return actor == null ? Optional.empty() : skills.forRequest(message);
     }
 
-    /** What the model is told about Armature, the person, and the board on screen. */
+    /** What the model is told, with no help given before it is asked. */
     String systemPrompt(AgentRequest request, Actor actor, List<ToolCallback> contributed,
             Optional<AssistantSkill> skill) {
+        return systemPrompt(request, actor, contributed, skill, List.of());
+    }
+
+    /** What the model is told about Armature, the person, the board on screen, and the help that may answer. */
+    String systemPrompt(AgentRequest request, Actor actor, List<ToolCallback> contributed,
+            Optional<AssistantSkill> skill, List<HelpPassage> given) {
         AgentBoardContext board = request.boardContext();
         String onScreen = board == null || board.boardTitle() == null ? "no board in particular"
                 : "the board \"%s\"%s".formatted(board.boardTitle(),
@@ -236,8 +283,10 @@ public class AgentService {
                   afterwards. For an existing board, read it first, keep the ids of what stays, and give its
                   boardId. Leave boardId out for a new board. The person applies or rejects the proposal, so
                   say what it would do, not that it is done.
-                - search_help finds Armature's help pages. Use it for any question about an error, a refusal, or
-                  how something works, and cite the page's href.
+                - search_help finds sections of Armature's user guide and developer guide. Use it for any question
+                  about how Armature works, what a setting or gadget does, or an error or refusal. Answer only from
+                  what it returns and link the section you used as [title](href); if nothing answers, say the guide
+                  does not cover it.
                 - answer_with_gadget answers a question about the person's services or bill from one data view,
                   and shows the data as a gadget they can pin. Answer from the data it returns.
                 %s
@@ -250,11 +299,12 @@ public class AgentService {
                 Data views for answer_with_gadget (id: what it tells, shown as):
                 %s
 
-                Keep replies short: two or three sentences.""".formatted(onScreen,
+                Keep replies short: two or three sentences. To say how to do something from the guide, use up to
+                five short numbered steps.""".formatted(onScreen,
                 actor == null ? "\nThe person is not signed in, so boards cannot be read or changed." : "",
                 WritingRequest.onlyReshapes(request) ? "" : READING,
                 (WritingRequest.is(request) ? WRITING : "") + contributedCatalog(contributed), library.catalog(), views.catalog(actor == null ? null : actor.organizationId()))
-                + AssistantSkills.section(skill);
+                + AssistantSkills.section(skill) + HelpQuestion.section(given);
     }
 
     /** One line per contributed tool, under a heading, or nothing when there are none. */

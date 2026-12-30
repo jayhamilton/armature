@@ -46,5 +46,6 @@ class HybridHelpRetrievalTest {
         assertThat(hybrid.rate("paraphrase")).as("paraphrased questions, hybrid against keyword")
                 .isGreaterThan(keyword.rate("paraphrase"));
         assertThat(meaning.all).isNotEmpty();
+        assertThat(hybrid.strongUncovered()).as("questions the guide does not answer, with a strong passage").isZero();
     }
 }

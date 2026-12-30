@@ -310,3 +310,17 @@ Recorded as each part is built; the owner can revisit any of them.
    and the help search builds its own when `ollama` is chosen.
 8. **18b: standard rank fusion (k = 60), not tuned.** Search by meaning alone answers one more paraphrase than the merge;
    tuning the merge to the 70 questions would fit them rather than people's questions.
+9. **18c: a strong match needs one search to be sure.** Both searches agreeing on a passage was not enough: "How much does
+   Armature cost?" had a passage both put in their top three. A passage is strong when it was named exactly, or both
+   searches put it in their top three and either the keyword search found most of the question's words in it (score 6
+   or more, 60 percent of the words) or its meaning is close (cosine 0.5 or more). With keywords only, the keyword rule
+   alone decides. On the fixed questions, no question the guide does not answer gets a strong passage.
+10. **18c: questions about the person's own things get no help in the prompt** ("Which of my boards are published?",
+    "Is the store fast right now?"), unless they ask how or why, since a tool answers them. A test keeps this to at most
+    one in ten of the tool selection requests that are not about help.
+11. **18c: no capability's page goes in the prompt,** trusted or not. The spec allowed trusted capabilities' pages; the
+    simpler rule is safer and loses little, since `search_help` still finds them, labelled as coming from a connected
+    service.
+12. **18c: invented links are named, not removed, in a streamed reply.** A streamed reply cannot be taken back, so the
+    Sources card lists links to sections that do not exist as `invalidLinks` and the hosts show them as plain words (18d).
+    A whole reply (`AgentService.run`, used by A2A peers) has them turned back into words on the server.
