@@ -45,4 +45,32 @@ jobs:
       - name: Test (Windows)
         if: runner.os == 'Windows'
         shell: cmd
-        run: mvnw.cmd -q test -DexcludedGroups=live-model,tool-eval,postgres
+        run: mvnw.cmd -q test -DexcludedGroups=live-model,tool-eval,help-semantic,postgres
+
+  help-search:
+    # The help search with its real embedding model (SPEC-INC-18, 18b, docs/agent/help-retrieval.md): keywords and
+    # meaning merged must answer the fixed questions. The model's two files are downloaded once and kept between runs.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+          cache: maven
+
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/armature-help
+          key: help-model-e3dde332c138-da0e79933b9e
+
+      - name: Hybrid help retrieval
+        run: ./mvnw -q test -Dgroups=help-semantic -DexcludedGroups= -Dtest=HybridHelpRetrievalTest -Dhelp.model.cache=$HOME/.cache/armature-help
+
+      - name: Keep the numbers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: help-retrieval
+          path: backend/target/help-retrieval/

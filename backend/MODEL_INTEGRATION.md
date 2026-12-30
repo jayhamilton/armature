@@ -114,6 +114,14 @@ answers the second trap above. The first trap is answered by building the second
 properties, so the either/or autoconfiguration stays as it is. Not built: the OpenAI compatible provider and
 `demo`/`prod` profiles. Not yet tried with a real Ollama stopped mid session. See `docs/agent/model-fallback.md`.
 
+## The help search's embedding model (SPEC-INC-18)
+
+Separate from the chat model: the help search finds help by meaning with an embedding model, chosen by
+`armature.help.embedding.provider` (`ARMATURE_HELP_EMBEDDING`). `onnx`, the default, runs `all-MiniLM-L6-v2` inside the
+backend with ONNX Runtime; its files are downloaded once and checked by SHA-256. `ollama` uses `nomic-embed-text` on the
+Ollama above. `none` leaves keywords only. Whatever the model does, keywords keep answering. Spring AI's own Ollama
+embedding model is switched off (`spring.ai.model.embedding=none`), since nothing else uses one.
+
 ## Phase 4: MCP client, the "apps developed by others" piece
 
 Armature is currently an MCP server. Consuming third-party context and apps means also being an MCP **client**.
