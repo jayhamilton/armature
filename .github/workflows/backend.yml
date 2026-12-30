@@ -5,11 +5,13 @@ on:
     paths:
       - "backend/**"
       - "docs/help/**"
+      - "docs/developer/**"
       - ".github/workflows/backend.yml"
   pull_request:
     paths:
       - "backend/**"
       - "docs/help/**"
+      - "docs/developer/**"
       - ".github/workflows/backend.yml"
 
 defaults:
