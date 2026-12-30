@@ -14,7 +14,10 @@ export const environment = {
   eventAPI: '/event',
   sessionToken: 'API_KEY',
   demo: true,
-  applicationTitle:'Armature',
+  applicationTitle: 'Armature',
+  // Shown beside the title in the top bar, under it on the sign in page, and in the browser tab. Can be changed or
+  // cleared in Settings, Application tab.
+  applicationSubtitle: 'A dynamic genai dashboard framework',
   // Where the toolbar's Help opens: the guides site (docs/site), as main publishes it. The local-help
   // configuration (angular.json) opens the copy `npm start` serves there: ng serve --configuration local-help
   helpUrl: typeof HELP_URL === 'string' ? HELP_URL : 'https://jayhamilton.github.io/armature/'

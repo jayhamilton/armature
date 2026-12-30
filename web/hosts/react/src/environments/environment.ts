@@ -12,6 +12,9 @@ export const environment = {
   sessionToken: 'API_KEY',
   demo: true,
   applicationTitle: 'Armature',
+  // Shown beside the title in the top bar, under it on the sign in page, and in the browser tab. Can be changed or
+  // cleared in Settings, Application tab.
+  applicationSubtitle: 'A dynamic genai dashboard framework',
   // Where the toolbar's Help opens: the guides site (docs/site), as main publishes it. Set VITE_HELP_URL to open
   // another copy, such as the one `npm start` serves there: http://localhost:3000/armature/
   helpUrl: import.meta.env.VITE_HELP_URL ?? 'https://jayhamilton.github.io/armature/',

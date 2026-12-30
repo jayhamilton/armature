@@ -8,7 +8,7 @@
     </div>
     <div class="setting-control">
       <mat-form-field appearance="outline" class="form-field-app-title">
-        <input [formControl]="appTitle" matInput placeholder="Enter an application title" />
+        <input [formControl]="appTitle" matInput placeholder="Enter an application title" aria-label="Application title" />
       </mat-form-field>
       <div class="form-actions">
         <button mat-flat-button color="primary" (click)="save()" [disabled]="appTitle.pristine">
@@ -17,7 +17,32 @@
         <button mat-stroked-button color="primary" (click)="resetToDefault()">
           Reset to default
         </button>
-        @if (saved) {
+        @if (saved === 'title') {
+          <span class="saved-indicator">
+            <mat-icon>check_circle</mat-icon> Saved
+          </span>
+        }
+      </div>
+    </div>
+  </div>
+
+  <div class="setting-row">
+    <div class="setting-info">
+      <div class="setting-title">Application subtitle</div>
+      <div class="setting-description">Shown beside the title on wide screens, on the sign in page, and in the browser tab. Leave it empty for none.</div>
+    </div>
+    <div class="setting-control">
+      <mat-form-field appearance="outline" class="form-field-app-title">
+        <input [formControl]="appSubtitle" matInput placeholder="No subtitle" aria-label="Application subtitle" />
+      </mat-form-field>
+      <div class="form-actions">
+        <button mat-flat-button color="primary" (click)="saveSubtitle()" [disabled]="appSubtitle.pristine">
+          <mat-icon>check</mat-icon> Save
+        </button>
+        <button mat-stroked-button color="primary" (click)="resetSubtitleToDefault()">
+          Reset to default
+        </button>
+        @if (saved === 'subtitle') {
           <span class="saved-indicator">
             <mat-icon>check_circle</mat-icon> Saved
           </span>

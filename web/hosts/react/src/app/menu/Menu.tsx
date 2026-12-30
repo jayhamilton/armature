@@ -35,6 +35,7 @@ export function Menu() {
   const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
+  const appSubtitle = useObservableValue(appConfigService.appSubtitle$, () => appConfigService.appSubtitle);
 
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
 
@@ -61,6 +62,7 @@ export function Menu() {
           <span className="app-title">
             <svg className="app-logo" viewBox="0 0 48 48" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30" /></svg>
             <span className="app-name">{appTitle}</span>
+            {appSubtitle && <span className="app-subtitle">{appSubtitle}</span>}
           </span>
           <BoardSwitcher />
           <span className="example-spacer" />

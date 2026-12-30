@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 import { useNavigate } from 'react-router-dom';
 import { environment } from 'src/environments/environment';
 import { authenticationService } from '../_authentication/authentication.service';
+import { appConfigService } from '../app-config/app-config.service';
 import { syncController } from '../board/sync-controller';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import './Login.css';
@@ -86,7 +87,8 @@ export function Login() {
           <img className="logo-on-dark" src="/assets/images/logo-light.svg" alt="" width={56} height={56} />
         </div>
 
-        <Typography className="login-title">Armature</Typography>
+        <Typography className="login-title">{appConfigService.appTitle}</Typography>
+        {appConfigService.appSubtitle && <p className="login-tagline">{appConfigService.appSubtitle}</p>}
         <p className="login-subtitle">Sign in to continue</p>
 
         <CardContent>

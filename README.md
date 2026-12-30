@@ -1,4 +1,4 @@
-# Armature
+# Armature: A dynamic genai dashboard framework
 
 **Ask a question. Get back a live interface that answers it.**
 

@@ -19,6 +19,24 @@
   --ifm-color-primary-lightest: #eef0fc;
 }
 
+/* The subtitle beside the title in the navbar, as in the app's top bar: quieter, after a thin line, and left out
+   where the navbar is tight. */
+.navbar-subtitle {
+  margin-left: -0.5rem;
+  margin-right: 0.75rem;
+  padding: 0 0.75rem;
+  border-left: 1px solid var(--ifm-color-emphasis-300);
+  color: var(--ifm-color-emphasis-700);
+  font-size: 0.875rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 1240px) {
+  .navbar-subtitle {
+    display: none;
+  }
+}
+
 /* The user guide's pictures of the app (docs/help/images), framed so a white screen does not melt into the page. */
 .markdown img[src$='.png'] {
   border: 1px solid var(--ifm-color-emphasis-300);

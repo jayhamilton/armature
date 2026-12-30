@@ -5,7 +5,10 @@
       <img class="logo-on-dark" src="assets/images/logo-light.svg" alt="" width="56" height="56">
     </div>
 
-    <mat-card-title>Armature</mat-card-title>
+    <mat-card-title>{{ appConfig.appTitle }}</mat-card-title>
+    @if (appConfig.appSubtitle) {
+      <p class="login-tagline">{{ appConfig.appSubtitle }}</p>
+    }
     <p class="login-subtitle">Sign in to continue</p>
 
     <mat-card-content>

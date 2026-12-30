@@ -16,10 +16,14 @@ import { AppConfigService } from 'src/app/app-config/app-config.service';
 })
 export class TabApplicationComponent {
   appTitle = new UntypedFormControl('');
-  saved = false;
+  appSubtitle = new UntypedFormControl('');
+  // Which row last saved, so its Saved mark shows beside the right buttons.
+  saved: 'title' | 'subtitle' | null = null;
+  private savedTimer?: ReturnType<typeof setTimeout>;
 
   constructor(private appConfigService: AppConfigService, private cdr: ChangeDetectorRef) {
     this.appTitle.setValue(this.appConfigService.appTitle);
+    this.appSubtitle.setValue(this.appConfigService.appSubtitle);
   }
 
   get cardBackgroundTransparent(): boolean {
@@ -46,13 +50,28 @@ export class TabApplicationComponent {
     this.flashSaved();
   }
 
-  private flashSaved() {
-    this.saved = true;
+  saveSubtitle() {
+    this.appConfigService.setAppSubtitle(this.appSubtitle.value);
+    this.appSubtitle.setValue(this.appConfigService.appSubtitle);
+    this.appSubtitle.markAsPristine();
+    this.flashSaved('subtitle');
+  }
+
+  resetSubtitleToDefault() {
+    this.appConfigService.resetAppSubtitle();
+    this.appSubtitle.setValue(this.appConfigService.appSubtitle);
+    this.appSubtitle.markAsPristine();
+    this.flashSaved('subtitle');
+  }
+
+  private flashSaved(row: 'title' | 'subtitle' = 'title') {
+    this.saved = row;
+    clearTimeout(this.savedTimer);
     // setTimeout isn't an Angular-recognized trigger under zoneless change
     // detection, so the mutation below needs an explicit check — no global
     // tick gets scheduled for a bare timer callback.
-    setTimeout(() => {
-      this.saved = false;
+    this.savedTimer = setTimeout(() => {
+      this.saved = null;
       this.cdr.detectChanges();
     }, 2000);
   }

@@ -5,6 +5,7 @@ import { UntypedFormControl, UntypedFormGroup, FormsModule, ReactiveFormsModule 
 import { Router } from '@angular/router';
 import { environment } from 'src/environments/environment';
 import { AuthenticationService } from '../_authentication/authentication.service';
+import { AppConfigService } from '../app-config/app-config.service';
 import { MatCard, MatCardTitle, MatCardContent } from '@angular/material/card';
 import { MatIcon } from '@angular/material/icon';
 import { MatFormField, MatLabel } from '@angular/material/form-field';
@@ -35,7 +36,8 @@ export class LoginComponent implements OnInit {
   constructor(
     private authenticationService: AuthenticationService,
     private router: Router,
-    readonly syncController: SyncController
+    readonly syncController: SyncController,
+    readonly appConfig: AppConfigService
   ) {}
 
   ngOnInit(): void {
