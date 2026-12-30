@@ -12,6 +12,7 @@ Displays a single metric with an optional icon, trend indicator, and caption —
 - **Icon** — pick an icon shown alongside the value.
 - **Theme** — the color of the whole gadget. *By its title*, the default, gives each title its own color, the same wherever the gadget is. *Success*, *Warning*, *Danger*, and *Info* keep their meaning whatever [theme](../tasks/choose-a-theme.md) the app is in: Success is always green, Warning orange, and Danger red.
 - **Show Icon** — toggle whether the icon renders at all.
+- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### Data Source
 

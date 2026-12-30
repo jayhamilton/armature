@@ -185,6 +185,9 @@ data, and help; drawing something new needs a new element in `@armature/elements
 | `help` | no | The slug of one of this manifest's help pages; the gadget's Help button opens it. |
 | `icon` | no | A Material icon ligature name (`speed`). |
 
+Every contributed type has the card setting **Transparent background** (`transparentBackground`, false unless
+`values` says otherwise), as every built in type does: its base type's entry, or the app gadget's, brings it.
+
 ## `contributes.commands[]`
 
 Actions a gadget can offer. A command does nothing until a menu places it.

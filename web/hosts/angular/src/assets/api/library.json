@@ -184,6 +184,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -438,6 +457,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -683,6 +721,25 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -918,6 +975,25 @@
             "schema": {
               "type": "number"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -1129,6 +1205,25 @@
             "order": 13,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
             }
           }
         ]
@@ -1369,6 +1464,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -1599,6 +1713,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       },
@@ -1810,6 +1943,25 @@
             "schema": {
               "type": "boolean"
             }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
+            }
           }
         ]
       }
@@ -1875,6 +2027,25 @@
             "order": 3,
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
             }
           }
         ]
@@ -1950,6 +2121,25 @@
             "value": false,
             "required": false,
             "order": 4,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
             "schema": {
               "type": "boolean"
             }
@@ -2065,6 +2255,25 @@
             ],
             "schema": {
               "type": "string"
+            }
+          },
+          {
+            "controlType": "section",
+            "key": "section-card",
+            "label": "Card",
+            "value": "",
+            "required": false,
+            "order": 90
+          },
+          {
+            "controlType": "checkbox",
+            "key": "transparentBackground",
+            "label": "Transparent background",
+            "value": false,
+            "required": false,
+            "order": 91,
+            "schema": {
+              "type": "boolean"
             }
           }
         ]

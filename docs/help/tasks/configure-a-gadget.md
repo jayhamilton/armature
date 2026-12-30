@@ -1,6 +1,6 @@
 ---
 title: Configure a gadget
-description: Change a gadget's title, display options, and data in its configuration panel.
+description: Change a gadget's title, display options, data, and card in its configuration panel.
 topic: task
 ---
 
@@ -19,6 +19,26 @@ topic: task
 
 What each setting does is on the gadget type's reference page; select **Help** in the gadget's header to read it
 beside the board.
+
+## Make one gadget's background transparent
+
+A gadget can sit straight on the page, with no card behind it, while the gadgets around it keep theirs.
+
+1. Select **Configure** in the gadget's header.
+2. On the **Configuration** tab, under **Card** at the end, select **Transparent background**.
+
+   [![The Configure panel with Transparent background marked, beside the board where the Site speed gadget has no card](../images/transparent-gadget-setting.png)](../images/transparent-gadget-setting.png)
+
+3. Select **Save**. The card's fill and shadow go, and the gadget keeps its size, title, and buttons.
+
+The setting is kept with the board, so everyone who opens the board sees the gadget this way, in every theme.
+Opened full size, the gadget has its card again. Clear **Transparent background** and select **Save** to bring the
+card back.
+
+[![A board where the Site speed gadget sits on the page and the other gadgets have their cards](../images/transparent-gadget.png)](../images/transparent-gadget.png)
+
+To take the cards away from every gadget, on every board, as you see them in this browser, use **Transparent card
+backgrounds** on the **Application** tab of **Settings**. See [Application tab](../settings/application.md).
 
 ## If the buttons are missing
 

@@ -12,6 +12,8 @@ Settings for the whole app, as you see it in this browser.
 ### Good to know
 
 - Both settings are kept in this browser. Another browser, or another person, keeps its own.
+- To take the card away from one gadget only, for everyone who opens its board, use **Transparent background** in
+  that gadget's configuration. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 - The colors of the whole app are a theme, chosen under **Appearance** in your account menu. See
   [Choose a theme](../tasks/choose-a-theme.md).
 

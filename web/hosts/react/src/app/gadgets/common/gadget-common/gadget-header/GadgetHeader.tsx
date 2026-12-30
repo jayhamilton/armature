@@ -11,7 +11,7 @@ import { MatIcon } from 'src/app/shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from 'src/app/shared/icons/TuneTwoRailIcon';
 import { useDragHandle } from 'src/app/board/DragHandleContext';
 import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
-import type { CommandLink } from '@armature/core';
+import { withCardSettings, type CommandLink } from '@armature/core';
 import { showReadings, toggleFull } from '@armature/elements';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage } from '../gadget-base/gadget.model';
@@ -110,7 +110,8 @@ export function GadgetHeader({
         data: {
           title,
           instanceId: gadgetInstanceId,
-          propertyPages: gadgetPropertyPages,
+          // With the card's own settings, which a gadget kept from before them lacks.
+          propertyPages: withCardSettings(gadgetPropertyPages),
           gadgetType,
           propertyChangeCallback,
         },

@@ -9,7 +9,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { commandOutcome, type CommandLink } from '@armature/core';
+import { commandOutcome, withCardSettings, type CommandLink } from '@armature/core';
 import { showReadings, toggleFull } from '@armature/elements';
 import { GadgetMoveService } from 'src/app/board/gadget-move.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
@@ -154,7 +154,8 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
         data: {
           title: this.title,
           instanceId: this.gadgetInstanceId,
-          propertyPages: this.gadgetPropertyPages,
+          // With the card's own settings, which a gadget kept from before them lacks.
+          propertyPages: withCardSettings(this.gadgetPropertyPages),
           gadgetType: this.gadgetType,
           propertyChangeCallback: this.propertyChangeCallback
         }

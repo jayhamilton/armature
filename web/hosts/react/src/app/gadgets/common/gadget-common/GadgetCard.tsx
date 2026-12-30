@@ -34,7 +34,7 @@ export function GadgetCard({
   const look = gadgetLook(gadget.componentType, configOf(gadget));
   return (
     <Card
-      className={look.tinted ? 'gadget-card gadget-card--tinted' : 'gadget-card'}
+      className={['gadget-card', look.tinted && 'gadget-card--tinted', look.transparent && 'gadget-card--transparent'].filter(Boolean).join(' ')}
       style={{ '--app-subject': look.subject } as CSSProperties}
     >
       <GadgetHeader

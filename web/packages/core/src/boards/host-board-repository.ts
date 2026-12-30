@@ -3,6 +3,7 @@ import type { BoardApi } from "./board-api.js";
 import type { SharingTarget } from "./sharing.js";
 import { boardActions, type BoardAction, type Transition } from "./board-actions.js";
 import { BoardSync } from "./board-sync.js";
+import { setsCardSettings, withCardSettings } from "./card-settings.js";
 import type { BoardCopy, BoardStore } from "./board-store.js";
 import {
   gadgetProperties,
@@ -418,6 +419,8 @@ function readPreferences(storage: PreferenceStorage): BoardPreferences {
 /** Copies the values of a property page form onto the gadget, as the localStorage repository did. */
 function applyProperties(propertiesJSON: string, gadget: HostGadget & PropertyPaged): void {
   const updated = JSON.parse(propertiesJSON) as Record<string, JsonValue>;
+  // A gadget kept from before the card's settings existed gets them when its form sets them.
+  if (setsCardSettings(updated)) gadget.propertyPages = withCardSettings(gadget.propertyPages);
   (gadget.propertyPages ?? []).forEach((propertyPage) => {
     propertyPage.properties.forEach((property) => {
       if (!Object.prototype.hasOwnProperty.call(updated, property.key)) return;

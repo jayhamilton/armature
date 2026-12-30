@@ -10,6 +10,7 @@ Displays rows of tabular data.
 - **Striped Rows** — alternates row background color for readability.
 - **Dense Rows** — reduces row height/padding to fit more rows on screen.
 - **Show Row Numbers** — adds a leading row-index column.
+- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### Table Data
 

@@ -31,7 +31,7 @@ type GadgetElementNode = HTMLElement & { config: Record<string, unknown>; data: 
 @Component({
   selector: 'app-element-gadget',
   template: `
-    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [style.--app-subject]="look.subject">
+    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [class.gadget-card--transparent]="look.transparent" [style.--app-subject]="look.subject">
       <app-gadget-header
         [title]="title"
         [subtitle]="subtitle"

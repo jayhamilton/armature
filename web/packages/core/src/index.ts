@@ -188,6 +188,14 @@ export { createSyncMachine, startSyncMachine, type SyncEvent, type SyncHandle, t
 export { IndexedDbBoardStore } from "./boards/indexeddb-board-store.js";
 export { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } from "./boards/backend-session.js";
 export { HostBoardRepository, type PreferenceStorage } from "./boards/host-board-repository.js";
+export {
+  cardSettingProperties,
+  setsCardSettings,
+  TRANSPARENT_BACKGROUND,
+  withCardSettings,
+  type CardSettingPage,
+  type CardSettingProperty,
+} from "./boards/card-settings.js";
 export { HostSync, type HostEnvironment, type SyncedBoards, type SyncView } from "./boards/host-sync.js";
 export { boardCommands, boardStateName, type BoardCommand, type CommandConfirmation } from "./boards/board-commands.js";
 export { HostBoardEditing, type EditableBoards, type HostEditingView } from "./boards/host-board-editing.js";
