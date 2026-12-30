@@ -72,6 +72,26 @@ test('ask, and apply the proposed board', async () => {
   await picture(alice, 'board');
 });
 
+test('make one gadget transparent', async () => {
+  const title = alice.getByRole('heading', { name: 'Site speed', exact: true });
+  const card = alice.locator('.gadget-card', { has: title });
+  await title.hover();
+  await card.getByRole('button', { name: 'Configure', exact: true }).click();
+  const setting = alice.getByRole('tabpanel', { name: 'Configuration' }).getByRole('checkbox', { name: 'Transparent background' });
+  await setting.scrollIntoViewIfNeeded();
+  await setting.check();
+  await close(alice, 'Save');
+  await picture(alice, 'transparent-gadget-setting', { ring: [setting] });
+  await close(alice, 'Close configuration panel');
+  await picture(alice, 'transparent-gadget');
+  // Its card again, for the pictures after this one.
+  await title.hover();
+  await card.getByRole('button', { name: 'Configure', exact: true }).click();
+  await setting.uncheck();
+  await close(alice, 'Save');
+  await close(alice, 'Close configuration panel');
+});
+
 test('ask about Armature, and read where the answer came from', async () => {
   const share = { title: 'Share a board', heading: 'Share a board > Steps', href: '/help/tasks/share-a-board#steps', guide: 'user',
     topic: 'tasks/share-a-board', anchor: 'steps', site: 'tasks/share-a-board#steps' };

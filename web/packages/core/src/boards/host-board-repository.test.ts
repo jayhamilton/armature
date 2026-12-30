@@ -48,6 +48,22 @@ describe("HostBoardRepository", () => {
     assert.deepEqual(JSON.parse(prefs.items.get("boardPreferences")!).order, [created.id]);
   });
 
+  it("gives a gadget kept from before them the card's settings when its form sets one, and keeps the value", async () => {
+    const boards = new HostBoardRepository<Gadget>(async () => new MemoryBoardStore(), storage());
+    const created = await boards.createBoard(board("Plant floor"));
+    const gadget = await boards.addGadget(created.id, 0, 0, text);
+    const saved = await boards.updateGadgetProperties(gadget.instanceId, JSON.stringify({ title: "Notes", transparentBackground: true }));
+    const properties = saved!.propertyPages[0]!.properties;
+    assert.deepEqual(properties.map((property) => property.key), ["title", "section-card", "transparentBackground"]);
+    assert.equal(properties.at(-1)!.value, true);
+
+    const others = new HostBoardRepository<Gadget>(async () => new MemoryBoardStore(), storage());
+    const another = await others.createBoard(board("Packing"));
+    const untouched = await others.addGadget(another.id, 0, 0, text);
+    const renamed = await others.updateGadgetProperties(untouched.instanceId, JSON.stringify({ title: "Shift notes" }));
+    assert.deepEqual(renamed!.propertyPages[0]!.properties.map((property) => property.key), ["title"]);
+  });
+
   it("moves the boards an earlier version kept in localStorage, keeping their numbers", async () => {
     const legacy = { lastSelectedBoard: 1700000000001, boardList: [{ ...board("Line one"), id: 1700000000001, tabs: [{ title: "Line one", id: 1700000000001 }] }] };
     const prefs = storage({ boardCollection: JSON.stringify(legacy) });

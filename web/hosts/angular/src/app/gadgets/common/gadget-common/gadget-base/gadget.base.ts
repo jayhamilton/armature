@@ -1,3 +1,4 @@
+import { setsCardSettings, withCardSettings } from '@armature/core';
 import { gadgetLook, type GadgetLook } from '@armature/elements';
 import { IAction, IGadget, IProperty, IPropertyPage, ITag } from './gadget.model';
 
@@ -161,6 +162,10 @@ export abstract class GadgetBase implements IGadget {
     }
     if (typeof values['subtitle'] === 'string') {
       this.subtitle = values['subtitle'];
+    }
+    // A gadget kept from before the card's settings existed gets them when its form sets them.
+    if (setsCardSettings(values)) {
+      this.propertyPages = withCardSettings(this.propertyPages);
     }
     for (const page of this.propertyPages ?? []) {
       for (const property of page.properties ?? []) {

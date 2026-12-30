@@ -1,3 +1,4 @@
+import { setsCardSettings, withCardSettings } from '@armature/core';
 import type { IGadget, IProperty } from './gadget.model';
 
 // Ported from armature-ui's GadgetBase abstract class. Angular gadget
@@ -79,12 +80,14 @@ export function isMissingPropertyValue(gadget: IGadget): boolean {
  * component can re-render from fresh derived properties immediately.
  */
 export function mergePropertyValues(gadget: IGadget, values: Record<string, unknown>): IGadget {
+  // A gadget kept from before the card's settings existed gets them when its form sets them.
+  const pages = setsCardSettings(values) ? withCardSettings(gadget.propertyPages) : gadget.propertyPages;
   const next: IGadget = {
     ...gadget,
     title: typeof values['title'] === 'string' ? (values['title'] as string) : gadget.title,
     subtitle:
       typeof values['subtitle'] === 'string' ? (values['subtitle'] as string) : gadget.subtitle,
-    propertyPages: gadget.propertyPages.map((page) => ({
+    propertyPages: pages.map((page) => ({
       ...page,
       properties: page.properties.map((property) => {
         if (!Object.prototype.hasOwnProperty.call(values, property.key)) {

@@ -1,4 +1,5 @@
 import type { AgentBoard, AgentGadget } from "./ag-ui.js";
+import { setsCardSettings, withCardSettings } from "../boards/card-settings.js";
 import { gadgetsOn } from "./build-agent-request.js";
 
 export interface BoardSummary {
@@ -54,6 +55,10 @@ export function findGadgetByTitle<G extends AgentGadget>(
 export function applyPropertyValues<G extends AgentGadget>(gadget: G, values: Record<string, unknown>): G {
   // A JSON round trip, as the hosts did before: templates come from library.json, so nothing is lost.
   const merged = JSON.parse(JSON.stringify(gadget)) as G;
+  // A gadget kept from before the card's settings existed gets them when the values set them.
+  if (setsCardSettings(values) && merged.propertyPages) {
+    merged.propertyPages = withCardSettings(merged.propertyPages) as typeof merged.propertyPages;
+  }
 
   for (const page of merged.propertyPages ?? []) {
     for (const property of page.properties ?? []) {

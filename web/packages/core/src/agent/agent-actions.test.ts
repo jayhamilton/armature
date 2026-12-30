@@ -34,6 +34,14 @@ describe("applyPropertyValues", () => {
     assert.equal(template.propertyPages?.[0]?.properties?.[0]?.value, "placeholder");
   });
 
+  it("gives a gadget kept from before them the card's settings when the values set one", () => {
+    const merged = applyPropertyValues(template, { transparentBackground: true });
+    const properties = merged.propertyPages?.[0]?.properties ?? [];
+    assert.deepEqual(properties.map((property) => property.key), ["markdown", "align", "section-card", "transparentBackground"]);
+    assert.equal(properties.at(-1)?.value, true);
+    assert.equal(applyPropertyValues(template, { markdown: "x" }).propertyPages?.[0]?.properties?.length, 2);
+  });
+
   it("ignores a title that is not a string", () => {
     assert.equal(applyPropertyValues(template, { title: 42 }).title, "Text");
   });

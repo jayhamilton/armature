@@ -15,6 +15,7 @@ gadgets.
   the gadget title if left blank.
 - **Caption** — optional line of text shown beneath the illustration.
 - **Size** — Small (120px), Medium (240px, default), or Large (400px) max width.
+- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### See also
 

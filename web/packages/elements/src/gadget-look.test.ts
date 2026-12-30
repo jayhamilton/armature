@@ -24,3 +24,14 @@ test("a statistic's status colors keep their meaning in every theme: they are no
   assert.equal(gadgetLook("StatisticComponent", { statTheme: "danger" }).subject, "var(--app-status-bad)");
   assert.equal(gadgetLook("StatisticComponent", { statTheme: "info" }).subject, "var(--app-status-info)");
 });
+
+test("a gadget's card is transparent when its setting says so, as the forms write it, and then has no tint", () => {
+  assert.equal(gadgetLook("BarChartComponent", {}).transparent, false);
+  assert.equal(gadgetLook("BarChartComponent", { transparentBackground: false }).transparent, false);
+  assert.equal(gadgetLook("BarChartComponent", { transparentBackground: true }).transparent, true);
+  assert.equal(gadgetLook("TableComponent", { transparentBackground: "true" }).transparent, true);
+  const note = gadgetLook("TextComponent", { transparentBackground: true });
+  assert.equal(note.tinted, false);
+  assert.equal(note.subject, gadgetLook("TextComponent", {}).subject);
+  assert.equal(note.height, gadgetLook("TextComponent", {}).height);
+});

@@ -21,6 +21,23 @@
           "required": true,
           "order": 1,
           "schema": { "type": "string" }
+        },
+        {
+          "controlType": "section",
+          "key": "section-card",
+          "label": "Card",
+          "value": "",
+          "required": false,
+          "order": 90
+        },
+        {
+          "controlType": "checkbox",
+          "key": "transparentBackground",
+          "label": "Transparent background",
+          "value": false,
+          "required": false,
+          "order": 91,
+          "schema": { "type": "boolean" }
         }
       ]
     }

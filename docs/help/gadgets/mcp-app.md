@@ -18,3 +18,4 @@ If the view asks for something its level does not allow, the card says so and no
 ### Configuration
 
 - **Title** — shown in the card header.
+- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).

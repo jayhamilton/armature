@@ -34,7 +34,7 @@ import { GadgetHeaderComponent } from '../common/gadget-common/gadget-header/gad
 @Component({
   selector: 'app-mcp-app-gadget',
   template: `
-    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [style.--app-subject]="look.subject">
+    <mat-card cdkDrag class="gadget-card" [class.gadget-card--tinted]="look.tinted" [class.gadget-card--transparent]="look.transparent" [style.--app-subject]="look.subject">
       <app-gadget-header
         [title]="title"
         [subtitle]="subtitle"

@@ -1,4 +1,4 @@
-import { text, type GadgetConfig } from "./values.js";
+import { bool, text, type GadgetConfig } from "./values.js";
 
 /** How many subject colors a host's look has: `--app-subject-1` to `--app-subject-5`. */
 export const SUBJECTS = 5;
@@ -25,10 +25,16 @@ const HEIGHT = 280;
 export interface GadgetLook {
   /** The gadget's color, for the card's `--app-subject`. */
   readonly subject: string;
-  /** Whether the whole card has a tint of it, as single figures and notes do. */
+  /** Whether the whole card has a tint of it, as single figures and notes do unless their card is transparent. */
   readonly tinted: boolean;
   /** The height of the body in pixels. */
   readonly height: number;
+  /**
+   * Whether the card has no fill and no shadow, so the gadget sits on the page: its "Transparent background" setting
+   * (`transparentBackground`, which `@armature/core`'s `withCardSettings` gives every gadget). A transparent card has
+   * no tint either.
+   */
+  readonly transparent: boolean;
 }
 
 /**
@@ -39,10 +45,12 @@ export function gadgetLook(componentType: string, config: GadgetConfig): GadgetL
   const isText = componentType === "TextComponent";
   const isStatistic = componentType === "StatisticComponent";
   const chosen = isStatistic ? THEMES[text(config, "statTheme")] : undefined;
+  const transparent = bool(config, "transparentBackground");
   return {
     subject: isText ? "var(--app-subject-5)" : (chosen ?? `var(--app-subject-${subjectOf(text(config, "title"))})`),
-    tinted: isText || isStatistic,
+    tinted: (isText || isStatistic) && !transparent,
     height: HEIGHTS[componentType] ?? HEIGHT,
+    transparent,
   };
 }
 

@@ -9,6 +9,20 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   background: color-mix(in oklab, var(--app-subject) 13%, var(--app-surface));
 }
 
+/* A gadget whose "Transparent background" setting is on (gadgetLook's transparent, which also leaves it untinted): no
+   fill and no shadow, so it sits on the page, as every card does with the app's "Transparent card backgrounds"
+   setting. Its text and chart colors are the theme's, readable on the page as on a card (readabilityProblems checks
+   both). Opened full size, it has its surface again. Three classes outweigh each host's own card rule. */
+.gadget-card.gadget-card--transparent:not(:popover-open) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Its buttons sit on the page too. */
+.gadget-card--transparent:not(:popover-open) .gadget-actions {
+  background: var(--app-background);
+}
+
 .gadget-card .gadget-header {
   display: flex;
   align-items: center;
