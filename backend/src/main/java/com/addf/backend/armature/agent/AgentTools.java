@@ -21,6 +21,9 @@ import com.addf.backend.armature.board.BoardRow;
 import com.addf.backend.armature.board.BoardService;
 import com.addf.backend.armature.board.GadgetInstance;
 import com.addf.backend.armature.help.HelpPage;
+import com.addf.backend.armature.help.HelpPageProvider;
+import com.addf.backend.armature.help.HelpPassage;
+import com.addf.backend.armature.help.HelpRetriever;
 import com.addf.backend.armature.help.HelpSearch;
 import com.addf.backend.armature.identity.ActingAs;
 import com.addf.backend.armature.identity.Actor;
@@ -60,6 +63,9 @@ public class AgentTools {
     private static final Pattern COMPOSITION = Pattern.compile("^/boardComposition/([^/?#]+)$");
     /** The most of an answer's data the model is given, in characters, so a large table cannot fill its context. */
     private static final int MAX_DATA = 4_000;
+    /** How many guide sections {@code search_help} returns, and the most of each (SPEC-INC-18, 18c). */
+    static final int MOST_SECTIONS = 4;
+    static final int MAX_SECTION = 1_200;
     private static final String NOT_SIGNED_IN = "The person is not signed in, so no board can be read or "
             + "changed. Ask them to sign in to Armature first.";
 
@@ -232,25 +238,32 @@ public class AgentTools {
         return context != null && Boolean.TRUE.equals(context.getContext().get(CHAT_KEY));
     }
 
-    @Tool(name = "search_help", description = "Search Armature's help pages: what an error or problem means "
-            + "and what to do about it, what a link or action does, and what a gadget is for. Use it for any "
-            + "question about how Armature works or why something was refused, and cite the page's href.")
-    public String searchHelp(@ToolParam(description = "The question or the problem's words, for example "
-            + "'board-read-only' or 'why is my board locked'.") String question, ToolContext context) {
+    @Tool(name = "search_help", description = "Search Armature's user guide and developer guide, section by section: "
+            + "how to do something, what a setting, gadget, link, or action does, and what an error or refusal means and "
+            + "what to do about it. Answer only from the sections it returns, and link the one you used as [title](href).")
+    public String searchHelp(@ToolParam(description = "The question in the person's words, or the problem's words, "
+            + "for example 'how do I share a board' or 'board-read-only'.") String question, ToolContext context) {
         recorder(context).record(new ToolCall("search_help", text(Map.of("question", question))), null);
-        List<HelpPage> pages = help.search(question == null ? "" : question, 3);
-        if (pages.isEmpty()) {
-            return "No help page matches. Say so rather than guessing.";
+        List<HelpPassage> passages = help.passages(question == null ? "" : question, MOST_SECTIONS).stream()
+                .map(HelpRetriever.Ranked::passage).toList();
+        if (passages.isEmpty()) {
+            return "No section of the guides matches. Say the guide does not cover it rather than guessing.";
         }
+        recorder(context).offerHelp(passages);
         List<Map<String, Object>> found = new ArrayList<>();
-        for (HelpPage page : pages) {
+        for (HelpPassage passage : passages) {
             Map<String, Object> entry = new LinkedHashMap<>();
-            entry.put("title", page.frontMatter().getOrDefault("title", page.slug()));
-            entry.put("href", "/help/" + page.section() + "/" + page.slug());
-            entry.put("text", page.body().length() > 1500 ? page.body().substring(0, 1500) + "..." : page.body());
+            entry.put("title", passage.title());
+            entry.put("section", passage.heading());
+            entry.put("guide", passage.guide());
+            entry.put("href", passage.href());
+            entry.put("source", HelpPageProvider.SECTION.equals(passage.section()) ? "a connected service" : "Armature");
+            entry.put("text", passage.text().length() > MAX_SECTION ? passage.text().substring(0, MAX_SECTION) + "..."
+                    : passage.text());
             found.add(entry);
         }
-        return text(Map.of("pages", found, "cite", "Answer from these pages and give the href of the one you used."));
+        return text(Map.of("passages", found, "cite", "Answer only from these passages. Link the one you used as "
+                + "[title](href). If none answers the question, say the guide does not cover it."));
     }
 
     @Tool(name = "answer_with_gadget", description = "Answer a question about the person's services or bill "

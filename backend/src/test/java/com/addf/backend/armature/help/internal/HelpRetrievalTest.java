@@ -32,6 +32,7 @@ class HelpRetrievalTest {
         Results results = run(HelpFixtures.keyword(), "keyword");
 
         assertThat(results.rate("plain")).as("plain questions answered in the top %d", TOP).isGreaterThanOrEqualTo(0.8);
+        assertThat(results.strongUncovered()).as("questions the guide does not answer, with a strong passage").isZero();
     }
 
     static Results run(HelpRetriever retriever, String label) throws IOException {
@@ -59,6 +60,12 @@ class HelpRetrievalTest {
 
     record Result(String id, String group, String question, List<String> expected, List<Ranked> top,
             boolean answered) {
+
+        boolean firstRight() {
+            String key = top.getFirst().passage().key();
+            String page = top.getFirst().passage().page();
+            return expected.stream().anyMatch(want -> want.contains("#") ? want.equals(key) : want.equals(page));
+        }
     }
 
     static final class Results {
@@ -78,6 +85,22 @@ class HelpRetrievalTest {
             return all.stream().filter(result -> result.group().equals(group)).count();
         }
 
+        /** Questions whose first passage is strong: right, then wrong. */
+        long strongRight() {
+            return all.stream().filter(r -> !r.group().equals("uncovered") && !r.top().isEmpty()
+                    && r.top().getFirst().strong() && r.firstRight()).count();
+        }
+
+        long strongWrong() {
+            return all.stream().filter(r -> !r.group().equals("uncovered") && !r.top().isEmpty()
+                    && r.top().getFirst().strong() && !r.firstRight()).count();
+        }
+
+        long strongUncovered() {
+            return all.stream().filter(r -> r.group().equals("uncovered") && !r.top().isEmpty()
+                    && r.top().getFirst().strong()).count();
+        }
+
         long answered(String group) {
             return all.stream().filter(result -> result.group().equals(group) && result.answered()).count();
         }
@@ -89,6 +112,9 @@ class HelpRetrievalTest {
                 md.append("| ").append(group).append(" | ").append(answered(group)).append(" of ").append(count(group))
                         .append(String.format(Locale.ROOT, " (%.0f%%)", 100 * rate(group))).append(" |\n");
             }
+            md.append("\nFirst passage strong (it would go in the assistant's prompt): ").append(strongRight())
+                    .append(" right, ").append(strongWrong()).append(" wrong, ").append(strongUncovered())
+                    .append(" for questions the guide does not answer.\n");
             md.append("\n## Misses\n\n");
             all.stream().filter(result -> !result.group().equals("uncovered") && !result.answered())
                     .forEach(result -> md.append("- ").append(result.id()).append(": ").append(result.question())

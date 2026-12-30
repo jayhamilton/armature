@@ -25,9 +25,9 @@ _Others_
 * `c.a.b.a.d.DataViewCatalog` (in Data source)
 * `c.a.b.a.a.AnswerService` (in Answer)
 * `c.a.b.a.i.AccessPolicy` (in Identity)
+* `c.a.b.a.h.HelpSearch` (in Help)
 * `c.a.b.a.b.BoardLinks` (in Board)
 * `c.a.b.a.b.BoardCompositionLinks` (in Board)
-* `c.a.b.a.h.HelpSearch` (in Help)
 * `c.a.b.a.d.GadgetDataService` (in Data source)
 * `c.a.b.a.t.QueryEngine` (in TMF 630)
 |Value types

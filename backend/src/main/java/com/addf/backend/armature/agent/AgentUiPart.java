@@ -11,7 +11,7 @@ public record AgentUiPart(
         @Schema(description = "Plain text content, present when type is 'text'.") String text,
         @Schema(description = "Card kind, present when type is 'component'.", example = "gadget-suggestion",
                 allowableValues = {"gadget-suggestion", "board-list", "gadget-move", "gadget-remove", "row-add",
-                        "row-layout", "a2ui-card"})
+                        "row-layout", "a2ui-card", "help-sources"})
         String componentType,
         @Schema(description = "JSON-encoded payload. For 'component', shaped per componentType (e.g. "
                 + "{\"gadgetComponentType\":\"BarChartComponent\"}). For 'mcp-app', "

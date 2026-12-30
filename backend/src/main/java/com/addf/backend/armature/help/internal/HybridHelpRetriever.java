@@ -41,6 +41,11 @@ import org.springframework.stereotype.Component;
  * (rank 1 is the best), and its scores are added. It uses only each list's order, so a cosine similarity and a BM25
  * score never need to be put on one scale, and a passage both lists like rises above one that only one of them likes.
  * A page the question names exactly (see {@link KeywordRetriever}) stays first.
+ *
+ * <p>A passage is <em>strong</em> when it was named exactly, or when both lists put it in their top {@value #AGREE} and
+ * one of them is sure of it on its own terms: the keyword search found most of the question's words in it, or its
+ * meaning is close to the question's (a cosine similarity of {@value #CLOSE} or more). Two ways of reading the question
+ * agreeing on a passage that neither is sure of is not enough (SPEC-INC-18, 18c).
  */
 @Primary
 @Component
@@ -52,6 +57,10 @@ public class HybridHelpRetriever implements HelpRetriever {
     static final int K = 60;
     /** How far down each list the merge looks. */
     static final int DEPTH = 20;
+    /** How near the top both lists must put a passage for it to be strong. */
+    static final int AGREE = 3;
+    /** A cosine similarity this high is sure on its own. */
+    static final double CLOSE = 0.5;
 
     private final KeywordRetriever keyword;
     private final SemanticRetriever semantic;
@@ -76,7 +85,7 @@ public class HybridHelpRetriever implements HelpRetriever {
         Set<String> placed = new LinkedHashSet<>();
         for (Ranked ranked : words) {
             if (ranked.score() >= KeywordRetriever.EXACT && placed.add(ranked.passage().key())) {
-                fused.add(new Ranked(ranked.passage(), 1.0 + (double) K / (K + fused.size() + 1)));
+                fused.add(new Ranked(ranked.passage(), 1.0 + (double) K / (K + fused.size() + 1), true));
             }
         }
         Map<String, Double> scores = new LinkedHashMap<>();
@@ -88,11 +97,22 @@ public class HybridHelpRetriever implements HelpRetriever {
                 passages.putIfAbsent(passage.key(), passage);
             }
         }
+        Set<String> agreed = new LinkedHashSet<>(top(words));
+        agreed.retainAll(top(meaning));
+        Set<String> sure = new LinkedHashSet<>();
+        words.stream().filter(Ranked::strong).forEach(ranked -> sure.add(ranked.passage().key()));
+        meaning.stream().filter(ranked -> ranked.score() >= CLOSE).forEach(ranked -> sure.add(ranked.passage().key()));
+        agreed.retainAll(sure);
         scores.entrySet().stream()
                 .filter(entry -> !placed.contains(entry.getKey()))
                 .sorted(Map.Entry.<String, Double>comparingByValue(Comparator.reverseOrder())
                         .thenComparing(Map.Entry.comparingByKey()))
-                .forEach(entry -> fused.add(new Ranked(passages.get(entry.getKey()), entry.getValue())));
+                .forEach(entry -> fused.add(new Ranked(passages.get(entry.getKey()), entry.getValue(),
+                        agreed.contains(entry.getKey()))));
         return fused.size() > limit ? List.copyOf(fused.subList(0, limit)) : List.copyOf(fused);
+    }
+
+    private static List<String> top(List<Ranked> list) {
+        return list.stream().limit(AGREE).map(ranked -> ranked.passage().key()).toList();
     }
 }

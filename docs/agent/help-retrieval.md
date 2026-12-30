@@ -54,6 +54,20 @@ Questions still missed by both: "What is a pinned answer?" and "Why was my reque
 problem pages that use those words outrank the pages that explain them), "install a plugin", "who is allowed to change
 things", and "I'm not allowed to do this".
 
+### Strong matches, 2026-12-30, INC-18c
+
+A passage is strong when the search is confident enough to put it in the assistant's prompt before the model is asked
+(SPEC-INC-18, decision 9). Counting each question's first passage:
+
+| | Strong and right | Strong and wrong | Strong, guide does not answer |
+| --- | --- | --- | --- |
+| Keywords alone | 46 | 11 | 0 |
+| Keywords and meaning | 45 | 8 | 0 |
+
+Both evaluations fail if a question the guide does not answer gets a strong passage. A strong but wrong first passage is
+mostly a near section, such as a problem page on the same subject; the assistant is told to say when the help it was
+given does not answer the question.
+
 Uncovered questions: meaning finds nothing above its floor (a cosine similarity of 0.25) for five of the ten, and the
 other five score 0.30 to 0.45, where answered questions start at 0.34. As with keywords, one score cannot tell them apart;
 18c sets the rule for a strong match from both.

@@ -233,12 +233,14 @@ class AgentToolsTest extends ApiTest {
     @Test
     void helpIsFoundByTheWordsOfTheQuestion() {
         // Since SPEC-INC-18 (18a) the concept page about locking ranks first; the problem page is still offered.
+        // Since SPEC-INC-18 the answer is sections of the guides, each with the link to cite.
         JsonNode locked = json.readTree(tools.searchHelp("Why can't I change this board? It is locked.", context(alice)));
-        assertThat(locked.at("/pages/0/href").asString()).isEqualTo("/help/concepts/board-states");
-        assertThat(locked.findValuesAsString("href")).contains("/help/problems/board-read-only");
+        assertThat(locked.at("/passages/0/href").asString()).isEqualTo("/help/concepts/board-states");
+        assertThat(locked.at("/passages/0/guide").asString()).isEqualTo("user");
         JsonNode stale = json.readTree(tools.searchHelp("What does a 412 mean?", context(alice)));
-        assertThat(stale.at("/pages/0/href").asString()).isEqualTo("/help/problems/board-version-conflict");
-        assertThat(tools.searchHelp("hello", context(alice))).startsWith("No help page matches");
+        assertThat(stale.at("/passages/0/href").asString())
+                .isEqualTo("/help/problems/board-version-conflict#what-happened");
+        assertThat(tools.searchHelp("hello", context(alice))).startsWith("No section of the guides matches");
     }
 
     @Test

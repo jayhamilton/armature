@@ -16,7 +16,7 @@ import com.addf.backend.armature.help.HelpPassage;
  * Headings inside code blocks are text. Sections that only list links ({@code Related topics}, {@code See also}) and
  * sections with no text of their own are left out.
  */
-final class HelpPassages {
+public final class HelpPassages {
 
     private static final Pattern HEADING = Pattern.compile("^(#{1,3})\\s+(.+?)\\s*#*\\s*$");
     private static final Set<String> LINKS_ONLY = Set.of("related topics", "see also");
@@ -24,7 +24,7 @@ final class HelpPassages {
     private HelpPassages() {
     }
 
-    static List<HelpPassage> of(HelpPage page) {
+    public static List<HelpPassage> of(HelpPage page) {
         String guide = "developer".equals(page.section()) ? HelpPassage.DEVELOPER_GUIDE : HelpPassage.USER_GUIDE;
         String description = page.frontMatter().getOrDefault("description", "");
         String title = page.frontMatter().get("title");

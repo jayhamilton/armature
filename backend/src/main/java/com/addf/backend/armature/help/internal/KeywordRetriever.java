@@ -58,6 +58,10 @@ public class KeywordRetriever implements HelpRetriever {
     static final String REFERENCE = "relations";
     /** The score an exact name gets, above any ranking. */
     static final double EXACT = 1_000;
+    /** With keywords only, a passage is a strong answer from this score... */
+    static final double STRONG_SCORE = 6.0;
+    /** ...when it also has at least this share of the question's words (SPEC-INC-18, 18c; docs/agent/help-retrieval.md). */
+    static final double STRONG_COVERAGE = 0.6;
 
     private static final Pattern WORDS = Pattern.compile("[^\\p{L}\\p{N}]+");
     private static final Pattern PROBLEM_TYPE = Pattern.compile("problems/([a-z0-9]+(?:-[a-z0-9]+)*)");
@@ -87,7 +91,7 @@ public class KeywordRetriever implements HelpRetriever {
         Set<String> placed = new LinkedHashSet<>();
         for (HelpPassage exact : current.exact(question)) {
             if (placed.add(exact.key())) {
-                ranked.add(new Ranked(exact, EXACT));
+                ranked.add(new Ranked(exact, EXACT, true));
             }
         }
         List<String> terms = terms(question);
@@ -235,11 +239,13 @@ public class KeywordRetriever implements HelpRetriever {
             List<Ranked> ranked = new ArrayList<>();
             for (Doc doc : docs) {
                 double score = 0;
+                int matched = 0;
                 for (String term : unique) {
                     Double frequency = doc.weights().get(term);
                     if (frequency == null) {
                         continue;
                     }
+                    matched++;
                     int df = documentFrequency.get(term);
                     double idf = Math.log(1 + (docs.size() - df + 0.5) / (df + 0.5));
                     score += idf * frequency * (K1 + 1)
@@ -250,7 +256,9 @@ public class KeywordRetriever implements HelpRetriever {
                             || REFERENCE.equals(doc.passage().section())) {
                         score *= LESS;
                     }
-                    ranked.add(new Ranked(doc.passage(), score));
+                    double coverage = (double) matched / unique.size();
+                    ranked.add(new Ranked(doc.passage(), score,
+                            score >= STRONG_SCORE && coverage >= STRONG_COVERAGE));
                 }
             }
             ranked.sort(Comparator.comparingDouble(Ranked::score).reversed()
