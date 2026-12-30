@@ -12,7 +12,6 @@ Visualizes trends across multiple series as smooth connected lines — good for 
 - **Animations** — enables draw-in/transition animations.
 
 > **Note:** a single line is filled faintly under it. Several lines are not, because the fills would lie over each other: use an Area Chart for that.
-- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### Chart Data
 
