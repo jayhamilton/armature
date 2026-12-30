@@ -4,11 +4,16 @@
 <meta charset="utf-8">
 <title>Status map</title>
 <style>
-  body { margin: 0; font: 14px system-ui, sans-serif; color: #1f2933; background: transparent; }
-  .map { display: block; width: 100%; height: auto; background: #eef3f7; border-radius: 6px; }
-  .area { fill: #dbe5ee; stroke: #b7c7d6; }
-  .incident { fill: #d64545; stroke: #fff; stroke-width: 1.5; }
-  .label { font-size: 6px; fill: #1f2933; }
+  /* The host says whether its page is light or dark (hostContext.theme), and the view draws in the same scheme. The
+     browser draws a frame's page with a backing of its own when the frame's scheme and the page's differ, so a view
+     that ignored the host's theme would sit on a light block in a dark theme, even on a transparent card. */
+  :root { color-scheme: light; --ink: #1f2933; --sea: #eef3f7; --land: #dbe5ee; --coast: #b7c7d6; --pin-edge: #fff; }
+  :root[data-theme="dark"] { color-scheme: dark; --ink: #e3e8ec; --sea: #1c2830; --land: #2a3a46; --coast: #46596a; --pin-edge: #111; }
+  body { margin: 0; font: 14px system-ui, sans-serif; color: var(--ink); background: transparent; }
+  .map { display: block; width: 100%; height: auto; background: var(--sea); border-radius: 6px; }
+  .area { fill: var(--land); stroke: var(--coast); }
+  .incident { fill: #d64545; stroke: var(--pin-edge); stroke-width: 1.5; }
+  .label { font-size: 6px; fill: var(--ink); }
   p { margin: 6px 2px; }
   ul { margin: 4px 0 0; padding-left: 18px; }
 </style>
@@ -25,7 +30,7 @@
 <ul id="list"></ul>
 <script>
   // A minimal MCP Apps view (SEP-1865), written by hand as any third party might: initialize with the host, then
-  // draw each tool result the host sends. It asks the host for nothing else.
+  // draw each tool result the host sends, in the host's light or dark theme. It asks the host for nothing else.
   let nextId = 1;
   const pending = new Map();
   function send(message) { window.parent.postMessage(message, "*"); }
@@ -59,6 +64,12 @@
     send({ jsonrpc: "2.0", method: "ui/notifications/size-changed",
       params: { width: document.body.scrollWidth, height: document.body.scrollHeight } });
   }
+  // As applyDocumentTheme in the MCP Apps SDK does: the theme on the root, as data-theme and color-scheme.
+  function applyTheme(context) {
+    if (context && (context.theme === "dark" || context.theme === "light")) {
+      document.documentElement.dataset.theme = context.theme;
+    }
+  }
   window.addEventListener("message", (event) => {
     if (event.source !== window.parent) return;
     const message = event.data;
@@ -66,6 +77,8 @@
     if (message.id !== undefined && pending.has(message.id)) {
       pending.get(message.id)(message.result);
       pending.delete(message.id);
+    } else if (message.method === "ui/notifications/host-context-changed") {
+      applyTheme(message.params);
     } else if (message.method === "ui/notifications/tool-result") {
       draw(message.params);
     } else if (message.method === "ping" && message.id !== undefined) {
@@ -76,7 +89,10 @@
     protocolVersion: "2026-01-26",
     appInfo: { name: "status-map", version: "1.0.0" },
     appCapabilities: {},
-  }).then(() => send({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} }));
+  }).then((result) => {
+    applyTheme(result && result.hostContext);
+    send({ jsonrpc: "2.0", method: "ui/notifications/initialized", params: {} });
+  });
 </script>
 </body>
 </html>

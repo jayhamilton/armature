@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { AppStub } from '../support/app-stub';
 import { browserOn, FakeBoardServer } from '../support/board-server-stub';
 import { DataStub } from '../support/data-stub';
-import { addGadget, createBoard } from '../support/host';
+import { addGadget, chooseTheme, closeConfiguration, configureGadget, createBoard, saveConfiguration } from '../support/host';
 
 /**
  * INC-07d: a gadget drawn by a capability's own MCP App. Every host shows the view in a sandboxed frame, sends it
@@ -58,6 +59,47 @@ for (const trust of ['untrusted', 'trusted'] as const) {
     await expect(view.locator('#summary')).toHaveText('No incidents are open.');
   });
 }
+
+/** The demo backend's Status map view (backend/src/main/resources/demo), as its MCP server serves it. */
+const STATUS_MAP_VIEW = readFileSync(new URL('../../../backend/src/main/resources/demo/status-map.html', import.meta.url), 'utf8');
+
+/**
+ * Review entry 18: a transparent app gadget in a dark theme. The browser draws a frame's page with a backing of its own
+ * when the frame's color scheme (the host page's, dark) and the page's (the view's) differ, so a view that stayed light
+ * covered the transparent card with a light block. The host tells the view its theme; the Status map view now follows
+ * it, so the two schemes match and nothing is drawn behind the view, in a dark theme and again after a light one.
+ */
+test('@sync a transparent app gadget lets the page show through its view in a dark theme', async ({ browser }) => {
+  const server = new FakeBoardServer();
+  const page = await browserOn(browser, server, baseURL());
+  const data = new DataStub();
+  data.value = { summary: '1 incident is open.', incidents: [{ area: 'North', cause: 'Power', x: 20, y: 20 }] };
+  await data.serve(page);
+  const app = new AppStub();
+  app.view = STATUS_MAP_VIEW;
+  await app.serve(page);
+  await chooseTheme(page, 'Armature dark');
+
+  await placeStatusMap(page, server, data);
+  const view = page.frameLocator('[data-testid="mcp-app-frame"]');
+  await expect(view.locator('#summary')).toHaveText('1 incident is open.');
+
+  const panel = await configureGadget(page);
+  await panel.getByRole('checkbox', { name: 'Transparent background' }).check();
+  await saveConfiguration(page);
+  await closeConfiguration(page);
+  await expect(page.locator('.gadget-card').first()).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+
+  const schemes = async () => ({
+    frame: await page.getByTestId('mcp-app-frame').evaluate((frame) => getComputedStyle(frame).colorScheme),
+    view: await view.locator(':root').evaluate((root) => getComputedStyle(root).colorScheme),
+  });
+  await expect.poll(schemes).toEqual({ frame: 'dark', view: 'dark' });
+
+  await chooseTheme(page, 'Armature light');
+  await expect.poll(schemes).toEqual({ frame: 'light', view: 'light' });
+  await expect(view.locator('#summary')).toHaveText('1 incident is open.');
+});
 
 /** The view has reported once and the app was asked for one tool call. */
 async function trustedAppOnBoard(browser: Browser) {
