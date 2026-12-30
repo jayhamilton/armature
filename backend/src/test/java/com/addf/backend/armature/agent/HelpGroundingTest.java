@@ -120,6 +120,14 @@ class HelpGroundingTest extends ApiTest {
     }
 
     @Test
+    void aQuestionAboutWhatIsInstalledIsLeftToTheTools() {
+        assertThat(HelpQuestion.help(new AgentRequest("What capabilities are configured?", null, null, null, null), help,
+                false)).isEmpty();
+        assertThat(HelpQuestion.help(new AgentRequest("Which tools does the Status map give you?", null, null, null, null),
+                help, false)).isEmpty();
+    }
+
+    @Test
     void theToolSelectionRequestsThatAreNotAboutHelpAreRarelyGivenHelp() throws Exception {
         List<String> given = new ArrayList<>();
         int asked = 0;

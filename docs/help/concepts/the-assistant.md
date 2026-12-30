@@ -16,7 +16,10 @@ The assistant is a chat panel beside your board. Ask in plain words, and it can:
   changes at once, and the card has **Undo** (see [Have the assistant write in a gadget](../tasks/write-with-the-assistant.md));
 - **explain**: what a gadget shows, what an error means, or how to do something, from the same help pages you are
   reading now, with a **Sources** card that opens the sections it used (see
-  [Ask the assistant about Armature](../tasks/ask-about-armature.md)).
+  [Ask the assistant about Armature](../tasks/ask-about-armature.md));
+- **say what is installed**: which capabilities your Armature has, whether each is active, and what one adds: its data
+  views, gadgets, skills, and the tools it offers the assistant, with why a tool is left out (see
+  [Capabilities](capabilities.md)).
 
 [![The assistant beside a board: it explains why the bill was higher and proposes a new board, with Apply and Reject](../images/proposed-board.png)](../images/proposed-board.png)
 

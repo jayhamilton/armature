@@ -278,7 +278,10 @@ public class AgentService {
 
                 Tools:
                 - navigate_boards reads boards by following hrefs, starting with no href. Use it to find a board,
-                  see its rows and gadgets with their ids, with their ids, or check what the person may do.%s
+                  see its rows and gadgets with their ids, or check what the person may do.%s It also reads
+                  /capability, the capabilities installed (connected services and extensions) with their state,
+                  and /capability/{id}, one capability's data views, gadgets, skills, and tools. Use those when
+                  asked what is installed, configured, connected, or available, or why something is missing.
                 - compose_board proposes a whole board in one call: every row and gadget as it should be
                   afterwards. For an existing board, read it first, keep the ids of what stays, and give its
                   boardId. Leave boardId out for a new board. The person applies or rejects the proposal, so

@@ -31,6 +31,7 @@ CI fails when either section is out of date (`PatternCatalogTest` in the Backend
 | Adapter | Adapter | [`A2aPeers`](../../backend/src/main/java/com/addf/backend/armature/a2aclient/A2aPeers.java) |  |
 | Adapter | Adapter | [`BoardScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/BoardScopedResources.java) |  |
 | Adapter | Adapter | [`CapabilityContributions`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityContributions.java) | Dependency inversion: Implements ports owned by the modules it extends. |
+| Adapter | Adapter | [`CapabilityNavigation`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityNavigation.java) | Dependency inversion: Implements the agent module's NavigableResources. |
 | Adapter | Adapter | [`CapabilityTools`](../../backend/src/main/java/com/addf/backend/armature/capability/CapabilityTools.java) | Dependency inversion: Implements the agent module's ContributedToolProvider. |
 | Adapter | Adapter | [`GadgetInstanceScopedResources`](../../backend/src/main/java/com/addf/backend/armature/board/GadgetInstanceScopedResources.java) |  |
 | Adapter | Adapter | [`InMemoryAnswerRepository`](../../backend/src/main/java/com/addf/backend/armature/answer/internal/InMemoryAnswerRepository.java) |  |

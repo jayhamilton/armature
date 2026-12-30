@@ -254,6 +254,63 @@ class AgentToolsTest extends ApiTest {
         assertThat(recorder.parts()).isEmpty();
     }
 
+    @Test
+    void theStartOfNavigationOffersTheCapabilities() {
+        JsonNode start = json.readTree(tools.navigateBoards(null, context(alice)));
+
+        assertThat(start.at("/alsoReadable/0/name").asString()).isEqualTo("capabilities");
+        assertThat(start.at("/alsoReadable/0/href").asString()).isEqualTo("/capability");
+    }
+
+    @Test
+    void theCapabilitiesAreReadWithTheirStateAndWhatTheyAdd() {
+        JsonNode list = json.readTree(tools.navigateBoards("/capability", context(alice)));
+
+        JsonNode hosting = capability(list, "hosting");
+        assertThat(hosting.get("name").asString()).isEqualTo("Hosting");
+        assertThat(hosting.get("href").asString()).isEqualTo("/capability/hosting");
+        assertThat(hosting.get("state").asString()).isIn("ACTIVE", "INACTIVE");
+        assertThat(hosting.get("trust").asString()).isEqualTo("trusted");
+        assertThat(hosting.at("/adds/skills").asInt()).isEqualTo(1);
+        assertThat(hosting.at("/adds/dataSources").asInt()).isEqualTo(1);
+        assertThat(hosting.get("adds").has("agents")).isFalse();
+        assertThat(list.has("canManage")).isFalse();
+
+        JsonNode asAdmin = json.readTree(tools.navigateBoards("/capability", context(actor(SignedInClients.ERIN))));
+        assertThat(asAdmin.get("canManage").asBoolean()).isTrue();
+    }
+
+    @Test
+    void oneCapabilityNamesWhatItAddsAndOnlyTheLinksThePersonMayFollow() {
+        JsonNode hosting = json.readTree(tools.navigateBoards("/capability/hosting", context(alice)));
+
+        assertThat(hosting.get("dataViews").get(0).asString()).startsWith("site-speed");
+        assertThat(hosting.get("gadgetTypes").get(0).asString()).startsWith("SiteHealthGadget");
+        assertThat(hosting.get("skills").get(0).asString()).isEqualTo("investigate-slowdown");
+        assertThat(hosting.get("settings").asInt()).isEqualTo(1);
+        assertThat(hosting.has("links")).isFalse();
+
+        JsonNode asAdmin = json.readTree(tools.navigateBoards("/capability/hosting", context(actor(SignedInClients.ERIN))));
+        assertThat(asAdmin.get("links").has("arm:configuration")).isTrue();
+        assertThat(recorder.toolCalls()).extracting(ToolCall::name).containsOnly("navigate_boards");
+    }
+
+    @Test
+    void aCapabilityThatIsNotThereIsRefusedWithItsHelp() {
+        assertThat(tools.navigateBoards("/capability/nowhere", context(alice))).startsWith("Refused:")
+                .contains("Nothing changed");
+        assertThat(tools.navigateBoards("/capability", context(null))).isEqualTo(tools.navigateBoards(null, context(null)));
+    }
+
+    private static JsonNode capability(JsonNode list, String id) {
+        for (JsonNode each : list.get("capabilities")) {
+            if (each.get("id").asString().equals(id)) {
+                return each;
+            }
+        }
+        throw new AssertionError("No capability " + id + " in " + list);
+    }
+
     private ToolContext context(Actor actor) {
         Map<String, Object> context = new HashMap<>();
         context.put(AgentTools.RECORDER_KEY, recorder);

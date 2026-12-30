@@ -33,6 +33,7 @@ _Others_
 * `c.a.b.a.c.CapabilityContributions`
 * `c.a.b.a.c.CapabilityGuard`
 * `c.a.b.a.c.CapabilityLinks`
+* `c.a.b.a.c.CapabilityNavigation`
 * `c.a.b.a.c.CapabilityTools`
 * `c.a.b.a.c.ManifestValidator`
 * `c.a.b.a.c.McpToolSource`

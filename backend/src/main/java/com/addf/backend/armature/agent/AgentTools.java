@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -36,7 +37,8 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
- * The assistant's four tools: it reads boards by following their links ({@code navigate_boards}), changes
+ * The assistant's own tools: it reads boards, and since SPEC-INC-20 the capabilities installed, by following their
+ * links ({@code navigate_boards}, with {@link NavigableResources} for what is not a board), changes
  * them by proposing a whole board ({@code compose_board}), explains errors from the help catalog
  * ({@code search_help}) (SPEC-INC-03, 03b, down from seven), and answers questions with live data as a
  * gadget the person can pin ({@code answer_with_gadget}, SPEC-INC-05, decision 4). Each acts as the person the request is
@@ -77,11 +79,12 @@ public class AgentTools {
     private final GadgetLibrary library;
     private final AgentActions actions;
     private final GadgetContents gadgets;
+    private final List<NavigableResources> resources;
     private final JsonMapper json;
 
     public AgentTools(BoardService boards, BoardLinks boardLinks, BoardCompositionService compositions,
             BoardCompositionLinks compositionLinks, HelpSearch help, GadgetLibrary library, AgentActions actions,
-            GadgetContents gadgets, JsonMapper json) {
+            GadgetContents gadgets, List<NavigableResources> resources, JsonMapper json) {
         this.boards = boards;
         this.boardLinks = boardLinks;
         this.compositions = compositions;
@@ -90,14 +93,19 @@ public class AgentTools {
         this.library = library;
         this.actions = actions;
         this.gadgets = gadgets;
+        this.resources = List.copyOf(resources);
         this.json = json;
     }
 
     @Tool(name = "navigate_boards", description = "Read Armature by following links. With no href: the "
-            + "boards the person can see, each with its href. With a board's href (/board/{id}): its title, "
-            + "state, rows, gadgets with their ids, and the links for what the person may do with it now. "
-            + "With a composition's href (/boardComposition/{id}): a proposal and its changes. Never changes "
-            + "anything. Use it to find a board, see what is on it, or check what is allowed.")
+            + "boards the person can see, each with its href, and the hrefs of what else can be read, such as "
+            + "the capabilities. With a board's href (/board/{id}): its title, state, rows, gadgets with their ids, "
+            + "and the links for what the person may do with it now. With a composition's href "
+            + "(/boardComposition/{id}): a proposal and its changes. With /capability: the capabilities (connected "
+            + "services and extensions) installed, each with its state and what it adds; with /capability/{id}: "
+            + "one capability's data views, gadgets, skills, and tools, and why a tool is not offered. Never "
+            + "changes anything. Use it to find a board, see what is on it, check what is allowed, or say what is "
+            + "installed and configured.")
     public String navigateBoards(
             @ToolParam(required = false, description = "The href to read, from an earlier answer; leave out to start "
                     + "from the list of boards.") String href,
@@ -124,6 +132,12 @@ public class AgentTools {
             }
             if (composition.matches()) {
                 return text(compositionView(actor, compositions.composition(actor, composition.group(1))));
+            }
+            for (NavigableResources family : resources) {
+                Optional<Map<String, Object>> read = family.read(actor, address);
+                if (read.isPresent()) {
+                    return text(read.get());
+                }
             }
             return "Armature has nothing at '" + address + "' for this tool. Call navigate_boards with no href "
                     + "and follow the hrefs it gives.";
@@ -316,8 +330,22 @@ public class AgentTools {
             entry.put("state", board.state().name());
             return entry;
         }).toList();
-        return Map.of("boards", list, "next", "Read a board with navigate_boards and its href; propose a new "
-                + "board with compose_board and no boardId.", "gadgetTypes", library.catalog().split("\n"));
+        Map<String, Object> start = new LinkedHashMap<>();
+        start.put("boards", list);
+        start.put("next", "Read a board with navigate_boards and its href; propose a new board with compose_board and "
+                + "no boardId.");
+        start.put("gadgetTypes", library.catalog().split("\n"));
+        if (!resources.isEmpty()) {
+            List<Map<String, Object>> more = resources.stream().map(family -> {
+                Map<String, Object> entry = new LinkedHashMap<>();
+                entry.put("name", family.name());
+                entry.put("href", family.href());
+                entry.put("tells", family.description());
+                return entry;
+            }).toList();
+            start.put("alsoReadable", more);
+        }
+        return start;
     }
 
     private Map<String, Object> boardView(Actor actor, Board board, boolean withContents) {
