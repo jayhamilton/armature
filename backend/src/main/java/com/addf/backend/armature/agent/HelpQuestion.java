@@ -17,7 +17,8 @@ import com.addf.backend.armature.help.HelpSearch;
  *       write in a gadget gets the search's strong passages, at most {@value #MOST}: named exactly, or agreed on by the
  *       keyword search and the search by meaning. A weak match is never given.</li>
  *   <li>Except a question about the person's own things ("Which of my boards are published?", "Is the store fast
- *       right now?"), unless it asks how or why: a tool answers those, and help in the prompt would draw a small model
+ *       right now?"), or about what this Armature has installed or configured ("What capabilities are configured?",
+ *       SPEC-INC-20), unless it asks how or why: a tool answers those, and help in the prompt would draw a small model
  *       away from calling it.</li>
  *   <li>Anything else gets nothing, and the model can still call {@code search_help}.</li>
  * </ul>
@@ -29,7 +30,8 @@ final class HelpQuestion {
     static final int MAX_TEXT = 1_200;
 
     private static final Pattern THEIR_OWN = Pattern.compile(
-            "\\b(my|mine|here|right now|currently|today|this (week|month|year))\\b", Pattern.CASE_INSENSITIVE);
+            "\\b(my|mine|our|here|right now|currently|today|this (week|month|year)|configured|installed|connected|"
+                    + "enabled|disabled|active|set up|(do|does) (you|we) have|give you)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern HOW_OR_WHY = Pattern.compile("^\\s*(how|why)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern PROBLEM = Pattern.compile("/problems/([a-z0-9]+(?:-[a-z0-9]+)*)");
     private static final Pattern ASKS = Pattern.compile(

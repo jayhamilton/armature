@@ -37,6 +37,12 @@ A capability is activated when it is first needed. The Capabilities tab shows it
 Gadgets already placed from a disabled or removed capability stay on their boards and show no data until it is back
 ([The capability behind this is not available](../problems/capability-unavailable.md)).
 
+## Ask the assistant what is installed
+
+Ask *What capabilities are configured?* or *Which tools does the Status map give you?*, and the assistant reads the list the
+Capabilities tab shows: each one's state, what it adds, its skills, and which of its tools it is offered and why
+not. It only reads. Activating, disabling, or changing a capability stays with an administrator.
+
 ## Who manages them
 
 Registering, activating, disabling, enabling, changing settings, and removing capabilities need the Capability Admin

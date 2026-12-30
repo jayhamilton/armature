@@ -6,7 +6,7 @@ numbers are made and holds them.
 
 ## The prompt set
 
-[`prompts.json`](../../backend/src/test/resources/agent/tool-selection/prompts.json) holds 50 requests a person might
+[`prompts.json`](../../backend/src/test/resources/agent/tool-selection/prompts.json) holds 55 requests a person might
 type in the assistant panel, against one fixed board ("Sales": Revenue, Monthly trend, Top accounts, Notes), while the
 demo's online store is slow:
 
@@ -20,6 +20,7 @@ demo's online store is slow:
 | service data | 8 | One fact from one service (since INC-13b) |
 | slowdown | 6 | Why the site is slow and when someone can help, which takes two readings (since INC-13b) |
 | write in a gadget | 6 | Put, change, or shorten the words of the board's Text gadget (since INC-15a) |
+| capabilities | 5 | Which capabilities are installed, whether one is active, and what one adds (since INC-20a) |
 
 Since INC-18c the assistant is given the guide's best sections with a help question, so a help request is right with
 `search_help` or with no tool at all: the answer may already be in the sections it was given.
@@ -178,3 +179,7 @@ day with the same model:
 
 The seven tools from before INC-03b, and the three from INC-03b, were never measured. The INC-03 claim that fewer tools
 help is still not shown.
+
+The five capability requests (INC-20a) have not been run. Before INC-20a the assistant had no way to read the
+capabilities, so they have no "before" result. They are right with `navigate_boards` alone; the request about what the
+Billing service can give is also right with no tool, since the data views are in the system prompt.

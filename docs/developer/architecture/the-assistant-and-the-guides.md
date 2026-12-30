@@ -50,8 +50,9 @@ A host with no internet access can copy the two files into the cache folder, or 
 
 When a message reads as a question about Armature, the assistant runs the search before it calls the model. Up to two
 strong matches go into the prompt as a *Help that may answer this* section, each with its link. A problem's type URI
-brings its whole page. A question about the person's own things, such as *which of my boards are published*, gets no
-help section, because its answer is in their data.
+brings its whole page. A question about the person's own things, such as *which of my boards are published*, or about
+what this Armature has installed, such as *what capabilities are configured*, gets no help section, because its answer is
+in their data or in the capabilities, which `navigate_boards` reads (ADR-0042).
 
 The model can also call `search_help` itself; it gets the best passages, not whole pages. The prompt asks it to answer
 from those sections, link them, and say when the guides do not cover a question.
