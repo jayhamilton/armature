@@ -10,7 +10,9 @@ topic: task
 
 1. Select **Configure** in the gadget's header. The **Configure** panel opens beside the board. While you configure it,
    the gadget has a ring in the app's color, its header is tinted, and a *Configuring* tag follows its title, so
-   nothing covers the gadget itself.
+   nothing covers the gadget itself. One gadget is configured at a time: select **Configure** on another gadget and
+   the panel shows that gadget's settings instead, while the first gadget leaves configuration mode and keeps what you
+   changed.
 2. Change the settings on the panel's tabs, usually **Configuration** (title and display options) and **Data**.
 
    [![The Configure panel for a bar chart, with its data source and Save marked, beside the gadget in configuration mode](../images/configure-a-gadget.png)](../images/configure-a-gadget.png)

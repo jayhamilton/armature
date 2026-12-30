@@ -84,6 +84,18 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
         }
       });
 
+    // One gadget is configured at a time, since the panel shows one gadget's settings. When another gadget opens
+    // the panel, this one leaves configuration mode, its ring, tint and tag going with it. The panel stays open for
+    // the other gadget, so this asks for no close and no board reload. What was typed here is kept: the panel saves
+    // each change as it is made, and hands a change still waiting to be sent to this gadget (ConfigPanelComponent).
+    this.eventService.listenForOpenConfigPanelEvent()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((event) => {
+        if (this.inConfig && event.data.instanceId !== this.gadgetInstanceId) {
+          this.leaveConfigMode();
+        }
+      });
+
     // Locking mid-edit shouldn't leave a gadget stuck in configuration mode
     // with no menu item left to exit it — force it closed the moment the
     // board locks.
@@ -193,6 +205,14 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
     this.eventService.emitOpenHelpPanelEvent({
       data: { title: this.title, helpTopic: this.helpTopic }
     });
+  }
+
+  /** Out of configuration mode because another gadget is now being configured. */
+  private leaveConfigMode() {
+    this.menuLabel = 'Configure';
+    this.toggleConfigModeEvent.emit();
+    // The other gadget's click is what Angular sees; this card changes outside it (the app is zoneless).
+    this.changeDetectorRef.markForCheck();
   }
 
   setMenuLabel() {

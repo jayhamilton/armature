@@ -237,3 +237,24 @@ Found during the review and left alone, each for the reason given. A later pass 
   "Configuring" rather than "Configuration Mode", to fit a narrow header.
 - **Checked:** `steady-gadget-configuration.spec.ts` now finds the tag and checks that it sits above the body and before
   the header's buttons, and still that the card keeps one height. Both hosts build. Pictures taken again in CI.
+
+### 17. One gadget is configured at a time
+
+- **Asked for by the owner (2026-12-30):** the configuration panel shows one gadget's properties, so choosing
+  Configure on another gadget should take any gadget already being configured out of configuration mode.
+- **Found:** in both hosts the panel moved to the second gadget, but the first kept its ring, tinted header,
+  "Configuring" tag and its **Exit Configuration** button, and it stayed that way until the panel closed for good.
+  Each gadget's header only left configuration mode when the panel closed, and switching gadgets does not close it.
+- **Changed:** each gadget's header now also listens for the panel opening. When it opens for another gadget, a header
+  in configuration mode leaves it, without asking the panel to close or the board to reload. The same rule covers a
+  gadget that started in configuration mode because a required setting was empty.
+- **Decisions taken:** what was typed for the first gadget is kept, not discarded or asked about. Both hosts already
+  save each change as it is typed (after a 100 ms pause), so the only change at risk is one typed in the last moment
+  before switching. React already saved it to the first gadget (its timer holds that gadget's save), and in Angular
+  the panel now takes that waiting change from the form and saves it to the first gadget before showing the second
+  (`DynamicFormComponent.takePendingChange`). Asking "discard your changes?" would fit a form that saves only on
+  Save, which this one is not.
+- **Checked:** `one-gadget-configured.spec.ts` configures one Bar Chart, types a new title, configures a second, and
+  checks in both hosts that only the second shows "Configuring", the panel shows the second's settings, the first
+  kept its new title, and closing the panel leaves no gadget in configuration mode. Angular unit tests cover the
+  header leaving configuration mode and the form handing over a waiting change.

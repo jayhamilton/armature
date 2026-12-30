@@ -53,7 +53,9 @@ export function DynamicForm({
 
   // The config panel reuses a single DynamicForm across gadgets — rebuild
   // whenever the selected gadget changes, so stale values from the
-  // previous gadget don't carry over.
+  // previous gadget don't carry over. A change still waiting out the
+  // debounce is not cancelled: its timer holds the previous gadget's
+  // onUpdateProperties, so it is saved to the gadget it was typed for.
   useEffect(() => {
     setValues(buildInitialValues(propertyPages));
     setDirty(false);
