@@ -12,6 +12,7 @@ test('configuring a second gadget takes the first out of configuration mode and 
   await login(page);
   await createBoard(page, 'Shop');
   await addGadget(page, 'Bar Chart');
+  await page.waitForTimeout(1100); // a second add within a second is ignored
   await addGadget(page, 'Bar Chart');
   await page.waitForTimeout(1000); // the library panel closing and the cards settling
 
