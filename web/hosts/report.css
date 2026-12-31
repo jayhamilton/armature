@@ -1,0 +1,82 @@
+/* The Report theme (SPEC-INC-21, 21c), the same in both hosts. Its colors, its square cards with a rule on top, and its
+   serif headlines are tokens (contracts/themes/themes.json); what tokens cannot say is here, under the theme's name on
+   <body>: the board's heading set like a report's, with the day above it and its description as a lead line, and gadgets
+   as open sections under their rule. Shown full size, a gadget keeps its usual card. */
+
+.banner-kicker {
+  display: none;
+}
+
+body[data-theme='report'] .banner-kicker {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+body[data-theme='report'] .board-banner {
+  align-items: flex-start;
+  padding-top: 32px;
+  padding-bottom: 14px;
+}
+
+body[data-theme='report'] .banner-title {
+  font-family: var(--app-font-headline);
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: normal;
+}
+
+body[data-theme='report'] .banner-description {
+  max-width: 62ch;
+  margin-top: 10px;
+  color: color-mix(in srgb, var(--app-text) 82%, transparent);
+  font-family: var(--app-font-headline);
+  font-size: 19px;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+body[data-theme='report'] .board-banner .board-bar {
+  margin-top: 4px;
+}
+
+/* Gadgets: no fill or tint, the rule the card's shadow draws on top, and words flush with it. */
+body[data-theme='report'] .gadget-card:not(:popover-open),
+body[data-theme='report'] .gadget-card.gadget-card--tinted:not(.cdk-drag-placeholder):not(:popover-open) {
+  --gadget-surface: var(--app-background);
+  background: transparent;
+}
+
+body[data-theme='report'] .gadget-card:not(:popover-open) .gadget-header {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+body[data-theme='report'] .gadget-card:not(:popover-open) > .gadget-body.gadget-body {
+  padding-right: 0;
+  padding-left: 0;
+}
+
+/* The move handle, the gadget's icon, shows while the pointer or the keyboard is on the gadget. */
+body[data-theme='report'] .gadget-card:not(:hover):not(:focus-within) .gadget-handle {
+  display: none;
+}
+
+body[data-theme='report'] .gadget-title {
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+body[data-theme='report'] .gadget-subtitle {
+  font-family: var(--app-font-headline);
+  font-size: 15px;
+  white-space: normal;
+}

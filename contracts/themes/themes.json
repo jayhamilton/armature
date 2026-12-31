@@ -8,7 +8,8 @@
         "background": "#111314", "surface": "#191c1d", "surface-quiet": "#222627", "text": "#eceeee", "text-secondary": "#9aa1a4",
         "border": "#2a2e30", "border-strong": "#4b5255", "input-border": "#788084",
         "subject-1": "#6db1ff", "subject-2": "#ff9f61", "subject-3": "#d29bf7", "subject-4": "#4fd6a4", "subject-5": "#fcc94f",
-        "card-radius": "10px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.4)"
+        "card-radius": "10px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.4)",
+        "font-headline": "var(--app-font)"
       }
     },
     {
@@ -19,7 +20,8 @@
         "background": "#f6f6f5", "surface": "#ffffff", "surface-quiet": "#eff0ef", "text": "#17191a", "text-secondary": "#62686b",
         "border": "#e3e4e3", "border-strong": "#c3c8ca", "input-border": "#7c8386",
         "subject-1": "#1a73e8", "subject-2": "#e2631a", "subject-3": "#9345c4", "subject-4": "#0f9a6c", "subject-5": "#efa80f",
-        "card-radius": "10px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.08)"
+        "card-radius": "10px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.08)",
+        "font-headline": "var(--app-font)"
       }
     },
     {
@@ -30,7 +32,8 @@
         "background": "#f3f5fa", "surface": "#ffffff", "surface-quiet": "#eef1f7", "text": "#1a2138", "text-secondary": "#5b6478",
         "border": "#e6e9f0", "border-strong": "#c5cbd8", "input-border": "#7a8399",
         "subject-1": "#3366ff", "subject-2": "#e0a100", "subject-3": "#00a37a", "subject-4": "#8f5cf5", "subject-5": "#ff8a3d",
-        "card-radius": "16px", "card-shadow": "0 1px 2px rgba(26, 33, 56, 0.06), 0 6px 20px rgba(26, 33, 56, 0.07)", "card-shadow-hover": "0 2px 4px rgba(26, 33, 56, 0.08), 0 10px 28px rgba(26, 33, 56, 0.12)"
+        "card-radius": "16px", "card-shadow": "0 1px 2px rgba(26, 33, 56, 0.06), 0 6px 20px rgba(26, 33, 56, 0.07)", "card-shadow-hover": "0 2px 4px rgba(26, 33, 56, 0.08), 0 10px 28px rgba(26, 33, 56, 0.12)",
+        "font-headline": "var(--app-font)"
       }
     },
     {
@@ -41,7 +44,8 @@
         "background": "#edf1f7", "surface": "#ffffff", "surface-quiet": "#f0f4f8", "text": "#1f2933", "text-secondary": "#52606d",
         "border": "#d9e2ec", "border-strong": "#bcccdc", "input-border": "#7b8794",
         "subject-1": "#1f4e79", "subject-2": "#b7791f", "subject-3": "#6b46c1", "subject-4": "#2f855a", "subject-5": "#c05621",
-        "card-radius": "4px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong)"
+        "card-radius": "4px", "card-shadow": "0 0 0 1px var(--app-border)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong)",
+        "font-headline": "var(--app-font)"
       }
     },
     {
@@ -52,7 +56,20 @@
         "background": "#1b1b38", "surface": "#252547", "surface-quiet": "#2d2d58", "text": "#ffffff", "text-secondary": "#b4b4db",
         "border": "#323259", "border-strong": "#4a4a7a", "input-border": "#8080b0",
         "subject-1": "#a16eff", "subject-2": "#ffd36b", "subject-3": "#42aaff", "subject-4": "#ff9a52", "subject-5": "#00d68f",
-        "card-radius": "14px", "card-shadow": "0 0 0 1px var(--app-border), 0 8px 24px rgba(10, 10, 40, 0.35)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 10px 28px rgba(10, 10, 40, 0.5)"
+        "card-radius": "14px", "card-shadow": "0 0 0 1px var(--app-border), 0 8px 24px rgba(10, 10, 40, 0.35)", "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 10px 28px rgba(10, 10, 40, 0.5)",
+        "font-headline": "var(--app-font)"
+      }
+    },
+    {
+      "id": "report", "displayName": "Report", "description": "Paper and serif headlines, like a newspaper's graphics page", "mode": "light",
+      "tokens": {
+        "brand": "#2c5c8a", "brand-contrast": "#ffffff", "brand-ink": "#2c5c8a", "brand-tint": "rgba(44, 92, 138, 0.08)", "brand-tint-strong": "rgba(44, 92, 138, 0.14)",
+        "bar": "#faf8f4", "bar-text": "#121212", "bar-text-quiet": "#5a5a5a", "bar-hover": "rgba(18, 18, 18, 0.06)", "bar-mark": "#121212", "logo": "#121212",
+        "background": "#faf8f4", "surface": "#faf8f4", "surface-quiet": "#f1ede5", "text": "#121212", "text-secondary": "#5a5a5a",
+        "border": "#e4dfd5", "border-strong": "#bfb8aa", "input-border": "#8a8478",
+        "subject-1": "#2c5c8a", "subject-2": "#c2582c", "subject-3": "#7a5195", "subject-4": "#2a8a6a", "subject-5": "#b8901f",
+        "card-radius": "0px", "card-shadow": "inset 0 2px 0 #121212", "card-shadow-hover": "inset 0 2px 0 #121212, 0 6px 18px rgba(0, 0, 0, 0.06)",
+        "font-headline": "'Source Serif 4', Georgia, 'Times New Roman', serif"
       }
     }
   ]

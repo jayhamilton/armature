@@ -1,6 +1,8 @@
 @if (boardTitle) {
   <div class="board-banner">
     <div class="banner-text">
+      <!-- The day, above the title, as a report dates itself; shown by the Report theme (SPEC-INC-21, 21c). -->
+      <span class="banner-kicker">{{ today }}</span>
       <span class="banner-title">{{ boardTitle }}</span>
       @if (boardDescription) {
         <span class="banner-description">{{ boardDescription }}</span>

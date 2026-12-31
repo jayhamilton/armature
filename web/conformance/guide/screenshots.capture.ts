@@ -142,6 +142,13 @@ test('choose a theme', async () => {
   await cosmic.click();
   await expect(alice.locator('body')).toHaveAttribute('data-theme', 'cosmic');
   await picture(alice, 'choose-a-theme', { ring: [cosmic] });
+  // The Report theme on the same board, with the dialog closed (SPEC-INC-21, 21c).
+  await dialog.getByRole('radio', { name: /^Report\b/ }).click();
+  await expect(alice.locator('body')).toHaveAttribute('data-theme', 'report');
+  await close(alice, 'Close');
+  await picture(alice, 'report-theme');
+  await alice.getByRole('button', { name: 'Account' }).click();
+  await alice.getByRole('menuitem', { name: 'Appearance' }).click();
   // Back to the pictures' own theme, for the ones after this.
   await dialog.getByRole('radio', { name: /^Armature dark\b/ }).click();
   await close(alice, 'Close');
