@@ -701,6 +701,8 @@ Each extension seam gets a skill that encodes the pattern, generates the code, d
 
 Eleven increments, each small enough to finish, demo, and document on its own; nothing starts until the previous increment's report is written.
 
+The owner asked for more increments after INC-10 (DOCS-01, then INC-11 onward); each has its own spec in `.work/specs/`. [`ROADMAP.md`](../../ROADMAP.md) lists every increment with its status, and what is not built yet.
+
 | Inc | Theme | Demo at the end | Vision outcome |
 | --- | --- | --- | --- |
 | 00a, 00b, 00c | Scaffold, docs and CI, modules and patterns | New repo builds and runs as before; ADRs and baseline C4; verified modules | All |
