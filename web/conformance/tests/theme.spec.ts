@@ -52,6 +52,7 @@ test("Report reads like a report: the day above the board's title, serif headlin
   await login(page);
   await createBoard(page, 'Shop');
   await addGadget(page, 'Bar Chart');
+  await chooseTheme(page, 'Armature dark');
   await expect(page.locator('.banner-kicker')).toBeHidden();
 
   await chooseTheme(page, 'Report');

@@ -63,9 +63,11 @@ body[data-theme='report'] .gadget-card:not(:popover-open) > .gadget-body.gadget-
   padding-left: 0;
 }
 
-/* The move handle, the gadget's icon, shows while the pointer or the keyboard is on the gadget. */
-body[data-theme='report'] .gadget-card:not(:hover):not(:focus-within) .gadget-handle {
-  display: none;
+/* The move handle, the gadget's icon, stays: hiding it would take it from the keyboard (SPEC-INC-21, 21e). It sits flush
+   with the rule, like the words. */
+body[data-theme='report'] .gadget-card:not(:popover-open) .gadget-handle {
+  width: 24px;
+  place-items: center start;
 }
 
 body[data-theme='report'] .gadget-title {

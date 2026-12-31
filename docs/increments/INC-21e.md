@@ -11,6 +11,9 @@ Spec: [`.work/specs/SPEC-INC-21.md`](../../.work/specs/SPEC-INC-21.md). Branch: 
 - Report is first in the theme catalog (`contracts/themes/themes.json`, the backend's copy, core's copy) and core's
   `DEFAULT_THEME_ID` is `report`, so both hosts show it to anyone who has not chosen. Armature dark's description no
   longer calls it the default.
+- Report keeps each gadget's move handle in view, flush with the rule, rather than hiding it until the pointer comes:
+  a hidden handle cannot take the keyboard's focus, so gadgets could not be moved from the keyboard.
+- Two conformance tests about cards (transparent background, Report's own) first choose a theme with cards.
 - Docs: *Choose a theme* (Report first and the default; who keeps another), *Armature at a glance*, the README and the
   Angular README. ADR 0044.
 
