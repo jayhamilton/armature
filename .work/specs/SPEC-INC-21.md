@@ -32,7 +32,9 @@ them, not like the output of a data tool: headings in words, findings stated, th
 ## Out of scope
 
 - Findings for pie, bubble, and number charts, and findings worded by a model.
-- Making *Report* the default theme: the owner is asked when 21c is ready.
+- Making *Report* the default theme: the owner chose it on Dec 31 2026 ("Make it the default"); built in **21e**:
+  Report first in the catalog and `DEFAULT_THEME_ID`, so whoever has not chosen sees it. The guide's pictures stay in
+  Armature dark.
 - New illustrations beyond the twelve built in.
 
 ## Decisions taken

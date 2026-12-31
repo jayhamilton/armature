@@ -40,6 +40,8 @@ const stored = (page: Page) =>
 test.beforeEach(async ({ page }) => {
   await stubBackend(page);
   await login(page);
+  // A theme whose gadgets have cards: Report, the default, draws every gadget without one (SPEC-INC-21, 21c).
+  await chooseTheme(page, 'Armature dark');
   await createBoard(page, 'Shop');
   await addGadget(page, 'Bar Chart');
   await page.waitForTimeout(1000); // the library panel closing and the card settling

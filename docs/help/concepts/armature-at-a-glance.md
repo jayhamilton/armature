@@ -22,7 +22,7 @@ question.
 | Pinned answer | An answer you put on a board. Armature keeps it current. See [Pinned answers](pinned-answers.md). |
 | Capability | Armature's plugin: a service described by one manifest. It adds data, gadget types, commands, help, and apps. See [Capabilities](capabilities.md). |
 | Assistant skill | Optional know how a capability can bring for the assistant: the steps for a kind of request. See [Assistant skills](assistant-skills.md). |
-| Theme | How the whole app looks to you, from Armature dark to Cosmic; it follows you to every device. See [Choose a theme](../tasks/choose-a-theme.md). |
+| Theme | How the whole app looks to you, from Report, the default, to Cosmic; it follows you to every device. See [Choose a theme](../tasks/choose-a-theme.md). |
 | Problem | When something cannot be done, Armature says what happened, why, and what you can do, with a help page. See [Problems and help](problems-and-help.md). |
 
 ## Built to be extended
