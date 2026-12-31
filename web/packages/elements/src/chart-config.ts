@@ -53,6 +53,22 @@ function color(look: ChartLook, index: number): string {
   return faded(palette[index % palette.length] ?? look.subject, index < palette.length ? 1 : index < palette.length * 2 ? 0.55 : 0.3);
 }
 
+/** Look prototype: an ISO day such as 2026-12-01 as "Dec 1"; anything else as it is. */
+export function friendlyName(name: string): string {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(name);
+  if (!day) return name;
+  const date = new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/** Look prototype: a long bar name on two short lines instead of turned on its side. */
+function wrapped(name: string): string | string[] {
+  const words = name.split(" ");
+  if (name.length <= 12 || words.length < 2) return name;
+  const half = Math.ceil(words.length / 2);
+  return [words.slice(0, half).join(" "), words.slice(half).join(" ")];
+}
+
 /** An axis number: in full under 10,000, then short, such as 20K. */
 const tick = shortNumber;
 
@@ -102,7 +118,20 @@ function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbe
         title: title("chartShowXAxisLabel", "chartXAxisLabel"),
         grid: { display: false },
         border: { display: false },
-        ticks: { color: look.quiet, font, maxRotation: 0, autoSkipPadding: 14, ...(kind === "numbers" ? { callback: tick } : {}) },
+        ticks: {
+          color: look.quiet,
+          font,
+          maxRotation: 0,
+          autoSkipPadding: 14,
+          ...(kind === "numbers"
+            ? { callback: tick }
+            : {
+                callback(this: { getLabelForValue(value: number): unknown }, value: string | number) {
+                  const label = this.getLabelForValue(Number(value));
+                  return typeof label === "string" ? friendlyName(label) : (label as string[]);
+                },
+              }),
+        },
       },
       y: {
         display: bool(config, "chartShowYAxis", true),
@@ -123,21 +152,21 @@ export function barChart(config: GadgetConfig, data: readonly Point[], look: Cha
   const options = common(config, look, "category", false) as NonNullable<ChartConfiguration<"bar">["options"]>;
   // Only its name says which bar is which, so names turn rather than some being left out, as days under a line are.
   const names = options.scales?.["x"]?.ticks;
-  if (names) Object.assign(names, { maxRotation: 50, autoSkip: sorted.length > 12 });
+  if (names) Object.assign(names, { maxRotation: 0, autoSkip: sorted.length > 12 });
   const showValues = bool(config, "chartShowDataLabel");
   options.plugins = { ...options.plugins, armatureValues: { display: showValues, color: look.text, font: look.font } };
   if (showValues) options.layout = { padding: { top: VALUE_LABEL_ROOM } };
   return {
     type: "bar",
     data: {
-      labels: sorted.map((point) => point.name),
+      labels: sorted.map((point) => wrapped(point.name)),
       datasets: [
         {
           label: text(config, "title", "Value"),
           data: sorted.map((point) => point.value),
           backgroundColor: bool(config, "chartGradient") ? fade(look.subject, 1, 0.45) : look.subject,
           hoverBackgroundColor: faded(look.subject, 0.8),
-          borderRadius: bool(config, "chartRoundEdges") ? 12 : 4,
+          borderRadius: bool(config, "chartRoundEdges") ? 12 : 6,
           maxBarThickness: 44,
           categoryPercentage: 0.75,
         },

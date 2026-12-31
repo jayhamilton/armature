@@ -235,7 +235,7 @@ export function AgentPanel() {
       <div className="agent-panel-header">
         <div className="agent-panel-header-text">
           <span className="agent-panel-title">Assistant</span>
-          <span className="agent-panel-subtitle">Conversational dashboard helper</span>
+          <span className="agent-panel-subtitle">Ask about your boards in your own words</span>
         </div>
         <div className="agent-panel-header-actions">
           {speech.voiceOutputSupported && (
@@ -265,8 +265,18 @@ export function AgentPanel() {
       <div className="agent-panel-body">
         <div className="agent-panel-conversation" ref={conversationRef} onScroll={onConversationScroll}>
           {messages.length === 0 && (
-            <div className="agent-panel-empty-state">
-              <p>Ask the dashboard to create boards, add widgets, or explain the current view.</p>
+            <div className="agent-panel-empty-state look-welcome">
+              {/* Look prototype: a welcome with a few things to try, each of which fills the box below. */}
+              <MatIcon className="look-welcome-icon">auto_awesome</MatIcon>
+              <p className="look-welcome-title">What would you like to know?</p>
+              <p>I can explain what a board shows, find what changed, or build a new board for you.</p>
+              <div className="look-welcome-ideas">
+                {['What changed on this board this week?', 'Why is my bill higher this month?', 'Make a board for the support team'].map((idea) => (
+                  <button key={idea} type="button" className="look-welcome-idea" onClick={() => setPrompt(idea)}>
+                    {idea}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

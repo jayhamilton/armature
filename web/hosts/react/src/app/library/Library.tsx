@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
@@ -19,6 +18,27 @@ import './Library.css';
  * library here is a plain scrolling list rather than a virtualized one
  * (library.json holds ~11 gadgets, well within "just render them all").
  */
+
+/** Look prototype: "Bar Chart" as "Bar chart". */
+function sentenceCase(title: string): string {
+  return title.replace(/ ([A-Z])([a-z])/g, (_, first: string, next: string) => ` ${first.toLowerCase()}${next}`);
+}
+
+/** Look prototype: what each built in gadget is for, in a reader's words. */
+const PLAIN_PURPOSE: Readonly<Record<string, string>> = {
+  BarChartComponent: 'Compare amounts side by side',
+  AreaChartComponent: 'See totals rise and fall over time',
+  PieChartComponent: 'Show how a whole splits into parts',
+  BubbleChartComponent: 'Compare things on three measures at once',
+  NumberCardComponent: 'A few headline numbers together',
+  LineChartComponent: 'Follow a trend over time',
+  TableComponent: 'Rows and columns, like a spreadsheet',
+  StatisticComponent: 'One number that matters, with its change',
+  TextComponent: 'Notes, headings, and lists',
+  VideoComponent: 'Play a YouTube video',
+  IllustrationComponent: 'A picture to set the tone',
+};
+
 export function Library({ open = false }: { open?: boolean }) {
   const [builtIn, setBuiltIn] = useState<IGadget[]>([]);
   const [contributed, setContributed] = useState<IGadget[]>([]);
@@ -64,7 +84,7 @@ export function Library({ open = false }: { open?: boolean }) {
   return (
     <div className="library-panel">
       <div className={['library-panel-header', collapsed ? 'collapsed' : ''].filter(Boolean).join(' ')}>
-        {!collapsed && <span className="library-panel-title">Add gadget ({library.length})</span>}
+        {!collapsed && <span className="library-panel-title">Add to this board</span>}
         <div className="library-panel-header-actions">
           <Tooltip title={collapsed ? 'Expand' : 'Collapse'} placement="left">
             <IconButton
@@ -120,21 +140,12 @@ export function Library({ open = false }: { open?: boolean }) {
                     <MatIcon>{gadget.actions?.[0]?.name ?? 'add'}</MatIcon>
                   </IconButton>
                 </Tooltip>
+                {/* Look prototype: a plain name and one line on what it is for; no type jargon or tag chips. */}
                 <CardHeader
                   avatar={<MatIcon className="library-icon">{gadget.icon}</MatIcon>}
-                  title={gadget.title}
-                  subheader={gadget.subtitle}
+                  title={sentenceCase(gadget.title)}
+                  subheader={PLAIN_PURPOSE[gadget.componentType] ?? gadget.description}
                 />
-                <CardContent>{gadget.description}</CardContent>
-                {gadget.tags.length > 0 && (
-                  <div className="library-card-tags">
-                    {gadget.tags.map((tag) => (
-                      <span key={tag.name} className="tag-pill">
-                        {tag.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </Card>
             ))}
           </div>

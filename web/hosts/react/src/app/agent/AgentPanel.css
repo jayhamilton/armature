@@ -357,3 +357,48 @@
   text-align: left;
   text-transform: none;
 }
+
+/* Look prototype: the assistant's welcome. */
+.look-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 24px 4px 8px;
+}
+
+.look-welcome-icon {
+  color: var(--app-brand);
+  font-size: 28px !important;
+}
+
+.agent-panel-empty-state p.look-welcome-title {
+  color: var(--app-text);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.look-welcome-ideas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.look-welcome-idea {
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--app-text);
+  background: var(--app-surface-quiet);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.look-welcome-idea:hover {
+  border-color: var(--app-brand);
+  background: var(--app-brand-tint);
+}

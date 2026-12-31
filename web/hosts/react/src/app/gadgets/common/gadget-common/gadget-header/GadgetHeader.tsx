@@ -16,6 +16,16 @@ import { showReadings, toggleFull } from '@armature/elements';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage } from '../gadget-base/gadget.model';
 
+
+/**
+ * Look prototype: the library's own subtitles name the kind of gadget ("Vertical bar chart"). On a board they say nothing a
+ * reader needs, so a card shows only a subtitle a person wrote.
+ */
+const TYPE_SUBTITLES = new Set([
+  'Vertical bar chart', 'Multi-series area chart', 'Proportional data chart', 'X/Y/size scatter chart', 'KPI metric cards',
+  'Multi-series line chart', 'Tabular data', 'Single metric', 'Markdown text block', 'YouTube video player', 'unDraw illustration',
+]);
+
 export interface GadgetHeaderProps {
   title: string;
   subtitle: string;
@@ -188,7 +198,7 @@ export function GadgetHeader({
             <h2 className="gadget-title">{title}</h2>
             {inConfig && <span className="config-mode-indicator">Configuring</span>}
           </div>
-          {subtitle && <p className="gadget-subtitle">{subtitle}</p>}
+          {subtitle && !TYPE_SUBTITLES.has(subtitle) && <p className="gadget-subtitle">{subtitle}</p>}
         </div>
         <span className="gadget-reading" aria-hidden="true" />
         <div className={inConfig || full ? 'gadget-actions in-use' : 'gadget-actions'}>

@@ -127,3 +127,45 @@
     clip-path: inset(50%);
   }
 }
+
+/* Look prototype (review/look-prototype): a calmer bar. It takes the page's own color with a thin line under it instead of a
+   deep blue band, the subtitle stays off it, Settings and Help are icons with tooltips, the assistant is outlined rather
+   than a bright filled button, and Synced is only its small cloud (the word stays for screen readers and tests). */
+.app-toolbar {
+  background: var(--app-background) !important;
+  color: var(--app-text) !important;
+  border-bottom: 1px solid var(--app-border);
+  --app-bar-text: var(--app-text);
+  --app-bar-text-quiet: var(--app-text-secondary);
+  --app-bar-hover: var(--app-brand-tint);
+  --app-logo: var(--app-brand);
+  --app-bar-mark: var(--app-brand);
+}
+
+.app-subtitle.look-hidden {
+  display: none;
+}
+
+.app-toolbar .assistant-button {
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent) !important;
+  color: var(--app-brand-ink) !important;
+  padding: 4px 16px;
+  text-transform: none;
+}
+
+.app-toolbar .assistant-button:hover {
+  background: var(--app-brand-tint) !important;
+}
+
+.app-toolbar .sync-status .sync-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.app-toolbar .sync-status {
+  opacity: 0.75;
+}

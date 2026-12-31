@@ -24,8 +24,43 @@ import type { IPropertyOption } from './property.model';
  * (plain multi-select / file input / date input); no library.json entry
  * uses those control types today.
  */
+/**
+ * Look prototype: the settings in a reader's words. The library's labels name chart parts the way a charting library does
+ * ("Show X Axis Label", "Chart Data (JSON)"); these say what a person sees on the card.
+ */
+const PLAIN_LABELS: Readonly<Record<string, string>> = {
+  subtitle: 'Subtitle (optional)',
+  dataSource: 'Data from',
+  'section-chart-props': 'What the chart shows',
+  chartLegend: 'A key for the colors',
+  chartLegendTitle: 'Key heading',
+  chartShowXAxis: 'Names along the bottom',
+  chartShowXAxisLabel: 'A name for the bottom',
+  chartXAxisLabel: 'Bottom name',
+  chartShowYAxis: 'Scale down the side',
+  chartShowYAxisLabel: 'A name for the side',
+  chartYAxisLabel: 'Side name',
+  chartGradient: 'Fade the color',
+  chartRoundEdges: 'Rounded corners',
+  chartShowDataLabel: 'Numbers on the chart',
+  chartTimeline: 'Time slider underneath',
+  chartAnimations: 'Animate as it loads',
+  chartShowLabels: 'Names on the slices',
+  chartDoughnut: 'Doughnut shape',
+  chartExplodeSlices: 'Space between slices',
+  'section-table-props': 'What the table shows',
+  tableColumns: 'Columns to show (leave empty for all)',
+  maxRows: 'Most rows to show (0 for all)',
+  showStriped: 'Shade every other row',
+  showDense: 'Compact rows',
+  showRowNumbers: 'Number the rows',
+  chartData: 'Values typed in',
+  tableData: 'Rows typed in',
+  'section-card': 'Card',
+};
+
 export function DynamicFormProperty({
-  property,
+  property: given,
   value,
   onChange,
   gadgetType,
@@ -35,6 +70,7 @@ export function DynamicFormProperty({
   onChange: (value: any) => void;
   gadgetType: string;
 }) {
+  const property: IProperty = { ...given, label: PLAIN_LABELS[given.key] ?? given.label };
   const options = (property.options as unknown as IPropertyOption[]) ?? [];
 
   switch (property.controlType) {

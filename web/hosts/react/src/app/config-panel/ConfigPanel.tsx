@@ -50,7 +50,7 @@ export function ConfigPanel() {
   return (
     <div className="config-panel">
       <div className="config-panel-header">
-        <span className="config-panel-title">Configure: {data.title}</span>
+        <span className="config-panel-title">{`${data.title.charAt(0)}${data.title.slice(1).toLowerCase()} settings`}</span>
         <IconButton className="config-panel-close" onClick={close} size="small" aria-label="Close configuration panel">
           <MatIcon>close</MatIcon>
         </IconButton>
