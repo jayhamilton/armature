@@ -9,7 +9,7 @@ import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
-import { commandOutcome, withCardSettings, type CommandLink } from '@armature/core';
+import { commandOutcome, shownSubtitle, withCardSettings, type CommandLink } from '@armature/core';
 import { showReadings, toggleFull } from '@armature/elements';
 import { GadgetMoveService } from 'src/app/board/gadget-move.service';
 import { SyncController } from 'src/app/board/sync-controller.service';
@@ -27,6 +27,11 @@ export class GadgetHeaderComponent implements OnInit, OnDestroy {
   @Output() toggleConfigModeEvent: EventEmitter<any> = new EventEmitter();
   @Input() title: string;
   @Input() subtitle: string;
+
+  /** Only a subtitle someone wrote: not the one the gadget's type came with (SPEC-INC-21, 21b). */
+  get ownSubtitle(): string {
+    return shownSubtitle(this.subtitle, this.gadgetType);
+  }
   @Input() iconpath: string;
   @Input() inConfig: boolean;
   @Input() gadgetInstanceId: number = -1;

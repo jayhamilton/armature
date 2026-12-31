@@ -1,9 +1,6 @@
 <mat-toolbar color="primary">
   <span class="app-title">
     <svg class="app-logo" viewBox="0 0 48 48" width="24" height="24" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30"/></svg><span class="app-name">{{ appConfigService.appTitle$ | async }}</span>
-    @if (appConfigService.appSubtitle$ | async; as subtitle) {
-      <span class="app-subtitle">{{ subtitle }}</span>
-    }
   </span>
   <app-board-switcher />
   <span class="example-spacer"></span>
@@ -11,23 +8,23 @@
   <app-sync-status />
 
   <span *checkPermissions [matTooltip]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
-    <button mat-flat-button class="assistant-button" (click)="toggleAgentPanel()" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
+    <button mat-stroked-button class="assistant-button" (click)="toggleAgentPanel()" [attr.aria-label]="agentPanelOpen ? 'Close assistant' : 'Open assistant'">
       <mat-icon>auto_awesome</mat-icon><span class="bar-label">Assistant</span>
     </button>
   </span>
 
   @if (!(editing$ | async)?.paused) {
     <span *checkPermissions>
-      <button mat-button (click)="openConfigDialog()"
-        matTooltip="Boards, endpoints, capabilities, and the app itself" aria-label="Settings">
-        <mat-icon svgIcon="tune-two-rail"></mat-icon><span class="bar-label">Settings</span>
+      <button mat-icon-button (click)="openConfigDialog()"
+        matTooltip="Settings: boards, endpoints, capabilities, and the app itself" aria-label="Settings">
+        <mat-icon svgIcon="tune-two-rail"></mat-icon>
       </button>
     </span>
   }
 
-  <a mat-button [href]="helpUrl" target="_blank" rel="noopener noreferrer"
+  <a mat-icon-button [href]="helpUrl" target="_blank" rel="noopener noreferrer"
     matTooltip="Help documentation" aria-label="Help documentation">
-    <mat-icon>help_outline</mat-icon><span class="bar-label">Help</span>
+    <mat-icon>help_outline</mat-icon>
   </a>
 
   <button mat-icon-button [matMenuTriggerFor]="account" matTooltip="Account" aria-label="Account">

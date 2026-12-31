@@ -4,7 +4,7 @@
       "id": "armature-dark", "displayName": "Armature dark", "description": "Today's dark look, the default", "mode": "dark",
       "tokens": {
         "brand": "#6db1ff", "brand-contrast": "#0f1c28", "brand-ink": "#6db1ff", "brand-tint": "rgba(109, 177, 255, 0.1)", "brand-tint-strong": "rgba(109, 177, 255, 0.18)",
-        "bar": "#103253", "bar-text": "#ffffff", "bar-text-quiet": "#c3d3df", "bar-hover": "rgba(255, 255, 255, 0.12)", "bar-mark": "#ffa35c", "logo": "#ffffff",
+        "bar": "#111314", "bar-text": "#eceeee", "bar-text-quiet": "#9aa1a4", "bar-hover": "rgba(109, 177, 255, 0.1)", "bar-mark": "#6db1ff", "logo": "#6db1ff",
         "background": "#111314", "surface": "#191c1d", "surface-quiet": "#222627", "text": "#eceeee", "text-secondary": "#9aa1a4",
         "border": "#2a2e30", "border-strong": "#4b5255", "input-border": "#788084",
         "subject-1": "#6db1ff", "subject-2": "#ff9f61", "subject-3": "#d29bf7", "subject-4": "#4fd6a4", "subject-5": "#fcc94f",
@@ -15,7 +15,7 @@
       "id": "armature-light", "displayName": "Armature light", "description": "Today's light look", "mode": "light",
       "tokens": {
         "brand": "#1a6fe0", "brand-contrast": "#ffffff", "brand-ink": "#155fc4", "brand-tint": "rgba(26, 111, 224, 0.08)", "brand-tint-strong": "rgba(26, 111, 224, 0.14)",
-        "bar": "#0f4170", "bar-text": "#ffffff", "bar-text-quiet": "#c3d3df", "bar-hover": "rgba(255, 255, 255, 0.12)", "bar-mark": "#ffa35c", "logo": "#ffffff",
+        "bar": "#f6f6f5", "bar-text": "#17191a", "bar-text-quiet": "#62686b", "bar-hover": "rgba(26, 111, 224, 0.08)", "bar-mark": "#1a6fe0", "logo": "#1a6fe0",
         "background": "#f6f6f5", "surface": "#ffffff", "surface-quiet": "#eff0ef", "text": "#17191a", "text-secondary": "#62686b",
         "border": "#e3e4e3", "border-strong": "#c3c8ca", "input-border": "#7c8386",
         "subject-1": "#1a73e8", "subject-2": "#e2631a", "subject-3": "#9345c4", "subject-4": "#0f9a6c", "subject-5": "#efa80f",

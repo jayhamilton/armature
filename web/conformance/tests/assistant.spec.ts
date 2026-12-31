@@ -16,7 +16,10 @@ test('a streamed reply appears in full and the typing indicator clears', async (
   await createBoard(page, 'Plant floor');
 
   await page.getByRole('button', { name: 'Open assistant' }).click();
-  await expect(page.getByText('Ask the dashboard to create boards, add widgets, or explain the current view.')).toBeVisible();
+  await expect(page.getByText('What would you like to know?')).toBeVisible();
+  // A thing to try fills the box; the person still sends it.
+  await page.getByRole('button', { name: 'Make a board for the support team' }).click();
+  await expect(page.getByRole('textbox', { name: 'Ask the dashboard' })).toHaveValue('Make a board for the support team');
   await askAssistant(page, 'What can you do?');
 
   await expect(page.getByText('What can you do?', { exact: true })).toBeVisible();

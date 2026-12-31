@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import CardHeader from '@mui/material/CardHeader';
 import IconButton from '@mui/material/IconButton';
 import Tooltip from '@mui/material/Tooltip';
+import { sentenceTitle } from '@armature/core';
 import { appConfigService } from '../app-config/app-config.service';
 import { eventService } from '../eventservice/event.service';
 import { useObservableValue } from 'src/lib/useObservable';
@@ -64,7 +64,7 @@ export function Library({ open = false }: { open?: boolean }) {
   return (
     <div className="library-panel">
       <div className={['library-panel-header', collapsed ? 'collapsed' : ''].filter(Boolean).join(' ')}>
-        {!collapsed && <span className="library-panel-title">Add gadget ({library.length})</span>}
+        {!collapsed && <span className="library-panel-title" data-count={library.length}>Add to this board</span>}
         <div className="library-panel-header-actions">
           <Tooltip title={collapsed ? 'Expand' : 'Collapse'} placement="left">
             <IconButton
@@ -120,21 +120,13 @@ export function Library({ open = false }: { open?: boolean }) {
                     <MatIcon>{gadget.actions?.[0]?.name ?? 'add'}</MatIcon>
                   </IconButton>
                 </Tooltip>
+                {/* A plain name and one line on what it is for (SPEC-INC-21, 21b): the library's subtitle, or a contributed
+                    type's description when it has no subtitle. */}
                 <CardHeader
                   avatar={<MatIcon className="library-icon">{gadget.icon}</MatIcon>}
-                  title={gadget.title}
-                  subheader={gadget.subtitle}
+                  title={sentenceTitle(gadget.title)}
+                  subheader={gadget.subtitle || gadget.description}
                 />
-                <CardContent>{gadget.description}</CardContent>
-                {gadget.tags.length > 0 && (
-                  <div className="library-card-tags">
-                    {gadget.tags.map((tag) => (
-                      <span key={tag.name} className="tag-pill">
-                        {tag.name}
-                      </span>
-                    ))}
-                  </div>
-                )}
               </Card>
             ))}
           </div>

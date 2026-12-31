@@ -1,3 +1,4 @@
+import { sentenceTitle } from '@armature/core';
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, ViewChild } from '@angular/core';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
@@ -24,6 +25,8 @@ export interface IConfigPanelData {
 })
 export class ConfigPanelComponent implements OnInit, OnDestroy {
   gadgetTitle: string = '';
+  /** "Bar chart settings" rather than "Configure: Bar Chart" (SPEC-INC-21, 21b). */
+  readonly sentenceTitle = sentenceTitle;
   instanceId: number = -1;
   propertyPages: IPropertyPage[] = [];
   gadgetType = '';

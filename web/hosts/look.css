@@ -11,13 +11,13 @@
   --app-brand-tint: rgba(26, 111, 224, 0.08);
   --app-brand-tint-strong: rgba(26, 111, 224, 0.14);
 
-  /* The top bar, the same deep blue on every board. */
-  --app-bar: #0f4170;
-  --app-bar-text: #fff;
-  --app-bar-text-quiet: #c3d3df;
-  --app-bar-hover: rgba(255, 255, 255, 0.12);
-  --app-bar-mark: #ffa35c;
-  --app-logo: #fff;
+  /* The top bar, in the page's own color with a thin line under it, so the boards come first (SPEC-INC-21, 21b). */
+  --app-bar: #f6f6f5;
+  --app-bar-text: #17191a;
+  --app-bar-text-quiet: #62686b;
+  --app-bar-hover: rgba(26, 111, 224, 0.08);
+  --app-bar-mark: #1a6fe0;
+  --app-logo: #1a6fe0;
 
   --app-background: #f6f6f5;
   --app-surface: #fff;
@@ -62,7 +62,12 @@
   --app-brand-tint: rgba(109, 177, 255, 0.1);
   --app-brand-tint-strong: rgba(109, 177, 255, 0.18);
 
-  --app-bar: #103253;
+  --app-bar: #111314;
+  --app-bar-text: #eceeee;
+  --app-bar-text-quiet: #9aa1a4;
+  --app-bar-hover: rgba(109, 177, 255, 0.1);
+  --app-bar-mark: #6db1ff;
+  --app-logo: #6db1ff;
 
   --app-background: #111314;
   --app-surface: #191c1d;

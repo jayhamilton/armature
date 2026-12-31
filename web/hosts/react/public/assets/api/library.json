@@ -2,7 +2,7 @@
   {
     "componentType": "BarChartComponent",
     "title": "Bar Chart",
-    "subtitle": "Vertical bar chart",
+    "subtitle": "Compare amounts side by side",
     "description": "Add a vertical bar chart to visualize categorical data.",
     "semanticTypes": ["comparison"],
     "icon": "bar_chart",
@@ -48,7 +48,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -59,7 +59,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Chart Properties",
+            "label": "What the chart shows",
             "value": "",
             "required": false,
             "order": 10
@@ -76,7 +76,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxis",
-            "label": "Show X Axis",
+            "label": "Names along the bottom",
             "value": true,
             "required": false,
             "order": 13,
@@ -87,7 +87,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxisLabel",
-            "label": "Show X Axis Label",
+            "label": "Name the bottom axis",
             "value": true,
             "required": false,
             "order": 14,
@@ -98,7 +98,7 @@
           {
             "controlType": "textbox",
             "key": "chartXAxisLabel",
-            "label": "X Axis Label",
+            "label": "Bottom axis name",
             "value": "Category",
             "required": false,
             "order": 15,
@@ -109,7 +109,7 @@
           {
             "controlType": "checkbox",
             "key": "chartLegend",
-            "label": "Show Legend",
+            "label": "Key for the colors",
             "value": true,
             "required": false,
             "order": 11,
@@ -120,7 +120,7 @@
           {
             "controlType": "textbox",
             "key": "chartLegendTitle",
-            "label": "Legend Title",
+            "label": "Key heading",
             "value": "Legend",
             "required": false,
             "order": 12,
@@ -131,7 +131,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxis",
-            "label": "Show Y Axis",
+            "label": "Scale down the side",
             "value": true,
             "required": false,
             "order": 16,
@@ -142,7 +142,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxisLabel",
-            "label": "Show Y Axis Label",
+            "label": "Name the side axis",
             "value": true,
             "required": false,
             "order": 17,
@@ -153,7 +153,7 @@
           {
             "controlType": "textbox",
             "key": "chartYAxisLabel",
-            "label": "Y Axis Label",
+            "label": "Side axis name",
             "value": "Value",
             "required": false,
             "order": 18,
@@ -164,7 +164,7 @@
           {
             "controlType": "checkbox",
             "key": "chartGradient",
-            "label": "Gradient Fill",
+            "label": "Fade the color",
             "value": false,
             "required": false,
             "order": 19,
@@ -175,7 +175,7 @@
           {
             "controlType": "checkbox",
             "key": "chartRoundEdges",
-            "label": "Round Edges",
+            "label": "Rounder corners",
             "value": false,
             "required": false,
             "order": 20,
@@ -186,7 +186,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowDataLabel",
-            "label": "Show Data Labels",
+            "label": "Values on the bars",
             "value": false,
             "required": false,
             "order": 21,
@@ -223,7 +223,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Alpha",
@@ -280,7 +280,7 @@
   {
     "componentType": "AreaChartComponent",
     "title": "Area Chart",
-    "subtitle": "Multi-series area chart",
+    "subtitle": "See totals rise and fall over time",
     "description": "Add a smooth area chart to visualize trends over time.",
     "semanticTypes": ["trend"],
     "icon": "area_chart",
@@ -330,7 +330,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -341,7 +341,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Chart Properties",
+            "label": "What the chart shows",
             "value": "",
             "required": false,
             "order": 10
@@ -358,7 +358,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxis",
-            "label": "Show X Axis",
+            "label": "Names along the bottom",
             "value": true,
             "required": false,
             "order": 13,
@@ -369,7 +369,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxisLabel",
-            "label": "Show X Axis Label",
+            "label": "Name the bottom axis",
             "value": true,
             "required": false,
             "order": 14,
@@ -380,7 +380,7 @@
           {
             "controlType": "textbox",
             "key": "chartXAxisLabel",
-            "label": "X Axis Label",
+            "label": "Bottom axis name",
             "value": "Time",
             "required": false,
             "order": 15,
@@ -391,7 +391,7 @@
           {
             "controlType": "checkbox",
             "key": "chartLegend",
-            "label": "Show Legend",
+            "label": "Key for the colors",
             "value": true,
             "required": false,
             "order": 11,
@@ -402,7 +402,7 @@
           {
             "controlType": "textbox",
             "key": "chartLegendTitle",
-            "label": "Legend Title",
+            "label": "Key heading",
             "value": "Legend",
             "required": false,
             "order": 12,
@@ -413,7 +413,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxis",
-            "label": "Show Y Axis",
+            "label": "Scale down the side",
             "value": true,
             "required": false,
             "order": 16,
@@ -424,7 +424,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxisLabel",
-            "label": "Show Y Axis Label",
+            "label": "Name the side axis",
             "value": true,
             "required": false,
             "order": 17,
@@ -435,7 +435,7 @@
           {
             "controlType": "textbox",
             "key": "chartYAxisLabel",
-            "label": "Y Axis Label",
+            "label": "Side axis name",
             "value": "Value",
             "required": false,
             "order": 18,
@@ -446,7 +446,7 @@
           {
             "controlType": "checkbox",
             "key": "chartGradient",
-            "label": "Gradient Fill",
+            "label": "Fade the color",
             "value": true,
             "required": false,
             "order": 19,
@@ -457,7 +457,7 @@
           {
             "controlType": "checkbox",
             "key": "chartTimeline",
-            "label": "Show Timeline",
+            "label": "Time slider underneath",
             "value": true,
             "required": false,
             "order": 20,
@@ -468,7 +468,7 @@
           {
             "controlType": "checkbox",
             "key": "chartAnimations",
-            "label": "Animations",
+            "label": "Animate as it draws",
             "value": true,
             "required": false,
             "order": 21,
@@ -505,7 +505,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Series 1",
@@ -608,7 +608,7 @@
   {
     "componentType": "PieChartComponent",
     "title": "Pie Chart",
-    "subtitle": "Proportional data chart",
+    "subtitle": "Show how a whole splits into parts",
     "description": "Add a pie chart to show proportional data.",
     "semanticTypes": ["composition"],
     "icon": "pie_chart",
@@ -658,7 +658,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -669,7 +669,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Chart Properties",
+            "label": "What the chart shows",
             "value": "",
             "required": false,
             "order": 10
@@ -677,7 +677,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowLabels",
-            "label": "Show Labels",
+            "label": "Names on the slices",
             "value": true,
             "required": false,
             "order": 13,
@@ -688,7 +688,7 @@
           {
             "controlType": "checkbox",
             "key": "chartGradient",
-            "label": "Gradient Fill",
+            "label": "Fade the color",
             "value": false,
             "required": false,
             "order": 14,
@@ -699,7 +699,7 @@
           {
             "controlType": "checkbox",
             "key": "chartDoughnut",
-            "label": "Doughnut Style",
+            "label": "Doughnut shape",
             "value": false,
             "required": false,
             "order": 15,
@@ -710,7 +710,7 @@
           {
             "controlType": "checkbox",
             "key": "chartExplodeSlices",
-            "label": "Explode Slices",
+            "label": "Space between slices",
             "value": false,
             "required": false,
             "order": 16,
@@ -721,7 +721,7 @@
           {
             "controlType": "checkbox",
             "key": "chartLegend",
-            "label": "Show Legend",
+            "label": "Key for the colors",
             "value": true,
             "required": false,
             "order": 11,
@@ -732,7 +732,7 @@
           {
             "controlType": "textbox",
             "key": "chartLegendTitle",
-            "label": "Legend Title",
+            "label": "Key heading",
             "value": "Legend",
             "required": false,
             "order": 12,
@@ -769,7 +769,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Q1",
@@ -822,7 +822,7 @@
   {
     "componentType": "BubbleChartComponent",
     "title": "Bubble Chart",
-    "subtitle": "X/Y/size scatter chart",
+    "subtitle": "Compare things on three measures at once",
     "description": "Add a bubble chart to visualize three-dimensional data.",
     "semanticTypes": ["correlation"],
     "icon": "bubble_chart",
@@ -868,7 +868,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -879,7 +879,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Chart Properties",
+            "label": "What the chart shows",
             "value": "",
             "required": false,
             "order": 10
@@ -887,7 +887,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxis",
-            "label": "Show X Axis",
+            "label": "Names along the bottom",
             "value": true,
             "required": false,
             "order": 13,
@@ -898,7 +898,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxisLabel",
-            "label": "Show X Axis Label",
+            "label": "Name the bottom axis",
             "value": true,
             "required": false,
             "order": 14,
@@ -909,7 +909,7 @@
           {
             "controlType": "textbox",
             "key": "chartXAxisLabel",
-            "label": "X Axis Label",
+            "label": "Bottom axis name",
             "value": "X",
             "required": false,
             "order": 15,
@@ -920,7 +920,7 @@
           {
             "controlType": "checkbox",
             "key": "chartLegend",
-            "label": "Show Legend",
+            "label": "Key for the colors",
             "value": true,
             "required": false,
             "order": 11,
@@ -931,7 +931,7 @@
           {
             "controlType": "textbox",
             "key": "chartLegendTitle",
-            "label": "Legend Title",
+            "label": "Key heading",
             "value": "Legend",
             "required": false,
             "order": 12,
@@ -942,7 +942,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxis",
-            "label": "Show Y Axis",
+            "label": "Scale down the side",
             "value": true,
             "required": false,
             "order": 16,
@@ -953,7 +953,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxisLabel",
-            "label": "Show Y Axis Label",
+            "label": "Name the side axis",
             "value": true,
             "required": false,
             "order": 17,
@@ -964,7 +964,7 @@
           {
             "controlType": "textbox",
             "key": "chartYAxisLabel",
-            "label": "Y Axis Label",
+            "label": "Side axis name",
             "value": "Y",
             "required": false,
             "order": 18,
@@ -975,7 +975,7 @@
           {
             "controlType": "number",
             "key": "chartMinRadius",
-            "label": "Min Bubble Radius",
+            "label": "Smallest bubble size",
             "value": 3,
             "required": false,
             "order": 19,
@@ -986,7 +986,7 @@
           {
             "controlType": "number",
             "key": "chartMaxRadius",
-            "label": "Max Bubble Radius",
+            "label": "Largest bubble size",
             "value": 20,
             "required": false,
             "order": 20,
@@ -1023,7 +1023,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Group A",
@@ -1130,7 +1130,7 @@
   {
     "componentType": "NumberCardComponent",
     "title": "Number Card",
-    "subtitle": "KPI metric cards",
+    "subtitle": "A few headline numbers together",
     "description": "Add number cards to display key performance indicators.",
     "semanticTypes": ["kpi"],
     "icon": "dashboard",
@@ -1176,7 +1176,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -1187,7 +1187,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Card Properties",
+            "label": "What the card shows",
             "value": "",
             "required": false,
             "order": 10
@@ -1195,7 +1195,7 @@
           {
             "controlType": "textbox",
             "key": "chartCardColor",
-            "label": "Card Color (hex)",
+            "label": "Card color",
             "value": "",
             "required": false,
             "order": 11,
@@ -1206,7 +1206,7 @@
           {
             "controlType": "textbox",
             "key": "chartBandColor",
-            "label": "Band Color (hex)",
+            "label": "Band color",
             "value": "",
             "required": false,
             "order": 12,
@@ -1217,7 +1217,7 @@
           {
             "controlType": "textbox",
             "key": "chartTextColor",
-            "label": "Text Color (hex)",
+            "label": "Text color",
             "value": "",
             "required": false,
             "order": 13,
@@ -1254,7 +1254,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Revenue",
@@ -1307,7 +1307,7 @@
   {
     "componentType": "LineChartComponent",
     "title": "Line Chart",
-    "subtitle": "Multi-series line chart",
+    "subtitle": "Follow a trend over time",
     "description": "Add a line chart to visualize trends across multiple series.",
     "semanticTypes": ["trend", "comparison"],
     "icon": "show_chart",
@@ -1357,7 +1357,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -1368,7 +1368,7 @@
           {
             "controlType": "section",
             "key": "section-chart-props",
-            "label": "Chart Properties",
+            "label": "What the chart shows",
             "value": "",
             "required": false,
             "order": 10
@@ -1385,7 +1385,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxis",
-            "label": "Show X Axis",
+            "label": "Names along the bottom",
             "value": true,
             "required": false,
             "order": 13,
@@ -1396,7 +1396,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowXAxisLabel",
-            "label": "Show X Axis Label",
+            "label": "Name the bottom axis",
             "value": true,
             "required": false,
             "order": 14,
@@ -1407,7 +1407,7 @@
           {
             "controlType": "textbox",
             "key": "chartXAxisLabel",
-            "label": "X Axis Label",
+            "label": "Bottom axis name",
             "value": "Time",
             "required": false,
             "order": 15,
@@ -1418,7 +1418,7 @@
           {
             "controlType": "checkbox",
             "key": "chartLegend",
-            "label": "Show Legend",
+            "label": "Key for the colors",
             "value": true,
             "required": false,
             "order": 11,
@@ -1429,7 +1429,7 @@
           {
             "controlType": "textbox",
             "key": "chartLegendTitle",
-            "label": "Legend Title",
+            "label": "Key heading",
             "value": "Legend",
             "required": false,
             "order": 12,
@@ -1440,7 +1440,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxis",
-            "label": "Show Y Axis",
+            "label": "Scale down the side",
             "value": true,
             "required": false,
             "order": 16,
@@ -1451,7 +1451,7 @@
           {
             "controlType": "checkbox",
             "key": "chartShowYAxisLabel",
-            "label": "Show Y Axis Label",
+            "label": "Name the side axis",
             "value": true,
             "required": false,
             "order": 17,
@@ -1462,7 +1462,7 @@
           {
             "controlType": "textbox",
             "key": "chartYAxisLabel",
-            "label": "Y Axis Label",
+            "label": "Side axis name",
             "value": "Value",
             "required": false,
             "order": 18,
@@ -1473,7 +1473,7 @@
           {
             "controlType": "checkbox",
             "key": "chartTimeline",
-            "label": "Show Timeline",
+            "label": "Time slider underneath",
             "value": true,
             "required": false,
             "order": 20,
@@ -1484,7 +1484,7 @@
           {
             "controlType": "checkbox",
             "key": "chartAnimations",
-            "label": "Animations",
+            "label": "Animate as it draws",
             "value": true,
             "required": false,
             "order": 21,
@@ -1521,7 +1521,7 @@
           {
             "controlType": "ace-editor",
             "key": "chartData",
-            "label": "Chart Data (JSON)",
+            "label": "Values typed in (JSON)",
             "value": [
               {
                 "name": "Series 1",
@@ -1624,7 +1624,7 @@
   {
     "componentType": "TableComponent",
     "title": "Table",
-    "subtitle": "Tabular data",
+    "subtitle": "Rows and columns, like a spreadsheet",
     "description": "Add a table to display rows of tabular data.",
     "semanticTypes": ["detail"],
     "icon": "table_chart",
@@ -1670,7 +1670,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -1681,7 +1681,7 @@
           {
             "controlType": "section",
             "key": "section-table-props",
-            "label": "Table Properties",
+            "label": "What the table shows",
             "value": "",
             "required": false,
             "order": 10
@@ -1689,7 +1689,7 @@
           {
             "controlType": "textbox",
             "key": "tableColumns",
-            "label": "Columns (comma separated, blank = all)",
+            "label": "Columns to show, separated by commas (leave empty for all)",
             "value": "",
             "required": false,
             "order": 11,
@@ -1700,7 +1700,7 @@
           {
             "controlType": "number",
             "key": "maxRows",
-            "label": "Max Rows (0 = all)",
+            "label": "Most rows to show (0 for all)",
             "value": 0,
             "required": false,
             "order": 12,
@@ -1711,7 +1711,7 @@
           {
             "controlType": "checkbox",
             "key": "showStriped",
-            "label": "Striped Rows",
+            "label": "Shade every other row",
             "value": true,
             "required": false,
             "order": 13,
@@ -1722,7 +1722,7 @@
           {
             "controlType": "checkbox",
             "key": "showDense",
-            "label": "Dense Rows",
+            "label": "Compact rows",
             "value": false,
             "required": false,
             "order": 14,
@@ -1733,7 +1733,7 @@
           {
             "controlType": "checkbox",
             "key": "showRowNumbers",
-            "label": "Show Row Numbers",
+            "label": "Number the rows",
             "value": false,
             "required": false,
             "order": 15,
@@ -1770,7 +1770,7 @@
           {
             "controlType": "ace-editor",
             "key": "tableData",
-            "label": "Table Data (JSON array of row objects)",
+            "label": "Rows typed in (JSON)",
             "value": "[\n  {\n    \"Line\": \"Line A\",\n    \"Output\": 1240,\n    \"Defects\": 12,\n    \"Status\": \"Running\"\n  },\n  {\n    \"Line\": \"Line B\",\n    \"Output\": 980,\n    \"Defects\": 31,\n    \"Status\": \"Running\"\n  },\n  {\n    \"Line\": \"Line C\",\n    \"Output\": 0,\n    \"Defects\": 0,\n    \"Status\": \"Stopped\"\n  },\n  {\n    \"Line\": \"Line D\",\n    \"Output\": 1515,\n    \"Defects\": 4,\n    \"Status\": \"Running\"\n  }\n]",
             "required": false,
             "order": 1,
@@ -1790,7 +1790,7 @@
   {
     "componentType": "StatisticComponent",
     "title": "Statistic",
-    "subtitle": "Single metric",
+    "subtitle": "One number that matters, with its change",
     "description": "Add a single statistic with an icon and color theme.",
     "semanticTypes": ["kpi"],
     "icon": "speed",
@@ -1836,7 +1836,7 @@
           {
             "controlType": "endpoint-picker",
             "key": "dataSource",
-            "label": "Data Source",
+            "label": "Data from",
             "value": "manual",
             "required": false,
             "order": 3,
@@ -1877,7 +1877,7 @@
           {
             "controlType": "textbox",
             "key": "statChange",
-            "label": "Change (e.g. +2.4%, -3)",
+            "label": "Change, such as +2.4% or -3",
             "value": "+2.4%",
             "required": false,
             "order": 13,
@@ -1963,7 +1963,7 @@
           {
             "controlType": "checkbox",
             "key": "showIcon",
-            "label": "Show Icon",
+            "label": "Show the icon",
             "value": true,
             "required": false,
             "order": 23,
@@ -2002,7 +2002,7 @@
   {
     "componentType": "TextComponent",
     "title": "Text",
-    "subtitle": "Markdown text block",
+    "subtitle": "Notes, headings, and lists",
     "description": "Add a block of markdown-formatted text for narrative content.",
     "semanticTypes": ["narrative"],
     "icon": "notes",
@@ -2048,7 +2048,7 @@
           {
             "controlType": "markdown",
             "key": "content",
-            "label": "Content (Markdown)",
+            "label": "Text (Markdown)",
             "value": "## Heading\n\nEnter your **markdown** text here.",
             "required": false,
             "order": 3,
@@ -2087,7 +2087,7 @@
   {
     "componentType": "VideoComponent",
     "title": "Video",
-    "subtitle": "YouTube video player",
+    "subtitle": "Play a YouTube video",
     "description": "Embed a YouTube video on the board.",
     "semanticTypes": ["media"],
     "icon": "smart_display",
@@ -2133,7 +2133,7 @@
           {
             "controlType": "textbox",
             "key": "videoUrl",
-            "label": "YouTube URL or Video ID",
+            "label": "YouTube link or video ID",
             "value": "",
             "required": false,
             "order": 3,
@@ -2144,7 +2144,7 @@
           {
             "controlType": "checkbox",
             "key": "autoplay",
-            "label": "Autoplay (muted)",
+            "label": "Play by itself, muted",
             "value": false,
             "required": false,
             "order": 4,
@@ -2183,7 +2183,7 @@
   {
     "componentType": "IllustrationComponent",
     "title": "Illustration",
-    "subtitle": "unDraw illustration",
+    "subtitle": "A picture to set the tone",
     "description": "Add a decorative unDraw illustration to the board.",
     "semanticTypes": ["decoration"],
     "icon": "image",
@@ -2240,7 +2240,7 @@
           {
             "controlType": "textbox",
             "key": "altText",
-            "label": "Alt Text",
+            "label": "Description for screen readers",
             "value": "",
             "required": false,
             "order": 4,

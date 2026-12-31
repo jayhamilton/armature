@@ -11,7 +11,7 @@ gadgets.
   `src/app/shared/illustrations/illustration-options.ts`. A thumbnail with a
   broken-image icon means the SVG hasn't been added to
   `src/assets/images/illustrations/` yet — see that folder's README.
-- **Alt Text** — accessible description of the illustration; falls back to
+- **Description for screen readers** — accessible description of the illustration; falls back to
   the gadget title if left blank.
 - **Caption** — optional line of text shown beneath the illustration.
 - **Size** — Small (120px), Medium (240px, default), or Large (400px) max width.

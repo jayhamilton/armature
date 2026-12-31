@@ -16,7 +16,8 @@ import { LibraryService, libraryKeyOf } from './library.service';
 import { SyncController } from '../board/sync-controller.service';
 import { AppConfigService } from '../app-config/app-config.service';
 import { CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf } from '@angular/cdk/scrolling';
-import { MatCard, MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatCardContent } from '@angular/material/card';
+import { MatCard, MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle } from '@angular/material/card';
+import { sentenceTitle } from '@armature/core';
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatTooltip } from '@angular/material/tooltip';
@@ -27,7 +28,7 @@ import { Subscription } from 'rxjs';
     templateUrl: './library.component.html',
     styleUrls: ['./library.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, MatCard, MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatCardContent, MatIcon, MatIconButton, MatTooltip]
+    imports: [CdkVirtualScrollViewport, CdkFixedSizeVirtualScroll, CdkVirtualForOf, MatCard, MatCardHeader, MatCardAvatar, MatCardTitle, MatCardSubtitle, MatIcon, MatIconButton, MatTooltip]
 })
 export class LibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   // QueryList rather than a single @ViewChild: the virtual-scroll viewport only
@@ -39,6 +40,8 @@ export class LibraryComponent implements OnInit, AfterViewInit, OnDestroy {
   private viewportQuerySub?: Subscription;
   private collapsedSub?: Subscription;
   collapsed = false;
+  /** A library title as a sentence, "Bar chart" (SPEC-INC-21, 21b). */
+  readonly sentenceTitle = sentenceTitle;
   constructor(
     private libraryService: LibraryService,
     private eventService: EventService,

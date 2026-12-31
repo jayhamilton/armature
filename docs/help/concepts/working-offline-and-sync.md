@@ -12,7 +12,7 @@ server again when it starts, when you come back to its window, and when the netw
 
 ## The sync status
 
-The bar at the top of the screen shows where your changes are. Hover over it to read the same in a sentence.
+The bar at the top of the screen shows where your changes are. Hover over it to read the same in a sentence. While everything is synced it shows only its cloud, and every other status shows its words too.
 
 | Status | Means | You can |
 | --- | --- | --- |
