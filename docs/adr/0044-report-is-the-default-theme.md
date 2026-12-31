@@ -26,5 +26,5 @@ who has not chosen. A saved theme stands, and so does a browser that set dark or
 - Someone who never chose a theme, signed in or not, sees Report from now on.
 - Report keeps each gadget's move handle (its icon) in view, flush with the rule: as the default it must leave every
   gadget movable from the keyboard, which a handle hidden until the pointer comes does not.
-- The guide's and READMEs' pictures stay in Armature dark, as since INC-17d, so they no longer show the first look;
-  *Choose a theme* says so. `look.css`, the first paint before the app starts, stays Armature light and dark.
+- The guide's and READMEs' pictures, in Armature dark since INC-17d, are taken again in Report (21f), so they show the
+  first look. `look.css`, the first paint before the app starts, stays Armature light and dark.

@@ -30,6 +30,18 @@ const openBoard = (title: string) => alice.getByRole('navigation').getByText(tit
 const ask = (page: Page) => page.getByRole('textbox', { name: 'Ask the dashboard' });
 const close = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click();
 
+/** Chooses a theme in the account menu's Appearance dialog and closes it. */
+async function useTheme(page: Page, name: string, id: string): Promise<void> {
+  await page.getByRole('button', { name: 'Account' }).click();
+  await page.getByRole('menuitem', { name: 'Appearance' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Appearance' });
+  await dialog.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).click();
+  await expect(page.locator('body')).toHaveAttribute('data-theme', id);
+  await close(page, 'Close');
+  // While the dialog closes, the rest of the page is hidden from the accessibility tree, and buttons cannot be found.
+  await expect(dialog).toBeHidden();
+}
+
 test('sign in', async ({ browser }) => {
   const page = await signedIn(browser, 'bob@example.com', (form) => picture(form, 'sign-in'));
   await page.context().close();
@@ -73,6 +85,8 @@ test('ask, and apply the proposed board', async () => {
 });
 
 test('make one gadget transparent', async () => {
+  // Report, the pictures' theme, draws every gadget without a card, so these two are in a theme with cards.
+  await useTheme(alice, 'Armature dark', 'armature-dark');
   const title = alice.getByRole('heading', { name: 'Site speed', exact: true });
   const card = alice.locator('.gadget-card', { has: title });
   await title.hover();
@@ -90,6 +104,7 @@ test('make one gadget transparent', async () => {
   await setting.uncheck();
   await close(alice, 'Save');
   await close(alice, 'Close configuration panel');
+  await useTheme(alice, 'Report', 'report');
 });
 
 test('ask about Armature, and read where the answer came from', async () => {
@@ -145,13 +160,9 @@ test('choose a theme', async () => {
   // The Report theme on the same board, with the dialog closed (SPEC-INC-21, 21c).
   await dialog.getByRole('radio', { name: /^Report\b/ }).click();
   await expect(alice.locator('body')).toHaveAttribute('data-theme', 'report');
+  // Report is also the pictures' own theme, so the ones after this are in it too.
   await close(alice, 'Close');
   await picture(alice, 'report-theme');
-  await alice.getByRole('button', { name: 'Account' }).click();
-  await alice.getByRole('menuitem', { name: 'Appearance' }).click();
-  // Back to the pictures' own theme, for the ones after this.
-  await dialog.getByRole('radio', { name: /^Armature dark\b/ }).click();
-  await close(alice, 'Close');
 });
 
 test('create a board', async () => {

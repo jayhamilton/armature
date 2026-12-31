@@ -9,8 +9,8 @@ the backend's real `present_chart` answer and `ui://armature/charts.html` view. 
 names (`react` or `angular`). Run them again when a screen they show changes. They are not part of the conformance
 suite: they write files, which a person looks at before committing them.
 
-Every picture shows the app in dark mode: the hosts keep that choice in the browser, and the backend's sign in form
-follows the device's setting. [`support.ts`](support.ts) sets both.
+Every picture shows the app in the Report theme, the default: the hosts keep that choice in the browser, and the
+backend's sign in form follows the device's setting, light like Report. [`support.ts`](support.ts) sets both.
 
 The [Doc pictures](../../../.github/workflows/doc-pictures.yml) workflow takes all of them on a runner and keeps them
 as an artifact of the run, with the Angular README's and the main README's moving pictures made from videos. Run it from the Actions tab,

@@ -184,9 +184,9 @@ test('application settings, and the theme', async () => {
   await alice.getByRole('button', { name: 'Account' }).click();
   await alice.getByRole('menuitem', { name: 'Appearance' }).click();
   const appearance = alice.getByRole('dialog', { name: 'Appearance' });
-  const chosen = appearance.getByRole('radio', { name: /^Armature dark\b/ });
-  await expect(chosen).toBeVisible();
-  await picture(alice, 'dark-theme', { ring: [chosen] });
+  const chosen = appearance.getByRole('radio', { name: /^Report\b/ });
+  await expect(chosen).toHaveAttribute('aria-checked', 'true');
+  await picture(alice, 'appearance', { ring: [chosen] });
   await appearance.getByRole('button', { name: 'Close' }).click();
 });
 
