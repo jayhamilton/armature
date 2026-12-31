@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { mcpSession } from '../support/mcp';
-import { BACKEND, REPO, darkPage, pictureAt, signedIn } from './support';
+import { BACKEND, REPO, picturePage, pictureAt, signedIn } from './support';
 
 /**
  * The picture for "Show Armature in Claude or ChatGPT" (docs/help/tasks). Claude and ChatGPT cannot be driven from
@@ -85,7 +85,7 @@ test('a chart from Armature in an AI app', async ({ browser }) => {
   }
   await alice.context().close();
 
-  const page = await darkPage(browser, { viewport: { width: 1100, height: 720 } });
+  const page = await picturePage(browser, { viewport: { width: 1100, height: 720 } });
   await page.setContent(CONVERSATION);
   await page.evaluate(({ html, input, answer }) => {
     Object.assign(window, { toolInput: input, toolResult: answer });

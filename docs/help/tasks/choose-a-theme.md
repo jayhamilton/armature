@@ -24,7 +24,7 @@ Armature light.
 | Theme | What it looks like |
 | --- | --- |
 | Report | The default. Like a newspaper's graphics page: paper colored, serif headlines, the day above each board's title, and gadgets as open sections under a black rule |
-| Armature dark | A dark page, with a top bar in the page's own color; the guide's pictures show this one |
+| Armature dark | A dark page, with a top bar in the page's own color |
 | Armature light | A light page, with a top bar in the page's own color |
 | Light | A white top bar, soft cards with round corners, bright blue |
 | Corporate | Flat and quiet, with thin lines and square corners |

@@ -33,8 +33,8 @@ them, not like the output of a data tool: headings in words, findings stated, th
 
 - Findings for pie, bubble, and number charts, and findings worded by a model.
 - Making *Report* the default theme: the owner chose it on Dec 31 2026 ("Make it the default"); built in **21e**:
-  Report first in the catalog and `DEFAULT_THEME_ID`, so whoever has not chosen sees it. The guide's pictures stay in
-  Armature dark.
+  Report first in the catalog and `DEFAULT_THEME_ID`, so whoever has not chosen sees it. The guide's and READMEs'
+  pictures are taken again in Report (**21f**, the owner's "Retake them in Report").
 - New illustrations beyond the twelve built in.
 
 ## Decisions taken

@@ -181,7 +181,7 @@ Every tab of the dialog has a help link at the end of the tab names, such as **H
 
 **Appearance**, in the **Account** menu, picks one of six themes for the entire app (the top bar, Material components, side panels, cards, and charts): Report, the default, Armature dark, Armature light, Light, Corporate, or Cosmic. Once signed in, the choice is saved with the person and follows them to every device ([SPEC-INC-17](../../../.work/specs/SPEC-INC-17.md)).
 
-![The Appearance dialog](documentation/dark-theme.jpg)
+![The Appearance dialog, with Report, the default, chosen](documentation/appearance.jpg)
 
 ### Persistence
 

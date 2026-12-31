@@ -8,12 +8,13 @@ export const BACKEND = process.env.ARMATURE_E2E_BACKEND ?? 'http://localhost:808
 export const REPO = `${dirname(fileURLToPath(import.meta.url))}/../../..`;
 
 /**
- * A page with the app in dark mode, as the pictures show it: the hosts keep the choice in this browser (ThemeService's
- * armatureTheme, SPEC-INC-17), and the backend's sign in form follows the device's setting.
+ * A page with the app in the Report theme, the default, as the pictures show it (SPEC-INC-21, 21e): the hosts keep the
+ * choice in this browser (ThemeService's armatureTheme, SPEC-INC-17), and the backend's sign in form follows the
+ * device's setting, light like Report.
  */
-export async function darkPage(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
-  const context = await browser.newContext({ ...test.info().project.use, ...options, colorScheme: 'dark' });
-  await context.addInitScript(() => localStorage.setItem('armatureTheme', 'armature-dark'));
+export async function picturePage(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
+  const context = await browser.newContext({ ...test.info().project.use, ...options, colorScheme: 'light' });
+  await context.addInitScript(() => localStorage.setItem('armatureTheme', 'report'));
   return context.newPage();
 }
 
@@ -44,7 +45,7 @@ export async function pictureAt(page: Page, path: string, { ring = [] }: { ring?
 
 export async function signedIn(browser: Browser, email: string, on?: (page: Page) => Promise<void>,
   options: BrowserContextOptions = {}): Promise<Page> {
-  const page = await darkPage(browser, options);
+  const page = await picturePage(browser, options);
   await page.goto('/');
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.getByLabel('Username').fill(email);

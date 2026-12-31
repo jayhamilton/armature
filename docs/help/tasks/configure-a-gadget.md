@@ -26,6 +26,8 @@ beside the board.
 ## Make one gadget's background transparent
 
 A gadget can sit straight on the page, with no card behind it, while the gadgets around it keep theirs.
+In the Report theme, the default, every gadget already sits on the page, so the setting shows in the other themes;
+the pictures here are in Armature dark.
 
 1. Select **Configure** in the gadget's header.
 2. On the **Configuration** tab, under **Card** at the end, select **Transparent background**.
