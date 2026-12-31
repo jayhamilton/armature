@@ -136,7 +136,11 @@ export function TabApplication() {
           </div>
         </div>
         <div className="setting-control">
-          <Switch checked={cardTransparent} onChange={(e) => toggleCardBackgroundTransparent(e.target.checked)} />
+          <Switch
+            checked={cardTransparent}
+            onChange={(e) => toggleCardBackgroundTransparent(e.target.checked)}
+            slotProps={{ input: { 'aria-label': 'Transparent card backgrounds' } }}
+          />
         </div>
       </div>
     </div>

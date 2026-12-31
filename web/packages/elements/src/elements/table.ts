@@ -41,7 +41,9 @@ export class TableElement extends GadgetElement {
         color: var(--app-text-secondary, #62686b);
         position: sticky;
         top: 0;
-        background: var(--app-surface, #fff);
+        /* Solid, to cover the rows scrolling under it, in the color of what the gadget sits on: its card, or the page
+           when the card is transparent (--gadget-surface, set by the host's card). */
+        background: var(--gadget-surface, var(--app-surface, #fff));
       }
       .dense th,
       .dense td {

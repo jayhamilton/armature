@@ -37,6 +37,8 @@ const VIEW = `<!DOCTYPE html><html><body>
  */
 export class AppStub {
   trust: 'untrusted' | 'limited' | 'trusted' = 'untrusted';
+  /** The view's HTML: this file's own, or another, such as the demo Status map's (STATUS_MAP_VIEW). */
+  view = VIEW;
   readonly toolCalls: unknown[] = [];
 
   /** The `arm:app` link a gadget's data carries when an app draws it. */
@@ -73,7 +75,7 @@ export class AppStub {
           server: 'status-map',
           tool: 'show_status_map',
           resourceUri: 'ui://status-map/map.html',
-          html: VIEW,
+          html: this.view,
           csp: "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'",
           origins: [],
           allowedMethods,

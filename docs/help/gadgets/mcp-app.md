@@ -18,4 +18,4 @@ If the view asks for something its level does not allow, the card says so and no
 ### Configuration
 
 - **Title** — shown in the card header.
-- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
+- **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent). The page shows through the service's view only when the view follows the app's light or dark theme, as the Status map's does; in a dark theme, a view that stays light is drawn on a light backing of its own, so its words stay readable.

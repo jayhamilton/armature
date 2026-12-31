@@ -2,11 +2,17 @@
    (gadgetLook in @armature/elements), on the card; the component libraries draw the card, buttons, and tooltips. */
 .gadget-card {
   position: relative;
+  /* What is behind a gadget's body: the card's surface, or, when the card is transparent, the page. A part of a gadget
+     that must be solid to cover what scrolls under it (a table's heading row) or that sits on the card (the
+     "Configuring" tag) uses this, so it matches whatever the gadget sits on rather than showing a block of card on a
+     transparent gadget. Elements read it with --app-surface as the fallback, for hosts that do not set it. */
+  --gadget-surface: var(--app-surface);
 }
 
 /* Single figures and notes have a tint of their color. Not when the board's cards are transparent, or in a drop slot. */
 body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-placeholder) {
-  background: color-mix(in oklab, var(--app-subject) 13%, var(--app-surface));
+  --gadget-surface: color-mix(in oklab, var(--app-subject) 13%, var(--app-surface));
+  background: var(--gadget-surface);
 }
 
 /* A gadget whose "Transparent background" setting is on (gadgetLook's transparent, which also leaves it untinted): no
@@ -14,8 +20,15 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
    setting. Its text and chart colors are the theme's, readable on the page as on a card (readabilityProblems checks
    both). Opened full size, it has its surface again. Three classes outweigh each host's own card rule. */
 .gadget-card.gadget-card--transparent:not(:popover-open) {
+  --gadget-surface: var(--app-background);
   background: transparent;
   box-shadow: none;
+}
+
+/* The same for every card when the app's "Transparent card backgrounds" setting is on (the hosts' board styles take
+   the cards' fill away). */
+body.transparent-cards .gadget-card:not(:popover-open) {
+  --gadget-surface: var(--app-background);
 }
 
 /* Its buttons sit on the page too. */
@@ -315,7 +328,7 @@ body:not(.transparent-cards) .gadget-card.gadget-card--tinted:not(.cdk-drag-plac
   padding: 1px 8px;
   border: 1px solid var(--app-brand);
   border-radius: 999px;
-  background: var(--app-surface);
+  background: var(--gadget-surface, var(--app-surface));
   color: var(--app-brand-ink);
   font-size: 12px;
   font-weight: 500;

@@ -57,6 +57,12 @@ data. The folder leaves `trust` at `untrusted`, so the view only draws what it i
 to `limited` (read only tools) or `trusted` (tools that change things, and links on allowed sites), as
 [ADR-0030](../docs/adr/0030-mcp-app-trust-model.md) describes.
 
+An MCP App should draw in the host's theme. Armature sends it as `hostContext.theme` (`light` or `dark`) in the answer
+to `ui/initialize`, and again in `ui/notifications/host-context-changed` when the person changes theme. The Status map
+view sets it on its root as `data-theme` and `color-scheme`, as the MCP Apps SDK's `applyDocumentTheme` does. A view
+that stays light is drawn by the browser on a light backing of its own in a dark theme, so it shows as a light block
+on the board, even on a gadget whose background is transparent.
+
 ## Another team's agent (INC-08d)
 
 [`support-engineers/`](support-engineers/manifest.json) names an A2A agent by its card. The agent, *Support engineers*, is another
