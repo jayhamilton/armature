@@ -30,6 +30,7 @@ describe("a gadget's subtitle on its card", () => {
   it("titles in Add gadget read as sentences", () => {
     assert.equal(sentenceTitle("Bar Chart"), "Bar chart");
     assert.equal(sentenceTitle("Charges by service"), "Charges by service");
-    assert.equal(sentenceTitle("MCP App"), "MCP App");
+    assert.equal(sentenceTitle("MCP App"), "MCP app");
+    assert.equal(sentenceTitle("Top KPI Cards"), "Top KPI cards");
   });
 });

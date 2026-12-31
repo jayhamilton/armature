@@ -29,7 +29,7 @@ export function shownSubtitle(subtitle: string | undefined, componentType: strin
   return (TYPE_SUBTITLES[componentType] ?? []).includes(own) ? "" : own;
 }
 
-/** A library title as a sentence: "Bar Chart" as "Bar chart". Capitals that start a word mid title only; "MCP App" stays. */
+/** A library title as a sentence: "Bar Chart" as "Bar chart". Only a capital that starts a later word changes; KPI stays. */
 export function sentenceTitle(title: string): string {
   return title.replace(/ ([A-Z])(?=[a-z])/g, (_, first: string) => ` ${first.toLowerCase()}`);
 }
