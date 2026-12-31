@@ -22,7 +22,7 @@ Armature's built in gadgets as custom elements (ADR-0015, INC-04d), written once
 - **Inputs are properties:** `config` (the gadget's property values by key) and `data` (its data
   source's value from `GET /gadgetInstance/{id}/data`, which wins over inline `chartData` or `tableData`).
 - **The element is the gadget's body.** The card around it (title, configure, remove) is the host's.
-- **Theming:** the hosts' `--app-*` custom properties, and `::part` (`canvas`, `tile`, `table`, ...).
+- **Theming:** the hosts' `--app-*` custom properties, `--gadget-surface` (what the gadget sits on: its card, or the page when the card is transparent; set by the host's card, `--app-surface` when it is not), and `::part` (`canvas`, `tile`, `table`, ...).
 - **Loading:** `defineGadgetElement(componentType)` imports the element's module (its own chunk) and
   resolves to its tag.
 
