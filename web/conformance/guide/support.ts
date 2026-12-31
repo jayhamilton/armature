@@ -12,8 +12,8 @@ export const REPO = `${dirname(fileURLToPath(import.meta.url))}/../../..`;
  * armatureTheme, SPEC-INC-17), and the backend's sign in form follows the device's setting.
  */
 export async function darkPage(browser: Browser, options: BrowserContextOptions = {}): Promise<Page> {
-  const context = await browser.newContext({ ...test.info().project.use, ...options, colorScheme: 'dark' });
-  await context.addInitScript(() => localStorage.setItem('armatureTheme', 'armature-dark'));
+  const context = await browser.newContext({ ...test.info().project.use, ...options, colorScheme: 'light' });
+  await context.addInitScript(() => localStorage.setItem('armatureTheme', 'armature-light'));
   return context.newPage();
 }
 
