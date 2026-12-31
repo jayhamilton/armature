@@ -49,6 +49,8 @@ export interface HostBoard<G extends HostGadget = HostGadget> {
   structure: string;
   icon?: string;
   contentWidth?: string;
+  /** The picture beside the board's heading, as the server keeps it; {@link boardIllustration} says which to show. */
+  illustration?: string;
   /** 0 parent, 1 child: the hosts' `Hiearchy` enum. */
   relationship: number;
   tabs: HostTab[];
@@ -114,6 +116,7 @@ export function toHostBoard<G extends HostGadget>(copy: BoardCopy, preferences: 
     structure: rows[0]?.structure ?? "",
     ...(copy.board.icon === undefined ? {} : { icon: copy.board.icon }),
     ...(copy.board.contentWidth === undefined ? {} : { contentWidth: copy.board.contentWidth }),
+    ...(copy.board.illustration === undefined ? {} : { illustration: copy.board.illustration }),
     relationship: tabbing?.relationship ?? 0,
     tabs: tabbing?.tabs ?? [{ title: copy.board.title, id }],
     rows,

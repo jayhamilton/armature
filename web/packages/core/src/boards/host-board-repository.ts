@@ -278,6 +278,14 @@ export class HostBoardRepository<G extends HostGadget = HostGadget> {
     });
   }
 
+  /** Sets the picture beside the board's heading: a built in illustration, or `none` (SPEC-INC-21, 21d). */
+  updateBoardIllustration(boardId: number, illustration: string): Promise<void> {
+    return this.change(async () => {
+      const copy = await this.copyOf(boardId);
+      if (copy) await this.sync.describeBoard(copy.board.id, { illustration });
+    });
+  }
+
   addGadget(boardId: number, rowIndex: number, columnIndex: number, gadgetTemplate: G): Promise<G> {
     // A guard against the duplicate add that armature-ui guarded against at the same place: a second add
     // within a second of the last one is ignored.

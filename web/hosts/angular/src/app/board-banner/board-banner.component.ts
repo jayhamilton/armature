@@ -5,7 +5,9 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatTooltip } from '@angular/material/tooltip';
-import { boardCommands, boardStateName, type BoardCommand } from '@armature/core';
+import { boardCommands, boardIllustration, boardStateName, NO_ILLUSTRATION, type BoardCommand } from '@armature/core';
+import { IllustrationMenuComponent } from '../shared/illustrations/illustration-menu/illustration-menu.component';
+import { illustrationSrc } from '../shared/illustrations/illustration-options';
 import { RbacDirective } from '../_authorization/rbac.directive';
 import { ConfirmDialogComponent } from '../shared/confirm-dialog/confirm-dialog.component';
 import { ShareDialogComponent, type ShareDialogData } from './share-dialog.component';
@@ -23,13 +25,18 @@ import { EventService } from '../eventservice/event.service';
     templateUrl: './board-banner.component.html',
     styleUrls: ['./board-banner.component.scss'],
     changeDetection: ChangeDetectionStrategy.Eager,
-    imports: [AsyncPipe, MatButton, MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, RbacDirective]
+    imports: [AsyncPipe, MatButton, MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, RbacDirective, IllustrationMenuComponent]
 })
 export class BoardBannerComponent implements OnInit {
   /** Today as a report's dateline writes it, in the person's own language; shown by the Report theme (SPEC-INC-21, 21c). */
   readonly today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   boardTitle: string = '';
   boardDescription: string = '';
+  /** The picture beside the heading (SPEC-INC-21, 21d): the one chosen for the board, or the one picked for it. */
+  picture: string | undefined;
+  readonly illustrationSrc = illustrationSrc;
+  readonly noPicture = NO_ILLUSTRATION;
+  private currentBoard?: IBoard;
   private currentBoardId?: number;
 
   readonly editing$ = this.boardEditing.view$;
@@ -132,12 +139,25 @@ export class BoardBannerComponent implements OnInit {
 
   private applyBoard(board: IBoard) {
     this.currentBoardId = board.id;
+    this.currentBoard = board;
+    this.picture = boardIllustration(board);
     this.boardTitle = board.title;
     this.boardDescription = board.description || '';
   }
 
+  /** Sets the picture beside the board's heading, a built in illustration or none, and shows it at once. */
+  choosePicture(illustration: string) {
+    const board = this.currentBoard;
+    if (!board) return;
+    this.currentBoard = { ...board, illustration };
+    this.picture = boardIllustration(this.currentBoard);
+    this.boardService.setBoardIllustration(board.id, illustration).subscribe();
+  }
+
   private clearBoard() {
     this.currentBoardId = undefined;
+    this.currentBoard = undefined;
+    this.picture = undefined;
     this.boardTitle = '';
     this.boardDescription = '';
   }

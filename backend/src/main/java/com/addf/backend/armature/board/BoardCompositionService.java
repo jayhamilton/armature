@@ -187,9 +187,9 @@ public class BoardCompositionService {
         return remedies;
     }
 
-    /** A proposal's title and description, with the board's icon and width, which a proposal leaves alone. */
+    /** A proposal's title and description, with the board's icon, width, and illustration, which a proposal leaves alone. */
     private static BoardDetails details(BoardProposal proposal, Board board) {
         return new BoardDetails(proposal.title(), proposal.description(), board.details().icon(),
-                board.details().contentWidth()).validated();
+                board.details().contentWidth(), board.details().illustration()).validated();
     }
 }

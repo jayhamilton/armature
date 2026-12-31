@@ -24,8 +24,8 @@ import tools.jackson.databind.json.JsonMapper;
 public class BoardRepresentations {
 
     public static final Set<String> BOARD_ATTRIBUTES = Set.of("id", "href", "@type", "title", "description", "icon",
-            "contentWidth", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows", "_links");
-    public static final Set<String> BOARD_EDITABLE = Set.of("title", "description", "icon", "contentWidth");
+            "contentWidth", "illustration", "state", "owner", "organization", "version", "creationDate", "lastUpdate", "rows", "_links");
+    public static final Set<String> BOARD_EDITABLE = Set.of("title", "description", "icon", "contentWidth", "illustration");
 
     public static final Set<String> ROW_ATTRIBUTES = Set.of("id", "href", "@type", "structure", "columns");
     public static final Set<String> ROW_EDITABLE = Set.of("structure");
@@ -42,13 +42,13 @@ public class BoardRepresentations {
 
     @JsonInclude(JsonInclude.Include.NON_NULL)
     public record BoardResource(String id, String href, @JsonProperty("@type") String type, String title,
-            String description, String icon, String contentWidth, String state, Ref owner, Ref organization,
+            String description, String icon, String contentWidth, String illustration, String state, Ref owner, Ref organization,
             long version, Instant creationDate, Instant lastUpdate, List<RowResource> rows,
             @JsonProperty("_links") Map<String, Object> links) {
 
         /** The same board with its HAL links for one actor ({@link BoardLinks}). */
         public BoardResource withLinks(Map<String, Object> links) {
-            return new BoardResource(id, href, type, title, description, icon, contentWidth, state, owner,
+            return new BoardResource(id, href, type, title, description, icon, contentWidth, illustration, state, owner,
                     organization, version, creationDate, lastUpdate, rows, links);
         }
     }
@@ -78,7 +78,7 @@ public class BoardRepresentations {
      * here and on each row, is optional: a UUID the client chose (INC-01d1).
      */
     public record BoardCreate(String id, String title, String description, String icon, String contentWidth,
-            List<RowCreate> rows) {
+            String illustration, List<RowCreate> rows) {
     }
 
     /** {@code POST /board/{id}/row}, and the editable part of a row; {@code id} is optional, as on a board. */
@@ -101,7 +101,7 @@ public class BoardRepresentations {
     public BoardResource board(Board board) {
         BoardDetails details = board.details();
         return new BoardResource(board.id(), boardHref(board.id()), "Board", details.title(), details.description(),
-                details.icon(), details.contentWidth(), board.state().name(), owner(board.ownership()),
+                details.icon(), details.contentWidth(), details.illustration(), board.state().name(), owner(board.ownership()),
                 new Ref(board.ownership().organizationId(), null, "Organization"), board.version(),
                 board.creationDate(), board.lastUpdate(), board.rows().stream().map(row -> row(board, row)).toList(),
                 null);

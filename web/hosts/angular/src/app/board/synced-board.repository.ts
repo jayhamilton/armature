@@ -56,6 +56,10 @@ export class SyncedBoardRepository implements IBoardRepository {
     return this.settle(this.boards.updateBoardContentWidth(boardId, contentWidth));
   }
 
+  updateBoardIllustration(boardId: number, illustration: string): Observable<void> {
+    return this.settle(this.boards.updateBoardIllustration(boardId, illustration));
+  }
+
   addGadget(boardId: number, rowIndex: number, columnIndex: number, gadgetTemplate: IGadget): Observable<IGadget> {
     return this.settle(this.boards.addGadget(boardId, rowIndex, columnIndex, gadgetTemplate));
   }

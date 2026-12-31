@@ -48,6 +48,8 @@ export interface BoardResource {
   readonly description?: string;
   readonly icon?: string;
   readonly contentWidth?: string;
+  /** The picture beside the board's heading: a built in illustration, `none`, or absent for the host's pick (SPEC-INC-21). */
+  readonly illustration?: string;
   readonly state: string;
   readonly owner?: Ref;
   readonly organization?: Ref;
@@ -80,6 +82,7 @@ export interface BoardDetails {
   readonly description?: string;
   readonly icon?: string;
   readonly contentWidth?: string;
+  readonly illustration?: string;
 }
 
 export function boardHref(id: string): string {
