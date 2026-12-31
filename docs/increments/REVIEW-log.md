@@ -259,24 +259,35 @@ Found during the review and left alone, each for the reason given. A later pass 
   kept its new title, and closing the panel leaves no gadget in configuration mode. Angular unit tests cover the
   header leaving configuration mode and the form handing over a waiting change.
 
-### 18. A transparent app gadget shows the page in a dark theme
+### 18. A transparent gadget shows the page in a dark theme
 
 - **Reported by the owner (2026-12-30):** the transparent background did not work in React, on gadgets from
-  capabilities, in the dark themes.
+  capabilities, in the dark themes, and not only on the Status map.
 - **Found:** the setting itself worked: in both hosts, signed in or not, the card lost its fill and shadow for every
-  built in and capability gadget type tried, and kept that after saving, reloading and syncing. What stayed was the
-  Status map, the capability gadget drawn by an MCP App in a frame. In a dark theme the frame's color scheme (the host
+  built in and capability gadget type tried, and kept that after saving, reloading and syncing. Two kinds of part
+  stayed solid. A Table's heading row is solid so that rows scroll under it, and it was drawn in the card's surface
+  color, so every transparent Table (the Servers, Shifts and Support engineers capability gadgets among them) showed a
+  band of card across its top; the "Configuring" tag did the same. And the Status map, the capability gadget drawn by an
+  MCP App in a frame, stayed light. In a dark theme the frame's color scheme (the host
   page's) is dark while the Status map view's page declared none, so it was light. When the two differ, the browser draws
   the frame's page on an opaque backing of the page's own scheme, so the view sat on a light block on the dark board,
   with or without the card. The host already tells each view its theme (`hostContext.theme`, and
   `ui/notifications/host-context-changed` when it changes), but the Status map view ignored it.
+- **Changed:** the host's card now says what the gadget sits on, as `--gadget-surface` (web/hosts/gadget-card.css): the
+  card's surface, its tint, or the page's background when the card is transparent, by the gadget's own setting or the
+  app wide one. Any part of a gadget that must stay solid uses it, so it matches what is behind the gadget: the Table
+  element's heading row and the "Configuring" tag do now, and new elements can do the same. The app wide switch has an
+  accessible name in both hosts.
 - **Changed:** the Status map view (`backend/src/main/resources/demo/status-map.html`) now takes the host's theme, as the
   MCP Apps SDK's `applyDocumentTheme` does: `data-theme` and `color-scheme` on its root, with a dark set of its map
   colors. The schemes match, nothing is drawn behind the view, and a transparent card shows the page through it. The
   same view serves both hosts, so Angular is fixed with React.
-- **Decisions taken:** the hosts were left alone. A view that ignores the host's theme keeps the browser's light backing
+- **Decisions taken:** for app frames the hosts were left alone. A view that ignores the host's theme keeps the browser's light backing
   in a dark theme, which keeps its dark text readable; taking the backing away for it would leave dark text on a dark
   page. The capability guide now tells authors to follow the host's theme.
 - **Checked:** `mcp-apps.spec.ts` serves the real Status map view, makes its gadget transparent in Armature dark, and
   checks in both hosts that the card has no fill and that the frame and the view are both dark, then both light after
   switching to Armature light. Before the change the view stayed light and the test failed.
+  `transparent-gadget-parts.spec.ts` checks in both hosts, in Armature dark and Cosmic, that a transparent Table's
+  heading row is the page's color, with the gadget's own setting and with the app wide one. Number Card tiles, Table
+  stripes and the Statistic's icon keep their tints: they are the gadget's content, not its card.

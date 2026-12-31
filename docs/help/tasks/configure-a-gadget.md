@@ -35,6 +35,9 @@ A gadget can sit straight on the page, with no card behind it, while the gadgets
 3. Select **Save**. The card's fill and shadow go, and the gadget keeps its size, title, and buttons.
 
 The setting is kept with the board, so everyone who opens the board sees the gadget this way, in every theme.
+What belongs to the gadget itself stays: a Number Card's tiles, a Table's striped rows, and a Statistic's icon keep
+their colors, and a Table's heading row takes the page's color. A gadget drawn by a service's own app shows the page
+through it when the app follows Armature's light or dark theme.
 Opened full size, the gadget has its card again. Clear **Transparent background** and select **Save** to bring the
 card back.
 
