@@ -1,5 +1,5 @@
 import { ChartElement } from "../chart-element.js";
-import { barChart, points } from "../chart-config.js";
+import { barChart, barTakeaway, points } from "../chart-config.js";
 import { define } from "../gadget-element.js";
 import { source } from "../values.js";
 
@@ -17,6 +17,11 @@ export class BarChartElement extends ChartElement {
   protected override chartConfiguration() {
     const data = points(source(this.data, this.config, "chartData"));
     return barChart(this.config, data.length > 0 ? data : SAMPLE, this.look());
+  }
+
+  protected override takeaway(): string | undefined {
+    const data = points(source(this.data, this.config, "chartData"));
+    return data.length > 0 ? barTakeaway(data) : undefined;
   }
 }
 

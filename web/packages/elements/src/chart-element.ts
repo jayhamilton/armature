@@ -3,10 +3,11 @@ import { Chart, registerables, type ChartConfiguration } from "chart.js";
 import { LIGHT, type ChartLook } from "./chart-config.js";
 import { SUBJECTS } from "./gadget-look.js";
 import { GadgetElement } from "./gadget-element.js";
+import { bool } from "./values.js";
 import { follow, mark, readAll, readingLine, type Reading } from "./reading.js";
-import { valueLabels } from "./value-labels.js";
+import { pointNote, valueLabels } from "./value-labels.js";
 
-Chart.register(...registerables, readingLine, valueLabels);
+Chart.register(...registerables, readingLine, valueLabels, pointNote);
 
 /**
  * A gadget drawn with Chart.js on one canvas. Subclasses say what to draw with `chartConfiguration()`;
@@ -22,6 +23,15 @@ export abstract class ChartElement extends GadgetElement {
         flex-direction: column;
         width: 100%;
         height: 100%;
+      }
+      /* What the chart shows, in one sentence above it, as a report would write it (SPEC-INC-21). The serif is the
+         Report theme's headline face where a theme sets one. */
+      .takeaway {
+        margin: 0 0 10px;
+        font-family: var(--app-font-headline, inherit);
+        font-size: 15.5px;
+        line-height: 1.4;
+        color: var(--app-text, #17191a);
       }
       .canvas {
         position: relative;
@@ -90,6 +100,16 @@ export abstract class ChartElement extends GadgetElement {
     readAll(name, this);
   }
 
+  /** What the chart shows, written above it when Say what the chart shows is on; none by default (SPEC-INC-21). */
+  protected takeaway(): string | undefined {
+    return undefined;
+  }
+
+  private finding(): unknown {
+    const sentence = bool(this.config, "chartFinding", true) ? this.takeaway() : undefined;
+    return sentence ? html`<p class="takeaway" part="takeaway">${sentence}</p>` : nothing;
+  }
+
   /** What a chart shows under its canvas, such as a line chart's timeline; nothing by default. */
   protected below(): unknown {
     return nothing;
@@ -99,6 +119,7 @@ export abstract class ChartElement extends GadgetElement {
     return (
       this.misfit() ??
       html`<div class="chart">
+        ${this.finding()}
         <div class="canvas" @pointermove=${this.onPointer} @pointerleave=${() => this.point(undefined)}><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>
         ${this.below()}
       </div>`

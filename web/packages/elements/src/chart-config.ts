@@ -53,6 +53,63 @@ function color(look: ChartLook, index: number): string {
   return faded(palette[index % palette.length] ?? look.subject, index < palette.length ? 1 : index < palette.length * 2 ? 0.55 : 0.3);
 }
 
+/** A day as a person writes it: 2026-12-01 as "Dec 1"; anything that is not an ISO day, as it is (SPEC-INC-21). */
+export function friendlyName(name: string): string {
+  const day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(name);
+  if (!day) return name;
+  const date = new Date(Number(day[1]), Number(day[2]) - 1, Number(day[3]));
+  return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/** A long bar name on two short lines instead of turned on its side (SPEC-INC-21). */
+function wrapped(name: string): string | string[] {
+  const words = name.split(" ");
+  if (name.length <= 12 || words.length < 2) return name;
+  const half = Math.ceil(words.length / 2);
+  return [words.slice(0, half).join(" "), words.slice(half).join(" ")];
+}
+
+/**
+ * What a bar chart shows, in a sentence: its leader and its share of the whole (SPEC-INC-21). Shares are put in words
+ * only where the words are true: more than half, nearly half, about a third; otherwise the percentage alone. None when
+ * there is one bar, or nothing to share (a total of zero or less).
+ */
+export function barTakeaway(data: readonly Point[]): string | undefined {
+  const sorted = [...data].sort((a, b) => b.value - a.value);
+  const total = sorted.reduce((sum, point) => sum + Math.max(0, point.value), 0);
+  const top = sorted[0];
+  if (!top || total <= 0 || sorted.length < 2) return undefined;
+  const share = Math.round((top.value / total) * 100);
+  const words = share > 50 ? "more than half" : share === 50 ? "half" : share >= 45 ? "nearly half" : share >= 30 && share <= 36 ? "about a third" : "";
+  return words ? `${friendlyName(top.name)} is ${words} of the total, at ${share}%.` : `${friendlyName(top.name)} is ${share}% of the total.`;
+}
+
+/**
+ * What a single line shows, in a sentence: its high point against a typical one, the median (SPEC-INC-21), and the note
+ * the chart writes on that point. None for several lines, or fewer than three points.
+ */
+export function lineTakeaway(series: readonly Series[]): { text: string; index: number; note: string } | undefined {
+  if (series.length !== 1) return undefined;
+  const line = series[0]!.series;
+  if (line.length < 3) return undefined;
+  let peak = 0;
+  line.forEach((point, index) => {
+    if (point.value > line[peak]!.value) peak = index;
+  });
+  const sorted = line.map((point) => point.value).sort((a, b) => a - b);
+  const typical = sorted[Math.floor(sorted.length / 2)]!;
+  const high = line[peak]!;
+  const days = /^\d{4}-\d{2}-\d{2}$/.test(high.name);
+  // Compared only when the high point stands well clear of a typical one: twice or more.
+  const ratio = typical > 0 ? high.value / typical : 0;
+  const compared = ratio >= 2 ? `, about ${Math.round(ratio)} times a typical ${days ? "day" : "point"}` : "";
+  return {
+    text: `${friendlyName(high.name)} was the high point, at ${shortNumber(high.value)}${compared}.`,
+    index: peak,
+    note: `${shortNumber(high.value)} on ${friendlyName(high.name)}`,
+  };
+}
+
 /** An axis number: in full under 10,000, then short, such as 20K. */
 const tick = shortNumber;
 
@@ -102,7 +159,20 @@ function common(config: GadgetConfig, look: ChartLook, kind: "category" | "numbe
         title: title("chartShowXAxisLabel", "chartXAxisLabel"),
         grid: { display: false },
         border: { display: false },
-        ticks: { color: look.quiet, font, maxRotation: 0, autoSkipPadding: 14, ...(kind === "numbers" ? { callback: tick } : {}) },
+        ticks: {
+          color: look.quiet,
+          font,
+          maxRotation: 0,
+          autoSkipPadding: 14,
+          ...(kind === "numbers"
+            ? { callback: tick }
+            : {
+                callback(this: { getLabelForValue(value: number): unknown }, value: string | number) {
+                  const label = this.getLabelForValue(Number(value));
+                  return typeof label === "string" ? friendlyName(label) : (label as string[]);
+                },
+              }),
+        },
       },
       y: {
         display: bool(config, "chartShowYAxis", true),
@@ -123,21 +193,37 @@ export function barChart(config: GadgetConfig, data: readonly Point[], look: Cha
   const options = common(config, look, "category", false) as NonNullable<ChartConfiguration<"bar">["options"]>;
   // Only its name says which bar is which, so names turn rather than some being left out, as days under a line are.
   const names = options.scales?.["x"]?.ticks;
-  if (names) Object.assign(names, { maxRotation: 50, autoSkip: sorted.length > 12 });
+  if (names) Object.assign(names, { maxRotation: 0, autoSkip: sorted.length > 12 });
   const showValues = bool(config, "chartShowDataLabel");
   options.plugins = { ...options.plugins, armatureValues: { display: showValues, color: look.text, font: look.font } };
-  if (showValues) options.layout = { padding: { top: VALUE_LABEL_ROOM } };
+  if (showValues) {
+    options.layout = { padding: { top: VALUE_LABEL_ROOM } };
+    // The values are written on the bars, so the scale at the side only repeats them (SPEC-INC-21).
+    const side = options.scales?.["y"];
+    if (side) Object.assign(side, { display: false });
+  }
+  // Say what the chart shows: the leader in the gadget's color, the rest a quiet gray, so the eye goes to the finding.
+  const leader = bool(config, "chartFinding", true) && sorted.length > 1;
+  const quiet = faded(look.quiet, 0.35);
   return {
     type: "bar",
     data: {
-      labels: sorted.map((point) => point.name),
+      labels: sorted.map((point) => wrapped(point.name)),
       datasets: [
         {
           label: text(config, "title", "Value"),
           data: sorted.map((point) => point.value),
-          backgroundColor: bool(config, "chartGradient") ? fade(look.subject, 1, 0.45) : look.subject,
-          hoverBackgroundColor: faded(look.subject, 0.8),
-          borderRadius: bool(config, "chartRoundEdges") ? 12 : 4,
+          // With Gradient Fill the colored bar fades toward its foot; the quiet ones stay flat.
+          backgroundColor: leader
+            ? (context: { dataIndex: number; chart: { ctx: CanvasRenderingContext2D; chartArea?: { top: number; bottom: number } } }) =>
+                context.dataIndex > 0 ? quiet : bool(config, "chartGradient") ? fade(look.subject, 1, 0.45)(context) : look.subject
+            : bool(config, "chartGradient")
+              ? fade(look.subject, 1, 0.45)
+              : look.subject,
+          hoverBackgroundColor: leader
+            ? sorted.map((_, index) => (index === 0 ? faded(look.subject, 0.8) : faded(look.quiet, 0.5)))
+            : faded(look.subject, 0.8),
+          borderRadius: bool(config, "chartRoundEdges") ? 12 : 6,
           maxBarThickness: 44,
           categoryPercentage: 0.75,
         },
@@ -194,6 +280,12 @@ export function lineChart(config: GadgetConfig, series: readonly Series[], area 
   const labels = [...new Set(series.flatMap((line) => line.series.map((point) => point.name)))];
   const several = series.length > 1;
   const options = common(config, look, "category", several) as NonNullable<ChartConfiguration<"line">["options"]>;
+  // Say what the chart shows: one line gets a note on its high point.
+  const finding = bool(config, "chartFinding", true) ? lineTakeaway(series) : undefined;
+  if (finding) {
+    options.plugins = { ...options.plugins, armatureNote: { index: labels.indexOf(series[0]!.series[finding.index]!.name), text: finding.note, color: look.text, font: look.font } };
+    options.layout = { padding: { top: 22 } };
+  }
   return {
     type: "line",
     data: {
