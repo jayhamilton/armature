@@ -80,7 +80,7 @@ public class BoardController {
                                 RowLayout.parse(request.rows().get(index).structure(), "/rows/" + index + "/structure")))
                         .toList();
         BoardDetails details = new BoardDetails(request.title(), request.description(), request.icon(),
-                request.contentWidth());
+                request.contentWidth(), request.illustration());
         Created<Board> result = boards.create(actor, request.id(), details, rows);
         Board board = result.value();
         BoardResource created = linked(actor, board);

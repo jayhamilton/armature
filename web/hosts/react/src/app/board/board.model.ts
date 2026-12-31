@@ -23,6 +23,8 @@ export interface IBoard {
    * padding exactly.
    */
   contentWidth?: string;
+  /** The picture beside the board's heading as the server keeps it: a built in illustration, `none`, or absent (SPEC-INC-21). */
+  illustration?: string;
 }
 
 export interface IRow {

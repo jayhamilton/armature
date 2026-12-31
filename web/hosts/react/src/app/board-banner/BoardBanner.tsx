@@ -14,6 +14,7 @@ import { useEventEffect } from 'src/lib/useEventEffect';
 import { useObservableValue } from 'src/lib/useObservable';
 import { ConfirmDialog } from '../shared/confirm-dialog/ConfirmDialog';
 import { ShareDialog } from './ShareDialog';
+import { BannerPicture } from './BannerPicture';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { IBoard } from '../board/board.model';
 import './BoardBanner.css';
@@ -126,16 +127,19 @@ function today(): string {
 export function BoardBanner() {
   const [boardTitle, setBoardTitle] = useState('');
   const [boardDescription, setBoardDescription] = useState('');
+  const [board, setBoard] = useState<IBoard>();
   const currentBoardId = useRef<number | undefined>(undefined);
 
   function applyBoard(board: IBoard) {
     currentBoardId.current = board.id;
+    setBoard(board);
     setBoardTitle(board.title);
     setBoardDescription(board.description || '');
   }
 
   function clearBoard() {
     currentBoardId.current = undefined;
+    setBoard(undefined);
     setBoardTitle('');
     setBoardDescription('');
   }
@@ -189,6 +193,7 @@ export function BoardBanner() {
         <span className="banner-title">{boardTitle}</span>
         {boardDescription && <span className="banner-description">{boardDescription}</span>}
       </div>
+      {board && <BannerPicture board={board} onChosen={(illustration) => setBoard({ ...board, illustration })} />}
       <BoardBar boardTitle={boardTitle} />
     </div>
   );

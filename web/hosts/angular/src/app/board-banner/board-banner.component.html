@@ -8,6 +8,29 @@
         <span class="banner-description">{{ boardDescription }}</span>
       }
     </div>
+    <!-- The picture beside the heading, and, while the board can change, its button to change it (SPEC-INC-21, 21d). -->
+    <div class="banner-picture" [class.banner-picture--empty]="!picture">
+      @if (picture) {
+        <img class="banner-illustration" [src]="illustrationSrc(picture)" alt="" aria-hidden="true" />
+      }
+      @if (editing$ | async; as editing) {
+        @if (editing.canChange && !editing.paused) {
+          <button mat-icon-button class="banner-picture-change" [matMenuTriggerFor]="pictureMenu" #pictureTrigger="matMenuTrigger"
+            [matTooltip]="picture ? 'Change the picture' : 'Add a picture'" [attr.aria-label]="picture ? 'Change the picture' : 'Add a picture'">
+            <mat-icon>{{ picture ? 'edit' : 'add_photo_alternate' }}</mat-icon>
+          </button>
+          <mat-menu #pictureMenu="matMenu" class="illustration-picker-menu" xPosition="before">
+            <div (click)="$event.stopPropagation()">
+              <app-illustration-menu [selected]="picture ?? null" (pick)="choosePicture($event.id); pictureTrigger.closeMenu()">
+              </app-illustration-menu>
+              <div class="banner-picture-none">
+                <button mat-button [disabled]="!picture" (click)="choosePicture(noPicture); pictureTrigger.closeMenu()">No picture</button>
+              </div>
+            </div>
+          </mat-menu>
+        }
+      }
+    </div>
     <div class="board-bar" role="toolbar" aria-label="Board" *checkPermissions>
       @if (editing$ | async; as editing) {
         @if (editing.boardState) {
