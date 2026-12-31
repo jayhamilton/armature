@@ -23,9 +23,11 @@ them, not like the output of a data tool: headings in words, findings stated, th
   sign in page and the browser tab but not the bar, and Synced as its icon alone; no type subtitles ("Vertical bar chart")
   on cards; one plain line on what each built in gadget is for in Add gadget, without tags or a count; the assistant opens
   with a welcome, an illustration, and three questions to try; the gadget settings in everyday words.
-- **21c The Report theme and board illustrations** (both hosts): a sixth theme, *Report*: a paper colored page, serif
+- **21c The Report theme** (both hosts): a sixth theme, *Report*: a paper colored page, serif
   headlines, gadgets as open sections under a rule, the board's heading with the day above it and its description as a
-  lead line. Each board can have an illustration beside its heading, picked from the built in ones.
+  lead line.
+- **21d A picture beside each board's heading** (backend, core, both hosts): a board detail `illustration`, one of the
+  built in illustrations or `none`; until someone chooses, one is picked for the board by its address on the server.
 
 ## Out of scope
 
