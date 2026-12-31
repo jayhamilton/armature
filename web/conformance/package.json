@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
-    "guide:pictures": "playwright test -c playwright.guide.config.ts screenshots.capture.ts",
+    "guide:pictures": "playwright test -c playwright.guide.config.ts screenshots.capture.ts mcp-apps.capture.ts",
     "readme:pictures": "playwright test -c playwright.guide.config.ts readme.capture.ts",
     "landing:pictures": "playwright test -c playwright.guide.config.ts landing.capture.ts",
     "typecheck": "tsc -p tsconfig.json"
