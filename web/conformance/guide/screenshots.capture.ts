@@ -34,9 +34,12 @@ const close = (page: Page, name: string) => page.getByRole('button', { name, exa
 async function useTheme(page: Page, name: string, id: string): Promise<void> {
   await page.getByRole('button', { name: 'Account' }).click();
   await page.getByRole('menuitem', { name: 'Appearance' }).click();
-  await page.getByRole('dialog', { name: 'Appearance' }).getByRole('radio', { name: new RegExp(`^${name}\\b`) }).click();
+  const dialog = page.getByRole('dialog', { name: 'Appearance' });
+  await dialog.getByRole('radio', { name: new RegExp(`^${name}\\b`) }).click();
   await expect(page.locator('body')).toHaveAttribute('data-theme', id);
   await close(page, 'Close');
+  // While the dialog closes, the rest of the page is hidden from the accessibility tree, and buttons cannot be found.
+  await expect(dialog).toBeHidden();
 }
 
 test('sign in', async ({ browser }) => {
