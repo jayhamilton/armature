@@ -15,7 +15,6 @@ const GUIDES = process.env.ARMATURE_GUIDES_URL ?? 'http://localhost:3000/armatur
 const VIDEOS = `${REPO}/docs/readme/landing-video`;
 /** Wide enough for the stage's whole scene (at most 1180 px) with a little of its blue on each side. */
 const VIEWPORT = { width: 1240, height: 1100 };
-const SCALE = 2;
 
 for (const theme of ['light', 'dark'] as const) {
   test(`landing animation, ${theme}`, async ({ browser }) => {
@@ -23,10 +22,11 @@ for (const theme of ['light', 'dark'] as const) {
     mkdirSync(VIDEOS, { recursive: true });
     const context = await browser.newContext({
       viewport: VIEWPORT,
-      deviceScaleFactor: SCALE,
+      // Playwright records the page at its own size in CSS pixels, so the video, the page and the box share one scale.
+      deviceScaleFactor: 1,
       colorScheme: theme,
       reducedMotion: 'no-preference',
-      recordVideo: { dir: VIDEOS, size: { width: VIEWPORT.width * SCALE, height: VIEWPORT.height * SCALE } },
+      recordVideo: { dir: VIDEOS, size: VIEWPORT },
     });
     // Docusaurus keeps the reader's choice of theme here.
     await context.addInitScript((chosen) => localStorage.setItem('theme', chosen), theme);
@@ -61,10 +61,7 @@ for (const theme of ['light', 'dark'] as const) {
     const video = page.video()!;
     await context.close(); // writes the video
     renameSync(await video.path(), `${VIDEOS}/${theme}.webm`);
-    const crop = {
-      x: Math.round(box.x * SCALE), y: Math.round(box.y * SCALE),
-      width: Math.round(box.width * SCALE), height: Math.round(box.height * SCALE),
-    };
+    const crop = { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
     writeFileSync(`${VIDEOS}/${theme}.json`, JSON.stringify({ start, end, crop }, null, 2));
   });
 }
