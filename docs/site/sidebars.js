@@ -44,7 +44,7 @@ module.exports = {
       type: 'category', label: 'The assistant',
       items: [
         'concepts/the-assistant', 'tasks/ask-the-assistant', 'tasks/ask-about-armature', 'tasks/write-with-the-assistant', 'tasks/apply-a-proposed-board', 'concepts/pinned-answers',
-        'tasks/pin-an-answer',
+        'tasks/pin-an-answer', 'tasks/show-armature-in-claude-or-chatgpt',
       ],
     },
     {

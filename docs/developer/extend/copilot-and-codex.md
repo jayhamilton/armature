@@ -19,7 +19,7 @@ Solid lines work today. Dashed ones are options nobody has built yet.
 | --- | --- | --- |
 | **GitHub Copilot** | **Available** in VS Code and Copilot CLI, over MCP | Not built. Possible through the Copilot SDK |
 | **OpenAI Codex** | Not built. Codex needs an MCP connection Armature does not offer yet | Not built. Possible with OpenAI's models through the OpenAI API |
-| Claude Desktop, other MCP clients | Available where the client supports SSE and a bearer token | |
+| Claude Desktop, other MCP clients | Available where the client supports SSE and a bearer token. Claude Desktop also draws Armature's chart and board summary views: see [Show Armature in Claude or ChatGPT](/tasks/show-armature-in-claude-or-chatgpt) in the user guide | |
 | Ollama, Anthropic | | **Available**: [model fallback](https://github.com/jayhamilton/armature/blob/main/docs/agent/model-fallback.md) |
 
 ## Connect Copilot

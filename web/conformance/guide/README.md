@@ -1,7 +1,9 @@
 # The documentation's pictures
 
 `screenshots.capture.ts` drives the React host against the demo backend and saves the pictures the user guide shows
-in [`docs/help/images`](../../../docs/help/images). `readme.capture.ts` saves the pictures in the hosts' READMEs, in
+in [`docs/help/images`](../../../docs/help/images). `mcp-apps.capture.ts`, which `npm run guide:pictures` runs too, saves
+the one picture that cannot come from a host: Armature's chart view inside an illustrated AI app's conversation, drawn from
+the backend's real `present_chart` answer and `ui://armature/charts.html` view. `readme.capture.ts` saves the pictures in the hosts' READMEs, in
 [`web/hosts/react/documentation`](../../hosts/react/documentation) and
 [`web/hosts/angular/documentation`](../../hosts/angular/documentation), from the host that `ARMATURE_GUIDE_HOST`
 names (`react` or `angular`). Run them again when a screen they show changes. They are not part of the conformance

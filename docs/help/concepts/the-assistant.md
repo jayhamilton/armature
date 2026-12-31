@@ -47,5 +47,6 @@ about Armature itself still gets the guide's best section.
 - [Ask the assistant](../tasks/ask-the-assistant.md)
 - [Ask the assistant about Armature](../tasks/ask-about-armature.md)
 - [Pin an answer to a board](../tasks/pin-an-answer.md)
+- [Show Armature in Claude or ChatGPT](../tasks/show-armature-in-claude-or-chatgpt.md)
 - [Assistant skills](assistant-skills.md)
 - [Capabilities](capabilities.md)

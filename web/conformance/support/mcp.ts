@@ -1,10 +1,17 @@
 import type { Page } from '@playwright/test';
 
+/** An open MCP connection to Armature as a signed in person, over SSE, as an AI app holds one. */
+export interface McpSession {
+  /** Sends one request and waits for its result. */
+  request(method: string, params?: Record<string, unknown>): Promise<any>;
+  close(): void;
+}
+
 /**
- * Calls one of Armature's own tools over MCP, as an AI app does: a device code the person signed in approves, then a
- * tool call over SSE. It stands in for the model, so what the tool makes is real.
+ * Connects to Armature's MCP server as an AI app does: a device code the person signed in on this page's browser
+ * approves, then the MCP handshake over SSE.
  */
-export async function callTool(page: Page, backend: string, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+export async function mcpSession(page: Page, backend: string): Promise<McpSession> {
   const form = (path: string, fields: Record<string, string>) => fetch(backend + path, { method: 'POST', body: new URLSearchParams(fields) }).then((answer) => answer.json());
   const device = await form('/oauth2/device_authorization', { client_id: 'armature-cli', scope: 'profile' });
   const approval = await page.context().newPage();
@@ -35,20 +42,41 @@ export async function callTool(page: Page, backend: string, name: string, args: 
     // Not a `for await`: leaving one closes the stream, and the next answer comes on it too.
     for (let next = await events.next(); !next.done; next = await events.next()) {
       const message = JSON.parse(next.value);
-      if (message.id === id) return message.result;
+      if (message.id === id) {
+        if (message.error) throw new Error(`MCP error ${message.error.code}: ${message.error.message}`);
+        return message.result;
+      }
     }
     throw new Error(`The MCP stream ended before answer ${id}`);
   };
+  let nextId = 1;
+  const request = async (method: string, params: Record<string, unknown> = {}) => {
+    const id = nextId++;
+    await send({ id, method, params });
+    return answerTo(id);
+  };
   try {
-    await send({ id: 1, method: 'initialize', params: { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'guide', version: '1' } } });
-    await answerTo(1);
+    await request('initialize', { protocolVersion: '2024-11-05', capabilities: {}, clientInfo: { name: 'guide', version: '1' } });
     await send({ method: 'notifications/initialized' });
-    await send({ id: 2, method: 'tools/call', params: { name, arguments: args } });
-    const text = (await answerTo(2)).content[0].text as string;
+  } catch (failed) {
+    closing.abort();
+    throw failed;
+  }
+  return { request, close: () => closing.abort() };
+}
+
+/**
+ * Calls one of Armature's own tools over MCP, as an AI app does (see mcpSession), and reads the JSON its text holds.
+ * It stands in for the model, so what the tool makes is real.
+ */
+export async function callTool(page: Page, backend: string, name: string, args: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const session = await mcpSession(page, backend);
+  try {
+    const text = (await session.request('tools/call', { name, arguments: args })).content[0].text as string;
     const parsed = JSON.parse(text);
     return typeof parsed === 'string' ? JSON.parse(parsed) : parsed;
   } finally {
-    closing.abort();
+    session.close();
   }
 }
 
