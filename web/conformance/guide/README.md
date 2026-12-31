@@ -11,7 +11,7 @@ Every picture shows the app in dark mode: the hosts keep that choice in the brow
 follows the device's setting. [`support.ts`](support.ts) sets both.
 
 The [Doc pictures](../../../.github/workflows/doc-pictures.yml) workflow takes all of them on a runner and keeps them
-as an artifact of the run, with the Angular README's moving picture made from a video. Run it from the Actions tab,
+as an artifact of the run, with the Angular README's and the main README's moving pictures made from videos. Run it from the Actions tab,
 or push a branch named `pictures/<anything>`, then look at the pictures and commit the ones that changed.
 
 Everything on screen is real: the demo's people sign in, the board the assistant proposes is applied, the dataset
@@ -31,6 +31,12 @@ For a README's pictures, start a fresh backend again, serve the host (the Angula
 4300), and run `npm run readme:pictures` with `ARMATURE_GUIDE_HOST` and `ARMATURE_HOST_URL` set to that host. The
 Angular README's moving picture comes out as a video in `quick-start-video`; the workflow shows how it becomes
 `quick-start.gif`.
+
+The main README opens with the user guide's landing animation, recorded by `landing.capture.ts` in the light and the
+dark theme. It needs no backend: build and serve the guides site (`cd docs/site && npm run build && npm run serve`),
+then run `npm run landing:pictures` here. The videos come out in `docs/readme/landing-video`, each with the second its
+first question starts, the second it ends, and the stage's box; the workflow's landing job shows how they become
+`docs/readme/landing-light.gif` and `landing-dark.gif`. Record them again when the landing page's hero changes.
 
 ## Adding one
 

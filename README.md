@@ -4,6 +4,13 @@
 
 **[User guide](https://jayhamilton.github.io/armature/)** &nbsp;&middot;&nbsp; **[Developer guide](https://jayhamilton.github.io/armature/developer/)** &nbsp;&middot;&nbsp; **[API reference](https://jayhamilton.github.io/armature/developer/api/reference)**
 
+<a href="https://jayhamilton.github.io/armature/">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/readme/landing-dark.gif">
+    <img src="docs/readme/landing-light.gif" width="100%" alt="The user guide's landing animation: a store owner, a developer, and a volunteer coordinator each ask the assistant a question, and one board rebuilds itself with the gadgets that answer it.">
+  </picture>
+</a>
+
 **Ask a question. Get back a live interface that answers it.**
 
 Companies ship a separate user experience for every capability they sell. A photographer moves

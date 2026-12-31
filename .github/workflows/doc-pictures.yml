@@ -4,7 +4,8 @@ name: Doc pictures
 # backend (web/conformance/guide/README.md): the user guide's (docs/help/images) and the React and Angular READMEs'
 # (web/hosts/*/documentation). The pictures are kept as an artifact of the run, for a person to look at before
 # committing them. Run it from the Actions tab, or push a branch named pictures/<anything>: then the pictures are
-# also committed to that branch, to look at and take from there into a pull request.
+# also committed to that branch, to look at and take from there into a pull request. The landing job records the user
+# guide's landing animation, in the light and the dark theme, for the main README (docs/readme).
 
 on:
   workflow_dispatch:
@@ -152,3 +153,92 @@ jobs:
             web/conformance/playwright-report
             backend.log
             host.log
+
+  # The main README's moving picture: the guides site built from this branch, served, and its landing animation
+  # recorded once per theme (web/conformance/guide/landing.capture.ts). Needs no backend and no host.
+  landing:
+    name: pictures (readme-landing)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+          cache: npm
+          cache-dependency-path: |
+            docs/site/package-lock.json
+            web/conformance/package-lock.json
+
+      - name: Build the guides site
+        working-directory: docs/site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Install the conformance suite
+        working-directory: web/conformance
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Serve the guides site, then record its landing animation
+        env:
+          ARMATURE_GUIDES_URL: http://localhost:3000/armature/
+        run: |
+          (cd docs/site && npm run serve -- --port 3000 --no-open > ../../site.log 2>&1 &)
+          started=false
+          for i in $(seq 1 60); do
+            if curl -sf "$ARMATURE_GUIDES_URL" > /dev/null; then started=true; break; fi
+            sleep 2
+          done
+          if [ "$started" != true ]; then echo "The guides site did not start"; tail -50 site.log; exit 1; fi
+          cd web/conformance && npm run landing:pictures
+
+      # Each video starts at its first question and ends once the last answer has settled, cut to the stage. The
+      # palette is made from the changes between frames, and each frame keeps only the part that changed, which keeps
+      # the files small enough for GitHub to show.
+      - name: Turn the videos into the README's moving pictures
+        working-directory: docs/readme
+        run: |
+          sudo apt-get install -y -qq ffmpeg > /dev/null
+          for theme in light dark; do
+            info=landing-video/$theme.json
+            start=$(jq .start "$info"); end=$(jq .end "$info")
+            crop=$(jq -r '.crop | "\(.width):\(.height):\(.x):\(.y)"' "$info")
+            ffmpeg -loglevel error -y -ss "$start" -to "$end" -i "landing-video/$theme.webm" \
+              -vf "crop=$crop,fps=12,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle" \
+              -loop 0 "landing-$theme.gif"
+            ls -l "landing-$theme.gif"
+          done
+          rm -rf landing-video
+
+      - name: Keep the pictures
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-readme-landing
+          path: docs/readme
+
+      - name: Commit the pictures to the pictures/ branch
+        if: startsWith(github.ref, 'refs/heads/pictures/')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898729+github-actions[bot]@users.noreply.github.com"
+          git add docs/readme
+          if git diff --cached --quiet; then echo "No picture changed"; exit 0; fi
+          git commit -q -m "Record the landing animation again (Doc pictures run ${{ github.run_number }})"
+          for attempt in 1 2 3 4 5; do
+            if git pull -q --rebase --autostash origin "$GITHUB_REF_NAME" && git push -q origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
+
+      - name: Keep the report and the logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pictures-failure-readme-landing
+          path: |
+            web/conformance/test-results
+            web/conformance/playwright-report
+            site.log
