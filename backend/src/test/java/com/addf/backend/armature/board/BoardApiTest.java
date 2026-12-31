@@ -137,6 +137,20 @@ class BoardApiTest extends ApiTest {
     }
 
     @Test
+    void aBoardKeepsTheIllustrationChosenForIt() {
+        String id = create("Pictured", 0).get("id").asString();
+        assertThat(body(client.get().uri("/board/" + id).exchange()).has("illustration")).isFalse();
+        JsonNode patched = body(patch(id, PatchStrategy.JSON_PATCH_JSON, """
+                [{"op": "add", "path": "/illustration", "value": "analytics"}]
+                """));
+        assertThat(patched.get("illustration").asString()).isEqualTo("analytics");
+        patched = body(patch(id, PatchStrategy.JSON_PATCH_JSON, """
+                [{"op": "replace", "path": "/illustration", "value": "none"}]
+                """));
+        assertThat(patched.get("illustration").asString()).isEqualTo("none");
+    }
+
+    @Test
     @ProducesProblem("invalid-patch")
     void aFailedTestOperationChangesNothing() {
         String id = create("Current", 0).get("id").asString();
@@ -207,6 +221,9 @@ class BoardApiTest extends ApiTest {
         expectProblem(client.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
                 .body("{\"contentWidth\": \"huge\"}").exchange(), ProblemType.INVALID_REQUEST)
                 .jsonPath("$.errors.length()").isEqualTo(2);
+        expectProblem(client.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
+                .body("{\"title\": \"Pictured\", \"illustration\": \"sunset\"}").exchange(), ProblemType.INVALID_REQUEST)
+                .jsonPath("$.errors[0].pointer").isEqualTo("/illustration");
         expectProblem(client.post().uri("/board").contentType(MediaType.APPLICATION_JSON)
                 .body("{not json").exchange(), ProblemType.INVALID_REQUEST);
     }

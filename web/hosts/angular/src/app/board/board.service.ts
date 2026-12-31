@@ -125,6 +125,11 @@ export class BoardService {
     this.repo.replaceBoardRows(incomingBoard.id, incomingBoard.rows).subscribe();
   }
 
+  /** Sets the picture beside a board's heading (SPEC-INC-21, 21d); the banner shows it at once. */
+  public setBoardIllustration(boardId: number, illustration: string): Observable<void> {
+    return this.repo.updateBoardIllustration(boardId, illustration);
+  }
+
   public updateBoardDueToWidthChange(incomingBoard: IBoard): void {
     this.repo
       .updateBoardContentWidth(incomingBoard.id, incomingBoard.contentWidth ?? 'normal')

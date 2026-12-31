@@ -63,3 +63,47 @@
     display: none;
   }
 }
+
+/* The picture beside the board's heading (SPEC-INC-21, 21d), with its button to change it in the corner. */
+.banner-picture {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  min-width: 40px;
+}
+
+.banner-illustration {
+  display: block;
+  width: 150px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.banner-picture-change {
+  position: absolute !important;
+  right: -6px;
+  bottom: -6px;
+  background: var(--app-surface) !important;
+  box-shadow: 0 0 0 1px var(--app-border);
+  opacity: 0;
+  transition: opacity 120ms ease;
+}
+
+.board-banner:hover .banner-picture-change,
+.banner-picture-change:focus-visible,
+.banner-picture:not(:has(img)) .banner-picture-change {
+  opacity: 1;
+}
+
+.banner-picture-none {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 12px 12px;
+}
+
+@media (max-width: 900px) {
+  .banner-illustration {
+    display: none;
+  }
+}

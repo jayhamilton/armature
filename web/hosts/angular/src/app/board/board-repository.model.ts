@@ -68,6 +68,8 @@ export interface IBoardRepository {
 
   /** Persists the whole-board width/padding preset (see IBoard.contentWidth). */
   updateBoardContentWidth(boardId: number, contentWidth: string): Observable<void>;
+  /** Persists the picture beside the board's heading: a built in illustration, or `none` (SPEC-INC-21, 21d). */
+  updateBoardIllustration(boardId: number, illustration: string): Observable<void>;
 
   /**
    * Persists a new gadget instance into a specific board/row/column.

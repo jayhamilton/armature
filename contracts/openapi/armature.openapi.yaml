@@ -3831,6 +3831,8 @@ components:
           type: string
         id:
           type: string
+        illustration:
+          type: string
         rows:
           type: array
           items:
@@ -3885,6 +3887,8 @@ components:
         icon:
           type: string
         id:
+          type: string
+        illustration:
           type: string
         lastUpdate:
           type: string

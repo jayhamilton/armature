@@ -48,6 +48,10 @@ class SyncedBoardRepository implements IBoardRepository {
     return from(this.boards.updateBoardContentWidth(boardId, contentWidth));
   }
 
+  updateBoardIllustration(boardId: number, illustration: string): Observable<void> {
+    return from(this.boards.updateBoardIllustration(boardId, illustration));
+  }
+
   addGadget(boardId: number, rowIndex: number, columnIndex: number, gadgetTemplate: IGadget): Observable<IGadget> {
     return from(this.boards.addGadget(boardId, rowIndex, columnIndex, gadgetTemplate));
   }

@@ -27,6 +27,13 @@ propose a whole board for you (see [Apply a proposed board](apply-a-proposed-boa
 - **Delete:** select the board's **Delete** icon and confirm. This cannot be undone. Only the board's Owner or an
   Org Admin may delete a board; for anyone else the server refuses it and the sync status shows why.
 
+## Change a board's picture
+
+A new board gets a picture beside its title, picked for it from the built in illustrations, so it keeps the same one
+everywhere you open it. To choose another, point at the board's heading and select **Change the picture** (the pencil
+on the picture), then pick one. **No picture** takes it away; **Add a picture** then brings one back. Everyone who
+opens the board sees the picture chosen for it.
+
 ## Related topics
 
 - [Boards and gadgets](../concepts/boards-and-gadgets.md)
