@@ -35,7 +35,6 @@ export function Menu() {
   const editing = useObservableValue(boardEditing.view$, () => boardEditing.current());
   const [appearanceOpen, setAppearanceOpen] = useState(false);
   const appTitle = useObservableValue(appConfigService.appTitle$, () => appConfigService.appTitle);
-  const appSubtitle = useObservableValue(appConfigService.appSubtitle$, () => appConfigService.appSubtitle);
 
   useEventEffect(eventService.listenForCloseAgentPanelEvent(), () => setAgentPanelOpen(false));
 
@@ -62,7 +61,6 @@ export function Menu() {
           <span className="app-title">
             <svg className="app-logo" viewBox="0 0 48 48" width={24} height={24} fill="none" stroke="currentColor" strokeWidth={5} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M7.5 18V7.5H18M30 7.5h10.5V18M40.5 30v10.5H30M18 40.5H7.5V30" /></svg>
             <span className="app-name">{appTitle}</span>
-            {appSubtitle && <span className="app-subtitle">{appSubtitle}</span>}
           </span>
           <BoardSwitcher />
           <span className="example-spacer" />
@@ -72,8 +70,7 @@ export function Menu() {
           <Tooltip title={agentPanelOpen ? 'Close assistant' : 'Open assistant'}>
             <Button
               className="assistant-button"
-              variant="contained"
-              disableElevation
+              variant="outlined"
               aria-label={agentPanelOpen ? 'Close assistant' : 'Open assistant'}
               onClick={toggleAgentPanel}
               startIcon={<MatIcon>auto_awesome</MatIcon>}
@@ -83,25 +80,23 @@ export function Menu() {
           </Tooltip>
 
           {!editing.paused && (
-            <Tooltip title="Boards, endpoints, capabilities, and the app itself" describeChild>
-              <Button color="inherit" aria-label="Settings" onClick={() => setConfigOpen(true)} startIcon={<TuneTwoRailIcon />}>
-                <span className="bar-label">Settings</span>
-              </Button>
+            <Tooltip title="Settings: boards, endpoints, capabilities, and the app itself" describeChild>
+              <IconButton aria-label="Settings" onClick={() => setConfigOpen(true)}>
+                <TuneTwoRailIcon />
+              </IconButton>
             </Tooltip>
           )}
 
           <Tooltip title="Help documentation">
-            <Button
-              color="inherit"
+            <IconButton
               aria-label="Help documentation"
               component="a"
               href={environment.helpUrl}
               target="_blank"
               rel="noopener noreferrer"
-              startIcon={<MatIcon>help_outline</MatIcon>}
             >
-              <span className="bar-label">Help</span>
-            </Button>
+              <MatIcon>help_outline</MatIcon>
+            </IconButton>
           </Tooltip>
 
           <Tooltip title="Account">

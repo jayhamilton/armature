@@ -51,7 +51,7 @@ interface ChatMessage {
       <div class="agent-panel__header">
         <div class="agent-panel__header-text">
           <span class="agent-panel__header-title">Assistant</span>
-          <span class="agent-panel__header-subtitle">Conversational dashboard helper</span>
+          <span class="agent-panel__header-subtitle">Ask about your boards in your own words</span>
         </div>
         <div class="agent-panel__header-actions">
           @if (voiceOutputSupported) {
@@ -75,8 +75,16 @@ interface ChatMessage {
       <div class="agent-panel__body">
       <div class="agent-panel__conversation" #conversation (scroll)="onConversationScroll()">
         @if (messages.length === 0) {
-          <div class="agent-panel__empty-state">
-            <p>Ask the dashboard to create boards, add widgets, or explain the current view.</p>
+          <!-- A welcome with a few things to try, each of which fills the box below (SPEC-INC-21, 21b). -->
+          <div class="agent-panel__empty-state agent-welcome">
+            <img class="agent-welcome__illustration" src="/assets/images/illustrations/search.svg" alt="" aria-hidden="true" />
+            <p class="agent-welcome__title">What would you like to know?</p>
+            <p>I can explain what a board shows, find what changed, or build a new board for you.</p>
+            <div class="agent-welcome__ideas" role="group" aria-label="Things to ask">
+              @for (idea of ideas; track idea) {
+                <button type="button" class="agent-welcome__idea" (click)="prompt = idea">{{ idea }}</button>
+              }
+            </div>
           </div>
         }
 
@@ -358,6 +366,13 @@ interface ChatMessage {
     `.agent-panel__board-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }`,
     `.agent-panel__iframe-card iframe { width: 100%; min-height: 220px; border: 0; border-radius: 8px; background: white; }`,
     `.agent-panel__empty-state p { margin: 0; color: var(--app-text-secondary); }`,
+    `.agent-welcome { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 16px 4px 8px; }`,
+    `.agent-welcome__illustration { width: 160px; height: 110px; object-fit: contain; margin-bottom: 8px; }`,
+    `.agent-panel__empty-state p.agent-welcome__title { color: var(--app-text); font-family: var(--app-font-headline, inherit); font-size: 20px; font-weight: 600; }`,
+    `.agent-welcome__ideas { display: flex; flex-direction: column; gap: 8px; width: 100%; margin-top: 8px; }`,
+    `.agent-welcome__idea { font: inherit; font-size: 14px; text-align: left; color: var(--app-text); background: var(--app-surface-quiet); border: 1px solid var(--app-border); border-radius: 12px; padding: 10px 14px; cursor: pointer; }`,
+    `.agent-welcome__idea:hover { border-color: var(--app-brand); background: var(--app-brand-tint); }`,
+    `.agent-welcome__idea:focus-visible { outline: 2px solid var(--app-brand); outline-offset: 2px; }`,
     `.agent-panel__typing { display: flex; gap: 6px; align-items: center; height: 20px; }`,
     `.agent-panel__thinking-label { font-size: 0.8rem; color: var(--app-text-secondary); }`,
     // Scale/opacity are randomized in the component on an interval rather than
@@ -379,6 +394,8 @@ export class AgentPanelComponent implements OnDestroy {
   @ViewChild('conversation') private conversationRef?: ElementRef<HTMLDivElement>;
 
   prompt = '';
+  /** What the welcome offers to ask; choosing one fills the box, and the person sends it. */
+  readonly ideas = ['What changed on this board this week?', 'Why is my bill higher this month?', 'Make a board for the support team'];
   messages: ChatMessage[] = [];
 
   // Core's assistant run machine (INC-03e): busy from sending until the

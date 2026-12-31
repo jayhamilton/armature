@@ -35,7 +35,7 @@ const DISCARD = 'Discard my changes';
     .sync-status mat-icon { flex: none; width: 20px; height: 20px; font-size: 20px; }
   `,
   template: `
-    <span role="status" aria-label="Sync status" class="sync-status">
+    <span role="status" aria-label="Sync status" class="sync-status" [class.sync-quiet]="view().kind === 'synced'">
       @if (actionable()) {
         <button mat-button [matTooltip]="look().hint" (click)="act()" style="color: inherit">
           <mat-icon>{{ look().icon }}</mat-icon><span class="sync-label">{{ look().label }}</span>

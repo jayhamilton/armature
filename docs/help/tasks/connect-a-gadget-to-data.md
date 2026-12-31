@@ -15,7 +15,7 @@ There must be a dataset the gadget can draw; see [Make a dataset](make-a-dataset
 
 ## Steps
 
-1. [Configure](configure-a-gadget.md) the gadget and find **Data Source**.
+1. [Configure](configure-a-gadget.md) the gadget and find **Data from**.
 2. Select **Choose a data source** beside it.
 3. Choose a dataset, or **Manual** to type values in. The list holds the datasets this gadget can draw. If it says *No
    dataset fits this gadget yet*, make one or choose another gadget.

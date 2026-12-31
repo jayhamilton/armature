@@ -3,6 +3,7 @@ import IconButton from '@mui/material/IconButton';
 import { eventService } from '../eventservice/event.service';
 import { useEventEffect } from 'src/lib/useEventEffect';
 import { DynamicForm } from '../dynamic-form/DynamicForm';
+import { sentenceTitle } from '@armature/core';
 import { MatIcon } from '../shared/mat-icon/MatIcon';
 import type { IPropertyPage } from '../gadgets/common/gadget-common/gadget-base/gadget.model';
 import './ConfigPanel.css';
@@ -50,7 +51,7 @@ export function ConfigPanel() {
   return (
     <div className="config-panel">
       <div className="config-panel-header">
-        <span className="config-panel-title">Configure: {data.title}</span>
+        <span className="config-panel-title">{sentenceTitle(data.title)} settings</span>
         <IconButton className="config-panel-close" onClick={close} size="small" aria-label="Close configuration panel">
           <MatIcon>close</MatIcon>
         </IconButton>

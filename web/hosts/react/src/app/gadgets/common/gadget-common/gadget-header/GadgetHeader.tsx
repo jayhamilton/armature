@@ -11,7 +11,7 @@ import { MatIcon } from 'src/app/shared/mat-icon/MatIcon';
 import { TuneTwoRailIcon } from 'src/app/shared/icons/TuneTwoRailIcon';
 import { useDragHandle } from 'src/app/board/DragHandleContext';
 import { useGadgetMove } from 'src/app/board/GadgetMoveContext';
-import { withCardSettings, type CommandLink } from '@armature/core';
+import { shownSubtitle, withCardSettings, type CommandLink } from '@armature/core';
 import { showReadings, toggleFull } from '@armature/elements';
 import { CommandMenu } from '../command-menu/CommandMenu';
 import type { IPropertyPage } from '../gadget-base/gadget.model';
@@ -188,7 +188,8 @@ export function GadgetHeader({
             <h2 className="gadget-title">{title}</h2>
             {inConfig && <span className="config-mode-indicator">Configuring</span>}
           </div>
-          {subtitle && <p className="gadget-subtitle">{subtitle}</p>}
+          {/* Only a subtitle someone wrote: not the one the gadget's type came with (SPEC-INC-21, 21b). */}
+          {shownSubtitle(subtitle, gadgetType) && <p className="gadget-subtitle">{shownSubtitle(subtitle, gadgetType)}</p>}
         </div>
         <span className="gadget-reading" aria-hidden="true" />
         <div className={inConfig || full ? 'gadget-actions in-use' : 'gadget-actions'}>

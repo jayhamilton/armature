@@ -1,5 +1,8 @@
 // The same as the React host's Menu.css. Material's own tokens are set where it reads a color from them.
+// The bar takes the page's own color with a thin line under it (SPEC-INC-21, 21b). The app's subtitle is on the sign in page
+// and in the browser tab, not here.
 mat-toolbar {
+  border-bottom: 1px solid var(--app-border);
   gap: 4px;
   height: 56px;
   padding: 0 20px 0 28px;
@@ -46,31 +49,26 @@ mat-toolbar > .example-spacer {
   color: var(--app-logo);
 }
 
-/* The subtitle beside the title: quieter and lighter, after a thin line. It gives way first when the bar gets narrow, so
-   the buttons keep their labels a little longer. */
-.app-subtitle {
-  flex: none;
-  padding-left: 9px;
-  border-left: 1px solid color-mix(in srgb, var(--app-bar-text-quiet) 45%, transparent);
-  color: var(--app-bar-text-quiet);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-@media (max-width: 1240px) {
-  .app-subtitle {
-    display: none;
-  }
-}
-
 app-sync-status {
   color: var(--app-bar-text-quiet);
 }
 
+// Synced shows as its icon alone; the word stays for screen readers, and states that need the person keep theirs.
+:host ::ng-deep app-sync-status .sync-quiet .sync-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+// The assistant: an outlined pill in the brand color, rather than a bright filled button.
 .assistant-button {
   margin: 0 8px;
+  border-radius: 999px;
+  --mat-button-outlined-outline-color: color-mix(in srgb, var(--app-brand) 55%, transparent);
+  --mat-button-outlined-label-text-color: var(--app-brand-ink);
+  --mat-button-outlined-state-layer-color: var(--app-brand);
 }
 
 // An svg icon is inline by default and sits above the line of the font icons beside it.
