@@ -63,7 +63,7 @@ what you can do now and what is not built yet.
   team's support engineers, and a volunteer coordinator's food drive.
 - **Your own data**: connect a REST service in Settings as an endpoint, and shape what it answers into datasets for
   gadgets.
-- **Your own look**: five themes, saved with you, and a transparent background for any gadget.
+- **Your own look**: six themes, Report among them, saved with you, and a transparent background for any gadget.
 - **Other agents and channels**: an MCP server whose charts show in Claude Desktop, an A2A agent, and board digests by
   channel (kept in an outbox until a channel account is connected).
 

@@ -52,6 +52,8 @@
   --app-card-shadow-hover: 0 0 0 1px var(--app-border-strong), 0 6px 18px rgba(0, 0, 0, 0.08);
 
   --app-font: Geist, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Headlines: a board's title, a gadget's title, a chart's sentence. The Report theme sets a serif (SPEC-INC-21). */
+  --app-font-headline: var(--app-font);
   color-scheme: light;
 }
 
