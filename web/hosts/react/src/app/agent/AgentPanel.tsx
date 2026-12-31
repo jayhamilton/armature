@@ -267,7 +267,7 @@ export function AgentPanel() {
           {messages.length === 0 && (
             <div className="agent-panel-empty-state look-welcome">
               {/* Look prototype: a welcome with a few things to try, each of which fills the box below. */}
-              <MatIcon className="look-welcome-icon">auto_awesome</MatIcon>
+              <img className="look-welcome-illustration" src="/assets/images/illustrations/search.svg" alt="" aria-hidden="true" />
               <p className="look-welcome-title">What would you like to know?</p>
               <p>I can explain what a board shows, find what changed, or build a new board for you.</p>
               <div className="look-welcome-ideas">

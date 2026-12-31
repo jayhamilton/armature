@@ -4,9 +4,9 @@ import { LIGHT, type ChartLook } from "./chart-config.js";
 import { SUBJECTS } from "./gadget-look.js";
 import { GadgetElement } from "./gadget-element.js";
 import { follow, mark, readAll, readingLine, type Reading } from "./reading.js";
-import { valueLabels } from "./value-labels.js";
+import { pointNote, valueLabels } from "./value-labels.js";
 
-Chart.register(...registerables, readingLine, valueLabels);
+Chart.register(...registerables, readingLine, valueLabels, pointNote);
 
 /**
  * A gadget drawn with Chart.js on one canvas. Subclasses say what to draw with `chartConfiguration()`;
@@ -22,6 +22,14 @@ export abstract class ChartElement extends GadgetElement {
         flex-direction: column;
         width: 100%;
         height: 100%;
+      }
+      /* Look prototype: the chart's finding in one sentence, above it, as a report would write it. */
+      .takeaway {
+        margin: 0 0 10px;
+        font-family: var(--look-serif, Georgia, serif);
+        font-size: 15.5px;
+        line-height: 1.4;
+        color: var(--app-text, #17191a);
       }
       .canvas {
         position: relative;
@@ -90,6 +98,11 @@ export abstract class ChartElement extends GadgetElement {
     readAll(name, this);
   }
 
+  /** Look prototype: the finding to write above the chart; none by default. */
+  protected takeaway(): string | undefined {
+    return undefined;
+  }
+
   /** What a chart shows under its canvas, such as a line chart's timeline; nothing by default. */
   protected below(): unknown {
     return nothing;
@@ -99,6 +112,7 @@ export abstract class ChartElement extends GadgetElement {
     return (
       this.misfit() ??
       html`<div class="chart">
+        ${this.takeaway() ? html`<p class="takeaway" part="takeaway">${this.takeaway()}</p>` : nothing}
         <div class="canvas" @pointermove=${this.onPointer} @pointerleave=${() => this.point(undefined)}><canvas part="canvas" role="img" aria-label=${String(this.config["title"] ?? "Chart")}></canvas></div>
         ${this.below()}
       </div>`

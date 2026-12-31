@@ -367,14 +367,17 @@
   padding: 24px 4px 8px;
 }
 
-.look-welcome-icon {
-  color: var(--app-brand);
-  font-size: 28px !important;
+.look-welcome-illustration {
+  width: 160px;
+  height: 110px;
+  object-fit: contain;
+  margin-bottom: 8px;
 }
 
 .agent-panel-empty-state p.look-welcome-title {
   color: var(--app-text);
-  font-size: 18px;
+  font-family: var(--look-serif, inherit);
+  font-size: 22px;
   font-weight: 600;
 }
 

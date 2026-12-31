@@ -177,10 +177,13 @@ export function BoardBanner() {
 
   return (
     <div className="board-banner">
+      {/* Look prototype: a report's heading, with the day above, the description as its lead line, and an illustration. */}
       <div className="banner-text">
+        <span className="banner-kicker">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })}</span>
         <span className="banner-title">{boardTitle}</span>
         {boardDescription && <span className="banner-description">{boardDescription}</span>}
       </div>
+      <img className="banner-illustration" src="/assets/images/illustrations/analytics.svg" alt="" aria-hidden="true" />
       <BoardBar boardTitle={boardTitle} />
     </div>
   );

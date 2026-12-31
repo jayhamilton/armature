@@ -1,0 +1,100 @@
+/* Look prototype, round 2 (review/look-report): boards read like a report from a newspaper's graphics desk. A paper
+   colored page, serif headlines that state what a gadget is about, gadgets as open sections under a rule rather than
+   boxed cards, and an illustration beside the board's heading. Prototype only: the real build would be a theme. */
+:root:root {
+  --app-background: #faf8f4;
+  --app-surface: #faf8f4;
+  --app-surface-quiet: #f1ede5;
+  --app-border: #e4dfd5;
+  --app-text: #121212;
+  --app-text-secondary: #5a5a5a;
+  --look-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --look-rule: #121212;
+}
+
+.board-banner {
+  align-items: flex-start;
+  gap: 32px;
+  padding: 36px 40px 12px;
+}
+
+.banner-kicker {
+  margin-bottom: 6px;
+  color: var(--app-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.banner-title.banner-title {
+  font-family: var(--look-serif);
+  font-size: 40px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+  white-space: normal;
+}
+
+.banner-description.banner-description {
+  max-width: 62ch;
+  margin-top: 10px;
+  font-family: var(--look-serif);
+  font-size: 19px;
+  line-height: 1.45;
+  color: #363636;
+  white-space: normal;
+}
+
+.banner-illustration {
+  flex: none;
+  width: 180px;
+  height: 120px;
+  object-fit: contain;
+  margin-top: 4px;
+}
+
+.board-banner .board-bar {
+  margin-top: 4px;
+}
+
+/* Gadgets as sections of the report: no box, a strong rule on top, room around them. */
+body:not(.dark-theme) .gadget-card.gadget-card,
+body:not(.dark-theme) .gadget-card.gadget-card.gadget-card--tinted {
+  --gadget-surface: var(--app-background);
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  border-top: 2px solid var(--look-rule);
+}
+
+.gadget-card .gadget-header {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
+
+/* The move handle (the gadget's icon) shows only when the pointer is on the gadget. */
+.gadget-card:not(:hover):not(:focus-within) .gadget-handle {
+  opacity: 0;
+}
+
+.gadget-title.gadget-title {
+  font-family: var(--look-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  line-height: 1.2;
+  white-space: normal;
+}
+
+.gadget-subtitle.gadget-subtitle {
+  font-family: var(--look-serif);
+  font-size: 15px;
+  color: var(--app-text-secondary);
+  white-space: normal;
+}
+
+.gadget-card .gadget-body {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}
