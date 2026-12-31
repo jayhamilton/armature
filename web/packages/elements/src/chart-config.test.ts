@@ -1,10 +1,10 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { barChart, bubbleChart, bubbles, categoriesOf, lineChart, pieChart, PALETTE, showsTimeline, timelineWindow, TIMELINE_MIN_CATEGORIES } from "./chart-config.js";
+import { barChart, barTakeaway, bubbleChart, bubbles, categoriesOf, friendlyName, lineChart, lineTakeaway, pieChart, PALETTE, showsTimeline, timelineWindow, TIMELINE_MIN_CATEGORIES } from "./chart-config.js";
 
 test("a bar chart sorts tallest first, in one color without a legend, and reads axis properties", () => {
   const chart = barChart(
-    { title: "Charges", chartLegend: "true", chartShowXAxis: false, chartShowYAxisLabel: true, chartYAxisLabel: "USD" },
+    { title: "Charges", chartLegend: "true", chartShowXAxis: false, chartShowYAxisLabel: true, chartYAxisLabel: "USD", chartFinding: false },
     [
       { name: "Traffic", value: 35 },
       { name: "Hosting", value: 120 },
@@ -76,8 +76,8 @@ test("Show Timeline needs enough categories, and cuts every series to the chosen
 
 test("Gradient Fill fades bars and pie slices, and an area's fill is a flat tint without it", () => {
   const values = [{ name: "a", value: 1 }, { name: "b", value: 2 }];
-  assert.equal(typeof barChart({ chartGradient: true }, values).data.datasets[0]?.backgroundColor, "function");
-  assert.equal(barChart({ chartGradient: false }, values).data.datasets[0]?.backgroundColor, PALETTE[0]);
+  assert.equal(typeof barChart({ chartGradient: true, chartFinding: false }, values).data.datasets[0]?.backgroundColor, "function");
+  assert.equal(barChart({ chartGradient: false, chartFinding: false }, values).data.datasets[0]?.backgroundColor, PALETTE[0]);
 
   assert.equal(typeof pieChart({ chartGradient: "true" }, values).data.datasets[0]?.backgroundColor, "function");
   assert.ok(Array.isArray(pieChart({}, values).data.datasets[0]?.backgroundColor));
@@ -102,4 +102,49 @@ test("a gradient is drawn across the chart's own area", () => {
   const pie = pieChart({ chartGradient: true }, [{ name: "a", value: 1 }, { name: "b", value: 1 }]).data.datasets[0]?.backgroundColor as (c: unknown) => unknown;
   pie({ chart, dataIndex: 1 });
   assert.deepEqual(stops.splice(0), [[0, `${PALETTE[1]}66`], [1, `${PALETTE[1]}ff`]]);
+});
+
+test("a day reads as a person writes it, and other names are left alone", () => {
+  assert.equal(friendlyName("2026-12-01"), "Dec 1");
+  assert.equal(friendlyName("Website hosting"), "Website hosting");
+  assert.equal(friendlyName("2026-12"), "2026-12");
+});
+
+test("Say what the chart shows colors the leading bar and quiets the rest", () => {
+  const values = [{ name: "Backups", value: 15 }, { name: "Website hosting", value: 120 }, { name: "Content delivery", value: 35 }];
+  const color = barChart({}, values).data.datasets[0]?.backgroundColor as (c: unknown) => string;
+  const chart = { ctx: {} as CanvasRenderingContext2D };
+  assert.equal(color({ dataIndex: 0, chart }), PALETTE[0]);
+  assert.notEqual(color({ dataIndex: 1, chart }), PALETTE[0]);
+  assert.deepEqual(barChart({}, values).data.labels, [["Website", "hosting"], ["Content", "delivery"], "Backups"]);
+  assert.equal(barChart({ chartFinding: false }, values).data.datasets[0]?.backgroundColor, PALETTE[0]);
+});
+
+test("values written on the bars take the place of the scale at the side", () => {
+  const values = [{ name: "a", value: 1 }, { name: "b", value: 2 }];
+  const scales = (config: Record<string, unknown>) => barChart(config, values).options?.scales as Record<string, { display?: boolean }>;
+  assert.equal(scales({ chartShowDataLabel: true })["y"]?.display, false);
+  assert.notEqual(scales({ chartShowDataLabel: false })["y"]?.display, false);
+});
+
+test("a bar chart's sentence names its leader and puts its share in true words", () => {
+  assert.equal(barTakeaway([{ name: "Hosting", value: 120 }, { name: "Delivery", value: 35 }, { name: "Backups", value: 15 }]), "Hosting is more than half of the total, at 71%.");
+  assert.equal(barTakeaway([{ name: "Hosting", value: 120 }, { name: "Servers", value: 84.5 }, { name: "Delivery", value: 35 }, { name: "Backups", value: 15 }]), "Hosting is nearly half of the total, at 47%.");
+  assert.equal(barTakeaway([{ name: "A", value: 34 }, { name: "B", value: 33 }, { name: "C", value: 33 }]), "A is about a third of the total, at 34%.");
+  assert.equal(barTakeaway([{ name: "A", value: 25 }, { name: "B", value: 25 }, { name: "C", value: 25 }, { name: "D", value: 25 }]), "A is 25% of the total.");
+  assert.equal(barTakeaway([{ name: "Only", value: 5 }]), undefined);
+  assert.equal(barTakeaway([{ name: "A", value: 0 }, { name: "B", value: 0 }]), undefined);
+});
+
+test("a single line's sentence names its high point against a typical one", () => {
+  const days = [1.2, 1.1, 1.3, 1.2, 1.4, 1.1, 1.3, 18.4, 21.7, 1.5].map((value, index) => ({ name: `2026-12-${String(index + 1).padStart(2, "0")}`, value }));
+  const finding = lineTakeaway([{ name: "Visitors", series: days }]);
+  assert.equal(finding?.text, "Dec 9 was the high point, at 21.7, about 17 times a typical day.");
+  assert.equal(finding?.index, 8);
+  assert.equal(finding?.note, "21.7 on Dec 9");
+  assert.equal(lineTakeaway([{ name: "Flat", series: [{ name: "a", value: 2 }, { name: "b", value: 3 }, { name: "c", value: 2 }] }])?.text, "b was the high point, at 3.");
+  assert.equal(lineTakeaway([{ name: "A", series: days }, { name: "B", series: days }]), undefined);
+  const chart = lineChart({}, [{ name: "Visitors", series: days }]);
+  assert.equal(chart.options?.plugins?.armatureNote?.index, 8);
+  assert.equal(lineChart({ chartFinding: false }, [{ name: "Visitors", series: days }]).options?.plugins?.armatureNote, undefined);
 });

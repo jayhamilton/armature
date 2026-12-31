@@ -1,12 +1,19 @@
 import { css, html, type CSSResultGroup } from "lit";
 import { GadgetElement, define } from "../gadget-element.js";
 import { bool, cell, source, table } from "../values.js";
+import { heading, isState, stateKind, stateText } from "../table-words.js";
 
 const SAMPLE = [
   { Line: "Line A", Output: 1240, Defects: 12, Status: "Running" },
   { Line: "Line B", Output: 980, Defects: 31, Status: "Running" },
   { Line: "Line C", Output: 0, Defects: 0, Status: "Stopped" },
 ];
+
+/** A state as a small colored label. */
+function stateLabel(value: unknown) {
+  const word = cell(value);
+  return html`<span class="pill ${stateKind(word)}">${stateText(word)}</span>`;
+}
 
 /** `armature-table`: rows of objects from the data source or `tableData`; columns from `tableColumns`. */
 export class TableElement extends GadgetElement {
@@ -49,6 +56,36 @@ export class TableElement extends GadgetElement {
       .dense td {
         padding: 4px 8px;
       }
+      /* A state reads as a small colored label, not a raw word (SPEC-INC-21). */
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 2px 10px 2px 8px;
+        border-radius: 999px;
+        font-size: 13px;
+        background: color-mix(in srgb, var(--app-text-secondary, #62686b) 14%, transparent);
+        color: var(--app-text, #17191a);
+      }
+      .pill::before {
+        content: "";
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--app-text-secondary, #62686b);
+      }
+      .pill.good::before {
+        background: var(--app-status-good, #0f9a6c);
+      }
+      .pill.good {
+        background: color-mix(in srgb, var(--app-status-good, #0f9a6c) 14%, transparent);
+      }
+      .pill.bad::before {
+        background: var(--app-status-bad, #b3261e);
+      }
+      th {
+        font-size: 13px;
+      }
       .striped tbody tr:nth-child(even) {
         background: color-mix(in srgb, var(--app-surface-quiet, #eff0ef) 55%, transparent);
       }
@@ -64,19 +101,20 @@ export class TableElement extends GadgetElement {
     const { columns, rows } = table(this.config, Array.isArray(value) ? value : SAMPLE);
     const numbers = new Set(columns.filter((column) => rows.some((row) => typeof row[column] === "number") && rows.every((row) => row[column] == null || typeof row[column] === "number")));
     const align = (column: string): string => (numbers.has(column) ? "number" : "");
+    const states = new Set(columns.filter((column) => !numbers.has(column) && isState(column, rows)));
     const numbered = bool(this.config, "showRowNumbers");
     const classes = [bool(this.config, "showStriped", true) ? "striped" : "", bool(this.config, "showDense") ? "dense" : ""].join(" ");
     return html`<div class="scroll">
       <table class=${classes} part="table">
         <thead>
           <tr>
-            ${numbered ? html`<th>#</th>` : null}${columns.map((column) => html`<th class=${align(column)}>${column}</th>`)}
+            ${numbered ? html`<th>#</th>` : null}${columns.map((column) => html`<th class=${align(column)}>${heading(column)}</th>`)}
           </tr>
         </thead>
         <tbody>
           ${rows.map(
             (row, index) => html`<tr>
-              ${numbered ? html`<td>${index + 1}</td>` : null}${columns.map((column) => html`<td class=${align(column)}>${cell(row[column])}</td>`)}
+              ${numbered ? html`<td>${index + 1}</td>` : null}${columns.map((column) => html`<td class=${align(column)}>${states.has(column) ? stateLabel(row[column]) : cell(row[column])}</td>`)}
             </tr>`,
           )}
         </tbody>

@@ -1,6 +1,6 @@
 import { css, html, nothing, type CSSResultGroup } from "lit";
 import { ChartElement } from "../chart-element.js";
-import { categoriesOf, lineChart, seriesOf, showsTimeline, timelineWindow } from "../chart-config.js";
+import { categoriesOf, lineChart, lineTakeaway, seriesOf, showsTimeline, timelineWindow } from "../chart-config.js";
 import { define } from "../gadget-element.js";
 import { source, text, type Series } from "../values.js";
 
@@ -113,6 +113,11 @@ export class LineChartElement extends ChartElement {
     if (!showsTimeline(this.config, series)) return lineChart(this.config, series, this.area, this.look());
     const { from, to } = this.range(categoriesOf(series));
     return lineChart(this.config, timelineWindow(series, from, to), this.area, this.look());
+  }
+
+  protected override takeaway(): string | undefined {
+    const series = seriesOf(source(this.data, this.config, "chartData"), text(this.config, "title", "Value"));
+    return series.length > 0 ? lineTakeaway(series)?.text : undefined;
   }
 
   private choose(edge: "from" | "to", event: Event): void {

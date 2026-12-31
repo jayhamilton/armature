@@ -190,6 +190,8 @@ export { connectTo, sessionCredentials, SIGN_IN_PATH, type BackendConnection } f
 export { HostBoardRepository, type PreferenceStorage } from "./boards/host-board-repository.js";
 export {
   cardSettingProperties,
+  CHART_FINDING,
+  chartFindingProperty,
   setsCardSettings,
   TRANSPARENT_BACKGROUND,
   withCardSettings,

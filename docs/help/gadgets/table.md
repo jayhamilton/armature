@@ -2,6 +2,8 @@
 
 Displays rows of tabular data.
 
+Field names in the data become headings a person would write: `unitPrice` and `unit_price` show as Unit price, and capitals such as CPU stay. A column of states, such as `running` and `removed`, shows each as a small label: green for one that is well (running, active, healthy, and the like), red for one that is not (stopped, failed, down), gray otherwise. A column counts as states when it is called state, status, or health, or holds at most three different single lower case words.
+
 ### Configuration
 
 - **Title / Subtitle** — shown in the card header.

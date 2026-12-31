@@ -65,6 +65,15 @@
           },
           {
             "controlType": "checkbox",
+            "key": "chartFinding",
+            "label": "Say what the chart shows",
+            "value": true,
+            "required": false,
+            "order": 10.5,
+            "schema": { "type": "boolean" }
+          },
+          {
+            "controlType": "checkbox",
             "key": "chartShowXAxis",
             "label": "Show X Axis",
             "value": true,
@@ -334,6 +343,15 @@
             "value": "",
             "required": false,
             "order": 10
+          },
+          {
+            "controlType": "checkbox",
+            "key": "chartFinding",
+            "label": "Say what the chart shows",
+            "value": true,
+            "required": false,
+            "order": 10.5,
+            "schema": { "type": "boolean" }
           },
           {
             "controlType": "checkbox",
@@ -1348,6 +1366,15 @@
             "value": "",
             "required": false,
             "order": 10
+          },
+          {
+            "controlType": "checkbox",
+            "key": "chartFinding",
+            "label": "Say what the chart shows",
+            "value": true,
+            "required": false,
+            "order": 10.5,
+            "schema": { "type": "boolean" }
           },
           {
             "controlType": "checkbox",

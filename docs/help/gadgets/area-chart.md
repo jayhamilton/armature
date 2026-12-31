@@ -4,7 +4,11 @@ Visualizes trends over time as a filled, curved line per series — good for sho
 
 ### Configuration
 
+Days along the X axis written as `2026-12-01` show as Dec 1.
+
+
 - **Title / Subtitle** — shown in the card header.
+- **Say what the chart shows**: for a single line, writes its high point in a sentence above the chart, such as "Dec 9 was the high point, at 21.7, about 17 times a typical day.", and marks that point on the line. A typical point is the middle one of all the values. Several lines get no sentence. On for a new chart.
 - **Show X Axis / Y Axis** — toggle the axis lines and ticks.
 - **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
 - **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
