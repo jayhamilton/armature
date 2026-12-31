@@ -20,8 +20,8 @@ browser and device.
 
 | Theme | What it looks like |
 | --- | --- |
-| Armature dark | The default: a deep blue top bar on a dark page |
-| Armature light | The same deep blue top bar on a light page |
+| Armature dark | The default: a dark page, with a top bar in the page's own color |
+| Armature light | A light page, with a top bar in the page's own color |
 | Light | A white top bar, soft cards with round corners, bright blue |
 | Corporate | Flat and quiet, with thin lines and square corners |
 | Cosmic | Deep indigo with violet |

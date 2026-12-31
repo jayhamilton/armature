@@ -1,7 +1,7 @@
 <div class="library-panel">
   <div class="library-panel-header" [class.collapsed]="collapsed">
     @if (!collapsed) {
-      <span class="library-panel-title">Add gadget ({{ library?.length }})</span>
+      <span class="library-panel-title" [attr.data-count]="library?.length">Add to this board</span>
     }
     <div class="library-panel-header-actions">
       <button mat-icon-button class="library-panel-header-btn" (click)="toggleCollapsed()"
@@ -28,7 +28,7 @@
         }
       </div>
     } @else {
-      <cdk-virtual-scroll-viewport itemSize="160" class="library-viewport">
+      <cdk-virtual-scroll-viewport itemSize="84" class="library-viewport">
         <mat-card class="library-card"
           *cdkVirtualFor="let gadget of library; trackBy: trackByKey"
           [attr.data-capability]="gadget.capability">
@@ -38,19 +38,10 @@
           </button>
           <mat-card-header>
             <mat-icon mat-card-avatar class="library-icon">{{ gadget.icon }}</mat-icon>
-            <mat-card-title>{{ gadget.title }}</mat-card-title>
-            <mat-card-subtitle>{{ gadget.subtitle }}</mat-card-subtitle>
+            <mat-card-title>{{ sentenceTitle(gadget.title) }}</mat-card-title>
+            <!-- One line on what it is for (SPEC-INC-21, 21b): the library's subtitle, or a contributed type's description. -->
+            <mat-card-subtitle>{{ gadget.subtitle || gadget.description }}</mat-card-subtitle>
           </mat-card-header>
-          <mat-card-content>
-            {{ gadget.description }}
-          </mat-card-content>
-          @if (gadget.tags.length > 0) {
-            <div class="library-card-tags">
-              @for (tag of gadget.tags; track tag.name) {
-                <span class="tag-pill">{{ tag.name }}</span>
-              }
-            </div>
-          }
         </mat-card>
       </cdk-virtual-scroll-viewport>
     }

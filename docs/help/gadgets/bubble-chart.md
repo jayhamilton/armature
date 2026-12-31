@@ -5,15 +5,15 @@ Plots three dimensions of data at once: X position, Y position, and bubble size 
 ### Configuration
 
 - **Title / Subtitle** — shown in the card header.
-- **Show X Axis / Y Axis** — toggle the axis lines and ticks.
-- **Show X/Y Axis Label** and **X/Y Axis Label** — toggle and set the text for each axis's label.
-- **Show Legend** and **Legend Title** — toggle the series legend and its heading. One series needs no legend, so none is shown.
+- **Names along the bottom** and **Scale down the side**: show or hide the names under the chart and the scale at its left (the X and Y axes).
+- **Name the bottom axis** with **Bottom axis name**, and **Name the side axis** with **Side axis name**: show a name under the bottom axis or beside the side one, and set it.
+- **Key for the colors** and **Key heading** — toggle the series legend and its heading. One series needs no legend, so none is shown.
 - **Min/Max Bubble Radius** — the smallest and largest a bubble can render, regardless of its underlying size value.
 - **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### Chart Data
 
-Edit **Chart Data (JSON)** directly as an array of series, each with a `name` and a `series` array of points with `name`, `x`, `y`, and `r` (radius/size).
+Edit **Values typed in (JSON)** directly as an array of series, each with a `name` and a `series` array of points with `name`, `x`, `y`, and `r` (radius/size).
 
 ```json
 [

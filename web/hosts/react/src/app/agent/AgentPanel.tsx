@@ -46,6 +46,10 @@ const ERROR_REPLY = "Sorry, I couldn't reach the dashboard assistant. Please try
  * session, so the assistant acts as the person signed in and can propose
  * whole boards; a person not signed in can still chat.
  */
+
+/** What the welcome offers to ask; choosing one fills the box, and the person sends it (SPEC-INC-21, 21b). */
+const IDEAS = ['What changed on this board this week?', 'Why is my bill higher this month?', 'Make a board for the support team'];
+
 export function AgentPanel() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [prompt, setPrompt] = useState('');
@@ -235,7 +239,7 @@ export function AgentPanel() {
       <div className="agent-panel-header">
         <div className="agent-panel-header-text">
           <span className="agent-panel-title">Assistant</span>
-          <span className="agent-panel-subtitle">Conversational dashboard helper</span>
+          <span className="agent-panel-subtitle">Ask about your boards in your own words</span>
         </div>
         <div className="agent-panel-header-actions">
           {speech.voiceOutputSupported && (
@@ -265,8 +269,18 @@ export function AgentPanel() {
       <div className="agent-panel-body">
         <div className="agent-panel-conversation" ref={conversationRef} onScroll={onConversationScroll}>
           {messages.length === 0 && (
-            <div className="agent-panel-empty-state">
-              <p>Ask the dashboard to create boards, add widgets, or explain the current view.</p>
+            // A welcome with a few things to try, each of which fills the box below (SPEC-INC-21, 21b).
+            <div className="agent-panel-empty-state agent-welcome">
+              <img className="agent-welcome-illustration" src="/assets/images/illustrations/search.svg" alt="" aria-hidden="true" />
+              <p className="agent-welcome-title">What would you like to know?</p>
+              <p>I can explain what a board shows, find what changed, or build a new board for you.</p>
+              <div className="agent-welcome-ideas" role="group" aria-label="Things to ask">
+                {IDEAS.map((idea) => (
+                  <button key={idea} type="button" className="agent-welcome-idea" onClick={() => setPrompt(idea)}>
+                    {idea}
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

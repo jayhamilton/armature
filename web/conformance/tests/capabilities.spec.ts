@@ -53,13 +53,14 @@ test("@sync a capability's contributions come and go", async ({ browser }) => {
   await expect(page.getByRole('button', { name: 'Commands', exact: true })).toHaveCount(0);
 
   // The capability goes: its type leaves the library the next time it opens.
-  const libraryTitle = page.getByText(/^Add gadget \(\d+\)$/);
+  // The panel's title keeps how many types it offers in data-count (the title itself reads "Add to this board").
+  const libraryTitle = page.getByText('Add to this board', { exact: true });
   await page.getByRole('button', { name: 'Add gadget', exact: true }).click();
-  const before = Number((await libraryTitle.textContent())!.match(/\d+/)![0]);
+  const before = Number(await libraryTitle.getAttribute('data-count'));
   await page.getByRole('button', { name: 'Close gadget library panel' }).click();
   capability.live = false;
   await page.getByRole('button', { name: 'Add gadget', exact: true }).click();
-  await expect(libraryTitle).toHaveText(`Add gadget (${before - 1})`);
+  await expect(libraryTitle).toHaveAttribute('data-count', String(before - 1));
 });
 
 test('@sync the Capabilities tab offers what each capability\'s links allow and registers a manifest', async ({ browser }) => {

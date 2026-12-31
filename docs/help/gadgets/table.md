@@ -7,16 +7,16 @@ Field names in the data become headings a person would write: `unitPrice` and `u
 ### Configuration
 
 - **Title / Subtitle** — shown in the card header.
-- **Columns** — comma-separated list of column keys to show, in order. Leave blank to show every column found in the data.
-- **Max Rows** — limits how many rows render (0 = show all).
-- **Striped Rows** — alternates row background color for readability.
-- **Dense Rows** — reduces row height/padding to fit more rows on screen.
-- **Show Row Numbers** — adds a leading row-index column.
+- **Columns to show** — comma-separated list of column keys to show, in order. Leave blank to show every column found in the data.
+- **Most rows to show** — limits how many rows render (0 = show all).
+- **Shade every other row** — alternates row background color for readability.
+- **Compact rows** — reduces row height/padding to fit more rows on screen.
+- **Number the rows** — adds a leading row-index column.
 - **Transparent background** (under **Card**): takes away the card's fill and shadow, so the gadget sits on the page while the gadgets around it keep their cards. See [Configure a gadget](../tasks/configure-a-gadget.md#make-one-gadgets-background-transparent).
 
 ### Table Data
 
-Edit **Table Data (JSON array of row objects)** as an array of plain objects — each object's keys become the table's columns.
+Edit **Rows typed in (JSON)** as an array of plain objects — each object's keys become the table's columns.
 
 ```json
 [

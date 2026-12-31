@@ -55,7 +55,7 @@ export function SyncStatus() {
   );
 
   return (
-    <span role="status" aria-label="Sync status" className="sync-status">
+    <span role="status" aria-label="Sync status" className={view.kind === 'synced' ? 'sync-status sync-quiet' : 'sync-status'}>
       <Tooltip title={look.hint}>
         {actionable ? (
           <Button color="inherit" size="small" onClick={act}>

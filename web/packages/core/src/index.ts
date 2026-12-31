@@ -198,6 +198,7 @@ export {
   type CardSettingPage,
   type CardSettingProperty,
 } from "./boards/card-settings.js";
+export { libraryPurpose, sentenceTitle, shownSubtitle } from "./boards/type-subtitles.js";
 export { HostSync, type HostEnvironment, type SyncedBoards, type SyncView } from "./boards/host-sync.js";
 export { boardCommands, boardStateName, type BoardCommand, type CommandConfirmation } from "./boards/board-commands.js";
 export { HostBoardEditing, type EditableBoards, type HostEditingView } from "./boards/host-board-editing.js";

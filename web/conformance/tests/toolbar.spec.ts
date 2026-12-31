@@ -13,9 +13,9 @@ test('the board bar appears with the first board, and each function is found by 
   await createBoard(page, 'Bars');
   await expect(boardBar.getByRole('button', { name: 'Add gadget' })).toHaveText(/Add gadget/);
   await expect(boardBar.getByRole('button', { name: 'Layout' })).toHaveText(/Layout/);
-  for (const label of ['Assistant', 'Settings', 'Help']) {
-    await expect(page.getByText(label, { exact: true }).first()).toBeVisible();
-  }
+  await expect(page.getByText('Assistant', { exact: true }).first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Help documentation', exact: true })).toBeVisible();
 });
 
 test('the account menu holds Appearance and logging out', async ({ page }) => {

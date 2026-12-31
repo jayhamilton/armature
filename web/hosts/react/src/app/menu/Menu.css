@@ -1,7 +1,10 @@
+/* The bar takes the page's own color with a thin line under it (SPEC-INC-21, 21b). The app's subtitle is on the sign in
+   page and in the browser tab, not here. */
 .app-toolbar {
   background: var(--app-bar) !important;
   color: var(--app-bar-text) !important;
   box-shadow: none !important;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .app-toolbar .MuiToolbar-root {
@@ -26,8 +29,27 @@
   font-size: 20px !important;
 }
 
+/* The assistant: an outlined pill in the brand color, rather than a bright filled button. */
 .app-toolbar .assistant-button {
   margin: 0 8px;
+  padding: 4px 16px;
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--app-brand) 55%, transparent) !important;
+  color: var(--app-brand-ink) !important;
+  text-transform: none;
+}
+
+.app-toolbar .assistant-button:hover {
+  background: var(--app-brand-tint) !important;
+}
+
+/* Synced shows as its icon alone; the word stays for screen readers, and states that need the person keep theirs. */
+.app-toolbar .sync-quiet .sync-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .app-toolbar :is(button, a):focus-visible {
@@ -51,25 +73,6 @@
   display: block;
   flex: none;
   color: var(--app-logo);
-}
-
-/* The subtitle beside the title: quieter and lighter, after a thin line. It gives way first when the bar gets narrow, so
-   the buttons keep their labels a little longer. */
-.app-subtitle {
-  flex: none;
-  padding-left: 9px;
-  border-left: 1px solid color-mix(in srgb, var(--app-bar-text-quiet) 45%, transparent);
-  color: var(--app-bar-text-quiet);
-  font-size: 13px;
-  font-weight: 400;
-  line-height: 18px;
-  white-space: nowrap;
-}
-
-@media (max-width: 1240px) {
-  .app-subtitle {
-    display: none;
-  }
 }
 
 .app-toolbar .sync-status {

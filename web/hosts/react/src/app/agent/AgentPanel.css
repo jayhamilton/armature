@@ -357,3 +357,56 @@
   text-align: left;
   text-transform: none;
 }
+
+/* The assistant's welcome (SPEC-INC-21, 21b), the same as the Angular host's. */
+.agent-welcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 16px 4px 8px;
+}
+
+.agent-welcome-illustration {
+  width: 160px;
+  height: 110px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+.agent-panel-empty-state p.agent-welcome-title {
+  color: var(--app-text);
+  font-family: var(--app-font-headline, inherit);
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.agent-welcome-ideas {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.agent-welcome-idea {
+  font: inherit;
+  font-size: 14px;
+  text-align: left;
+  color: var(--app-text);
+  background: var(--app-surface-quiet);
+  border: 1px solid var(--app-border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+
+.agent-welcome-idea:hover {
+  border-color: var(--app-brand);
+  background: var(--app-brand-tint);
+}
+
+.agent-welcome-idea:focus-visible {
+  outline: 2px solid var(--app-brand);
+  outline-offset: 2px;
+}

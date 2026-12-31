@@ -10,7 +10,7 @@ A compact KPI tile for highlighting a single important number.
 
 ### Chart Data
 
-Edit **Chart Data (JSON)** to set the value(s) shown on the tile — see the placeholder JSON in the editor for the expected shape before replacing it with your own data.
+Edit **Values typed in (JSON)** to set the value(s) shown on the tile — see the placeholder JSON in the editor for the expected shape before replacing it with your own data.
 
 ### Data Source
 
