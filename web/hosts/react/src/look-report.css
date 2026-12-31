@@ -75,7 +75,7 @@ body:not(.dark-theme) .gadget-card.gadget-card.gadget-card--tinted {
 
 /* The move handle (the gadget's icon) shows only when the pointer is on the gadget. */
 .gadget-card:not(:hover):not(:focus-within) .gadget-handle {
-  opacity: 0;
+  display: none;
 }
 
 .gadget-title.gadget-title {

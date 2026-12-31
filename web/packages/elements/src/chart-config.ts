@@ -76,7 +76,8 @@ export function barTakeaway(data: readonly Point[]): string | undefined {
   const top = sorted[0];
   if (!top || total <= 0 || sorted.length < 2) return undefined;
   const share = Math.round((top.value / total) * 100);
-  return `${friendlyName(top.name)} is ${share >= 50 ? "more than half" : share >= 33 ? "about a third" : `${share}%`} of the total${share >= 50 ? ` (${share}%)` : ""}.`;
+  const words = share > 50 ? "more than half" : share >= 45 ? "nearly half" : share >= 30 && share <= 36 ? "about a third" : "";
+  return words ? `${friendlyName(top.name)} is ${words} of the total, at ${share}%.` : `${friendlyName(top.name)} is ${share}% of the total.`;
 }
 
 /** Look prototype: what a single line shows, in a sentence: its high point against a typical one. */
