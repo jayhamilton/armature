@@ -25,6 +25,9 @@ browser and device.
 | Light | A white top bar, soft cards with round corners, bright blue |
 | Corporate | Flat and quiet, with thin lines and square corners |
 | Cosmic | Deep indigo with violet |
+| Report | Like a newspaper's graphics page: paper colored, serif headlines, the day above each board's title, and gadgets as open sections under a black rule |
+
+[![A board in the Report theme: the day above its title, a serif headline, and gadgets under black rules](../images/report-theme.png)](../images/report-theme.png)
 
 ## What stays the same
 

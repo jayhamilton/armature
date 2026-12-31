@@ -26,6 +26,8 @@ import { EventService } from '../eventservice/event.service';
     imports: [AsyncPipe, MatButton, MatIcon, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatTooltip, RbacDirective]
 })
 export class BoardBannerComponent implements OnInit {
+  /** Today as a report's dateline writes it, in the person's own language; shown by the Report theme (SPEC-INC-21, 21c). */
+  readonly today = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
   boardTitle: string = '';
   boardDescription: string = '';
   private currentBoardId?: number;

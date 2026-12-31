@@ -66,6 +66,8 @@ body.transparent-cards .gadget-card:not(:popover-open) {
 }
 
 .gadget-title {
+  /* The theme's headline face: the app's font, or the Report theme's serif (SPEC-INC-21, 21c). */
+  font-family: var(--app-font-headline, inherit);
   font-size: 14px;
   font-weight: 500;
   line-height: 1.4;

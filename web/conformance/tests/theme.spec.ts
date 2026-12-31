@@ -9,7 +9,7 @@ const theme = (page: Page) => page.locator('body').getAttribute('data-theme');
 const variable = (page: Page, name: string) =>
   page.locator('body').evaluate((body, name) => getComputedStyle(body).getPropertyValue(name).trim(), name);
 
-test('Appearance offers the five themes, with Armature dark chosen for someone who never chose', async ({ page }) => {
+test('Appearance offers the six themes, with Armature dark chosen for someone who never chose', async ({ page }) => {
   await stubBackend(page);
   await login(page);
   expect(await theme(page)).toBe('armature-dark');
@@ -17,8 +17,8 @@ test('Appearance offers the five themes, with Armature dark chosen for someone w
   await page.getByRole('menuitem', { name: 'Appearance' }).click();
   const dialog = page.getByRole('dialog', { name: 'Appearance' });
   const choices = dialog.getByRole('radio');
-  await expect(choices).toHaveCount(5);
-  for (const name of ['Armature dark', 'Armature light', 'Light', 'Corporate', 'Cosmic']) {
+  await expect(choices).toHaveCount(6);
+  for (const name of ['Armature dark', 'Armature light', 'Light', 'Corporate', 'Cosmic', 'Report']) {
     await expect(dialog.getByRole('radio', { name: new RegExp(`^${name}\\b`) })).toBeVisible();
   }
   await expect(dialog.getByRole('radio', { name: /^Armature dark\b/ })).toHaveAttribute('aria-checked', 'true');
@@ -45,6 +45,23 @@ test('a theme changes the top bar, the cards, and the logo, and is still chosen 
   await page.reload();
   expect(await theme(page)).toBe('cosmic');
   expect(await variable(page, '--app-surface')).toBe('#252547');
+});
+
+test("Report reads like a report: the day above the board's title, serif headlines, and sections under a rule (21c)", async ({ page }) => {
+  await stubBackend(page);
+  await login(page);
+  await createBoard(page, 'Shop');
+  await addGadget(page, 'Bar Chart');
+  await expect(page.locator('.banner-kicker')).toBeHidden();
+
+  await chooseTheme(page, 'Report');
+  expect(await theme(page)).toBe('report');
+  await expect(page.locator('body')).not.toHaveClass(/dark-theme/);
+  expect(await variable(page, '--app-card-radius')).toBe('0px');
+  expect(await variable(page, '--app-font-headline')).toContain('Source Serif 4');
+  await expect(page.locator('.banner-kicker')).toBeVisible();
+  await expect(page.locator('.banner-title')).toHaveCSS('font-family', /Source Serif 4/);
+  await expect(page.locator('.gadget-title').first()).toHaveCSS('font-family', /Source Serif 4/);
 });
 
 test('a browser that chose light mode before themes starts in Armature light', async ({ page }) => {

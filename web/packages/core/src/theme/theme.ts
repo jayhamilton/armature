@@ -1,6 +1,6 @@
 /**
  * The names of a theme's colors and shapes. Each is a CSS variable the hosts draw with, `--app-<name>`
- * (web/hosts/look.css). Status colors (good, warning, bad, info), errors, and the font are not here: they keep
+ * (web/hosts/look.css). Status colors (good, warning, bad, info), errors, and the body font are not here: they keep
  * their meaning whatever the theme, so `look.css` sets them once for light and once for dark.
  */
 export const THEME_TOKENS = [
@@ -31,6 +31,9 @@ export const THEME_TOKENS = [
   "card-radius",
   "card-shadow",
   "card-shadow-hover",
+  // The face of headlines: a board's title, a gadget's title, a chart's sentence (SPEC-INC-21, 21c). The app's own font in
+  // every theme but Report, which uses a serif.
+  "font-headline",
 ] as const;
 
 export type ThemeToken = (typeof THEME_TOKENS)[number];

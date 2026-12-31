@@ -25,7 +25,7 @@ class AppearanceApiTest extends ApiTest {
         assertThat(before.get("href").asString()).isEqualTo("/appearance/me");
         assertThat(before.get("@type").asString()).isEqualTo("Appearance");
         assertThat(before.get("themes").valueStream().map(JsonNode::asString))
-                .containsExactly("armature-dark", "armature-light", "light", "corporate", "cosmic");
+                .containsExactly("armature-dark", "armature-light", "light", "corporate", "cosmic", "report");
 
         dave.put().uri("/appearance/me").contentType(MediaType.APPLICATION_JSON).body("{\"theme\":\"cosmic\"}")
                 .exchange().expectStatus().isOk().expectBody().jsonPath("$.theme").isEqualTo("cosmic");

@@ -117,6 +117,12 @@ function BoardBar({ boardTitle }: { boardTitle: string }) {
 }
 
 /** The board's name and, beside it, its bar. Ported from armature-ui's BoardBannerComponent. */
+
+/** Today as a report's dateline writes it, such as "Thursday, December 31, 2026", in the person's own language. */
+function today(): string {
+  return new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+
 export function BoardBanner() {
   const [boardTitle, setBoardTitle] = useState('');
   const [boardDescription, setBoardDescription] = useState('');
@@ -178,6 +184,8 @@ export function BoardBanner() {
   return (
     <div className="board-banner">
       <div className="banner-text">
+        {/* The day, above the title, as a report dates itself; shown by the Report theme (SPEC-INC-21, 21c). */}
+        <span className="banner-kicker">{today()}</span>
         <span className="banner-title">{boardTitle}</span>
         {boardDescription && <span className="banner-description">{boardDescription}</span>}
       </div>
