@@ -30,7 +30,14 @@ export function BannerPicture({ board, onChosen }: { board: IBoard; onChosen: (i
 
   return (
     <div className="banner-picture">
-      {shown && <img className="banner-illustration" src={illustrationSrc(shown)} alt="" aria-hidden="true" />}
+      {shown && <img
+          key={shown}
+          className="banner-illustration"
+          src={illustrationSrc(shown)}
+          alt=""
+          aria-hidden="true"
+          onError={(event) => (event.currentTarget.style.display = 'none')}
+        />}
       {editing.canChange && !editing.paused && (
         <>
           <Tooltip title={shown ? 'Change the picture' : 'Add a picture'}>

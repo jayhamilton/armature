@@ -23,8 +23,11 @@ export const BOARD_ILLUSTRATIONS = [
 /** No picture beside the heading. */
 export const NO_ILLUSTRATION = "none";
 
-/** The ones a board is given until someone chooses: pictures of people at work, none that says something is wrong. */
-const PICKED = ["analytics", "team", "collaboration", "in-progress", "search", "notifications"] as const;
+/**
+ * The ones a board is given until someone chooses: the pictures both hosts ship (the others are added by whoever runs
+ * Armature), each of people at work, none that says something is wrong.
+ */
+export const PICKED_ILLUSTRATIONS = ["analytics", "team", "in-progress", "search"] as const;
 
 /** A small, steady number for a text, so a board keeps its pick. */
 function hashOf(text: string): number {
@@ -41,5 +44,5 @@ export function boardIllustration(board: { readonly href?: string; readonly titl
   const chosen = board.illustration;
   if (chosen === NO_ILLUSTRATION) return undefined;
   if (chosen && (BOARD_ILLUSTRATIONS as readonly string[]).includes(chosen)) return chosen;
-  return PICKED[hashOf(board.href ?? board.title) % PICKED.length];
+  return PICKED_ILLUSTRATIONS[hashOf(board.href ?? board.title) % PICKED_ILLUSTRATIONS.length];
 }

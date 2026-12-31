@@ -11,7 +11,8 @@
     <!-- The picture beside the heading, and, while the board can change, its button to change it (SPEC-INC-21, 21d). -->
     <div class="banner-picture" [class.banner-picture--empty]="!picture">
       @if (picture) {
-        <img class="banner-illustration" [src]="illustrationSrc(picture)" alt="" aria-hidden="true" />
+        <img class="banner-illustration" [src]="illustrationSrc(picture)" alt="" aria-hidden="true"
+          (error)="$any($event.target).style.display = 'none'" (load)="$any($event.target).style.display = ''" />
       }
       @if (editing$ | async; as editing) {
         @if (editing.canChange && !editing.paused) {

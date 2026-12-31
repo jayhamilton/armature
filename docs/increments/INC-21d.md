@@ -13,8 +13,8 @@ the owner asked for when he pointed to the use of illustration.
   editable (`BOARD_EDITABLE`), checked (`/illustration` names a wrong one), stored (`V20__board_illustration.sql`), on
   `BoardResource` and `BoardCreate`, kept when a proposal is applied, and in the OpenAPI contract.
 - **Core:** `BoardResource`, `BoardDetails`, and `HostBoard` carry it; `HostBoardRepository.updateBoardIllustration`;
-  `boardIllustration` says which picture to show: the chosen one, none, or, until someone chooses, one of six pictures
-  of people at work picked by the board's address on the server, so every host and device shows the same.
+  `boardIllustration` says which picture to show: the chosen one, none, or, until someone chooses, one of the four
+  pictures both hosts ship (people at work) picked by the board's address on the server, so every host and device shows the same.
 - **Both hosts:** the banner shows the picture beside the heading (not on narrow screens). While the board can change,
   a pencil on the picture (**Change the picture**, or **Add a picture** when there is none) opens the built in
   illustrations and **No picture**.
