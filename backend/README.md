@@ -154,10 +154,15 @@ The [OpenAPI description](../contracts/openapi/armature.openapi.yaml) lists ever
 This microservice uses the following core dependencies:
 
 - Spring Boot 4.1.0 and Spring Boot starter modules for web, webflux, REST client, actuator, and testing
-- springdoc-openapi (Swagger UI / OpenAPI spec generation)
-- Spring AI MCP for the tool server, and the A2A Java SDK for Armature's A2A agent and client (INC-08)
-- Jackson and JSON Path for JSON processing and payload handling
-- Spring REST Docs support for API documentation tests
+- Spring Modulith and jMolecules for the application modules and their checks
+- Spring Data JDBC, Flyway, and PostgreSQL for storage (an in memory store runs the demo)
+- Spring Security's authorization server, OAuth2 client, and resource server for Armature's own sign in
+- Spring AI for the Ollama and Anthropic models and the MCP server, and the A2A Java SDK for Armature's A2A agent and client (INC-08)
+- ONNX Runtime and DJL tokenizers for the help search's small embedding model, run inside the backend (INC-18b)
+- springdoc-openapi (Swagger UI and the OpenAPI description) and a JSON Schema validator for capability manifests
+- Testcontainers for the PostgreSQL tests
+
+The [plan's dependency policy](../docs/plan/armature-plan.md#dependency-policy) gives each one's verdict.
 
 ## Agent and model integration
 
@@ -165,11 +170,11 @@ The assistant works through five tools, which the MCP server offers too:
 
 | Tool | What it does |
 | --- | --- |
-| `navigate_boards` | Reads boards and proposals by following links |
+| `navigate_boards` | Reads boards, proposals, and the installed capabilities by following links (INC-20a) |
 | `compose_board` | Proposes a new board or changes to one; nothing changes until the person applies it |
 | `update_gadget` | Writes into a gadget already on a board: a Text gadget's words, or a gadget's title, subtitle, or labels; the person can undo it |
 | `answer_with_gadget` | Answers with live data as a gadget that can be pinned |
-| `search_help` | Finds the help page for a question or an error |
+| `search_help` | Finds the sections of the user and developer guides that answer a question or explain an error, by keywords and by meaning (INC-18) |
 
 See [`MODEL_INTEGRATION.md`](MODEL_INTEGRATION.md) for the plan these came from, phase by phase.
 
@@ -184,7 +189,7 @@ Besides the five tools above, it has two that answer with an [MCP App](https://m
 - **`present_board_summary`** lists the gadgets on a board. It reads the board last sent with a message to the assistant, kept in memory, so it is empty until someone has used the assistant panel.
 - **`present_chart`** draws a bar, area, or pie chart from data the client gives it, and can pin it to the person's board.
 
-Any [client that supports MCP Apps](https://modelcontextprotocol.io/extensions/client-matrix) and can send the token shows them. Armature is also an MCP client: another server's tools and App can become a capability's data and gadgets (INC-07, [`capabilities/README.md`](../capabilities/README.md)).
+Any [client that supports MCP Apps](https://modelcontextprotocol.io/extensions/client-matrix) and can send the token shows them. Claude Desktop does, through a small bridge program; Claude on the web and ChatGPT need a public https address and a sign in they can renew, which Armature does not offer yet ([Show Armature in Claude or ChatGPT](../docs/help/tasks/show-armature-in-claude-or-chatgpt.md)). Armature is also an MCP client: another server's tools and App can become a capability's data and gadgets (INC-07, [`capabilities/README.md`](../capabilities/README.md)).
 
 ## Notes
 

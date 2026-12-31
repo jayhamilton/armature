@@ -46,19 +46,29 @@ designed for clicking.
 
 ## Where it stands
 
+Every increment planned so far is built (INC-00 to INC-20). [`ROADMAP.md`](ROADMAP.md) shows each one at a glance, with
+what you can do now and what is not built yet.
+
 **Working today:**
 
-- **Boards** in two hosts with the same functions, React (the reference) and Angular: 11 built in gadgets, rows with
-  their own columns and width, offline work, and sync between devices.
-- **Sign in, roles, and sharing**, with a board lifecycle (draft, published, locked, archived) offered through links.
-- **An assistant** that proposes whole boards to apply or undo, and answers with live gadgets you can pin. It runs on
-  Ollama or Anthropic.
-- **Capabilities**: a service joins with a manifest, or as an MCP server, and brings its gadgets, data, commands, and
-  help. Six are included for the demo.
-- **Other agents and channels**: an MCP server, an A2A agent, and board digests by channel.
+- **Boards** in two hosts with the same functions, React (the reference) and Angular: 11 built in gadgets on one grid of
+  twelve columns, moved by dragging or with the keyboard, offline work, and sync between devices.
+- **Sign in, roles, and sharing**, with a board lifecycle (draft, published, locked, archived) offered through links, and
+  **Share** in each board's menu.
+- **An assistant** that proposes whole boards to apply or undo, answers with live gadgets you can pin, writes in the
+  gadgets on a board, answers questions about Armature from the guides with their sections, and says which capabilities
+  are installed. It runs on Ollama or Anthropic, and can fall back from one to the other.
+- **Capabilities**: a service joins with a manifest, as an MCP server, or as an A2A agent, and brings its gadgets, data,
+  commands, help, and skills. Seven are included for the demo: an online store's four services, a status map, another
+  team's support engineers, and a volunteer coordinator's food drive.
+- **Your own data**: connect a REST service in Settings as an endpoint, and shape what it answers into datasets for
+  gadgets.
+- **Your own look**: five themes, saved with you, and a transparent background for any gadget.
+- **Other agents and channels**: an MCP server whose charts show in Claude Desktop, an A2A agent, and board digests by
+  channel (kept in an outbox until a channel account is connected).
 
-[`ROADMAP.md`](ROADMAP.md) lists the increments, and [`docs/increments/`](docs/increments/) reports what each one built
-and left out. [The side by side demo](docs/demo/README.md) measures Armature against four separate portals.
+[`docs/increments/`](docs/increments/) reports what each increment built and left out.
+[The side by side demo](docs/demo/README.md) measures Armature against four separate portals.
 
 See [`docs/README.md`](docs/README.md) for the documentation index and
 [`docs/plan/armature-plan.md`](docs/plan/armature-plan.md) for the full architecture.
