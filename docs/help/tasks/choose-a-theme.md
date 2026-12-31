@@ -1,6 +1,6 @@
 ---
 title: Choose a theme
-description: Pick how the whole app looks, from Armature dark to Cosmic; the theme follows you to every device.
+description: Pick how the whole app looks, from Report to Cosmic; the theme follows you to every device.
 topic: task
 ---
 
@@ -18,14 +18,17 @@ browser and device.
 2. Pick a theme. It takes effect at once, so you can look at your board behind the dialog before you decide.
 3. Select **Close**.
 
+Until you choose, you see Report. A browser that chose dark or light mode before themes existed keeps Armature dark or
+Armature light.
+
 | Theme | What it looks like |
 | --- | --- |
-| Armature dark | The default: a dark page, with a top bar in the page's own color |
+| Report | The default. Like a newspaper's graphics page: paper colored, serif headlines, the day above each board's title, and gadgets as open sections under a black rule |
+| Armature dark | A dark page, with a top bar in the page's own color; the guide's pictures show this one |
 | Armature light | A light page, with a top bar in the page's own color |
 | Light | A white top bar, soft cards with round corners, bright blue |
 | Corporate | Flat and quiet, with thin lines and square corners |
 | Cosmic | Deep indigo with violet |
-| Report | Like a newspaper's graphics page: paper colored, serif headlines, the day above each board's title, and gadgets as open sections under a black rule |
 
 [![A board in the Report theme: the day above its title, a serif headline, and gadgets under black rules](../images/report-theme.png)](../images/report-theme.png)
 

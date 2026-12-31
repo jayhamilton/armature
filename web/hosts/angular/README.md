@@ -56,7 +56,7 @@ Most of the gadgets below are chart/data widgets, but the framework is growing t
 * [Angular Dynamic Forms](https://angular.io/guide/dynamic-form) — configuration forms are generated from each gadget's JSON
 * [Chart.js](https://www.chartjs.org) — charts, inside the shared gadget elements
 * [marked](https://marked.js.org/) — renders markdown content (Text gadget, gadget help panel) to HTML
-* Angular Material 3, drawn in the theme a person chooses (Armature dark, Armature light, Light, Corporate, Cosmic)
+* Angular Material 3, drawn in the theme a person chooses (Report, the default, Armature dark, Armature light, Light, Corporate, Cosmic)
 
 ## Blog Post
 
@@ -179,7 +179,7 @@ Every tab of the dialog has a help link at the end of the tab names, such as **H
 
 ### Themes
 
-**Appearance**, in the **Account** menu, picks one of five themes for the entire app (the top bar, Material components, side panels, cards, and charts): Armature dark, the default, Armature light, Light, Corporate, or Cosmic. Once signed in, the choice is saved with the person and follows them to every device ([SPEC-INC-17](../../../.work/specs/SPEC-INC-17.md)).
+**Appearance**, in the **Account** menu, picks one of six themes for the entire app (the top bar, Material components, side panels, cards, and charts): Report, the default, Armature dark, Armature light, Light, Corporate, or Cosmic. Once signed in, the choice is saved with the person and follows them to every device ([SPEC-INC-17](../../../.work/specs/SPEC-INC-17.md)).
 
 ![The Appearance dialog](documentation/dark-theme.jpg)
 

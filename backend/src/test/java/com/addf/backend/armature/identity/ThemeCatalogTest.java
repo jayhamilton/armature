@@ -21,7 +21,7 @@ class ThemeCatalogTest {
     @Test
     void itListsTheFiveThemesTheDefaultFirst() {
         ThemeCatalog catalog = new ThemeCatalog();
-        assertThat(catalog.ids()).containsExactly("armature-dark", "armature-light", "light", "corporate", "cosmic", "report");
+        assertThat(catalog.ids()).containsExactly("report", "armature-dark", "armature-light", "light", "corporate", "cosmic");
         assertThat(catalog.has("cosmic")).isTrue();
         assertThat(catalog.has("purple")).isFalse();
         assertThat(catalog.has(null)).isFalse();

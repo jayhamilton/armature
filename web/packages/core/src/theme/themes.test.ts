@@ -19,7 +19,7 @@ describe("the built in themes", () => {
     for (const theme of BUILT_IN_THEMES) assert.deepEqual(readabilityProblems(theme), [], theme.id);
   });
 
-  it("start with Armature dark, the default, and give every token a value", () => {
+  it("start with Report, the default, and give every token a value", () => {
     assert.equal(BUILT_IN_THEMES[0]?.id, DEFAULT_THEME_ID);
     for (const theme of BUILT_IN_THEMES) assert.deepEqual(Object.keys(theme.tokens).sort(), [...THEME_TOKENS].sort(), theme.id);
   });

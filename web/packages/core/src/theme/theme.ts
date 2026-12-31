@@ -52,5 +52,5 @@ export interface ThemeDefinition {
   readonly tokens: Readonly<Record<ThemeToken, string>>;
 }
 
-/** The theme a person sees until they choose one: today's dark look. */
-export const DEFAULT_THEME_ID = "armature-dark";
+/** The theme a person sees until they choose one: Report, paper and serif headlines (SPEC-INC-21, 21e). */
+export const DEFAULT_THEME_ID = "report";

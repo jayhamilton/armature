@@ -9,19 +9,19 @@ const theme = (page: Page) => page.locator('body').getAttribute('data-theme');
 const variable = (page: Page, name: string) =>
   page.locator('body').evaluate((body, name) => getComputedStyle(body).getPropertyValue(name).trim(), name);
 
-test('Appearance offers the six themes, with Armature dark chosen for someone who never chose', async ({ page }) => {
+test('Appearance offers the six themes, with Report chosen for someone who never chose', async ({ page }) => {
   await stubBackend(page);
   await login(page);
-  expect(await theme(page)).toBe('armature-dark');
+  expect(await theme(page)).toBe('report');
   await page.getByRole('button', { name: 'Account' }).click();
   await page.getByRole('menuitem', { name: 'Appearance' }).click();
   const dialog = page.getByRole('dialog', { name: 'Appearance' });
   const choices = dialog.getByRole('radio');
   await expect(choices).toHaveCount(6);
-  for (const name of ['Armature dark', 'Armature light', 'Light', 'Corporate', 'Cosmic', 'Report']) {
+  for (const name of ['Report', 'Armature dark', 'Armature light', 'Light', 'Corporate', 'Cosmic']) {
     await expect(dialog.getByRole('radio', { name: new RegExp(`^${name}\\b`) })).toBeVisible();
   }
-  await expect(dialog.getByRole('radio', { name: /^Armature dark\b/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(dialog.getByRole('radio', { name: /^Report\b/ })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('a theme changes the top bar, the cards, and the logo, and is still chosen after a reload', async ({ page }) => {

@@ -6,9 +6,45 @@ import type { ThemeDefinition } from "./theme.js";
 
 export const BUILT_IN_THEMES: readonly ThemeDefinition[] = [
   {
+    "id": "report",
+    "displayName": "Report",
+    "description": "Paper and serif headlines, like a newspaper's graphics page, the default",
+    "mode": "light",
+    "tokens": {
+      "brand": "#2c5c8a",
+      "brand-contrast": "#ffffff",
+      "brand-ink": "#2c5c8a",
+      "brand-tint": "rgba(44, 92, 138, 0.08)",
+      "brand-tint-strong": "rgba(44, 92, 138, 0.14)",
+      "bar": "#faf8f4",
+      "bar-text": "#121212",
+      "bar-text-quiet": "#5a5a5a",
+      "bar-hover": "rgba(18, 18, 18, 0.06)",
+      "bar-mark": "#121212",
+      "logo": "#121212",
+      "background": "#faf8f4",
+      "surface": "#faf8f4",
+      "surface-quiet": "#f1ede5",
+      "text": "#121212",
+      "text-secondary": "#5a5a5a",
+      "border": "#e4dfd5",
+      "border-strong": "#bfb8aa",
+      "input-border": "#8a8478",
+      "subject-1": "#2c5c8a",
+      "subject-2": "#c2582c",
+      "subject-3": "#7a5195",
+      "subject-4": "#2a8a6a",
+      "subject-5": "#b8901f",
+      "card-radius": "0px",
+      "card-shadow": "inset 0 2px 0 #121212",
+      "card-shadow-hover": "inset 0 2px 0 #121212, 0 6px 18px rgba(0, 0, 0, 0.06)",
+      "font-headline": "'Source Serif 4', Georgia, 'Times New Roman', serif"
+    }
+  },
+  {
     "id": "armature-dark",
     "displayName": "Armature dark",
-    "description": "Today's dark look, the default",
+    "description": "The dark look Armature first had",
     "mode": "dark",
     "tokens": {
       "brand": "#6db1ff",
@@ -44,7 +80,7 @@ export const BUILT_IN_THEMES: readonly ThemeDefinition[] = [
   {
     "id": "armature-light",
     "displayName": "Armature light",
-    "description": "Today's light look",
+    "description": "The light look Armature first had",
     "mode": "light",
     "tokens": {
       "brand": "#1a6fe0",
@@ -183,42 +219,6 @@ export const BUILT_IN_THEMES: readonly ThemeDefinition[] = [
       "card-shadow": "0 0 0 1px var(--app-border), 0 8px 24px rgba(10, 10, 40, 0.35)",
       "card-shadow-hover": "0 0 0 1px var(--app-border-strong), 0 10px 28px rgba(10, 10, 40, 0.5)",
       "font-headline": "var(--app-font)"
-    }
-  },
-  {
-    "id": "report",
-    "displayName": "Report",
-    "description": "Paper and serif headlines, like a newspaper's graphics page",
-    "mode": "light",
-    "tokens": {
-      "brand": "#2c5c8a",
-      "brand-contrast": "#ffffff",
-      "brand-ink": "#2c5c8a",
-      "brand-tint": "rgba(44, 92, 138, 0.08)",
-      "brand-tint-strong": "rgba(44, 92, 138, 0.14)",
-      "bar": "#faf8f4",
-      "bar-text": "#121212",
-      "bar-text-quiet": "#5a5a5a",
-      "bar-hover": "rgba(18, 18, 18, 0.06)",
-      "bar-mark": "#121212",
-      "logo": "#121212",
-      "background": "#faf8f4",
-      "surface": "#faf8f4",
-      "surface-quiet": "#f1ede5",
-      "text": "#121212",
-      "text-secondary": "#5a5a5a",
-      "border": "#e4dfd5",
-      "border-strong": "#bfb8aa",
-      "input-border": "#8a8478",
-      "subject-1": "#2c5c8a",
-      "subject-2": "#c2582c",
-      "subject-3": "#7a5195",
-      "subject-4": "#2a8a6a",
-      "subject-5": "#b8901f",
-      "card-radius": "0px",
-      "card-shadow": "inset 0 2px 0 #121212",
-      "card-shadow-hover": "inset 0 2px 0 #121212, 0 6px 18px rgba(0, 0, 0, 0.06)",
-      "font-headline": "'Source Serif 4', Georgia, 'Times New Roman', serif"
     }
   }
 ];
